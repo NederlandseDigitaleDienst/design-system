@@ -156,6 +156,7 @@ take_report() {
 		[ -f "$1/upgrade.$part.md" ] || break
 		cp "$1/upgrade.$part.md" "$2/upgrade.$part.md"
 	done
+	[ ! -f "$1/upgrade.21.md" ] || echo "::warning::The report is longer than twenty comments. nldd upgrade lists all of it on your own machine."
 }
 
 # The name and address a commit of the action carries: those of whoever opens the pull request.

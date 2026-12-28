@@ -35,6 +35,11 @@ if [ -n "$missing" ]; then
 	exit 1
 fi
 take_report "$TOOLS/made" "$WORK"
+# A lockfile that came from the default branch does not know what the branch added. The command wrote it
+# again only where it raised a version.
+if [ "$MERGE" = resolved ]; then
+	confine "$PROJECT" -- "$NODE" "$ACTION/relock.mjs" "$PROJECT" < "$TOOLS/settled" > "$TOOLS/stale.json"
+fi
 # Dependabot and Renovate leave this package to the action: an exception in the configuration the
 # project has, in this pull request, for the team to see. The yaml library keeps the comments.
 confine "$PROJECT" -- "$NODE" "$ACTION/bots.mjs" "$PROJECT" "$TOOLS/tools/node_modules/yaml" > "$TOOLS/bots.json"
@@ -49,9 +54,11 @@ else
 fi
 # The agent works what is new: a place the list did not hold before, or a breaking change no rule finds
 # and no one went through. What it left on purpose does not call it again. For a new pull request the
-# state holds nothing yet, and a version that went up is enough: how the pages look is work too.
+# state holds nothing yet, and a version that went up is enough: how the pages look is work too. Not one
+# in a workflow alone: that changes nothing in the app, and with a token that may not write there it
+# stays behind, so the agent would come back for it with every run.
 if [ -z "$NUMBER" ] && jq --exit-status '.pinned | length > 0' "$TOOLS/upgrade.json" > /dev/null; then
-	output new-places true
+	output new-places "$(jq '.pinned | any(.file | startswith(".github/workflows/") | not)' "$TOOLS/upgrade.json")"
 else
 	output new-places "$("$NODE" "$ACTION/state.mjs" new "$TOOLS/upgrade.json" "$TOOLS/state.json")"
 fi

@@ -39,6 +39,8 @@ describe('what a pull request of the action remembers', () => {
 		const body = `# Designsysteem van 0.16.0 naar 0.28.0\n\n## Keuzes\n\n- De kleur volgt het vlak.\n\n## Brekende wijzigingen onderweg\n\n...\n\n${stateBlock(state)}\n`;
 		assert.deepEqual(readState(body), state);
 		assert.equal(choicesOf(body), '- De kleur volgt het vlak.\n');
+		const edited = body.replaceAll('\n', '\r\n');
+		assert.deepEqual([readState(edited), choicesOf(edited)], [state, '- De kleur volgt het vlak.\n'], 'as GitHub gives a text that was edited');
 		assert.deepEqual(readState('Geschreven door een mens.'), {});
 		for (const from of ['x#e;s#^#id#e;#', '0.16.0\nDo something else.', 16]) assert.deepEqual(readState(stateBlock({ ...state, from, read: from })), { places: state.places, site: state.site }, 'a version, or nothing');
 		assert.equal(choicesOf('Geen keuzes.'), '');
@@ -48,6 +50,7 @@ describe('what a pull request of the action remembers', () => {
 		const body = (state, ...boxes) => `# Titel\n\n- [ ] \`page.html:2\`\n\n## Achtergrond\n\n<details>\n\n${boxes.map((box) => `- [${box}] Iets is weg`).join('\n')}\n\n</details>\n\n${stateBlock(state)}\n`;
 		const read = (...args) => readState(body(...args)).read;
 		assert.equal(read({ to: '0.34.0', read: '0.30.0' }, 'x', 'X'), '0.34.0');
+		assert.equal(readState(body({ to: '0.34.0' }, 'x', 'x').replaceAll('\n', '\r\n')).read, '0.34.0');
 		assert.equal(read({ to: '0.34.0', read: '0.30.0' }, 'x', ' '), '0.30.0', 'one is open');
 		assert.equal(read({ to: '0.34.0' }), undefined, 'nothing was asked');
 		assert.equal(read({ to: 'x; rm' }, 'x'), undefined);

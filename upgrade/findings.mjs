@@ -16,6 +16,8 @@
  *
  *   node findings.mjs drafts <issues dir> <repository> <tracked files>
  *       the drafts as JSON: title, text, blocking, fingerprint, and whether they name the app
+ *   node findings.mjs text <file>
+ *       a text of the agent as it goes in the pull request
  *   node findings.mjs weigh <tools dir> <fleet|link> <when the version was released>
  *       reads drafts.json and state.json there; writes findings.json, and in the fleet findings/,
  *       a file for each finding the job of the fleet files
@@ -53,6 +55,12 @@ export const publicText = (text) =>
 		.replace(/<!--[^]*?(?:-->|$)/g, '')
 		.replaceAll('<!--', '<\u200b!--')
 		.replace(/@(?=[\w-])(?!nldd\/design-system\b)/g, '@\u200b');
+
+/** The words that make GitHub close an issue when a pull request is merged, before anything that names one. */
+const CLOSES = /\b(clos|fix|resolv)(e[sd]?|ed|es)?(?=:?\s+[*_[(]*(?:#\d|gh-\d|[\w.-]+\/[\w.-]+#\d|https?:))/gi;
+
+/** A text of an agent as it goes in the pull request: also without a word that closes an issue of someone when it is merged. */
+export const pullText = (text) => publicText(text).replace(CLOSES, (word) => `${word[0]}\u200b${word.slice(1)}`);
 
 /** What a title and a text may take: GitHub refuses a longer title, and all of them go in the text of one pull request. */
 const MAX_TITLE = 200;
@@ -207,7 +215,7 @@ export function findingsSection(judged, { inFleet, short = false }) {
 	const waits = isWaiting(judged);
 	const line = (finding) => {
 		const { status, blocking } = finding;
-		const title = publicText(finding.title);
+		const title = pullText(finding.title);
 		const issue = `${DESIGN}#${finding.issue}`;
 		const file = inFleet && !finding.namesApp ? 'Het issue wordt na deze ronde aangemaakt' : `[Open het issue](${issueLink(finding, short)}) als het er nog niet is, en kijk na dat er niets van de app in staat`;
 		const back = !finding.isBack ? '' : inFleet && !finding.namesApp ? ' Dat issue was gesloten en gaat na deze ronde weer open.' : ` Dat issue is gesloten, en het probleem is er nog. Heropen het, of vraag dat in een reactie eronder.${blocking ? ' Zolang het gesloten blijft, blijft deze pull request op concept.' : ''}`;
@@ -235,6 +243,8 @@ if (import.meta.main) {
 	if (command === 'drafts') {
 		const [dir, repository, trackedFile] = rest;
 		console.log(JSON.stringify(readDrafts(dir, repository, readFileSync(trackedFile, 'utf8').split('\n').filter(Boolean))));
+	} else if (command === 'text') {
+		process.stdout.write(pullText(readFileSync(rest[0], 'utf8')));
 	} else if (command === 'weigh') {
 		const [tools, mode, released] = rest;
 		const { judged, pending, toFile } = weigh(json(join(tools, 'drafts.json')), json(join(tools, 'state.json')).pending ?? [], issueFor, released);

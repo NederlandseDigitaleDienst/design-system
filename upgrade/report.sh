@@ -21,7 +21,7 @@ if [ -f "$WORK/keuzes.md" ]; then
 	# confined, and writes to a directory of its own.
 	reports="$TOOLS/since"
 	mkdir "$reports"
-	cp "$WORK/keuzes.md" "$TOOLS/keuzes.md"
+	"$NODE" "$ACTION/findings.mjs" text "$WORK/keuzes.md" > "$TOOLS/keuzes.md"
 	(cd "$PROJECT" && confine "$reports" -- nldd upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/keuzes.md" ${read:+--read "$read"} --report "$reports/upgrade.md" --format json) > "$TOOLS/report.json"
 fi
 take_report "$reports" "$TOOLS/report"

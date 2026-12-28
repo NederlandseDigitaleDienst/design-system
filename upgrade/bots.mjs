@@ -24,6 +24,12 @@ const RENOVATE_JSON5 = ['renovate.json5', '.github/renovate.json5', '.gitlab/ren
 /** A name in a list of Dependabot or Renovate that covers the package: itself, or a pattern such as @nldd/*. */
 const covers = (name) => typeof name === 'string' && (name === PACKAGE || (name.endsWith('*') && PACKAGE.startsWith(name.slice(0, -1))));
 
+/** Whether an entry under `ignore` leaves the whole package out: with one of these keys it holds for some versions only. */
+const ignoresAll = (entry) => covers(entry.get('dependency-name')) && !entry.has('update-types') && !entry.has('versions');
+
+/** The same for a rule of Renovate, which holds only where everything it matches on applies. */
+const turnsOff = (rule) => rule.enabled === false && (rule.matchPackageNames ?? []).some(covers) && Object.keys(rule).every((key) => !key.startsWith('match') || key === 'matchPackageNames');
+
 /** Dependabot: an `ignore` for the package in each update of npm, the ecosystem of npm, yarn and pnpm. */
 export function dependabotWithout(source, YAML) {
 	const document = YAML.parseDocument(source);
@@ -33,7 +39,7 @@ export function dependabotWithout(source, YAML) {
 	for (const update of updates.items) {
 		if (!YAML.isMap(update) || update.get('package-ecosystem') !== 'npm') continue;
 		const ignore = update.get('ignore');
-		if (YAML.isSeq(ignore) && ignore.items.some((entry) => YAML.isMap(entry) && covers(entry.get('dependency-name')))) continue;
+		if (YAML.isSeq(ignore) && ignore.items.some((entry) => YAML.isMap(entry) && ignoresAll(entry))) continue;
 		const entry = document.createNode({ 'dependency-name': PACKAGE });
 		entry.commentBefore = ' Comes as a pull request from the design system, with the fixes: https://design.digitaledienst.overheid.nl/handleidingen/upgraden/';
 		if (YAML.isSeq(ignore)) ignore.items.push(entry);
@@ -46,7 +52,7 @@ export function dependabotWithout(source, YAML) {
 /** Renovate: a rule that turns the package off, at the end of `packageRules`, where it wins. */
 export function renovateWithout(config) {
 	const rules = Array.isArray(config.packageRules) ? config.packageRules : [];
-	if (rules.some((rule) => rule.enabled === false && (rule.matchPackageNames ?? []).some(covers))) return undefined;
+	if (rules.some(turnsOff)) return undefined;
 	return { ...config, packageRules: [...rules, { description: 'Comes as a pull request from the design system, with the fixes: https://design.digitaledienst.overheid.nl/handleidingen/upgraden/', matchPackageNames: [PACKAGE], enabled: false }] };
 }
 
@@ -83,7 +89,8 @@ export function leaveToAction(project, YAML) {
 		}
 	}
 	for (const file of RENOVATE_JSON5.filter((name) => existsSync(join(project, name)))) {
-		if (!readFileSync(join(project, file), 'utf8').includes(PACKAGE)) done.push({ file, bot: 'Renovate', written: false });
+		const source = readFileSync(join(project, file), 'utf8');
+		if (!source.includes(PACKAGE) || !/enabled["']?\s*:\s*false/.test(source)) done.push({ file, bot: 'Renovate', written: false });
 	}
 	// A package.json can hold the configuration of Renovate under `renovate`.
 	const manifest = join(project, 'package.json');

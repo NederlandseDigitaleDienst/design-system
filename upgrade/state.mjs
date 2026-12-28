@@ -34,6 +34,9 @@ export const MAX_ADDED = 200;
 /** More than any state takes, and little enough to unpack what someone else put there. */
 const MAX_STATE = 4 * 1024 * 1024;
 
+/** GitHub gives a text someone edited in the browser with a carriage return on each line. */
+const withoutReturns = (text) => text.replace(/\r\n?/g, '\n');
+
 /**
  * Whether the team ticked every breaking change it was asked to go through. Those are the only boxes under
  * the heading the report ends with; a report without that heading, or cut before it, has none ticked.
@@ -48,7 +51,8 @@ function isGoneThrough(body) {
  * the form of a state gets in: a `from` that is a version, and findings by the fingerprint of their
  * title, which becomes the name of a file.
  */
-export function readState(body) {
+export function readState(written) {
+	const body = withoutReturns(written);
 	// The last one is the action's: the text before it is of others.
 	const block = [...body.matchAll(BLOCK)].at(-1)?.[1];
 	if (!block) return {};
@@ -82,10 +86,23 @@ export function placesOf(result) {
  * The places to remember after a run in which no agent got through them, because it did not finish, was not
  * called or is not on: only what was there before, so an agent that comes later is called for the rest.
  */
-export const placesBefore = (counts, before = {}) => Object.fromEntries(Object.entries(counts).flatMap(([key, count]) => (before[key] > 0 ? [[key, Math.min(count, before[key])]] : [])));
+export const placesBefore = (counts, before = {}) => Object.fromEntries(Object.entries(countedAs(before, counts)).flatMap(([key, count]) => (before[key] > 0 ? [[key, Math.min(count, before[key])]] : [])));
+
+/** The places counted per rule only: what a state holds of a list too long to remember. */
+export function perRule(counts) {
+	const rules = {};
+	for (const [key, count] of Object.entries(counts)) {
+		const rule = `${key.split('|')[0]}|*|`;
+		rules[rule] = (rules[rule] ?? 0) + count;
+	}
+	return rules;
+}
+
+/** The places of a run as the state counts them. */
+const countedAs = (before, counts) => (Object.keys(before).some((key) => key.endsWith('|*|')) ? perRule(counts) : counts);
 
 /** Whether the list holds more of a place than the state did. */
-export const hasNew = (counts, before = {}) => Object.entries(counts).some(([key, count]) => count > (before[key] ?? 0));
+export const hasNew = (counts, before = {}) => Object.entries(countedAs(before, counts)).some(([key, count]) => count > (before[key] ?? 0));
 
 /** Whether a breaking change waits that no rule finds and no one went through: the command holds it against `read`. */
 export const hasUnread = ({ breaking }) => breaking.touching.some(({ open }) => open);
@@ -116,7 +133,7 @@ export function carry(state, earlier) {
 }
 
 export function choicesOf(body) {
-	const section = /\n## Keuzes\n([^]*?)(?=\n## |\n<!-- |$)/.exec(body);
+	const section = /\n## Keuzes\n([^]*?)(?=\n## |\n<!-- |$)/.exec(withoutReturns(body));
 	return section ? `${section[1].trim()}\n` : '';
 }
 

@@ -47,8 +47,8 @@ export function restoreWorkflows(root, version) {
 	for (const [path, source] of committed) {
 		if (NOT_A_PIN.test(basename(path)) || !PIN_EXTENSIONS.includes(extname(path)) || !lstatSync(join(root, path)).isFile()) continue;
 		const text = Buffer.from(source, 'latin1').toString('utf8');
-		// What the upgrade left alone, such as a file the project excludes, stays as it is.
-		const raised = found.get(path) === source ? text : raisePins(path, text, version).source;
+		// What the upgrade left alone, such as a file the project excludes, stays as it is. So does one that is not UTF-8.
+		const raised = found.get(path) === source || Buffer.from(text).toString('latin1') !== source ? text : raisePins(path, text, version).source;
 		if (raised !== text) writeFileSync(join(root, path), raised);
 	}
 	const left = everything(root);

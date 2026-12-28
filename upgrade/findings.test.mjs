@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { describe, it } from 'node:test';
 import { bodyOf, MAX_LENGTH } from './body.mjs';
-import { carrierOf, findingsSection, fingerprintOf, marker, markersIn, namesApp, publicText, readDraft, standingOf, weigh } from './findings.mjs';
-import { readState } from './state.mjs';
+import { carrierOf, findingsSection, fingerprintOf, marker, markersIn, namesApp, publicText, pullText, readDraft, standingOf, weigh } from './findings.mjs';
+import { hasNew, placesOf, readState } from './state.mjs';
 
 const finding = (title, rest = {}) => ({ fingerprint: fingerprintOf(title), title, body: `Over ${title}.`, blocking: true, namesApp: false, ...rest });
 const issue = (rest) => ({ number: 31, labels: { nodes: [{ name: 'uit-upgrade' }] }, state: 'OPEN', stateReason: null, closedAt: null, duplicateOf: null, ...rest });
@@ -153,15 +154,41 @@ describe('the text of the pull request', () => {
 	it('stays under the limit of GitHub, with the state readable', () => {
 		const judged = Array.from({ length: 12 }, (_, at) => ({ ...finding(`bevinding ${at}`, { body: `${at} é `.repeat(1500) }), status: 'unfiled' }));
 		const run = { base: 'main', merge: 'src/a.vue\nsrc/b.vue', inFleet: false, duplicates: [] };
-		const body = bodyOf({ text: { title: '# Titel', ready: null, attention: 'x'.repeat(44000), background: '' }, upgrade: { from: '0.20.0', work: [], undecided: [], unread: [] }, run, findings: { judged, pending: judged }, bots: [], site: null });
+		const body = bodyOf({ text: { title: '# Titel', ready: null, attention: 'x'.repeat(44000), background: '' }, report: { from: '0.20.0', work: [], undecided: [], unread: [] }, run, findings: { judged, pending: judged }, bots: [], site: null });
 		assert.ok(body.length < MAX_LENGTH, String(body.length));
 		assert.match(body, /^# Titel\n\n> \*\*Deze branch loopt achter op `main`\.\*\*[^]*> - `src\/a\.vue`\n> - `src\/b\.vue`\n\nx/);
 		assert.equal(readState(body).pending.length, 12);
 	});
 
+	it('stays under the limit of GitHub with thousands of places, and remembers them', () => {
+		const name = (at) => createHash('sha256').update(String(at)).digest('hex');
+		const places = Array.from({ length: 4000 }, (_, at) => ({ file: `src/${name(at)}.vue`, line: at, tag: 'nldd-title' }));
+		const report = { from: '0.20.0', to: '0.35.0', work: [{ rule: 'title-color-no-effect', places }], undecided: [], unread: places.map(({ file }) => `oud/${file}`) };
+		const list = (from) => places.slice(from).map(({ file }) => `- [ ] \`${file}\``).join('\n');
+		const pending = Array.from({ length: 12 }, (_, at) => finding(`bevinding ${at}`, { body: Array.from({ length: 120 }, (_, part) => name(`${at}-${part}`)).join(' ') }));
+		const held = places.map(({ file, line }) => ({ file, line, text: 'npx @nldd/design-system@0.35.0 lint' }));
+		const run = { base: 'main', merge: places.map(({ file }) => file).join('\n'), inFleet: false, duplicates: [], held };
+		const body = bodyOf({ text: { title: '# Titel', ready: null, attention: list(0), background: `## Achtergrond\n\n<details>\n${list(0)}\n</details>` }, report, run, findings: { judged: pending.map((one) => ({ ...one, status: 'unfiled' })), pending }, bots: [], site: null });
+		assert.ok(body.length <= MAX_LENGTH, String(body.length));
+		assert.equal(body.match(/^<details>/gm).length, body.match(/^<\/details>/gm).length);
+		assert.match(body, /De lijst gaat verder, maar past hier niet/);
+		const state = readState(body);
+		assert.equal(state.pending.length, 12);
+		assert.equal(hasNew(placesOf(report), state.places), false);
+		assert.equal(hasNew(placesOf({ ...report, unread: [...report.unread, 'nieuw.php'] }), state.places), true);
+	});
+
+	it('leaves no word in the text of an agent that closes an issue or mentions someone', () => {
+		const links = ['#12', 'GH-12', 'team/app#12', '[#12](https://example.org)', 'https://github.com/team/app/issues/12'];
+		for (const word of ['Closes', 'fix', 'Fixed', 'resolves:', 'CLOSE']) for (const link of links) assert.doesNotMatch(pullText(`- ${word} ${link}`), new RegExp(`\\b${word.replace(':', '')}\\b`), `${word} ${link}`);
+		assert.equal(pullText('- De fix staat in `a.vue`, zie #12.'), '- De fix staat in `a.vue`, zie #12.');
+		const once = pullText('Closes #12 voor @iemand');
+		assert.equal(pullText(once), once, 'a later run changes nothing more');
+	});
+
 	it('puts the sections of the action above the background, and is not ready while it waits or holds a conflict', () => {
 		const pieces = { title: '# Titel', ready: '- **Mag erin.**', attention: '- 2 brekende wijzigingen.\n\n## Keuzes\n\n- Een.', background: '## Achtergrond\n\n<details>\n</details>' };
-		const text = (judged, merge = '') => bodyOf({ text: pieces, upgrade: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge, inFleet: true, duplicates: [] }, findings: { judged, pending: [] }, bots: [], site: null });
+		const text = (judged, merge = '') => bodyOf({ text: pieces, report: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge, inFleet: true, duplicates: [] }, findings: { judged, pending: [] }, bots: [], site: null });
 		assert.match(text([{ ...finding('klein', { blocking: false }), status: 'unfiled' }]), /^# Titel\n\n- \*\*Mag erin\.\*\*\n- 2 brekende[^]*## Keuzes[^]*## Voor het designsysteem[^]*## Achtergrond/);
 		assert.match(text([{ ...finding('groot', { blocking: true }), status: 'unfiled' }]), /^# Titel\n\n- 2 brekende wijzigingen\.\n/);
 		assert.doesNotMatch(text([], 'src/a.vue'), /Mag erin/);

@@ -150,18 +150,20 @@ gh auth setup-git
 git clone --quiet --branch "$BASE" "https://github.com/$REPOSITORY" "$PROJECT"
 cp "$PROJECT/.git/config" "$TOOLS/git-config"
 cd "$PROJECT"
+# Where the branch stood, or nothing: deliver.sh writes over that one and over no other.
+remember BRANCH_WAS "$(git rev-parse --verify --quiet "refs/remotes/origin/$BRANCH" || true)"
 
 merge=''
 if [ -n "$number" ]; then
 	git fetch --quiet origin "$BRANCH"
 	git switch --quiet --create "$BRANCH" "origin/$BRANCH"
 	if ! git merge --quiet --no-edit "origin/$BASE"; then
-		# A lockfile or the manifest is what changes on both sides; the upgrade writes them again.
+		# A lockfile or the manifest is what changes on both sides: manifest.mjs settles those, value by value.
 		# Anything else is the team's to settle: the branch goes on without the default branch.
-		conflicted="$(git diff --name-only --diff-filter=U)"
+		conflicted="$(git -c core.quotePath=false diff --name-only --diff-filter=U)"
 		if ! grep --quiet --invert-match --extended-regexp '(^|/)(package\.json|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?)$' <<< "$conflicted"; then
-			xargs --delimiter '\n' git checkout --theirs -- <<< "$conflicted"
-			xargs --delimiter '\n' git add -- <<< "$conflicted"
+			echo "$conflicted" > "$TOOLS/settled"
+			"$NODE" "$ACTION/manifest.mjs" "$PROJECT" < "$TOOLS/settled" > "$TOOLS/lost.json"
 			git commit --quiet --no-edit
 			merge=resolved
 		else

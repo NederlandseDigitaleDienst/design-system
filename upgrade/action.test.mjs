@@ -473,7 +473,67 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		commit('main', 'package.json', (text) => text.replace('^0.20.0', '^0.20.1'), 'Dependabot');
 		run();
 		assert.match(show(BRANCH, 'package.json'), new RegExp(`"\\^${version}"`));
-		assert.match(state().prs[0].body, /gaf een conflict in de lockfile of `package\.json`/);
+		assert.match(state().prs[0].body, /gaf een conflict in `package\.json` of een lockfile/);
+		assert.doesNotMatch(state().prs[0].body, /aan beide kanten iets anders/, 'the version is raised again, so nothing gave way');
+	});
+
+	it('keeps what the team added to the manifest at a conflict, and names what gave way', () => {
+		const { run, state, commit, show } = world();
+		run();
+		const manifest = (change) => (text) => {
+			const parsed = JSON.parse(text);
+			change(parsed);
+			return `${JSON.stringify(parsed, null, 2)}\n`;
+		};
+		commit(BRANCH, 'package.json', manifest((parsed) => Object.assign(parsed, { scripts: { nieuw: 'node nieuw.js', bouw: 'vite' } })), 'Een script');
+		commit('main', 'package.json', manifest((parsed) => {
+			parsed.dependencies = { '@nldd/design-system': '^0.20.1', lit: '^3.0.0' };
+			parsed.scripts = { bouw: 'astro' };
+		}), 'Dependabot');
+		run();
+		assert.deepEqual(JSON.parse(show(BRANCH, 'package.json')), { name: 'app', scripts: { bouw: 'astro', nieuw: 'node nieuw.js' }, dependencies: { '@nldd/design-system': `^${version}`, lit: '^3.0.0' } });
+		assert.match(state().prs[0].body, /staat nu wat `main` heeft:\n> - `package\.json`: `scripts\.bouw`\n/);
+	});
+
+	it('goes on where the default branch removed a lockfile that changed on the branch', () => {
+		const { run, commit, git } = world();
+		commit('main', 'package-lock.json', () => '{}\n', 'Een lockfile');
+		run();
+		commit(BRANCH, 'package-lock.json', () => '{ "lockfileVersion": 3 }\n', 'Een nieuwe lockfile');
+		commit('main', 'pnpm-lock.yaml', () => "lockfileVersion: '9.0'\n", 'Naar pnpm');
+		commit('main', 'package-lock.json', () => undefined, 'Weg met de oude');
+		run();
+		assert.throws(() => git('cat-file', '-e', `${BRANCH}:package-lock.json`));
+		assert.equal(git('cat-file', '-t', `${BRANCH}:pnpm-lock.yaml`), 'blob');
+		run();
+	});
+
+	it('writes over no branch that someone pushed while it ran', () => {
+		const { run, git, root } = world();
+		assert.throws(() => run({ fails: 'deliver.sh', drafts: {}, script: `git push --quiet '${join(root, 'github', 'team', 'app')}' main:refs/heads/${BRANCH}` }), ({ stdout }) => /::error::Someone pushed to/.test(stdout));
+		assert.equal(git('rev-parse', BRANCH), git('rev-parse', 'main'));
+	});
+
+	it('leaves the text alone after an agent solved the place, also with what the team wrote in it', () => {
+		const { run, state, editState } = world();
+		run({ drafts: {}, script: "sed -i 's/ color=\"inherit\"//' page.html" });
+		assert.deepEqual(readState(state().prs[0].body).places, {}, 'the place is gone, so it is not remembered');
+		editState((now) => (now.prs[0].body = now.prs[0].body.replace('## Achtergrond', 'Een opmerking van het team.\n\n## Achtergrond').replaceAll('\n', '\r\n')));
+		const body = state().prs[0].body;
+		run({ drafts: {} });
+		assert.equal(state().prs[0].body, body);
+	});
+
+	it('calls no agent where only a workflow is behind', () => {
+		const { run, commit, refuseWorkflows, state } = world();
+		commit('main', 'package.json', (text) => text.replace('^0.20.0', `^${version}`), 'Zelf opgehoogd');
+		commit('main', 'page.html', () => '<p>Aanvraag A-1042</p>\n', 'Een andere pagina');
+		commit('main', '.github/dependabot.yml', () => 'version: 2\n', 'Zonder npm');
+		commit('main', '.github/workflows/lint.yml', () => 'steps:\n  - run: npx @nldd/design-system@0.20.0 lint\n', 'Een workflow');
+		refuseWorkflows();
+		const { upgrade } = run({ drafts: {} });
+		assert.deepEqual([upgrade.changed, upgrade['new-places']], ['true', 'false']);
+		assert.equal(state().prs.length, 0);
 	});
 
 	it('goes on without the default branch at a conflict elsewhere, and says where it is', () => {

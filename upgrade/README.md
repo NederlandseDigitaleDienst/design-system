@@ -29,12 +29,14 @@ Dat volgt uit wat de aanroeper meegeeft: een GitHub App (per repository een eige
 
 ## Een pull request die openstaat
 
-De volgende run gaat erop verder. Hij mergt de standaardbranch erin, doet de upgrade bovenop wat er stond en pusht zonder force. Een conflict in alleen `package.json` of lockfiles neemt hij van de standaardbranch; bij elk ander gaat hij door zonder.
+De volgende run gaat erop verder. Hij mergt de standaardbranch erin, doet de upgrade bovenop wat er stond en pusht zonder force. Een conflict in alleen `package.json` of lockfiles lost `manifest.mjs` op: per sleutel gaat erin wat één kant veranderde, en waar beide kanten hetzelfde veranderden wint de standaardbranch. Die waarden noemt de pull request. De lockfile is die van de standaardbranch, en `relock.mjs` schrijft hem opnieuw. Bij elk ander conflict gaat hij door zonder de standaardbranch.
+
+Staat er zonder open pull request nog een branch van een eerdere, dan begint hij die opnieuw, met `--force-with-lease`: pusht iemand er tijdens de run iets op, dan stopt hij.
 
 De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 
 - `from`: de versie waar het project vandaan kwam
-- `places`: de plekken op de lijst die een agent naliep
+- `places`: de plekken op de lijst die een agent naliep en liet staan. Is de lijst te lang voor de tekst van een pull request, dan alleen het aantal per regel
 - `to`: de versie waar de pull request heen gaat
 - `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`
 - `site`: hoe de site bouwt
@@ -42,7 +44,7 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 - `text`: een hash van wat de action schreef. Verandert er niets en zegt een run hetzelfde, dan blijft de tekst staan, met wat het team erin afvinkte
 - `pending`: de bevindingen die wachten, met hun tekst en met `seen`, de datum van de versie waarin ze het laatst gevonden zijn
 
-De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Startte hij niet, kwam hij niet klaar of staat hij uit, dan onthoudt de stand de lijst niet als gezien. De volgende run met een agent pakt haar dan op, ook als er verder niets veranderde en ook als een team de agent pas later aanzet. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat.
+De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Startte hij niet, kwam hij niet klaar of staat hij uit, dan onthoudt de stand de lijst niet als gezien. De volgende run met een agent pakt haar dan op, ook als er verder niets veranderde en ook als een team de agent pas later aanzet. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat. Loopt alleen een workflow achter, dan draait hij niet.
 
 Een vervolgrun vindt de versie opgehoogd en de fixes gedaan. Daarom doet `upgrade.sh` dezelfde upgrade ook op een kopie van het project van voor de pull request, en vertelt het verslag daarmee (`--done`) wat de hele pull request deed.
 
@@ -60,7 +62,7 @@ Het model staat vast (`claude-opus-5-6`, of de input `model`) en de pull request
 
 ## Dependabot en Renovate
 
-In dezelfde pull request zet `bots.mjs` een uitzondering voor het pakket in hun configuratie, met de bibliotheek `yaml` zodat het commentaar blijft staan. Een JSON5-bestand van Renovate noemt hij alleen, met de regel erbij. Een open pull request van een bot voor het pakket noemt hij als dubbel.
+In dezelfde pull request zet `bots.mjs` een uitzondering voor het pakket in hun configuratie, met de bibliotheek `yaml` zodat het commentaar blijft staan. Een uitzondering die er al staat telt alleen als ze voor elke versie geldt, dus niet een voor alleen majors. Een JSON5-bestand van Renovate noemt hij alleen, met de regel erbij. Een open pull request van een bot voor het pakket noemt hij als dubbel.
 
 De uitzondering blijft staan als een team stopt, en dan hoogt niets het pakket nog op. De pull request en de handleiding zeggen daarom dat die regel dan weg moet.
 
@@ -71,6 +73,8 @@ Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare`
 ## Bevindingen
 
 Wat het designsysteem zelf niet kan, schrijft de agent als bevinding (`findings.mjs`): een titel, of hij de upgrade blokkeert, en de tekst van een issue zonder de app. Een bevinding die blokkeert, zet de pull request op concept.
+
+In wat de agent onder "Keuzes" schrijft, maakt `findings.mjs` een vermelding (`@naam`) en een woord dat een issue sluit (`Closes #12`) onschadelijk.
 
 De stand onthoudt elke bevinding tot er een issue voor is, en een blokkerende tot dat issue is opgelost. Een bevinding draagt een vingerafdruk van haar titel, en het issue dat ervoor staat een verborgen marker met die vingerafdruk, in zijn tekst of in een reactie. Zo vindt elke run het issue terug. Wie als dubbel gesloten is, telt als het issue waar hij naar verwijst.
 

@@ -12,20 +12,47 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findingsSection, isWaiting } from './findings.mjs';
-import { MAX_ADDED, placesBefore, placesOf, readState, stateBlock } from './state.mjs';
+import { MAX_ADDED, perRule, placesBefore, placesOf, readState, stateBlock } from './state.mjs';
 
 /** What GitHub takes as the text of a pull request. */
 export const MAX_LENGTH = 65536;
 
+/** What the state may take of a text that is too long. */
+const MAX_STATE_BLOCK = 24000;
+
+/** The lines of a text that fit, and a line that says there is more. What was folded is closed again. */
+function cutTo(text, length) {
+	if (text.length <= length) return text;
+	const lines = [];
+	let used = 100;
+	for (const line of text.split('\n')) {
+		used += line.length + 1;
+		if (used > length) break;
+		lines.push(line);
+	}
+	const open = lines.filter((line) => line.startsWith('<details>')).length - lines.filter((line) => line.startsWith('</details>')).length;
+	return [...lines, '', 'De lijst gaat verder, maar past hier niet. `npx nldd lint` noemt alles.', ...Array(open).fill('\n</details>')].join('\n');
+}
+
+/** A name from the project as code, so nothing in it does anything. */
+const code = (text) => `\`${text.replace(/[`\p{Cc}]/gu, '')}\``;
+
+/** The first lines of a list, and how many more there are. */
+const atMost = (lines, count = 20) => (lines.length > count ? [...lines.slice(0, count), `- en nog ${lines.length - count}`] : lines);
+
 /** What merging the default branch gave. `merge` is empty, `resolved`, or the files of a conflict that kept it out. */
-function mergeNote({ base, merge }) {
+function mergeNote({ base, merge, lost = [], stale = [] }) {
 	if (!merge) return '';
 	const lines =
 		merge === 'resolved'
-			? [`\`${base}\` gaf een conflict in de lockfile of \`package.json\`. Die zijn van \`${base}\` genomen en daarna opnieuw geschreven.`]
+			? [
+					`\`${base}\` gaf een conflict in \`package.json\` of een lockfile. Wat maar aan één kant veranderde, staat erin. De lockfile is die van \`${base}\`, opnieuw geschreven met wat er op deze branch bij kwam.`,
+					...(lost.length > 0 ? [`Hier was aan beide kanten iets anders veranderd, en staat nu wat \`${base}\` heeft:`, ...atMost(lost.map(({ file, key }) => `- ${code(file)}${key ? `: ${code(key)}` : ''}`))] : []),
+					...(stale.length > 0 ? ['**Niet opnieuw geschreven, doe dat zelf:**', ...atMost(stale.map((file) => `- ${code(file)}`))] : []),
+				]
 			: [
 					`**Deze branch loopt achter op \`${base}\`.** Die erin mergen gaf een conflict buiten de lockfiles, en dat is aan jullie. Los het op bij het mergen van deze pull request, of sluit hem, dan begint de volgende run opnieuw. Het conflict zit in:`,
-					...merge.trim().split('\n').map((file) => `- \`${file}\``),
+					...atMost(merge.trim().split('\n').map((file) => `- \`${file}\``)),
 				];
 	return lines.map((line) => `> ${line}`).join('\n');
 }
@@ -33,13 +60,12 @@ function mergeNote({ base, merge }) {
 /** The versions in a workflow that the token of the action may not raise: they stand as they were. */
 function heldNote({ held = [] }) {
 	if (held.length === 0) return '';
-	const code = (text) => `\`${text.replace(/[`\p{Cc}]/gu, '')}\``;
 	return [
 		'## Zelf ophogen in een workflow',
 		'',
 		'Het token van de action mag geen workflow wijzigen. Deze regels staan dus nog op de oude versie. Zet ze op de branch van deze pull request zo:',
 		'',
-		...held.map(({ file, line, text }) => `- [ ] ${code(`${file}:${line}`)}: ${code(text)}`),
+		...atMost(held.map(({ file, line, text }) => `- [ ] ${code(`${file}:${line}`)}: ${code(text)}`), 50),
 		'',
 		'Met een GitHub App of een token met het recht Workflows doet de action dit zelf.',
 	].join('\n');
@@ -51,8 +77,7 @@ const heldLine = ({ length }) => (length === 0 ? '' : `- **${length === 1 ? 'Eé
 /** The files the agent added: easy to miss in a long diff, so they are named. */
 function addedNote({ added = [] }) {
 	if (added.length === 0) return '';
-	const shown = added.slice(0, 20).map((file) => `- \`${file.replace(/[`\p{Cc}]/gu, '')}\``);
-	return ['## Nieuwe bestanden', '', 'Deze bestanden stonden niet in het project. Kijk na of ze erin horen.', '', ...shown, ...(added.length > shown.length ? [`- en nog ${added.length - shown.length}`] : [])].join('\n');
+	return ['## Nieuwe bestanden', '', 'Deze bestanden stonden niet in het project. Kijk na of ze erin horen.', '', ...atMost(added.map((file) => `- ${code(file)}`))].join('\n');
 }
 
 function botsSection(bots, duplicates) {
@@ -76,7 +101,7 @@ function botsSection(bots, duplicates) {
  * @param {object} given
  * @param {{ title: string, ready: string | null, attention: string, background: string }} given.text - the first
  *   part of the report in pieces, as the command gives them. The sections of the action go between them
- * @param {object} given.upgrade - what `nldd upgrade --format json` gave
+ * @param {object} given.report - the result of `nldd upgrade` as the project stands now, after an agent worked the list
  * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[], added?: string[], held?: { file: string, line: number, text: string }[] }} given.run
  * @param {{ judged: object[], pending: object[] }} given.findings
  * @param {string} [given.read] - up to which version someone went through the breaking changes
@@ -86,24 +111,33 @@ function botsSection(bots, duplicates) {
  * @param {object[]} given.bots
  * @param {{ build: string, site: string } | null} given.site
  */
-export function bodyOf({ text: { title, ready, attention, background }, upgrade, run, findings, read, seen, parts = [], bots, site }) {
+export function bodyOf({ text: { title, ready, attention, background }, report, run, findings, read, seen, parts = [], bots, site }) {
 	const held = run.held ?? [];
 	// One that waits for the design system, that holds a conflict or that leaves a workflow behind is not ready, whatever the linter says.
-	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge) && held.length === 0;
+	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge) && held.length === 0 && !run.stale?.length;
 	const first = isReady ? ready : heldLine(held);
 	const asks = first ? `${first}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
-	const places = seen ? placesBefore(placesOf(upgrade), seen) : placesOf(upgrade);
+	const places = seen ? placesBefore(placesOf(report), seen) : placesOf(report);
 	// What was done says these lines were raised.
 	const raised = held.map(({ file, line }) => `- \`${file}:${line}\`:`);
 	const done = background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n');
-	const state = { from: upgrade.from, to: upgrade.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), pending: findings.pending };
-	const compose = (short) => {
-		const sections = [title, mergeNote(run), asks, heldNote(run), addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), done].map((part) => part.trimEnd()).filter(Boolean);
+	const state = { from: report.from, to: report.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), pending: findings.pending };
+	const compose = ({ short = false, asks: shown = asks, done: background = done } = {}) => {
+		const sections = [title, mergeNote(run), shown, heldNote(run), addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background].map((part) => part.trimEnd()).filter(Boolean);
 		const text = createHash('sha256').update(JSON.stringify([sections, state, parts])).digest('hex').slice(0, 16);
-		return [...sections, stateBlock({ ...state, text })].join('\n\n');
+		return `${[...sections, stateBlock({ ...state, text })].join('\n\n')}\n`;
 	};
-	const body = compose(false);
-	return `${body.length < MAX_LENGTH ? body : compose(true)}\n`;
+	const fits = (body) => body.length <= MAX_LENGTH;
+	if (fits(compose())) return compose();
+	if (fits(compose({ short: true }))) return compose({ short: true });
+	// A state too long to remember in full: the places per rule, and of each finding the start of its text.
+	if (stateBlock(state).length > MAX_STATE_BLOCK) state.places = perRule(state.places);
+	for (const length of [2000, 200]) {
+		if (stateBlock(state).length > MAX_STATE_BLOCK) state.pending = state.pending.map((finding) => ({ ...finding, body: finding.body.slice(0, length) }));
+	}
+	const room = MAX_LENGTH - compose({ short: true, asks: '', done: '' }).length - 500;
+	const kept = cutTo(done, Math.max(room / 3, room - asks.length));
+	return compose({ short: true, asks: cutTo(asks, room - kept.length), done: kept });
 }
 
 if (import.meta.main) {
@@ -111,7 +145,7 @@ if (import.meta.main) {
 	const json = (name) => JSON.parse(readFileSync(join(tools, name), 'utf8'));
 	const seen = existsSync(join(tools, 'worked')) ? null : (json('state.json').places ?? {});
 	const parts = Array.from({ length: 19 }, (_, index) => join(tools, 'report', `upgrade.${index + 2}.md`)).filter(existsSync).map((file) => readFileSync(file, 'utf8'));
-	const body = bodyOf({ seen, parts, text: json('report.json').text, read: readFileSync(join(tools, 'read'), 'utf8').trim(), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') });
+	const body = bodyOf({ seen, parts, text: json('report.json').text, report: json('report.json'), read: readFileSync(join(tools, 'read'), 'utf8').trim(), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') });
 	if (process.argv[3] === 'same') console.log(readState(body).text === json('state.json').text);
 	else process.stdout.write(body);
 }

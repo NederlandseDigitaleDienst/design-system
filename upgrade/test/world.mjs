@@ -5,7 +5,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -124,12 +124,14 @@ export function world(extra = {}) {
 		change(now);
 		writeFileSync(env.GH_STATE, JSON.stringify(now));
 	};
-	/** A commit on a branch of the origin, as a team or the default branch moves on. */
+	/** A commit on a branch of the origin, as a team or the default branch moves on. A text that is `undefined` removes the file. */
 	function commit(branch, file, text, message) {
 		const work = mkdtempSync(join(root, 'commit-'));
 		git(root, 'clone', '--quiet', '--branch', branch, 'https://github.com/team/app', work);
 		mkdirSync(dirname(join(work, file)), { recursive: true });
-		writeFileSync(join(work, file), text(existsSync(join(work, file)) ? readFileSync(join(work, file), 'utf8') : ''));
+		const next = text(existsSync(join(work, file)) ? readFileSync(join(work, file), 'utf8') : '');
+		if (next === undefined) rmSync(join(work, file));
+		else writeFileSync(join(work, file), next);
 		git(work, 'add', '--all');
 		git(work, 'commit', '--quiet', '-m', message);
 		git(work, 'push', '--quiet', 'origin', branch);

@@ -61,12 +61,17 @@ finish_empty() {
 [ -z "$number" ] || finish_empty "Het project staat al op $VERSION. Deze pull request is niet meer nodig."
 
 # Without force where a pull request is open: it keeps every commit on it. A branch left by one
-# that was closed is no one's work any more, and starts again.
-[ -n "$number" ] && force='' || force=--force
+# that was closed is no one's work any more, and starts again: that one, and not what someone pushed
+# there while this ran.
+[ -n "$number" ] && force='' || force="--force-with-lease=refs/heads/$BRANCH:$BRANCH_WAS"
 push() {
 	local status=0
 	git push --no-verify $force origin "HEAD:refs/heads/$BRANCH" 2> "$TOOLS/push.log" || status=$?
 	without_commands cat "$TOOLS/push.log" >&2
+	if [ "$status" != 0 ] && [ -n "$force" ] && grep --quiet 'stale info' "$TOOLS/push.log"; then
+		echo "::error::Someone pushed to $BRANCH while this ran. Nothing was written over it. Run this again."
+		exit 1
+	fi
 	return "$status"
 }
 # GitHub takes a change to a workflow only from who may make one, and the token of a workflow never may.
@@ -91,7 +96,8 @@ fi
 duplicates="$(gh pr list --repo "$REPOSITORY" --state open --json number,title,author --jq '[.[] | select(.author.login | test("dependabot|renovate")) | select(.title | contains("@nldd/design-system")) | .number]')"
 jq --null-input --arg base "$BASE" --arg merge "$MERGE" --arg findings "$FINDINGS" --argjson duplicates "$duplicates" \
 	--slurpfile added "$TOOLS/added.json" --slurpfile held "$TOOLS/held.json" \
-	'{added: $added[0], held: $held[0], base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
+	--argjson lost "$(cat "$TOOLS/lost.json" 2> /dev/null || echo '[]')" --argjson stale "$(cat "$TOOLS/stale.json" 2> /dev/null || echo '[]')" \
+	'{lost: $lost, stale: $stale, added: $added[0], held: $held[0], base: $base, merge: $merge, inFleet: ($findings == "fleet"), duplicates: $duplicates}' > "$TOOLS/run.json"
 # A run that changed nothing can still have something to say: the team worked the list, or merged the default
 # branch. When it has not, also after a push, the text stays as it is, with what the team ticked and wrote in it.
 if [ -n "$number" ] && [ "$BLOCKED" = "$was_blocked" ] && [ "$("$NODE" "$ACTION/body.mjs" "$TOOLS" same)" = true ]; then

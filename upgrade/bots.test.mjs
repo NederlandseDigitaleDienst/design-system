@@ -37,6 +37,16 @@ updates:
 		assert.equal(dependabotWithout(ignored, YAML), ignored);
 	});
 
+	it('takes an exception for some versions only for no exception', () => {
+		for (const some of ['update-types: ["version-update:semver-major"]', 'versions: [">=1"]']) {
+			const majors = dependabot.replace('dependency-name: react', `dependency-name: "@nldd/design-system"\n        ${some}`);
+			assert.deepEqual(YAML.parse(dependabotWithout(majors, YAML)).updates[0].ignore.at(-1), { 'dependency-name': '@nldd/design-system' });
+		}
+		const rule = { matchPackageNames: ['@nldd/*'], enabled: false };
+		assert.equal(renovateWithout({ packageRules: [rule] }), undefined);
+		assert.equal(renovateWithout({ packageRules: [{ ...rule, matchUpdateTypes: ['major'] }] }).packageRules.length, 2);
+	});
+
 	it('gives Renovate a rule at the end, where it wins, once', () => {
 		const next = renovateWithout({ extends: ['config:recommended'], packageRules: [{ matchUpdateTypes: ['patch'], automerge: true }] });
 		assert.deepEqual(next.packageRules.at(-1).matchPackageNames, ['@nldd/design-system']);
