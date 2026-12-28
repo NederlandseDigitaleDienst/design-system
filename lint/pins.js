@@ -96,11 +96,16 @@ const WORKSPACE_FILES = new Set(['pnpm-workspace.yaml', '.yarnrc.yml']);
 /** The same key in YAML, where the name needs quotes and the range does not. It is what the packages install, as a manifest. */
 function catalogPins(source) {
 	const edits = [];
-	for (const match of source.matchAll(new RegExp(`^(\\s*(['"])${escapeRegExp(PACKAGE)}\\2\\s*:\\s*['"]?)([\\^~]?)(\\d+\\.\\d+\\.\\d+)(?=['"]?\\s*(?:#|$))`, 'gm'))) {
-		const [, before, , operator, from] = match;
-		edits.push({ kind: 'manifest', at: match.index + before.length, length: operator.length + from.length, from, write: (target) => operator + target });
+	const left = [];
+	for (const match of source.matchAll(new RegExp(`^(\\s*(['"])${escapeRegExp(PACKAGE)}\\2[ \\t]*:[ \\t]*)(?:"([^"\\n]*)"|'([^'\\n]*)'|([^\\s#][^#\\n]*?))[ \\t\\r]*(?:#.*)?$`, 'gm'))) {
+		const [, before, , double, single, plain] = match;
+		const range = double ?? single ?? plain;
+		const at = match.index + before.length + (plain === undefined ? 1 : 0);
+		const simple = SIMPLE_RANGE.exec(range);
+		if (simple) edits.push({ kind: 'manifest', at, length: range.length, from: simple[2], write: (target) => simple[1] + target });
+		else if (!range.startsWith('catalog:')) left.push({ line: lineOf(source, at), text: range, reason: 'range' });
 	}
-	return { edits, left: [] };
+	return { edits, left };
 }
 
 /** A hash as a registry and a lockfile write it: `sha512-…`, or hex digits from a SHA-1 up. Taken wide: one that is missed would stay behind with a version it does not belong to. */
@@ -137,7 +142,7 @@ function recordPins(source) {
 		const places = [...source.matchAll(new RegExp(`("version"\\s*:\\s*")${escapeRegExp(version)}"`, 'g'))];
 		// Two versions written the same way, or a hash that stands twice: which one is the record's is a guess.
 		if (records.length !== 1 || places.length !== 1 || !hashes.every(once)) {
-			left.push({ line: places[0] ? lineOf(source, places[0].index) : 1, text: `"version": "${version}"`, reason: 'ambiguous' });
+			left.push({ line: places[0] ? lineOf(source, places[0].index) : 1, text: `"version": "${version}"`, reason: 'ambiguous', kind: 'record', from: version });
 			continue;
 		}
 		edits.push({ kind: 'record', at: places[0].index + places[0][1].length, length: version.length, from: version, write: (target) => target, hashes: hashes.map((hash) => ({ at: source.indexOf(hash), text: hash })) });
@@ -232,6 +237,15 @@ function referencePins(source) {
 	}));
 }
 
+/**
+ * The same with a version that is not complete, as a CDN takes one: `@0.30`, `@^0.30.1`. What such an address loads is up
+ * to the CDN, so it is not raised.
+ */
+function shortReferences(source) {
+	const written = new RegExp(`${escapeRegExp(PACKAGE)}@([\\^~]\\d+(?:\\.(?:\\d+|[xX*]))*|\\d+(?:\\.\\d+)?(?:\\.[xX*])?)(?![\\w-]|\\.\\d)`, 'g');
+	return [...source.matchAll(written)].map((match) => ({ line: lineOf(source, match.index), text: match[1], reason: 'range', kind: 'reference' }));
+}
+
 function ownManifest(source) {
 	try {
 		return JSON.parse(source).name === PACKAGE;
@@ -250,7 +264,7 @@ export function pinsIn(filename, source) {
 	// The manifest of the package itself, a copy committed next to its files: its version is that of those files.
 	if (name === 'package.json' && ownManifest(source)) return { edits: [], left: [] };
 	const sets = extname(name) === '.json' ? [keyedPins(source, name === 'package.json'), recordPins(source)] : WORKSPACE_FILES.has(name) ? [catalogPins(source)] : [];
-	return { edits: [...sets.flatMap(({ edits }) => edits), ...referencePins(source)], left: sets.flatMap(({ left }) => left) };
+	return { edits: [...sets.flatMap(({ edits }) => edits), ...referencePins(source)], left: [...sets.flatMap(({ left }) => left), ...shortReferences(source)] };
 }
 
 /**
@@ -259,14 +273,16 @@ export function pinsIn(filename, source) {
  * record is raised only when each hash in it is the one the registry gives for
  * the old version, and then it gets the one for the new.
  * @param {(version: string) => { integrity?: string, shasum?: string } | undefined} [dist] - what the registry says about a version
- * @returns {{ source: string, raised: { kind: string, from: string, line: number }[], left: { line: number, text: string, reason: string, from?: string }[], there: { kind: string, version: string }[] }}
+ * @returns {{ source: string, raised: { kind: string, from: string, line: number }[], left: { line: number, text: string, reason: string, kind?: string, from?: string }[], there: { kind: string, version: string }[] }}
  *   `there` is what stood at the target already, or past it
  */
 export function raisePins(filename, source, target, dist = () => undefined) {
 	const { edits, left: found } = pinsIn(filename, source);
-	const left = found.map((place) => {
+	const left = found.flatMap((place) => {
 		if (place.reason !== 'range') return place;
 		const { allows, lowest } = rangeAllows(place.text, target);
+		// An address that loads the new version already is nothing to report; a dependency that allows it says what the project chose.
+		if (allows && place.kind === 'reference') return [];
 		return allows ? place : { ...place, reason: 'old-range', ...(lowest && compareVersions(lowest, target) < 0 && { from: lowest }) };
 	});
 	const raised = [];
@@ -285,11 +301,11 @@ export function raisePins(filename, source, target, dist = () => undefined) {
 		}
 		const line = lineOf(source, edit.at);
 		if (edit.kind === 'reference' && recordStays()) {
-			left.push({ line, text: `${PACKAGE}@${edit.from}`, reason: 'record-stays' });
+			left.push({ line, text: `${PACKAGE}@${edit.from}`, reason: 'record-stays', kind: edit.kind, from: edit.from });
 			continue;
 		}
 		if (edit.near?.some((at) => !swapped.has(at))) {
-			left.push({ line, text: `${PACKAGE}@${edit.from}`, reason: 'file-hash' });
+			left.push({ line, text: `${PACKAGE}@${edit.from}`, reason: 'file-hash', kind: edit.kind, from: edit.from });
 			continue;
 		}
 		const swaps = [];
@@ -300,7 +316,7 @@ export function raisePins(filename, source, target, dist = () => undefined) {
 				if (field && next?.[field]) swaps.push({ at, length: text.length, text: next[field] });
 			}
 			if (swaps.length !== edit.hashes.length) {
-				left.push({ line, text: `"version": "${edit.from}"`, reason: 'other-hash' });
+				left.push({ line, text: `"version": "${edit.from}"`, reason: 'other-hash', kind: edit.kind, from: edit.from });
 				continue;
 			}
 		}

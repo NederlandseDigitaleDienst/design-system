@@ -364,7 +364,7 @@ export function stuckTags(source, findings, isJsx) {
 
 const toClass = (tag) => `NLDD${toCamelCase(tag.replace(/^nldd-/, '-'))}`;
 const entryPoint = (tag) => `@nldd/design-system/${tag.replace(/^nldd-/, '')}`;
-const translationKey = (tag) => `components.${tag.replace(/^nldd-/, '')}`;
+export const translationKey = (tag) => `components.${tag.replace(/^nldd-/, '')}`;
 
 const escaped = (name) => name.replace(/[/@.-]/g, '\\$&');
 const nameIn = (name) => new RegExp(`(?<![\\w-])${escaped(name)}(?![\\w-])`, 'g');

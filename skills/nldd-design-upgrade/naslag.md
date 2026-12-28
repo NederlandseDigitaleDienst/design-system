@@ -57,7 +57,7 @@ De linter herkent de gebundelde scripts van het designsysteem, waar een build ze
 
 Inhoud die alleen lager op de pagina kwam te staan, telt niet. Een pagina is pas gelijk als elke pixel dezelfde kleur heeft, op een verschil na dat je niet ziet (4 van de 255 per kleurkanaal). Scrolt de app binnen de pagina, zoals in een `nldd-shell`, dan staat ook de rest op het beeld.
 
-Lees ook wat er níet vergeleken is. Het verslag noemt een pagina die niet laadde, een script of stylesheet dat ontbrak, een pagina die naar een andere leidde (een inlog bijvoorbeeld), en een pagina die maar één van de twee versies heeft. Kon hij niets vergelijken, dan eindigt de opdracht met exitcode 1.
+Lees ook wat er níet vergeleken is. Het verslag noemt een pagina die niet laadde, een script of stylesheet dat ontbrak, een pagina die naar een andere leidde (een inlog bijvoorbeeld), een pagina zonder één component (een app waarvan de backend niet draait, bijvoorbeeld), en een pagina die maar één van de twee versies heeft. Kon hij niets vergelijken, dan eindigt de opdracht met exitcode 1.
 
 ## Wat er stil misgaat
 

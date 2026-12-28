@@ -174,6 +174,7 @@ async function lintPages(data, paths, options, { root, config, severities }) {
 	});
 	for (const { url, error } of session.failed) console.error(`Not read, or not completely: ${url}: ${error}`);
 	for (const { url, end } of session.landed) console.error(`${url} led to ${end}, and that is the page that was read.`);
+	for (const url of session.bare) console.error(`No component of the design system on ${url}, so there was nothing to check.`);
 	if (session.left > 0) console.error(`${session.left} more pages were found and not opened. Raise --max to open them.`);
 	return session;
 }
@@ -359,7 +360,8 @@ async function runLint(data, paths, options) {
 		skipped,
 		// A page that runs is not a file in the baseline, so nothing there is gone.
 		loose: options.url ? 0 : looseInBaseline(results, baseline, root, ran),
-		failed: session.failed ?? [],
+		// Where no page had a component, nothing was checked at all.
+		failed: [...(session.failed ?? []), ...(options.url && session.pages > 0 && session.bare.length === session.pages ? session.bare.map((url) => ({ url, error: 'no component of the design system on it' })) : [])],
 		explainRule: (id) => findRule(data, id),
 	};
 	const format = options.statistics ? formatStatistics : chosen;

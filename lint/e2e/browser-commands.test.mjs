@@ -23,7 +23,7 @@ const data = loadData();
 const severities = resolveSeverities(data);
 
 /** Brings the elements of a page to life, as the bundle of the design system does. */
-const REGISTER = "<script>for (const { localName } of document.querySelectorAll('*')) if (localName.includes('-') && !customElements.get(localName)) customElements.define(localName, class extends HTMLElement {});</script>";
+const REGISTER = "<script>for (const localName of ['nldd-box', 'nldd-button', ...[...document.querySelectorAll('*')].map((element) => element.localName)]) if (localName.includes('-') && !customElements.get(localName)) customElements.define(localName, class extends HTMLElement {});</script>";
 
 /** A site in a temporary directory: a path and its HTML per page. */
 function site(pages, { register = REGISTER } = {}) {
@@ -159,6 +159,18 @@ describe('nldd lint --url', () => {
 		assert.match(pure.stderr, /The group pure is about the markup you write/);
 	});
 
+	it('names a page without a component, and fails where no page had one', async () => {
+		const own = await serveDirectory(site({ '': '<div id="root"></div>' }));
+		try {
+			assert.equal((await lint({ url: own.origin })).bare.length, 1);
+			const error = await promisify(execFile)(process.execPath, [join(root, 'lint/cli.js'), 'lint', '--url', own.origin], { cwd: root }).catch((failure) => failure);
+			assert.equal(error.code, 1);
+			assert.match(error.stdout, /✖/);
+		} finally {
+			own.close();
+		}
+	});
+
 	it('leaves the group pure out: a class or a style on a running page may be of a component', async () => {
 		const strict = resolveSeverities(data, { pure: 'error' });
 		assert.deepEqual(rulesOf(await lint({ severities: strict })), ['text-needs-element']);
@@ -190,7 +202,7 @@ describe('nldd compare', () => {
 	});
 
 	it('says so when a page is longer than a photograph can be', async () => {
-		const pages = { '': scroller('<div style="height:40000px"></div>'), lang: '<div style="height:40000px"></div>' };
+		const pages = { '': scroller('<nldd-box></nldd-box><div style="height:40000px"></div>'), lang: '<nldd-box></nldd-box><div style="height:40000px"></div>' };
 		const results = await compare(site(pages), site(pages), 'long');
 		assert.deepEqual(results.map(({ identical, cut, heightAfter }) => [identical, cut, heightAfter]), Array(4).fill([true, true, 15000]));
 	});
@@ -207,6 +219,9 @@ describe('nldd compare', () => {
 		const dead = { '': block('nldd-box', '#154273') };
 		const [unregistered] = await compare(site(dead, { register: '' }), site(dead, { register: '' }), 'dead');
 		assert.match(unregistered.error, /did not run/);
+		const nothing = { '': '<div id="root"></div>' };
+		const [blank] = await compare(site(nothing), site(nothing), 'blank');
+		assert.match(blank.error, /no component of the design system/);
 		const empty = await serveDirectory(site({ over: '' }));
 		try {
 			const results = await compareSites({ root, before: empty.origin, after: empty.origin, out: join(out, '404') });
@@ -257,7 +272,7 @@ describe('nldd compare', () => {
 	});
 
 	it('keeps the cookies of one version from the other, which runs on the same host', async () => {
-		const page = `<script>document.write(document.cookie.includes('seen') ? '${block('nldd-box', '#154273')}' : ''); document.cookie = 'seen=1; path=/';</script>`;
+		const page = `<nldd-button></nldd-button><script>document.write(document.cookie.includes('seen') ? '${block('nldd-box', '#154273')}' : ''); document.cookie = 'seen=1; path=/';</script>`;
 		assert.deepEqual((await compare(site({ '': page }), site({ '': page }), 'cookies')).map(({ identical }) => identical), [true, true]);
 	});
 

@@ -9,7 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { createLinter } from './linter.js';
 import { loadData, resolveSeverities } from './rule-data.js';
 import { lintProject } from './session.js';
-import { causeIn, lockfileCommand } from './lockfiles.js';
+import { missingImports } from './imports.js';
+import { causeIn, lockedFor, lockfileCommand } from './lockfiles.js';
 import { compareVersions, raisePins, rangeAllows } from './pins.js';
 import { breakingFor, reportedNames, withRead } from './breaking.js';
 import { upgradeProject, withRendered } from './upgrade.js';
@@ -78,6 +79,37 @@ describe('the version, wherever a project names it', () => {
 		for (const [range, lowest] of [['^0.12', '0.12.0'], ['0.12.x', '0.12.0'], ['~0.12', '0.12.0'], ['>=0.20.0 <0.30.0', '0.20.0'], ['<0.35.0', undefined], ['>0.35.0', '0.35.1'], ['next', undefined], ['github:team/fork', undefined]]) {
 			assert.deepEqual(rangeAllows(range, target), { allows: false, ...(lowest && { lowest }) }, range);
 		}
+	});
+
+	it('names a range in a catalog that does not allow the new version, and a short version in an address', () => {
+		const inCatalog = (range) => raisePins('pnpm-workspace.yaml', `catalog:\n  '@nldd/design-system': ${range} # de vloot\n`, '0.35.0');
+		for (const range of ['^0.34', '"0.34.x"', "'>=0.30 <0.35'"]) assert.deepEqual(inCatalog(range).left.map(({ reason, line }) => [reason, line]), [['old-range', 2]], range);
+		assert.equal(inCatalog("'^0.34.1'").source, "catalog:\n  '@nldd/design-system': '^0.35.0' # de vloot\n");
+		assert.deepEqual(inCatalog('">=0.30"').left.map(({ reason }) => reason), ['range']);
+		assert.deepEqual(inCatalog('catalog:ui').left, []);
+		const address = (version) => raisePins('index.html', `<script src="https://cdn.example/npm/@nldd/design-system@${version}/dist/a.js"></script>`, '0.35.0').left.map(({ reason, text, from }) => [reason, text, from]);
+		assert.deepEqual(address('0.30'), [['old-range', '0.30', '0.30.0']]);
+		assert.deepEqual(address('^0.30.1'), [['old-range', '^0.30.1', '0.30.1']]);
+		for (const fine of ['0', '0.35', 'latest']) assert.deepEqual(address(fine), [], fine);
+	});
+
+	it('names an import of a path the new version does not have', () => {
+		const exports = { '.': './dist/index.js', './button': { default: './dist/button.js' }, './styles/*': './nergens/*' };
+		const missing = (source) => missingImports(source, exports).map(({ path, line }) => `${line}:${path}`);
+		assert.deepEqual(missing("import '@nldd/design-system';\nimport '@nldd/design-system/button';\nimport '@nldd/design-system/split-view-pane';\nconst a = await import(`@nldd/design-system/weg`);\n"), ['3:split-view-pane', '4:weg']);
+		assert.deepEqual(missing('@import "@nldd/design-system/styles/a.css";\n@import url(@nldd/design-system/themes/a.css);\n'), ['2:themes/a.css']);
+		assert.deepEqual(missing("// import '@nldd/design-system/weg';\nconst prefix = '@nldd/design-system/';\nconst cdn = 'https://cdn.example/@nldd/design-system@0.35.0/weg.js';\n"), []);
+	});
+
+	it('reads what a lockfile gives for a range, next to a newer one', () => {
+		const root = project({
+			'yarn.lock': '"@nldd/design-system@0.35.1":\n  version "0.35.1"\n\n"@nldd/design-system@>=0.30.0":\n  version "0.35.0"\n',
+			'berry/yarn.lock': '"@nldd/design-system@npm:0.35.1, @nldd/design-system@npm:>=0.30.0":\n  version: 0.35.1\n',
+			'pnpm-lock.yaml': "importers:\n  p2:\n    dependencies:\n      '@nldd/design-system':\n        specifier: '>=0.30.0'\n        version: 0.35.0(lit@3.0.0)\n",
+		});
+		assert.deepEqual(lockedFor(join(root, 'yarn.lock'), '>=0.30.0'), ['0.35.0']);
+		assert.deepEqual(lockedFor(join(root, 'berry/yarn.lock'), '>=0.30.0'), ['0.35.1']);
+		assert.deepEqual(lockedFor(join(root, 'pnpm-lock.yaml'), '>=0.30.0'), ['0.35.0']);
 	});
 
 	it('leaves a range that is no single version, and says so', () => {
@@ -423,6 +455,46 @@ describe('nldd upgrade', () => {
 		assert.doesNotMatch(formatReport(result), /Klaar om te mergen/);
 	});
 
+	it('leaves node_modules alone where git does not ignore it', async () => {
+		const root = project({ ...files, 'node_modules/x/a.md': 'npx @nldd/design-system@0.20.0 lint\n' });
+		execFileSync('git', ['init', '--quiet'], { cwd: root });
+		await upgrade(root);
+		assert.match(read(root, 'node_modules/x/a.md'), /0\.20\.0/);
+	});
+
+	it('is not ready while the app imports a path that is gone', async () => {
+		const root = project({ ...files, 'page.html': '', 'register.ts': "import '@nldd/design-system/page';\nimport '@nldd/design-system/split-view-pane';\n" });
+		const { result } = await upgrade(root, { breaking: {} });
+		assert.match(formatReport(result), /### `import-not-found` \(1, fout\)[^]*`register\.ts:2`[^\n]*split-view-pane/);
+		const { result: again } = await upgrade(root, { since: result, breaking: {}, read: '0.27.1' });
+		assert.doesNotMatch(formatReport(again), /Klaar om te mergen/);
+		writeFileSync(join(root, 'register.ts'), "import '@nldd/design-system/page';\n");
+		const { result: solved } = await upgrade(root, { since: result, breaking: {} });
+		assert.match(formatReport(solved), /Klaar om te mergen/);
+	});
+
+	it('says an address with a hash still loads the old version, and what that means for the fixes', async () => {
+		const { result } = await upgrade(project({ 'index.html': `<script src="https://cdn.example/@nldd/design-system@0.20.0/a.js" integrity="sha384-${'a'.repeat(64)}"></script>\n${files['page.html']}` }));
+		assert.equal(result.from, '0.20.0');
+		const report = formatReport(result);
+		assert.match(report, /1 versie is niet opgehoogd\.\*\* Dat moet met de hand, en voor het mergen: de aangepaste markup is voor 0\.27\.1/);
+		assert.match(report, /`size` on `nldd-title`/);
+		assert.doesNotMatch(report, /niet gevonden/);
+	});
+
+	it('does not take the word of the first run for a lockfile in conflict, or for a package that is gone', async () => {
+		const root = onRange('^0.20.0', '0.20.0');
+		const { result: since } = await upgrade(root, { run: writing('0.27.1'), breaking: {} });
+		assert.match(formatReport(since), /Klaar om te mergen/);
+		writeFileSync(join(root, 'package-lock.json'), `<<<<<<< HEAD\n${locked('0.27.1')}\n=======\n${locked('0.27.1')}\n>>>>>>> main\n`);
+		assert.match(formatReport((await upgrade(root, { since, breaking: {} })).result), /1 lockfile is niet bijgewerkt/);
+		writeFileSync(join(root, 'package-lock.json'), locked('0.27.1'));
+		writeFileSync(join(root, 'package.json'), '{}');
+		const gone = formatReport((await upgrade(root, { since, breaking: {} })).result);
+		assert.match(gone, /Geen `package\.json` noemt `@nldd\/design-system` nog/);
+		assert.doesNotMatch(gone, /Klaar om te mergen/);
+	});
+
 	it('is not ready where a file did not parse', async () => {
 		const { result } = await upgrade(project({ ...files, 'page.html': '', 'kapot.tsx': 'export const A = () => <nldd-card><nldd-title size="2"></nldd-card>;\n' }), { breaking: {} });
 		assert.deepEqual(result.unread, ['kapot.tsx']);
@@ -438,6 +510,10 @@ describe('nldd upgrade', () => {
 		assert.match(failed, /http:\/\/localhost\/weg \(HTTP 404\)/);
 		assert.doesNotMatch(failed, /Klaar om te mergen/);
 		assert.doesNotMatch(with_({ left: 3 }), /Klaar om te mergen/);
+		const login = with_({ landed: [{ url: 'http://localhost/', end: 'http://localhost/login' }] });
+		assert.match(login, /http:\/\/localhost\/ leidde naar http:\/\/localhost\/login/);
+		assert.doesNotMatch(login, /Klaar om te mergen/);
+		assert.doesNotMatch(with_({ bare: ['http://localhost/'] }), /Klaar om te mergen|Niets wat/);
 	});
 
 	it('names the lockfile of the workspace above, and leaves it', async () => {
@@ -615,7 +691,7 @@ describe('nldd upgrade', () => {
 	it('says first what the reader has to do', async () => {
 		const root = project(files);
 		const { result } = await upgrade(root);
-		assert.match(formatReport(result), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*1 plek vraagt om een keuze\.\*\* Ze staan onder "Nog te doen"\.\n- 1 brekende wijziging kan jullie raken\. Hij staat onder "Achtergrond"\./);
+		assert.match(formatReport(result), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*1 plek vraagt om een keuze\.\*\* Die staat onder "Nog te doen"\.\n- 1 brekende wijziging kan jullie raken\. Hij staat onder "Achtergrond"\./);
 		writeFileSync(join(root, 'page.html'), read(root, 'page.html').replace(' color="inherit"', ''));
 		const { result: after } = await upgrade(root, { since: result });
 		const moved = [{ version: '0.27.0', text: '**`styles/variables` is now `styles/theme-base`.** No rule: an import.', uses: [], byHand: true, open: true }];
@@ -644,7 +720,7 @@ describe('nldd upgrade', () => {
 		const behind = formatReport({ ...result, lockfiles: [{ file: 'package-lock.json', command: 'npm install', ok: false, error: 'geen netwerk' }] });
 		assert.match(behind, /- \*\*1 lockfile is niet bijgewerkt\.\*\*[^]*## De versie\n\n- `package-lock\.json`: \*\*niet bijgewerkt\*\*\. Draai `npm install`\. De fout: `geen netwerk`/);
 		const named = formatReport({ ...result, fixed: { ...result.fixed, stillNamed: ['notes.css:1'] } });
-		assert.match(named, /## Nog te doen\n\n### Noemt nog een oude tag\n\n- \[ \] `notes\.css:1`/);
+		assert.match(named, /## Nog te doen\n\n### Noemt nog een oude naam\n\n- \[ \] `notes\.css:1`/);
 		for (const report of [behind, named]) assert.doesNotMatch(report, /Klaar om te mergen/);
 	});
 
@@ -717,7 +793,7 @@ describe('nldd upgrade', () => {
 		const session = { pages: 2, failed: [], results: [{ filename: join(root, 'rendered/index.html'), findings: [finding('Row < Page'), finding('Row < Page'), finding('Card'), old] }] };
 		const read = withRendered(DATA, result, session, root);
 		const report = formatReport(read);
-		assert.match(report, /- \*\*1 plek vraagt om een keuze\.\*\* Ze staan onder "Nog te doen"\.\n- \*\*3 plekken vragen om een keuze in de draaiende app\.\*\* Ze staan onder "Op de draaiende pagina"\./);
+		assert.match(report, /- \*\*1 plek vraagt om een keuze\.\*\* Die staat onder "Nog te doen"\.\n- \*\*3 plekken vragen om een keuze in de draaiende app\.\*\* Ze staan onder "Op de draaiende pagina"\./);
 		assert.match(report, /Daarnaast 1 waarschuwing van regels die er al waren\./);
 		assert.match(formatSummary(read), /4 places left to do\.$/);
 		assert.match(report, /## Op de draaiende pagina\n\n2 pagina's gelezen/);

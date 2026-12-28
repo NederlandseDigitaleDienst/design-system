@@ -54,7 +54,8 @@ function trackedFiles(root, extensions) {
 		});
 		return output
 			.split('\0')
-			.filter((file) => file && (!extensions || extensions.includes(extname(file))))
+			// Also where the project forgot to ignore it: what a package manager put there is not the project's.
+			.filter((file) => file && !/(^|\/)node_modules\//.test(file) && (!extensions || extensions.includes(extname(file))))
 			.map((file) => join(root, file));
 	} catch {
 		return undefined;

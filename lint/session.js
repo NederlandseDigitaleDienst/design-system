@@ -8,7 +8,7 @@
 
 import { lstatSync, readFileSync, statSync } from 'node:fs';
 import { extname, relative, resolve } from 'node:path';
-import { applyFixes, attributesOf, linesNaming, renameReferences } from './fix.js';
+import { applyFixes, attributesOf, linesNaming, renameReferences, translationKey } from './fix.js';
 import { listenerFunctions } from './listeners.js';
 import { BUILT_IN_RULES, GROUPS, OPT_IN_GROUPS } from './rule-data.js';
 import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, STRING_EXTENSIONS, partialExcludes, inBuildDirectory, isBuiltScript, isMinified, isRelevant, openProject, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
@@ -83,7 +83,7 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
 			for (const line of linesNaming(change.source, renamedTags, renamedAttributes)) remaining.push(`${relative(root, filename)}:${line}`);
 		}
 	}
-	return { fixed, files: files.length, inFiles: files, remaining };
+	return { fixed, files: files.length, inFiles: files, remaining, names: [...renamedAttributes, ...[...renamedTags.keys()].map(translationKey)] };
 }
 
 /**

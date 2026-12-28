@@ -177,6 +177,8 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 	const results = [];
 	const failed = [];
 	const landed = [];
+	// Opened, and without a component: there is nothing to check on it, or the app did not come up.
+	const bare = [];
 	// Those are about the markup an app writes. Here the `style`, the classes and the plain elements that
 	// components write stand between them, and nothing tells the two apart.
 	const optIn = Object.fromEntries(data.rules.filter(({ group }) => OPT_IN_GROUPS.includes(group)).map(({ id }) => [id, 'off']));
@@ -200,6 +202,7 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 				if (!linked || !(error instanceof NoPage)) failed.push({ url: address, error: reasonOf(error) });
 				return [];
 			}
+			if (!snapshot.documents.some(({ html }) => html.includes('<nldd-'))) bare.push(address);
 			for (const { name, html, owners } of snapshot.documents) {
 				const filename = resolve(root, 'rendered', `${slugOf(address)}${name ? `~${name}` : ''}.html`);
 				const session = await lintProject(data, { root, config, severities: { ...severities, ...optIn }, input: { filename, source: html } });
@@ -221,7 +224,7 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 			}
 			return snapshot.links;
 		});
-		return { results, pages, files: pages, unread: 0, fixed: 0, fixedFiles: 0, notUtf8: [], symlinks: [], unstable: [], partialExcludes: [], failed, landed, left };
+		return { results, pages, files: pages, unread: 0, fixed: 0, fixedFiles: 0, notUtf8: [], symlinks: [], unstable: [], partialExcludes: [], failed, landed, bare, left };
 	} finally {
 		await browser.close();
 	}

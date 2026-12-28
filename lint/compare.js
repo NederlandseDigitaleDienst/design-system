@@ -108,10 +108,20 @@ async function drawInPage({ before, after, labels }) {
 /** What a kind of mark is called in the image. The people who look at it read Dutch. */
 const KINDS = { size: 'andere maat', look: 'ziet er anders uit', gone: 'niet meer getekend', new: 'nieuw getekend', pixels: 'andere pixels, buiten een element' };
 
-/** Runs in the page: whether it has design system elements, and none of them came to life. */
-function runsNothingInPage() {
-	const ours = [...document.querySelectorAll('*')].filter((element) => element.localName.startsWith('nldd-'));
-	return ours.length > 0 && !ours.some((element) => element.matches(':defined'));
+/** Runs in the page: whether design system elements are on it, also in a shadow root of the app, and whether one of them came to life. */
+function componentsInPage() {
+	const found = { some: false, alive: false };
+	const look = (root) => {
+		for (const element of root.querySelectorAll('*')) {
+			if (element.localName.startsWith('nldd-')) {
+				found.some = true;
+				if (element.matches(':defined')) found.alive = true;
+			}
+			if (element.shadowRoot) look(element.shadowRoot);
+		}
+	};
+	look(document);
+	return found;
 }
 
 /**
@@ -265,12 +275,15 @@ export async function compareSites({ root, before, after, paths = [], out, label
 						throw new Error(`${reasonOf(error)} (${version === 'before' ? labels.before : labels.after})`);
 					})));
 					// Two pages on which the design system did not run look the same, whatever the upgrade changed.
-					if ((await Promise.all(opened.map((one) => one.page.evaluate(runsNothingInPage)))).every(Boolean)) throw new Error('the design system did not run here: no nldd element is registered');
+					const components = await Promise.all(opened.map((one) => one.page.evaluate(componentsInPage)));
+					if (components.some(({ some }) => some) && !components.some(({ alive }) => alive)) throw new Error('the design system did not run here: no nldd element is registered');
 					await showAll(opened.map((one) => one.page), size);
 					const [old, current] = await Promise.all(opened.map((one) => capture(one.page)));
 					const missing = [...new Set(opened.flatMap((one) => one.missing))];
 					const landed = [...new Set(opened.filter((one) => one.landed).map((one) => new URL(one.landed).pathname))];
 					const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
+					// An app without its backend can come up empty on both sides, and a page without a component says nothing about the upgrade.
+					if (drawn.identical && !components.some(({ some }) => some)) throw new Error('no component of the design system on it, in either version');
 					const file = drawn.identical ? null : imageName(path, viewport);
 					if (file) writeFileSync(join(outDir, file), Buffer.from(drawn.png, 'base64'));
 					const counts = {};

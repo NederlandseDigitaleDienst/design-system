@@ -39,6 +39,20 @@ export function lockedVersions(path) {
 	return [...new Set([...readFileSync(path, 'utf8').matchAll(ENTRY)].map(([, version]) => version))];
 }
 
+/** Whether a conflict of a merge still stands in it: then no package manager can read it. */
+export const isInConflict = (path) => !path.endsWith('.lockb') && /^(<{7}|>{7}) /m.test(readFileSync(path, 'utf8'));
+
+/** The versions a lockfile gives for a range in a manifest. Yarn and pnpm write the range down with it; what npm and bun hold for one is in the rest. */
+export function lockedFor(path, range) {
+	if (!/(yarn\.lock|pnpm-lock\.yaml)$/.test(path) || !existsSync(path)) return [];
+	const text = readFileSync(path, 'utf8');
+	const escaped = range.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	const written = path.endsWith('yarn.lock')
+		? new RegExp(`^[^\\s#][^\\n]*${PACKAGE}@(?:npm:)?${escaped}["',:][^\\n]*\\r?\\n\\s+version:? "?(\\d+\\.\\d+\\.\\d+)`, 'gm')
+		: new RegExp(`['"]?${PACKAGE}['"]?:\\r?\\n\\s+specifier: ['"]?${escaped}['"]?\\r?\\n\\s+version: ['"]?(\\d+\\.\\d+\\.\\d+)`, 'g');
+	return [...text.matchAll(written)].map(([, version]) => version);
+}
+
 /** What an upgrade may do with the package manager: nothing, rewrite the lockfile, or install what it lists too. */
 export const INSTALL_MODES = ['none', 'lockfile', 'full'];
 
