@@ -15,6 +15,10 @@ const press = (el: Element, key: string, init: KeyboardEventInit = {}): Keyboard
 	return e;
 };
 
+const release = (el: Element, key: string): void => {
+	el.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, composed: true, cancelable: true }));
+};
+
 /** The element that is the control: in a field with a `<label>` the one inside. */
 const controlOf = (el: Element): Element => el.shadowRoot!.querySelector('label > * > *') ?? el;
 
@@ -55,6 +59,7 @@ describe.each(['nldd-checkbox', 'nldd-switch', 'nldd-radio-button'])('%s as the 
 		const el = await render(`<${tag} id="x" disabled></${tag}><label for="x">Thema</label>`);
 		root.querySelector('label')!.click();
 		press(el, ' ');
+		release(el, ' ');
 		expect(el.checked).toBe(false);
 	});
 
@@ -65,11 +70,32 @@ describe.each(['nldd-checkbox', 'nldd-switch', 'nldd-radio-button'])('%s as the 
 		expect((await render(`<${tag} aria-label="Eigen" accessible-label="Thema"></${tag}>`)).getAttribute('aria-label')).toBe('Eigen');
 	});
 
-	it('space checks it once, also while the key is held', async () => {
+	it('space checks it once on letting go, however long the key is held', async () => {
 		const el = await render(`<${tag}></${tag}>`);
+		const change = vi.fn();
+		el.addEventListener('change', change);
 		expect(press(el, ' ').defaultPrevented).toBe(true);
 		expect(press(el, ' ', { repeat: true }).defaultPrevented).toBe(true);
-		expect(el.checked).toBe(true);
+		expect(el.checked).toBe(false);
+		release(el, ' ');
+		expect([el.checked, change.mock.calls.length]).toEqual([true, 1]);
+	});
+
+	it.each(['ctrlKey', 'altKey', 'metaKey'])('leaves space with %s to the browser', async (modifier) => {
+		const el = await render(`<${tag}></${tag}>`);
+		expect(press(el, ' ', { [modifier]: true }).defaultPrevented).toBe(false);
+		release(el, ' ');
+		expect(el.checked).toBe(false);
+	});
+
+	it('does nothing when the focus moves away, or comes in, while space is down', async () => {
+		const el = await render(`<${tag}></${tag}><button>Verder</button>`);
+		el.focus();
+		press(el, ' ');
+		root.querySelector('button')!.focus();
+		el.focus();
+		release(el, ' ');
+		expect(el.checked).toBe(false);
 	});
 
 	it('takes the focus itself, and leaves the tab order with no-tab or disabled', async () => {

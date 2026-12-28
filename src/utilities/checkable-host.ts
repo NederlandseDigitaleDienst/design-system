@@ -43,11 +43,15 @@ export class CheckableHost implements ReactiveController {
 
 	/** The aria-label written here, so only that one is taken back. */
 	private _appliedLabel: string | null = null;
+	/** Whether Space went down on this control, so its keyup may switch it. */
+	private _spaceDown = false;
 
 	constructor(private host: CheckableElement, private options: CheckableOptions) {
 		host.addController(this);
 		host.addEventListener('click', this._onClick);
 		host.addEventListener('keydown', this._onKeyDown);
+		host.addEventListener('keyup', this._onKeyUp);
+		host.addEventListener('blur', this._onBlur);
 	}
 
 	hostUpdated(): void {
@@ -91,11 +95,24 @@ export class CheckableHost implements ReactiveController {
 	private _onKeyDown = (e: KeyboardEvent): void => {
 		if (this._inert) return;
 		if (e.key === ' ') {
+			// With one of these it is a shortcut of the browser or the system.
+			if (e.ctrlKey || e.altKey || e.metaKey) return;
 			// Also while the key is held, or the page scrolls.
 			e.preventDefault();
-			if (!e.repeat) this.options.activate(e);
+			if (!e.repeat) this._spaceDown = true;
 		} else {
 			submitOnEnter(this.host, e);
 		}
+	};
+
+	/** On letting go, as a native one does, so moving away first changes nothing. */
+	private _onKeyUp = (e: KeyboardEvent): void => {
+		if (e.key !== ' ' || !this._spaceDown) return;
+		this._spaceDown = false;
+		if (!this._inert) this.options.activate(e);
+	};
+
+	private _onBlur = (): void => {
+		this._spaceDown = false;
 	};
 }

@@ -62451,6 +62451,16 @@
               "description": "The aria-label written here, so only that one is taken back."
             },
             {
+              "kind": "field",
+              "name": "_spaceDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether Space went down on this control, so its keyup may switch it."
+            },
+            {
               "kind": "method",
               "name": "hostUpdated",
               "return": {
@@ -62502,6 +62512,17 @@
               "name": "_onKeyDown",
               "privacy": "private",
               "description": "The keys a native one answers to: space, and Enter for the form."
+            },
+            {
+              "kind": "field",
+              "name": "_onKeyUp",
+              "privacy": "private",
+              "description": "On letting go, as a native one does, so moving away first changes nothing."
+            },
+            {
+              "kind": "field",
+              "name": "_onBlur",
+              "privacy": "private"
             }
           ]
         }
