@@ -8,8 +8,6 @@
 
 Een vraag of een antwoord bevat soms een begrip dat niet iedereen kent. Leg het uit bij de vraag, zodat iemand het formulier niet hoeft te verlaten. Hoeveel uitleg er is, bepaalt de vorm. Het patroon is een deel van een [formulier](form.md), in welke vorm dat ook is.
 
-## Welke vorm
-
 Kijk eerst of het zonder uitleg kan: een gewoon woord in de vraag is beter dan een moeilijk woord met uitleg.
 
 | De uitleg | Vorm |
@@ -18,23 +16,11 @@ Kijk eerst of het zonder uitleg kan: een gewoon woord in de vraag is beter dan e
 | Gaat over één begrip | [`nldd-term`](../../nldd-design/reference.md#nldd-term) in de hulptekst |
 | Gaat over meer begrippen, of is lang | Een link in de hulptekst die een [`nldd-sheet`](../../nldd-design/reference.md#nldd-sheet) opent |
 
-## Compositie
+**Zet geen link of begrip in een label.** Een klik op een label kiest het antwoord. Staat er ook iets in dat een uitleg opent, dan kiest iemand die net naast het woord tikt een antwoord zonder dat te willen. De uitleg staat daarom in de hulptekst, onder de antwoorden.
 
-```
-nldd-form-field                        label: de vraag, als gewone tekst
-  ├─ nldd-radio-button-group           de antwoorden, als gewone tekst
-  └─ nldd-text                         slot="help-text"
-       └─ a                            href="#begrippen"
+## Meer begrippen
 
-nldd-sheet                             id="begrippen"; in de document-root
-  └─ nldd-page                         sticky-header
-       ├─ nldd-top-title-bar           slot="header", met text, dismiss-text en collapse-anchor
-       └─ nldd-simple-section
-            ├─ nldd-title              slot="header", dezelfde woorden als de link
-            └─ per begrip:
-                 ├─ nldd-title         size="display-5", heading-level="2"
-                 └─ nldd-text          de uitleg
-```
+Staan er in de vraag of de antwoorden meer begrippen, zet dan alle uitleg in één sheet. In dit voorbeeld zijn het er twee:
 
 ```html
 <nldd-shell>
@@ -113,9 +99,23 @@ nldd-sheet                             id="begrippen"; in de document-root
 </nldd-sheet>
 ```
 
-## Waarom zo
+Zo is het opgebouwd:
 
-**Zet geen link of begrip in een label.** Een klik op een label kiest het antwoord. Staat er ook iets in dat een uitleg opent, dan kiest iemand die net naast het woord tikt een antwoord zonder dat te willen. De uitleg staat daarom in de hulptekst, onder de antwoorden.
+```
+nldd-form-field                        label: de vraag, als gewone tekst
+  ├─ nldd-radio-button-group           de antwoorden, als gewone tekst
+  └─ nldd-text                         slot="help-text"
+       └─ a                            href="#begrippen"
+
+nldd-sheet                             id="begrippen"; in de document-root
+  └─ nldd-page                         sticky-header
+       ├─ nldd-top-title-bar           slot="header", met text, dismiss-text en collapse-anchor
+       └─ nldd-simple-section
+            ├─ nldd-title              slot="header", dezelfde woorden als de link
+            └─ per begrip:
+                 ├─ nldd-title         size="display-5", heading-level="2"
+                 └─ nldd-text          de uitleg
+```
 
 **Som niet elk begrip op in de hulptekst.** Eén link naar alle uitleg is korter dan een rij begrippen. In de sheet staan ze onder elkaar, in de volgorde waarin ze in de vraag en de antwoorden voorkomen.
 
@@ -147,6 +147,10 @@ sheet.addEventListener('close', () => {
 
 **Hier is het een link, geen knop.** De uitleg heeft een adres, en een link kun je kopiëren en openen in een nieuw tabblad. Heeft de sheet geen adres, gebruik dan een [`nldd-button`](../../nldd-design/reference.md#nldd-button).
 
+## Eén begrip
+
+Gaat de uitleg over één begrip, dan is een sheet te veel. Noem het begrip in de hulptekst en maak er een [`nldd-term`](../../nldd-design/reference.md#nldd-term) van:
+
 ```html
 <nldd-form
   name="aanvraag"
@@ -170,7 +174,11 @@ sheet.addEventListener('close', () => {
 </nldd-form>
 ```
 
-**Leg één begrip uit op de plek zelf.** Een [`nldd-term`](../../nldd-design/reference.md#nldd-term) opent een kleine popover bij het woord, en het formulier blijft in beeld. Voor één of twee zinnen is een sheet te veel.
+**Leg het uit op de plek zelf.** Een klik op het begrip opent een kleine popover bij het woord, en het formulier blijft in beeld. Houd de uitleg op één of twee zinnen.
+
+## Akkoord op voorwaarden
+
+Moet iemand ergens mee akkoord gaan, dan hoort de volledige tekst bij het vakje. Ook die opent in een sheet:
 
 ```html
 <nldd-shell>

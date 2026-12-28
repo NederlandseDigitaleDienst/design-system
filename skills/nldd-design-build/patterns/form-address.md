@@ -69,6 +69,12 @@ Is het land niet Nederland, dan staan er onder het land 3 velden: "Straat en hui
 
 **Accepteer elke notatie van de postcode.** `1234ab`, `1234 AB` en `1234 ab` zijn dezelfde postcode, zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren). Het gevonden adres toont hem zoals hij hoort. Zo ziet iemand dat het goed is gekomen, zonder een melding over het formaat.
 
+**Het adres komt als één antwoord terug in de samenvatting.** Als "Voorbeeldstraat 12, 1234 AB Voorbeeldstad", en niet als een postcode en een huisnummer, zie de [samenvatting](form-summary.md). Zo controleert iemand het adres zelf, en niet de 2 gegevens waarmee het gevonden is.
+
+## Adres gevonden
+
+Zijn de postcode en het huisnummer ingevuld, dan staat het adres eronder:
+
 ```html
 <nldd-form
   name="aanvraag"
@@ -120,6 +126,10 @@ Is het land niet Nederland, dan staan er onder het land 3 velden: "Straat en hui
 **Geef achter het gevonden adres altijd een weg om het te wijzigen.** Meestal zit een fout in wat iemand typte, en dan helpt het om de invoer te verbeteren. Maar het register zegt niet altijd hetzelfde als de bewoner. Een dorp valt er onder de naam van een grotere plaats, of een straat heeft een nieuwe naam die er nog niet in staat.
 
 **Wijzigen is een knop, geen link.** Hij opent velden op dezelfde pagina en gaat nergens heen: een [`nldd-button`](../../nldd-design/reference.md#nldd-button) achter het adres, `size="xs"` en `appearance="accent-transparent"`. Een klik zet Straat en Plaats onder de rij, ingevuld met wat er gevonden is, haalt de hulptekst weg en zet de focus op Straat. Iemand past dan alleen aan wat niet klopt.
+
+## Niets gevonden
+
+Hoort er bij de postcode en het huisnummer geen adres, dan komen er twee velden bij:
 
 ```html
 <nldd-form
@@ -174,6 +184,10 @@ Is het land niet Nederland, dan staan er onder het land 3 velden: "Straat en hui
 ```
 
 **Vindt de opzoeking niets, laat iemand dan de straat en de plaats zelf invullen.** Zeg in de hulptekst wat er gebeurde, en zet de velden Straat en Plaats onder de rij. Het is geen fout. Geen veld wordt `invalid`, en het formulier gaat door. Een register loopt soms achter op een nieuw huis, en een melding die het formulier tegenhoudt, houdt dan iemand tegen die gelijk heeft. Haal de 2 velden weer weg zodra een volgende opzoeking wel iets vindt. Werkt de opzoeking niet, door een storing, doe dan hetzelfde als wanneer hij niets vindt.
+
+## Adres in het buitenland
+
+Met een ander land dan Nederland is er geen opzoeking, en staan er andere velden:
 
 ```html
 <nldd-form
@@ -254,6 +268,10 @@ Is het land niet Nederland, dan staan er onder het land 3 velden: "Straat en hui
 
 **Stel aan een buitenlands adres geen eisen aan het formaat.** Elk land schrijft de postcode anders, en niet elk land heeft er een. Daarom is de postcode optioneel en heeft hij geen validation list. Beperkt je dienst het adres tot een paar landen, zet dan alleen die landen in de lijst. Dan hoeft niemand pas na het versturen te horen dat het land niet kan.
 
+## Adres al bekend
+
+Staat het adres al vast, dan is het tekst en geen vraag:
+
 ```html
 <nldd-form
   name="aanvraag"
@@ -279,8 +297,6 @@ Is het land niet Nederland, dan staan er onder het land 3 velden: "Straat en hui
 ```
 
 **Weet je het adres al, vraag het dan niet.** Na inloggen staat het adres vaak al in een basisregistratie. Laat het zien als tekst, met eronder wat iemand kan doen als het niet klopt, zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren). Mag iemand een ander adres opgeven, zoals een postadres, dan is dat een eigen vraag, met de rij van hierboven.
-
-**Het adres komt als één antwoord terug in de samenvatting.** Als "Voorbeeldstraat 12, 1234 AB Voorbeeldstad", en niet als een postcode en een huisnummer, zie de [samenvatting](form-summary.md). Zo controleert iemand het adres zelf, en niet de 2 gegevens waarmee het gevonden is.
 
 ## Toegankelijkheid
 

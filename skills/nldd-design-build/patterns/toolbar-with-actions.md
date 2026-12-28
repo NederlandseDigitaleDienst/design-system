@@ -69,7 +69,11 @@ nldd-toolbar                       size, label
 
 **De primaire actie krijgt de hoogste `priority`.** Items met een lagere priority verhuizen als eerste. Wat altijd zichtbaar moet blijven, zet je hoger, en de plek in de HTML doet daarvoor niet ter zake.
 
-**Een tabbalk krijgt als alternatief een menugroep met radio-items.** Een keuze uit een set is in het menu precies wat een tab in de balk is: een `nldd-menu-group` met een `type="radio"`-item per tab, en de actieve tab `selected`. Beide volgen dezelfde toestand in je eigen code. Geef de tabbalk een hoge priority, zodat die als laatste naar de overloop gaat.
+**Zet `size` op de werkbalk, niet op elke knop.** De werkbalk geeft die door aan alle controls erin.
+
+## Met een tabbalk
+
+Staat er een [`nldd-tab-bar`](../../nldd-design/reference.md#nldd-tab-bar) in de werkbalk, dan verhuist die als één geheel naar het menu:
 
 ```html
 <nldd-toolbar>
@@ -120,7 +124,7 @@ nldd-toolbar                       size, label
 </nldd-toolbar>
 ```
 
-**Zet `size` op de werkbalk, niet op elke knop.** De werkbalk geeft die door aan alle controls erin.
+**Een tabbalk krijgt als alternatief een menugroep met radio-items.** Een keuze uit een set is in het menu precies wat een tab in de balk is: een `nldd-menu-group` met een `type="radio"`-item per tab, en de actieve tab `selected`. Beide volgen dezelfde toestand in je eigen code. Geef de tabbalk een hoge priority, zodat die als laatste naar de overloop gaat.
 
 ## Toegankelijkheid
 

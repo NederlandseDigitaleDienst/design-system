@@ -2,8 +2,6 @@
 
 Een vraag of een antwoord bevat soms een begrip dat niet iedereen kent. Leg het uit bij de vraag, zodat iemand het formulier niet hoeft te verlaten. Hoeveel uitleg er is, bepaalt de vorm. Het patroon is een deel van een [formulier](/patronen/form/), in welke vorm dat ook is.
 
-## Welke vorm
-
 Kijk eerst of het zonder uitleg kan: een gewoon woord in de vraag is beter dan een moeilijk woord met uitleg.
 
 | De uitleg | Vorm |
@@ -12,7 +10,15 @@ Kijk eerst of het zonder uitleg kan: een gewoon woord in de vraag is beter dan e
 | Gaat over één begrip | [`nldd-term`](/componenten/term/) in de hulptekst |
 | Gaat over meer begrippen, of is lang | Een link in de hulptekst die een [`nldd-sheet`](/componenten/sheet/) opent |
 
-## Compositie
+**Zet geen link of begrip in een label.** Een klik op een label kiest het antwoord. Staat er ook iets in dat een uitleg opent, dan kiest iemand die net naast het woord tikt een antwoord zonder dat te willen. De uitleg staat daarom in de hulptekst, onder de antwoorden.
+
+## Meer begrippen
+
+Staan er in de vraag of de antwoorden meer begrippen, zet dan alle uitleg in één sheet. In dit voorbeeld zijn het er twee:
+
+<!-- voorbeeld: Standaard -->
+
+Zo is het opgebouwd:
 
 ```
 nldd-form-field                        label: de vraag, als gewone tekst
@@ -29,12 +35,6 @@ nldd-sheet                             id="begrippen"; in de document-root
                  ├─ nldd-title         size="display-5", heading-level="2"
                  └─ nldd-text          de uitleg
 ```
-
-<!-- voorbeeld: Standaard -->
-
-## Waarom zo
-
-**Zet geen link of begrip in een label.** Een klik op een label kiest het antwoord. Staat er ook iets in dat een uitleg opent, dan kiest iemand die net naast het woord tikt een antwoord zonder dat te willen. De uitleg staat daarom in de hulptekst, onder de antwoorden.
 
 **Som niet elk begrip op in de hulptekst.** Eén link naar alle uitleg is korter dan een rij begrippen. In de sheet staan ze onder elkaar, in de volgorde waarin ze in de vraag en de antwoorden voorkomen.
 
@@ -66,9 +66,17 @@ sheet.addEventListener('close', () => {
 
 **Hier is het een link, geen knop.** De uitleg heeft een adres, en een link kun je kopiëren en openen in een nieuw tabblad. Heeft de sheet geen adres, gebruik dan een [`nldd-button`](/componenten/button/).
 
+## Eén begrip
+
+Gaat de uitleg over één begrip, dan is een sheet te veel. Noem het begrip in de hulptekst en maak er een [`nldd-term`](/componenten/term/) van:
+
 <!-- voorbeeld: EenBegrip -->
 
-**Leg één begrip uit op de plek zelf.** Een [`nldd-term`](/componenten/term/) opent een kleine popover bij het woord, en het formulier blijft in beeld. Voor één of twee zinnen is een sheet te veel.
+**Leg het uit op de plek zelf.** Een klik op het begrip opent een kleine popover bij het woord, en het formulier blijft in beeld. Houd de uitleg op één of twee zinnen.
+
+## Akkoord op voorwaarden
+
+Moet iemand ergens mee akkoord gaan, dan hoort de volledige tekst bij het vakje. Ook die opent in een sheet:
 
 <!-- voorbeeld: Akkoord -->
 

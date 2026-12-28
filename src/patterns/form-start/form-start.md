@@ -41,6 +41,10 @@ nldd-simple-section
 
 **De eerste vraag staat op dezelfde pagina.** Een eigen pagina "Voordat je begint" vraagt niets en kost een klik. In een formulier met stappen staat de start op de eerste stap, en de kop van die stap komt eronder, zoals "Je woning" hier. De start telt niet als stap in de [`nldd-step-bar`](/componenten/step-bar/) of de zijbalk.
 
+## Zonder inloggen
+
+Is iemand niet ingelogd, dan weet je nog niets en is de start korter:
+
 <!-- voorbeeld: ZonderInloggen -->
 
 **Zonder inloggen valt "Dit weten we van je" weg.** De rest blijft gelijk. Vraag de gegevens dan op de plek waar ze in het formulier horen.
