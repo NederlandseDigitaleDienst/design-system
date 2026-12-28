@@ -2,6 +2,7 @@ import { css, unsafeCSS } from 'lit';
 import { important, wrapBodyText, wrapUiText } from '../../../utilities/text-wrap.js';
 import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 import { inheritedTextReset, slottedText } from '../../../utilities/shadow-resets.js';
+import { boldText } from '../../../utilities/markdown-bold.js';
 
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);
 
@@ -220,4 +221,7 @@ export const formFieldStyles = css`
 	}
 
 
+	/* # Bold */
+
+	${boldText}
 `;

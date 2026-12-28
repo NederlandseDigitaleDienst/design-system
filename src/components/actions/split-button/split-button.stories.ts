@@ -41,7 +41,7 @@ export default {
 		size: {
 			control: 'select',
 			options: ['xs', 'sm', 'md', 'lg'],
-			description: 'Button size',
+			description: 'Maat van de knop',
 			table: {
 				defaultValue: { summary: 'md' },
 			},
@@ -95,6 +95,17 @@ export default {
 				defaultValue: { summary: false },
 			},
 		},
+		form: {
+			description: 'Id van het formulier dat de hoofdactie verstuurt of leegmaakt, als hij erbuiten staat: een `nldd-form` of een gewone `<form>`. Zonder `form` hoort hij bij het formulier waar hij in staat',
+		},
+		name: {
+			control: 'text',
+			description: 'Naam die de hoofdactie meestuurt als hij het formulier verstuurt (alleen met type="submit")',
+		},
+		value: {
+			control: 'text',
+			description: 'Waarde die onder name wordt meegestuurd; zonder name gebeurt er niets',
+		},
 		type: {
 			control: 'select',
 			options: ['button', 'submit', 'reset'],
@@ -115,7 +126,7 @@ export default {
 		},
 		disabled: {
 			control: 'boolean',
-			description: 'Disabled state',
+			description: 'Uitgeschakelde staat',
 			table: {
 				defaultValue: { summary: false },
 			},
@@ -134,6 +145,8 @@ export default {
 		shortcutWindows: '',
 		shortcutLinux: '',
 		loading: false,
+		name: '',
+		value: '',
 		type: 'button',
 		href: '',
 		download: '(geen)',
@@ -160,7 +173,7 @@ const menu = html`
 	</nldd-menu>
 `;
 
-const Template = ({ appearance, size, width, text, icon, loadingText, shortcut, shortcutMac, shortcutWindows, shortcutLinux, loading, type, href, download, disabled }: Record<string, any>) => html`
+const Template = ({ appearance, size, width, text, icon, loadingText, shortcut, shortcutMac, shortcutWindows, shortcutLinux, loading, name, value, type, href, download, disabled }: Record<string, any>) => html`
 	<nldd-split-button
 		appearance=${appearance}
 		size=${size}
@@ -173,6 +186,8 @@ const Template = ({ appearance, size, width, text, icon, loadingText, shortcut, 
 		shortcut-windows=${shortcutWindows || nothing}
 		shortcut-linux=${shortcutLinux || nothing}
 		?loading=${loading}
+		name=${name || nothing}
+		value=${value || nothing}
 		type=${type}
 		href=${href || nothing}
 		download=${download ?? nothing}

@@ -607,6 +607,9 @@ export const aliases = {
 	// person-circle
 	'account': 'person-circle',
 
+	// person-rolling-in-wheelchair
+	'wheelchair': 'person-rolling-in-wheelchair',
+
 	// person-text-rectangle
 	'contact-card': 'person-text-rectangle',
 	'profile': 'person-text-rectangle',

@@ -51,6 +51,9 @@ export default {
 			control: 'text',
 			description: 'Hulptekst onder de rij, over de rij als geheel.',
 		},
+		for: {
+			description: 'Op een hulptekst in de rij: het id van de control waar de tekst over gaat. De tekst beschrijft dan alleen die control',
+		},
 	},
 };
 

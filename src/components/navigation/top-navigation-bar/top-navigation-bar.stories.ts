@@ -43,7 +43,7 @@ export default {
 		backHref: { name: 'back-href', control: 'text', description: 'URL van de terugknop' },
 		// Story-only: geen attribuut van het component, maar een manier om het
 		// hoofdmenu uit een voorbeeld te laten.
-		noGlobalMenu: { table: { disable: true } },
+		noGlobalMenu: { control: false },
 	},
 };
 

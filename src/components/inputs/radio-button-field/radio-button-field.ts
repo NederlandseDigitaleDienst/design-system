@@ -20,8 +20,9 @@
  *
  * @element nldd-radio-button-field
  * @keywords keuzerondje, toggle, toggles
+ * @related nldd-checkbox-field, nldd-switch-field
  * @attr {'content'} color - 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside.
- * @attr {string} label - Label text for the radio button
+ * @attr {string} label - Label text for the radio button. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it.
  * @attr {boolean} checked - Checked state
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Radio group name for form submission; ties the fields of one group together. Set automatically by nldd-radio-button-group.
@@ -38,12 +39,13 @@ import { FormAssociated, type FormValue } from '../../../utilities/form-associat
 import { radioButtonFieldStyles } from './radio-button-field.styles.js';
 import { radioButtonFieldTemplate } from './radio-button-field.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
+import { stripBold } from '../../../utilities/markdown-bold.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import type { RadioPosition } from '../../../utilities/radio-position.js';
 import { RadioGrouping } from '../../../utilities/radio-grouping.js';
 import { ChoiceGroup } from '../../../utilities/choice-group.js';
-import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
-import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
+import { CheckableHost } from '../../../utilities/checkable-host.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { isKeyboardMode } from '../../../utilities/input-modality.js';
 
 @customElement('nldd-radio-button-field')
@@ -122,8 +124,14 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 		return ChoiceGroup.of(this) ? this._groupHasSelection : this._grouping.answered;
 	}
 
-	/** The aria-label this field wrote on itself, so it only takes back its own. */
-	private _appliedLabel: string | null = null;
+	/** This element is the radio, label and all: the label it renders is the name
+	 *  it is announced by, and the whole group is in one tree. */
+	private _control = new CheckableHost(this, {
+		role: 'radio',
+		label: () => stripBold(this.label),
+		activate: () => this.select(),
+		position: () => this._position,
+	});
 
 	/** The field holds the focus, the shape inside shows it. Only for the
 	 *  keyboard, as a focus ring is: a click does not draw one. */
@@ -132,7 +140,6 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 
 	override connectedCallback(): void {
 		super.connectedCallback();
-		this.addEventListener('click', this._onClick);
 		this.addEventListener('keydown', this._onKeyDown);
 		this.addEventListener('focus', this._onFocus);
 		this.addEventListener('blur', this._onBlur);
@@ -140,7 +147,6 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		this.removeEventListener('click', this._onClick);
 		this.removeEventListener('keydown', this._onKeyDown);
 		this.removeEventListener('focus', this._onFocus);
 		this.removeEventListener('blur', this._onBlur);
@@ -163,44 +169,17 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 		}
 	}
 
-	override updated(changed: PropertyValues<this>): void {
-		super.updated(changed);
-		this._syncHostAria();
-	}
-
-	/**
-	 * This element is the radio, label and all.
-	 *
-	 * A native radio in a shadow root of its own is a group of one, which a
-	 * screen reader counts as "1 of 1" and Tab stops at one by one. The role on
-	 * the element itself puts the whole group back in one tree, and the label it
-	 * renders is the name it is announced by.
-	 */
-	private _syncHostAria(): void {
-		this.setAttribute('role', 'radio');
-		this.setAttribute('aria-checked', String(this.checked));
-		this._appliedLabel = setOwnedAttribute(this, 'aria-label', this.label, this._appliedLabel);
-		if (this.disabled) this.setAttribute('aria-disabled', 'true');
-		else this.removeAttribute('aria-disabled');
-
-		const position = this._position;
-		if (position) {
-			this.setAttribute('aria-posinset', String(position.posInSet));
-			this.setAttribute('aria-setsize', String(position.setSize));
-		} else {
-			this.removeAttribute('aria-posinset');
-			this.removeAttribute('aria-setsize');
-		}
-		// A disabled radio is not in the tab order, as a native one is not.
-		const tabbable = !this.disabled && position?.tabbable !== false;
-		this.setAttribute('tabindex', tabbable ? '0' : '-1');
-	}
-
 	/** An unchecked radio contributes nothing to the form. The group calls
 	 *  `commitFormValue()` on the siblings it unchecks, so a listener that reads
 	 *  the form while `change` is still propagating never sees two values. */
 	override formValue(): FormValue {
 		return this.checked ? this.value : null;
+	}
+
+	/** Focus before the first render waits: this is not focusable until then. */
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		super.focus(options);
 	}
 
 	/** Checks this field, the way a click or the space bar does. The group hears
@@ -218,10 +197,6 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 		}));
 	}
 
-	private _onClick = (): void => {
-		this.select();
-	};
-
 	private _onFocus = (): void => {
 		this._focusRing = isKeyboardMode();
 	};
@@ -232,16 +207,6 @@ export class NLDDRadioButtonField extends DescribedBy(FormAssociated(LitElement)
 
 	private _onKeyDown = (e: KeyboardEvent): void => {
 		if (this.disabled) return;
-		// Space checks it and Enter submits the form, as with a native radio.
-		if (e.key === ' ') {
-			e.preventDefault();
-			this.select();
-			return;
-		}
-		if (e.key === 'Enter') {
-			submitOnEnter(this, e);
-			return;
-		}
 		// The arrow keys are the group's, and a field that has none moves through
 		// the fields it shares a name with, as native radios do.
 		if (!this._groupPosition) this._grouping.moveWithArrow(e);

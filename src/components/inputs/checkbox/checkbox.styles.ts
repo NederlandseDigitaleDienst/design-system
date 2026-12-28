@@ -71,16 +71,6 @@ export const checkboxStyles = css`
 
 	/* # Elements */
 
-	.checkbox__input {
-		position: absolute;
-		inset: 0;
-		opacity: 0;
-		z-index: 1;
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-
 	.checkbox__box {
 		box-sizing: border-box;
 		position: relative;
@@ -92,8 +82,7 @@ export const checkboxStyles = css`
 		color: transparent;
 	}
 
-	.checkbox__input:checked ~ .checkbox__box,
-	.checkbox__input:indeterminate ~ .checkbox__box {
+	:host(:is([checked], [indeterminate])) .checkbox__box {
 		border-color: var(--_checkbox-is-selected-border-color);
 		background-color: var(--_checkbox-is-selected-background-color);
 		--context-content-color: var(--_checkbox-is-selected-icon-color);
@@ -101,12 +90,11 @@ export const checkboxStyles = css`
 	}
 
 	@media (hover: hover) {
-		.checkbox__input:hover:not(:disabled) ~ .checkbox__box {
+		:host(:hover:not([disabled], [decorative])) .checkbox__box {
 			border-color: var(--_checkbox-is-hovered-border-color);
 		}
 
-		.checkbox__input:checked:hover:not(:disabled) ~ .checkbox__box,
-		.checkbox__input:indeterminate:hover:not(:disabled) ~ .checkbox__box {
+		:host(:is([checked], [indeterminate]):hover:not([disabled], [decorative])) .checkbox__box {
 			border-color: var(--_checkbox-is-selected-is-hovered-border-color);
 			background-color: var(--_checkbox-is-selected-is-hovered-background-color);
 			--context-content-color: var(--_checkbox-is-selected-is-hovered-icon-color);
@@ -114,25 +102,28 @@ export const checkboxStyles = css`
 		}
 	}
 
-	.checkbox__input:active:not(:disabled) ~ .checkbox__box {
+	:host(:active:not([disabled], [decorative])) .checkbox__box {
 		border-color: var(--_checkbox-is-active-border-color);
 	}
 
-	.checkbox__input:checked:active:not(:disabled) ~ .checkbox__box,
-	.checkbox__input:indeterminate:active:not(:disabled) ~ .checkbox__box {
+	:host(:is([checked], [indeterminate]):active:not([disabled], [decorative])) .checkbox__box {
 		border-color: var(--_checkbox-is-selected-is-active-border-color);
 		background-color: var(--_checkbox-is-selected-is-active-background-color);
 		--context-content-color: var(--_checkbox-is-selected-is-active-icon-color);
 		color: var(--_checkbox-is-selected-is-active-icon-color);
 	}
 
-	.checkbox__input:focus-visible ~ .checkbox__box {
+	:host(:focus-visible) {
+		outline: none;
+	}
+
+	:host(:focus-visible) .checkbox__box {
 		outline: var(--semantics-focus-ring-outline);
 		outline-offset: var(--semantics-focus-ring-outline-offset);
 		box-shadow: var(--semantics-focus-ring-box-shadow);
 	}
 
-	.checkbox__input:disabled ~ .checkbox__box {
+	:host([disabled]:not([decorative])) .checkbox__box {
 		opacity: var(--primitives-opacity-disabled);
 	}
 
@@ -147,33 +138,8 @@ export const checkboxStyles = css`
 		transform: translate(-50%, -50%);
 	}
 
-	.checkbox__input:checked ~ .checkbox__box .checkbox__check-icon {
-		display: block;
-	}
-
-	.checkbox__input:checked:indeterminate ~ .checkbox__box .checkbox__check-icon {
-		display: none;
-	}
-
-	.checkbox__input:indeterminate ~ .checkbox__box .checkbox__indeterminate-icon {
-		display: block;
-	}
-
-	/* Decorative has no input to hang :checked on, so the state comes from the
-	   host attributes instead. */
-	:host([decorative][checked]) .checkbox__box,
-	:host([decorative][indeterminate]) .checkbox__box {
-		border-color: var(--_checkbox-is-selected-border-color);
-		background-color: var(--_checkbox-is-selected-background-color);
-		--context-content-color: var(--_checkbox-is-selected-icon-color);
-		color: var(--_checkbox-is-selected-icon-color);
-	}
-
-	:host([decorative][checked]:not([indeterminate])) .checkbox__check-icon {
-		display: block;
-	}
-
-	:host([decorative][indeterminate]) .checkbox__indeterminate-icon {
+	:host([checked]:not([indeterminate])) .checkbox__check-icon,
+	:host([indeterminate]) .checkbox__indeterminate-icon {
 		display: block;
 	}
 `;

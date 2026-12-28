@@ -6,7 +6,7 @@
 
 # Patroon: formulier op één pagina
 
-Een paar vragen onder elkaar, zonder kopjes ertussen, zoals een vraag aan een dienst of een melding. De vragen gaan samen over één ding, dus er valt niets te groeperen. Wat elk formulier gemeen heeft, staat bij [formulier](form.md).
+Een paar vragen onder elkaar, zoals een vraag aan een dienst of een melding. Ze gaan samen over één ding, dus er zijn geen kopjes nodig. Wat voor elk formulier geldt, staat bij [formulier](form.md).
 
 ## Compositie
 
@@ -75,6 +75,6 @@ nldd-form                              name, method
 
 ## Waarom zo
 
-**De velden staan direct in het formulier.** Zet geen [`nldd-form-section`](../../nldd-design/reference.md#nldd-form-section) om alle vragen heen. Een sectie zet een kop boven een deel van het formulier, en als dat deel het hele formulier is, herhaalt die kop alleen de titel van de pagina. Vallen de vragen wel in groepen uiteen, zoals over jezelf en over je woning, dan is het een [formulier met secties](form-with-sections.md).
+**Zet de velden direct in het formulier.** Een sectie om alle vragen heen heeft een kop nodig, en die herhaalt dan alleen de titel van de pagina. Gaan de vragen over verschillende dingen, zoals over jezelf en over je woning, kies dan een [formulier met secties](form-with-sections.md).
 
-**De knop zegt wat er gebeurt.** "Verstuur vraag", niet "Verstuur" of "Volgende": er is maar één pagina, dus de knop verstuurt.
+**Zeg in de knop wat er gebeurt.** Schrijf "Verstuur vraag". Er is maar één pagina, dus "Volgende" klopt niet.

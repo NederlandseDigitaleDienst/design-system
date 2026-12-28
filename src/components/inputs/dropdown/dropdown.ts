@@ -21,7 +21,7 @@
  * @keywords select, picker, keuzelijst
  * @related nldd-combo-box, nldd-radio-button-group, nldd-segmented-control
  * @attr {'xs'|'sm'|'md'} size - Size: 'xs' | 'sm' | 'md' (default: 'md')
- * @attr {string} width - Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container.
+ * @attr {string} width - Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container. Where nothing gives it a width to fill, as in an nldd-form-field-row, it is as wide as its longest option.
  * @attr {string} accessible-label - Accessible name, forwarded as aria-label to the slotted select
  * @attr {boolean} valid - Marks the field as valid
  * @attr {boolean} invalid - Marks the field as invalid

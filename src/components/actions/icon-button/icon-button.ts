@@ -25,6 +25,8 @@
  * @attr {string} tooltip-timing - Forwarded to the inner nldd-tooltip's `timing`: 'delay' (the default, a 700 ms show-delay), 'instant', or 'never' (suppress the visual tooltip; screen readers still get the aria-label). Use 'never' when the surrounding context already explains the button (e.g. spin buttons in nldd-number-field, the chevron in nldd-split-button).
  * @attr {boolean} expanded - Whether the popover/menu controlled by this button is currently open. Forwarded as aria-expanded on the inner button; toggles the is-expanded visual state.
  * @attr {boolean} loading - Loading state (default: false). Shows an activity indicator over the visually hidden icon, sets aria-busy on the inner control and blocks activation, without dropping the button from the tab order (unlike disabled). Meant for an action that has to wait for the server, such as sending an application. For most actions, show the result right away and confirm in the background, as the design guidelines describe.
+ * @attr {string} name - Name this button adds to the form data when it is the one that submits, as on a native `<button>`: with two submit buttons the server sees which one was pressed. Only used with `type="submit"`. In a `submit` handler, read it with `new FormData(form, event.submitter)` before the handler returns: `event.submitter` is a temporary native button with this name and value, not this element, and it is gone after the event. Enter in a field sends the name of the first submit button in the form.
+ * @attr {string} value - Value sent under `name`. Without a `name` nothing is sent.
  * @attr {'button'|'submit'|'reset'} type - Button type for form submission: 'button' | 'submit' | 'reset' (ignored when href is set)
  * @attr {string} href - When set, renders an <a> element instead of <button>
  * @attr {string} target - Link target (e.g. '_blank'); only used when href is set. With '_blank' the "opens in new tab" announcement is folded into the aria-label for screen readers (WCAG 2.1 SC 3.2.2). An `href` to another origin than the page (another website, a subdomain too) adds a visually hidden "andere website", in one sentence with the new-tab announcement when both apply; there is no way to switch it off.
@@ -55,6 +57,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { iconButtonStyles } from './icon-button.styles.js';
 import { template } from './icon-button.template.js';
+import { submitForm } from '../../../utilities/form-submit.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { nlddIconButtonTranslations } from './icon-button.i18n.js';
 import { anchorPopoverTarget, OverlayInvoker, popoverTargetOf } from '../../../utilities/overlay-invoker.js';
@@ -212,6 +215,14 @@ export class NLDDIconButton extends DescribedBy(withTranslations(LitElement, nld
 	@property({ type: Boolean, reflect: true })
 	loading = false;
 
+	/** Sent with the form when this button submits it. */
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
+	name = '';
+
+	/** The value sent under `name`. */
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
+	value = '';
+
 	@property({ reflect: true, converter: reflectNonDefault<ButtonType>('button') })
 	type: ButtonType = 'button';
 
@@ -314,18 +325,11 @@ export class NLDDIconButton extends DescribedBy(withTranslations(LitElement, nld
 		// A link icon-button has no form behavior. Otherwise drive the
 		// associated form ourselves: the shadow <button type="submit"|"reset">
 		// can't reach the light-DOM form across the shadow boundary.
-		//
-		// Limitation: we call requestSubmit() without a submitter, so
-		// SubmitEvent.submitter is null. A form handler that branches on
-		// event.submitter to tell multiple submit buttons apart won't see this
-		// element. There is no fix via requestSubmit(submitter): the inner shadow
-		// <button> is not a form descendant (throws NotFoundError) and this host
-		// is not a "submit button" per spec (throws TypeError) — both verified.
-		// Consumers that need to distinguish submitters should use a hidden field
-		// or separate forms.
 		if (this.href) return;
-		if (this.type === 'submit') this._internals.form?.requestSubmit();
-		else if (this.type === 'reset') this._internals.form?.reset();
+		const form = this._internals.form;
+		if (!form) return;
+		if (this.type === 'submit') submitForm(form, this);
+		else if (this.type === 'reset') form.reset();
 	}
 
 	/**

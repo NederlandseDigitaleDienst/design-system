@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { loadTokens } from '../../../test-tokens.js';
 import { fixture, cleanup, waitForUpdate, deepActiveElement, nextFrames } from '../../../test-utils.js';
 import type { NLDDComboBox } from './combo-box.js';
 import './combo-box.js';
@@ -7,7 +8,7 @@ import '../../actions/menu/menu.js';
 /** Waits until the combo-box reports an active descendant, so a test can press
  *  Enter knowing there is something to pick. */
 async function totHighlight(combo: NLDDComboBox): Promise<void> {
-	const heeft = () => !!(combo as unknown as { _highlightedId: string })._highlightedId;
+	const heeft = () => !!(combo as unknown as { _activeOption: Element | null })._activeOption;
 	for (let poging = 0; poging < 60 && !heeft(); poging += 1) {
 		await nextFrames();
 	}
@@ -749,6 +750,15 @@ describe('nldd-combo-box – allow-custom', () => {
 		expect(el.value).toBe('');
 	});
 
+	it('does not choose a disabled option typed in full with allow-custom', async () => {
+		el = await withOption();
+		el.allowCustom = true;
+		el.querySelector<HTMLElement & { disabled: boolean }>('nldd-menu-item')!.disabled = true;
+		await waitForUpdate(el);
+		await typeAndEnter(el, 'Nederland');
+		expect(el.value).toBe('Nederland');
+	});
+
 	it('commits a non-matching typed value on Enter with allow-custom', async () => {
 		el = await withOption();
 		el.allowCustom = true;
@@ -1112,6 +1122,16 @@ describe('nldd-combo-box options replaced while open', () => {
 		expect(menu.querySelector('[highlighted]')?.getAttribute('value')).toBe('x');
 	});
 
+	it('drops the empty text when the answer comes in', async () => {
+		const { menu } = await openWithText();
+		menu.replaceChildren();
+		await settle();
+		expect(menu.shadowRoot!.querySelector('.menu__empty')).not.toBeNull();
+		menu.replaceChildren(option('x', 'Xenon'));
+		await settle();
+		expect(menu.shadowRoot!.querySelector('.menu__empty')).toBeNull();
+	});
+
 	it('keeps the highlight where it was when options are only added', async () => {
 		const { input, menu } = await openWithText();
 		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -1296,5 +1316,50 @@ describe('nldd-combo-box menubreedte', () => {
 		await waitForUpdate(el);
 		await nextFrames();
 		expect(menu.width).toBe('300px');
+	});
+});
+
+// The native `input` is composed, and would reach a listener on the field as a
+// second one without a value.
+describe('nldd-combo-box: one input per keystroke', () => {
+	let el: HTMLElement;
+	afterEach(() => cleanup(el));
+
+	it('sends one input, with the value', async () => {
+		el = await fixture('<nldd-combo-box accessible-label="Naam"><nldd-menu></nldd-menu></nldd-combo-box>');
+		await waitForUpdate(el);
+		const details: unknown[] = [];
+		el.addEventListener('input', (e) => details.push((e as CustomEvent).detail));
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('input')!;
+		const type = async (value: string) => {
+			input.value = value;
+			input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+			await waitForUpdate(el);
+		};
+		await type('t');
+		expect(details).toEqual([{ value: 't' }]);
+	});
+});
+
+describe('nldd-combo-box room before the button', () => {
+	let unloadTokens: () => void;
+	let el: NLDDComboBox;
+
+	beforeEach(() => { unloadTokens = loadTokens(); });
+	afterEach(() => {
+		cleanup(el);
+		unloadTokens();
+	});
+
+	it.each([
+		['nothing', '', 0],
+		['the clear button', 'allow-custom text="Nederland"', 6],
+		['the validation icon', 'invalid', 6],
+	])('with %s in front of it', async (_, attributes, room) => {
+		el = await fixture<NLDDComboBox>(`<nldd-combo-box accessible-label="Land" ${attributes}></nldd-combo-box>`);
+		await waitForUpdate(el);
+		const button = el.shadowRoot!.querySelector('.combo-box__picker-button')!;
+		const before = button.previousElementSibling ?? el.shadowRoot!.querySelector('.combo-box__input')!;
+		expect(button.getBoundingClientRect().left - before.getBoundingClientRect().right).toBeCloseTo(room, 1);
 	});
 });

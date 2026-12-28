@@ -35,6 +35,8 @@ export default {
 		position: 'between',
 		text: '2',
 		icon: '',
+		accessibleLabel: '',
+		decorative: false,
 	},
 	argTypes: {
 		level: {
@@ -85,6 +87,14 @@ export default {
 			description: 'Plek van de rij in de lijst op het scherm; bepaalt waar de lijn doorloopt. first is de bovenste rij (alleen een lijn eronder), last de onderste (alleen een lijn erboven), ook bij direction up',
 			table: { defaultValue: { summary: 'between' } },
 		},
+		hideAbove: {
+			name: 'hide-above',
+			description: 'Verbergt de cel boven dit breakpoint: `sm`, `md` of een CSS-lengte. Met `sm` staat hij er alleen op sm',
+		},
+		hideBelow: {
+			name: 'hide-below',
+			description: 'Verbergt de cel onder dit breakpoint: `md`, `lg` of een CSS-lengte. Met `md` staat hij er vanaf md',
+		},
 		text: {
 			control: 'text',
 			description: 'Cijfer of korte tekst in de stip',
@@ -93,6 +103,19 @@ export default {
 			control: 'select',
 			options: ['', ...ICONS],
 			description: 'Icoon in de stip; wint van text',
+		},
+		accessibleLabel: {
+			name: 'accessible-label',
+			control: 'text',
+			description: 'Wat een schermlezer vóór de rij hoort in plaats van de status, zoals "Afgewezen"',
+		},
+		decorative: {
+			control: 'boolean',
+			description: 'Laat de woorden voor de schermlezer weg; de stip en de lijn blijven. Voor gebeurtenissen die geen stappen zijn, en voor een rij die zijn status al als tekst toont',
+		},
+		reorderHandle: {
+			name: 'reorder-handle',
+			description: 'Maakt deze cel de greep waaraan je de rij versleept in een `nldd-list` met `reorderable`. De cel staat er alleen als je de rij kunt verslepen',
 		},
 	},
 };
@@ -116,6 +139,8 @@ export const Standaard = {
 				position=${args.position}
 				text=${args.text}
 				icon=${args.icon}
+				accessible-label=${args.accessibleLabel || nothing}
+				?decorative=${args.decorative}
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell
@@ -183,6 +208,102 @@ export const Tijdlijn = {
 };
 
 /**
+ * Gebeurtenissen zijn geen stappen. Met `decorative` hoort een schermlezer alleen
+ * de rij zelf, zonder "Afgerond" ervoor. De stip en de lijn blijven staan.
+ */
+export const MetDecorative = {
+	name: 'Met decorative',
+	render: () => html`
+		<nldd-list
+			dividers="never"
+			accessible-label="Nieuws over het dossier"
+			style="max-width: 420px;"
+		>
+			<nldd-list-item>
+			<nldd-step-cell
+				status="past"
+				position="first"
+				decorative
+			></nldd-step-cell>
+			<nldd-spacer-cell size="12"></nldd-spacer-cell>
+			<nldd-title-cell
+				text="Dossier D-318 geopend"
+				supporting-text="3 maart"
+			></nldd-title-cell>
+			</nldd-list-item>
+			<nldd-list-item>
+			<nldd-step-cell
+				status="past"
+				decorative
+			></nldd-step-cell>
+			<nldd-spacer-cell size="12"></nldd-spacer-cell>
+			<nldd-title-cell
+				text="Nieuwe regeling gepubliceerd"
+				supporting-text="5 maart"
+			></nldd-title-cell>
+			</nldd-list-item>
+			<nldd-list-item>
+			<nldd-step-cell
+				status="past"
+				position="last"
+				decorative
+			></nldd-step-cell>
+			<nldd-spacer-cell size="12"></nldd-spacer-cell>
+			<nldd-title-cell
+				text="Team Uitvoering uitgebreid"
+				supporting-text="20 maart"
+			></nldd-title-cell>
+			</nldd-list-item>
+		</nldd-list>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Liep een stap anders af dan `status` zegt, zet dan in `accessible-label` wat een
+ * schermlezer hoort in plaats van "Afgerond".
+ */
+export const MetAccessibleLabel = {
+	name: 'Met accessible-label',
+	render: () => html`
+		<nldd-list
+			dividers="never"
+			accessible-label="Verloop aanvraag"
+			style="max-width: 420px;"
+		>
+			<nldd-list-item>
+			<nldd-step-cell
+				status="past"
+				size="md"
+				position="first"
+				icon="check-mark"
+			></nldd-step-cell>
+			<nldd-spacer-cell size="12"></nldd-spacer-cell>
+			<nldd-title-cell
+				text="Aanvraag ingediend"
+				supporting-text="3 maart"
+			></nldd-title-cell>
+			</nldd-list-item>
+			<nldd-list-item>
+			<nldd-step-cell
+				status="past"
+				size="md"
+				position="last"
+				icon="dismiss"
+				accessible-label="Afgewezen"
+			></nldd-step-cell>
+			<nldd-spacer-cell size="12"></nldd-spacer-cell>
+			<nldd-title-cell
+				text="Beoordeling"
+				supporting-text="20 maart"
+			></nldd-title-cell>
+			</nldd-list-item>
+		</nldd-list>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
  * Eén gebeurtenis is geen reeks. `position="only"` laat de lijn aan beide
  * kanten weg, want een spoor van één stip loopt nergens heen: met `first` of
  * `last` steekt er een stuk lijn uit dat niets verbindt.
@@ -215,8 +336,9 @@ export const EnkeleRij = {
  * verandert, knikt het spoor.
  *
  * Dit is de verticale tegenhanger van `nldd-step-bar`. De semantiek hoort
- * bij de consument: `aria-current="step"` op de rij van de huidige stap, en de
- * status als tekst in de rij. Kleur en vinkje alleen dragen hem niet.
+ * bij de consument: `aria-current="step"` op de rij van de huidige stap. De
+ * status staat hier als tekst in de rij, dus de cel is `decorative`: anders hoort
+ * een schermlezer hem twee keer.
  */
 export const Stappenlijst = {
 	render: () => html`
@@ -231,6 +353,7 @@ export const Stappenlijst = {
 				size="md"
 				position="first"
 				icon="check-mark"
+				decorative
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell
@@ -243,6 +366,7 @@ export const Stappenlijst = {
 				status="current"
 				size="md"
 				text="2"
+				decorative
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell
@@ -256,6 +380,7 @@ export const Stappenlijst = {
 				size="md"
 				position="last"
 				text="3"
+				decorative
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell
@@ -299,6 +424,7 @@ export const GenesteVoortgang = {
 				size="md"
 				position="first"
 				icon="check-mark"
+				decorative
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell
@@ -352,6 +478,7 @@ export const GenesteVoortgang = {
 				size="md"
 				position="last"
 				text="3"
+				decorative
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell
@@ -438,6 +565,7 @@ export const Substappen = {
 				size="md"
 				position="first"
 				icon="check-mark"
+				decorative
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell
@@ -468,6 +596,7 @@ export const Substappen = {
 				status="current"
 				size="md"
 				text="2"
+				decorative
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell
@@ -481,6 +610,7 @@ export const Substappen = {
 				size="md"
 				position="last"
 				text="3"
+				decorative
 			></nldd-step-cell>
 			<nldd-spacer-cell size="12"></nldd-spacer-cell>
 			<nldd-title-cell

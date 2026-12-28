@@ -77,6 +77,9 @@ export default {
 			description: 'Sticky footer',
 			table: { defaultValue: { summary: 'false' } },
 		},
+		parent: {
+			description: 'Id van de pagina ernaast waar deze pagina een stap verder van is. De terugknop in de titelbalk toont die pagina',
+		},
 	},
 };
 

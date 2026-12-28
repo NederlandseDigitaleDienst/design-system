@@ -27,7 +27,7 @@ export default {
 		},
 		width: {
 			control: 'text',
-			description: 'Optionele vaste breedte (any CSS length, bv. "240px"). Leeg = stretch.',
+			description: 'Vaste breedte als CSS-lengte (bv. "240px"). Leeg vult de ruimte',
 		},
 		text: {
 			control: 'text',
@@ -57,6 +57,10 @@ export default {
 			control: 'boolean',
 			description: 'Laat de opties staan tijdens het typen, voor een lijst die de server al filterde',
 			table: { defaultValue: { summary: false } },
+		},
+		maxItems: {
+			name: 'max-items',
+			description: 'Meeste zichtbare opties; daarboven scrollt de lijst',
 		},
 		valid: {
 			control: 'boolean',
@@ -109,7 +113,7 @@ export default {
 		noSpellcheck: {
 			name: 'no-spellcheck',
 			control: 'boolean',
-			description: 'Disables browser spellchecking on the inner input',
+			description: 'Zet de spellingcontrole van de browser uit',
 			table: { defaultValue: { summary: false } },
 		},
 		readonly: {

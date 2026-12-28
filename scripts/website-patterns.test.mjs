@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path';
 import { parseDocument, DomUtils } from 'htmlparser2';
 
 const root = resolve(import.meta.dirname, '../src/patterns');
-const WEBSITE_PATTERNS = ['home-page', 'content-page', 'topic-page', 'navigation-page'];
+const WEBSITE_PATTERNS = ['home-page', 'article-page', 'topic-page', 'navigation-page'];
 
 const files = WEBSITE_PATTERNS.flatMap((slug) =>
 	readdirSync(join(root, slug)).filter((file) => file.endsWith('.html')).map((file) => join(slug, file)),

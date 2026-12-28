@@ -110,6 +110,24 @@ export default {
 			description: 'Heading-niveau (1–6). Zonder waarde wordt een `<p>` gerenderd.',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
+		hyphens: {
+			description: 'Breekt een woord van 6 letters of meer af per lettergreep, met een streepje. Daar is een `lang` op de pagina voor nodig; zonder breekt een te lang woord tussen twee letters',
+		},
+		rowHeader: {
+			name: 'row-header',
+			description: 'Maakt deze cel in een `nldd-table` de kop van zijn rij, zodat een schermlezer de rij erbij noemt. De cel ziet er hetzelfde uit',
+		},
+		reorderHandle: {
+			name: 'reorder-handle',
+			description: 'Maakt deze cel de greep waaraan je de rij versleept in een `nldd-list` met `reorderable`. De cel staat er alleen als je de rij kunt verslepen',
+		},
+		query: {
+			description: 'Zoektekst die vet wordt in de tekst van de cel. Leeg markeert niets',
+		},
+		queryMarkMode: {
+			name: 'query-mark-mode',
+			description: 'Wat er vet wordt: met `match` wat overeenkomt met `query`, met `predictive` juist de rest',
+		},
 	},
 };
 

@@ -9,8 +9,8 @@ import { syntaxTree } from '@codemirror/language';
  * other mark of the hidden mode, the markdown comes back on the line the caret
  * is on, so a task you are typing in shows `- [ ]` and takes an `x` as well.
  * A click on the box checks or unchecks it without moving the caret, so the
- * box stays a box. Cmd/Ctrl+Enter does the same for the tasks on the lines of
- * the selection, in both syntax modes.
+ * box stays a box. Cmd/Ctrl+Shift+Enter does the same for the tasks on the
+ * lines of the selection, in both syntax modes: Cmd/Ctrl+Enter sends a message.
  *
  * It is not a control of its own: no tab stop, no focus ring. Tab leaves the
  * editor, as everywhere else in it, and a long list of boxes as tab stops would
@@ -98,11 +98,6 @@ function selectedTaskChanges(state: EditorState) {
 	});
 }
 
-/** Whether a line of the selection is a task, so Cmd/Ctrl+Enter checks it. */
-export function selectsTask(state: EditorState): boolean {
-	return selectedTaskChanges(state).length > 0;
-}
-
 /** Checks or unchecks the tasks on the lines of the selection. False when no
  *  line there is a task, so the key does what it would otherwise do. */
 export function toggleTasks(view: EditorView): boolean {
@@ -131,12 +126,12 @@ const toggleOnClick = EditorView.domEventHandlers({
 	},
 });
 
-/** Checking a task by click and by Cmd/Ctrl+Enter, with the texts a screen
+/** Checking a task by click and by Cmd/Ctrl+Shift+Enter, with the texts a screen
  *  reader reads for a box. */
 export function tasks(labels: TaskLabels): Extension {
 	return [
 		taskLabels.of(labels),
 		toggleOnClick,
-		Prec.high(keymap.of([{ key: 'Mod-Enter', run: toggleTasks }])),
+		Prec.high(keymap.of([{ key: 'Mod-Shift-Enter', run: toggleTasks }])),
 	];
 }

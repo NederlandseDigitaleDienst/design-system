@@ -67,6 +67,10 @@ export const topTitleBarStyles = css`
 		align-items: center;
 	}
 
+	:host([back-in-pane]) .top-title-bar__back-button {
+		display: flex;
+	}
+
 	.top-title-bar__text-back-button {
 		display: flex;
 		min-width: 0;

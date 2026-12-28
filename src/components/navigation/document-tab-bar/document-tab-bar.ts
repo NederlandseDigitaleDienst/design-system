@@ -340,6 +340,7 @@ export class NLDDDocumentTabBar extends withTranslations(LitElement, nlddDocumen
 	_rowResized(width: number): void {
 		if (this._holding && width !== this._rowWidth) this._releaseWidths();
 		this._rowWidth = width;
+		this._overflowMenu.closeOnResize(width);
 	}
 
 	override updated(changedProperties: Map<string, unknown>): void {

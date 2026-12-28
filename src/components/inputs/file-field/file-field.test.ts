@@ -333,6 +333,17 @@ describe('nldd-file-field', () => {
 		expect(heights).toEqual([44, 34]);
 	});
 
+	it('keeps the lines of a text that wraps close together', async () => {
+		const unloadTokens = loadTokens();
+		const field = await fixture<NLDDFileField>('<nldd-file-field accessible-label="Bijlage" width="240px"></nldd-file-field>');
+		await waitForUpdate(field);
+		const height = field.getBoundingClientRect().height;
+		cleanup(field);
+		unloadTokens();
+		// Two lines of 20.25px, and 10px above and below.
+		expect(height).toBe(60.5);
+	});
+
 	it('makes an area with directory a step taller once its buttons stack', async () => {
 		const unloadTokens = loadTokens();
 		const height = async (attributes: string, width: number) => {
@@ -347,16 +358,57 @@ describe('nldd-file-field', () => {
 		expect(heights).toEqual([200, 240, 160, 200]);
 	});
 
-	it('reserves the sentence that offers a folder only in a field with directory', async () => {
+	it('keeps the same room above and below its text, at every width it wraps at', async () => {
+		const unloadTokens = loadTokens();
+		const rooms = new Set<string>();
+		for (const attributes of ['', 'multiple', 'directory']) {
+			const field = await fixture<NLDDFileField>(`<nldd-file-field accessible-label="Bijlage" ${attributes}></nldd-file-field>`);
+			await waitForUpdate(field);
+			const text = field.shadowRoot!.querySelector<HTMLElement>('.file-field__text > .is-active')!;
+			for (let width = 160; width <= 460; width += 10) {
+				field.style.width = `${width}px`;
+				const room = (field.getBoundingClientRect().height - text.getBoundingClientRect().height) / 2;
+				if (text.getBoundingClientRect().height > 30) rooms.add(room.toFixed(1));
+			}
+			cleanup(field);
+		}
+		unloadTokens();
+		expect([...rooms]).toEqual(['10.0']);
+	});
+
+	it('reserves only the texts it can show itself', async () => {
 		const reserved = async (attributes: string) => {
 			const control = await fixture<NLDDFileField>(`<nldd-file-field accessible-label="Bijlage" ${attributes}></nldd-file-field>`);
 			const texts = [...control.shadowRoot!.querySelectorAll('.file-field__text > :not(.is-active)')].map((text) => text.textContent!.trim());
 			cleanup(control);
 			return texts;
 		};
+		expect(await reserved('')).not.toContain('Bestanden kiezen of sleep ze hierheen');
+		expect(await reserved('')).toContain('Sleep hierheen om te vervangen');
 		expect(await reserved('multiple')).not.toContain('Bestanden of map kiezen of sleep ze hierheen');
 		expect(await reserved('directory')).toContain('Bestanden of map kiezen of sleep ze hierheen');
 	});
+
+	for (const variant of ['control', 'area']) {
+		it(`takes a width of its own as ${variant}, and never more than there is room for`, async () => {
+			const box = await fixture<HTMLElement>(`<div style="width: 500px"><nldd-file-field accessible-label="Bijlage" variant="${variant}" width="360px"></nldd-file-field></div>`);
+			const field = box.querySelector('nldd-file-field') as NLDDFileField;
+			await waitForUpdate(field);
+			expect(field.offsetWidth).toBe(360);
+			box.style.width = '240px';
+			expect(field.offsetWidth).toBe(240);
+			box.style.width = '500px';
+			// `full`, a keyword and nothing at all fill the container.
+			for (const value of ['full', 'fit-content', 'breed', '']) {
+				field.width = '360px';
+				await waitForUpdate(field);
+				field.width = value;
+				await waitForUpdate(field);
+				expect(field.offsetWidth, value).toBe(500);
+			}
+			cleanup(box);
+		});
+	}
 
 	it('puts its buttons in a menu in a narrow field first, then gives up the file icon', async () => {
 		el = await fixture<NLDDFileField>('<nldd-file-field accessible-label="Bijlage" style="width: 400px"></nldd-file-field>');

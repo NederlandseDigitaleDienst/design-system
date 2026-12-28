@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import '../../content/tooltip/tooltip.js';
@@ -436,6 +436,14 @@ describe('nldd-list', () => {
 		await waitForUpdate(el);
 		const empty = el.shadowRoot!.querySelector<HTMLElement>('.list__empty')!;
 		expect(empty.hasAttribute('hidden')).toBe(true);
+	});
+
+	// A template that fills in the slot leaves `slot=""` on a row of its own list.
+	it('shows rows with an empty slot attribute', async () => {
+		el = await fixture('<nldd-list type="tree"><nldd-list-item slot="">Een</nldd-list-item></nldd-list>');
+		await waitForUpdate(el);
+		expect(el.matches(':state(empty)')).toBe(false);
+		expect(el.querySelector('nldd-list-item')!.getBoundingClientRect().height).toBeGreaterThan(0);
 	});
 
 	it('empty slot: visible when there are no items', async () => {
@@ -1206,7 +1214,7 @@ describe('nldd-list – listbox', () => {
 		items.forEach(i => expect(i.id).toBeTruthy());
 		// First visible option is active on first render; aria-activedescendant
 		// points at it.
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[0].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
 	});
 
 	it('ArrowDown moves the active option and updates aria-activedescendant', async () => {
@@ -1214,7 +1222,7 @@ describe('nldd-list – listbox', () => {
 		const items = await settle(el);
 		keydown('ArrowDown');
 		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[1].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[1]);
 		expect(items[1].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
 		expect(items[0].shadowRoot!.querySelector('.list-item.is-highlighted')).toBeNull();
 	});
@@ -1224,7 +1232,7 @@ describe('nldd-list – listbox', () => {
 		const items = await settle(el);
 		keydown('ArrowUp');
 		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[2].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
 	});
 
 	it('Home and End jump to the first and last option', async () => {
@@ -1232,10 +1240,10 @@ describe('nldd-list – listbox', () => {
 		const items = await settle(el);
 		keydown('End');
 		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[2].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
 		keydown('Home');
 		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[0].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
 	});
 
 	it('Enter activates the active option by clicking its inner action', async () => {
@@ -1267,7 +1275,7 @@ describe('nldd-list – listbox', () => {
 		items[0].setAttribute('hidden', '');
 		await settle(el);
 		// Active falls back to the first VISIBLE option (now items[1]).
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[1].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[1]);
 		expect(items[1].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
 	});
 
@@ -1365,7 +1373,7 @@ describe('nldd-list – listbox', () => {
 	it('hides the active highlight + aria-activedescendant when the input blurs', async () => {
 		el = await fixture(MARKUP);
 		const items = await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[0].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
 		searchInput().blur();
 		await waitForUpdate(el);
 		await Promise.all(items.map(i => i.updateComplete));
@@ -1382,7 +1390,7 @@ describe('nldd-list – listbox', () => {
 		searchInput().focus();
 		await waitForUpdate(el);
 		await Promise.all(items.map(i => i.updateComplete));
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[2].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
 		expect(items[2].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
 		expect(items[0].shadowRoot!.querySelector('.list-item.is-highlighted')).toBeNull();
 	});
@@ -1776,5 +1784,105 @@ describe('nldd-list – a focusable element of your own in a row', () => {
 		await userEvent.tab();
 		await userEvent.tab();
 		expect(deepActiveElement()).toBe(el.querySelector('nldd-tag'));
+	});
+});
+
+// #550
+describe('nldd-list – rows added while the list is out of the document', () => {
+	let host: HTMLElement;
+	let errors: string[];
+	// Vitest reports these by itself as well; caught here so the test says which.
+	const onError = (event: ErrorEvent | PromiseRejectionEvent) => {
+		event.preventDefault();
+		errors.push(String('error' in event ? event.error : event.reason));
+	};
+
+	beforeEach(() => {
+		errors = [];
+		window.addEventListener('error', onError);
+		window.addEventListener('unhandledrejection', onError);
+	});
+
+	afterEach(() => {
+		window.removeEventListener('error', onError);
+		window.removeEventListener('unhandledrejection', onError);
+		host.remove();
+	});
+
+	const settle = () => new Promise(resolve => setTimeout(resolve, 50));
+	const row = (text: string, inside = '') => `<nldd-list-item><nldd-text-cell text="${text}"></nldd-text-cell>${inside}</nldd-list-item>`;
+	const make = async (attrs: string, rows = row('Aanvraag A-1042')) => {
+		host = document.createElement('div');
+		host.innerHTML = `<nldd-list accessible-label="Aanvragen" ${attrs}>${rows}</nldd-list>`;
+		document.body.append(host);
+		await settle();
+		return host.firstElementChild as HTMLElement & { type: string; dividers: string };
+	};
+	/** Rows as a page of HTML from the server: parsed in a template, so inert. */
+	const inert = (html: string) => {
+		const template = document.createElement('template');
+		template.innerHTML = html;
+		return template.content;
+	};
+	const roles = () => [...host.querySelectorAll('nldd-list-item')].map(item => item.getAttribute('role'));
+	const nested = '<nldd-list-item slot="children"><nldd-text-cell text="Dossier D-318"></nldd-text-cell></nldd-list-item>';
+
+	// At once, and with time for the list to update in between.
+	for (const wait of [false, true]) {
+		it(`takes them up when it comes back${wait ? ' later' : ''}`, async () => {
+			const list = await make('type="tree"');
+			host.remove();
+			list.append(inert(row('Aanvraag A-1043', nested) + row('Aanvraag A-1044')));
+			if (wait) await settle();
+			document.body.append(host);
+			await settle();
+
+			expect(errors).toEqual([]);
+			expect(roles()).toEqual(Array(4).fill('treeitem'));
+			const items = [...list.children];
+			expect(items.map(item => item.classList.contains('is-first'))).toEqual([true, false, false]);
+			expect(items.map(item => item.classList.contains('is-last'))).toEqual([false, false, true]);
+
+			// They follow the list from here on.
+			list.type = 'list';
+			await settle();
+			expect(roles()).toEqual(Array(4).fill('listitem'));
+		});
+	}
+
+	it('takes a change of dividers in the meantime', async () => {
+		const list = await make('');
+		host.remove();
+		list.append(inert(row('Aanvraag A-1043')));
+		list.dividers = 'never';
+		await settle();
+		document.body.append(host);
+		await settle();
+		expect(errors).toEqual([]);
+	});
+
+	it('is not empty with nothing but new rows', async () => {
+		const list = await make('', '<nldd-inline-dialog slot="empty" text="Geen aanvragen"></nldd-inline-dialog>');
+		expect(list.matches(':state(empty)')).toBe(true);
+		host.remove();
+		list.append(inert(row('Aanvraag A-1042')));
+		await settle();
+		expect(list.matches(':state(empty)')).toBe(false);
+		document.body.append(host);
+		expect(list.matches(':state(empty)')).toBe(false);
+	});
+
+	it.each([
+		['tree', 'treeitem'],
+		['listbox', 'option'],
+		['radiogroup', 'none'],
+		['list', 'listitem'],
+	])('keeps the role of a row when a %s moves', async (type, role) => {
+		await make(`type="${type}"`);
+		expect(roles()).toEqual([role]);
+		host.remove();
+		document.body.append(host);
+		await settle();
+		expect(roles()).toEqual([role]);
 	});
 });

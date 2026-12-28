@@ -19,7 +19,7 @@ export function template(
 	isSoloFluidItem: boolean,
 	hasOverflow: boolean,
 	menuOpen: boolean,
-	label: string,
+	ariaLabel: string,
 	centerOnly: boolean,
 	t: (key: keyof NLDDToolbarTranslations) => string,
 ) {
@@ -31,7 +31,7 @@ export function template(
 	return html`
 		<div class="toolbar"
 			role="toolbar"
-			aria-label=${label || nothing}
+			aria-label=${ariaLabel || nothing}
 		>
 			<div class="toolbar__items">
 				<slot name="start"></slot>

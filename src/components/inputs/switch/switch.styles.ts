@@ -62,16 +62,6 @@ export const switchStyles = css`
 
 	/* # Elements */
 
-	.switch__input {
-		position: absolute;
-		inset: 0;
-		opacity: 0;
-		z-index: 1;
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-
 	.switch__track {
 		box-sizing: border-box;
 		display: flex;
@@ -86,12 +76,16 @@ export const switchStyles = css`
 		transition: background-color var(--_switch-transition-duration) ease, border-color var(--_switch-transition-duration) ease;
 	}
 
-	.switch__input:checked ~ .switch__track {
+	:host([checked]) .switch__track {
 		border-color: var(--_switch-is-selected-background-color);
 		background-color: var(--_switch-is-selected-background-color);
 	}
 
-	.switch__input:focus-visible ~ .switch__track {
+	:host(:focus-visible) {
+		outline: none;
+	}
+
+	:host(:focus-visible) .switch__track {
 		outline: var(--semantics-focus-ring-outline);
 		outline-offset: var(--semantics-focus-ring-outline-offset);
 		box-shadow: var(--semantics-focus-ring-box-shadow);
@@ -110,7 +104,7 @@ export const switchStyles = css`
 		will-change: width, height, left;
 	}
 
-	.switch__input:checked ~ .switch__track .switch__thumb {
+	:host([checked]) .switch__track .switch__thumb {
 		left: calc(var(--_switch-track-width) - var(--_switch-thumb-border-width) * 2 - var(--_switch-thumb-size) - var(--_switch-padding) * 2);
 		border-color: var(--_switch-is-selected-thumb-background-color);
 		background-color: var(--_switch-is-selected-thumb-background-color);
@@ -135,7 +129,7 @@ export const switchStyles = css`
 		transition: opacity var(--_switch-transition-duration) ease;
 	}
 
-	.switch__input:checked ~ .switch__track .switch__check {
+	:host([checked]) .switch__track .switch__check {
 		opacity: 1;
 	}
 `;

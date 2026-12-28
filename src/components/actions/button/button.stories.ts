@@ -65,7 +65,7 @@ export default {
 		},
 		width: {
 			control: 'text',
-			description: 'Width mode: "full" (stretches to container) or any CSS length (e.g. "240px")',
+			description: 'Breedte: `full` vult de ruimte, of een CSS-lengte (bv. "240px")',
 		},
 		maxWidth: {
 			name: 'max-width',
@@ -174,6 +174,10 @@ export default {
 			control: 'text',
 			description: 'Sneltoets op Linux en ChromeOS, als die afwijkt van `shortcut`.',
 		},
+		noTab: {
+			name: 'no-tab',
+			description: 'Haalt de knop uit de tabvolgorde, voor een plek waar een ander element de focus regelt, zoals een rij van een `nldd-list` waarin je met de pijltjestoetsen loopt. Met de muis en vanuit code kan de focus er nog wel op',
+		},
 		singleLine: {
 			name: 'single-line',
 			control: 'boolean',
@@ -194,6 +198,17 @@ export default {
 				defaultValue: { summary: false },
 			},
 		},
+		form: {
+			description: 'Id van het formulier dat de knop verstuurt of leegmaakt, als hij erbuiten staat: een `nldd-form` of een gewone `<form>`. Zonder `form` hoort hij bij het formulier waar hij in staat',
+		},
+		name: {
+			control: 'text',
+			description: 'Naam die de knop meestuurt als hij het formulier verstuurt (alleen met type="submit")',
+		},
+		value: {
+			control: 'text',
+			description: 'Waarde die onder name wordt meegestuurd; zonder name gebeurt er niets',
+		},
 		type: {
 			control: 'select',
 			options: ['button', 'submit', 'reset'],
@@ -212,6 +227,9 @@ export default {
 			mapping: { '(geen)': '' },
 			description: 'Link target (alleen gebruikt als href is gezet)',
 			table: { defaultValue: { summary: '(geen)' } },
+		},
+		rel: {
+			description: 'Waarde van `rel` op de link, alleen met `href`. Met `target="_blank"` komen `noopener noreferrer` er altijd bij',
 		},
 		download: {
 			control: 'select',
@@ -252,6 +270,8 @@ export default {
 		singleLine: false,
 		expanded: false,
 		loading: false,
+		name: '',
+		value: '',
 		type: 'button',
 		href: '',
 		target: '',
@@ -260,7 +280,7 @@ export default {
 	},
 };
 
-const Template = ({ appearance, size, width, maxWidth, horizontalAlignment, text, supportingText, startIcon, endIcon, expandable, popupType, accessibleLabel, accessibleDescription, loadingText, shortcut, shortcutMac, shortcutWindows, shortcutLinux, singleLine, expanded, loading, type, href, target, download, disabled }: Record<string, any>) => html`
+const Template = ({ appearance, size, width, maxWidth, horizontalAlignment, text, supportingText, startIcon, endIcon, expandable, popupType, accessibleLabel, accessibleDescription, loadingText, shortcut, shortcutMac, shortcutWindows, shortcutLinux, singleLine, expanded, loading, name, value, type, href, target, download, disabled }: Record<string, any>) => html`
 	<nldd-button
 		appearance=${appearance}
 		size=${size}
@@ -283,6 +303,8 @@ const Template = ({ appearance, size, width, maxWidth, horizontalAlignment, text
 		?single-line=${singleLine}
 		?expanded=${expanded}
 		?loading=${loading}
+		name=${name || nothing}
+		value=${value || nothing}
 		type=${type}
 		href=${href || nothing}
 		target=${target || nothing}
@@ -1013,5 +1035,47 @@ export const MetSneltoets = {
 	`,
 	parameters: {
 		controls: { disable: true },
+	},
+};
+
+export const TweeVerzendknoppen = {
+	name: 'Twee verzendknoppen met name en value',
+	render: () => html`
+		<form
+			@submit=${(event: SubmitEvent) => {
+				event.preventDefault();
+				const form = event.currentTarget as HTMLFormElement;
+				const actie = new FormData(form, event.submitter).get('actie');
+				form.querySelector('nldd-text')!.setAttribute('text', `Verstuurd: actie=${actie}`);
+			}}
+		>
+			<nldd-button-group>
+				<nldd-button
+					appearance="primary"
+					text="Verstuur aanvraag"
+					name="actie"
+					value="verstuur"
+					type="submit"
+				></nldd-button>
+				<nldd-button
+					text="Bewaar als concept"
+					name="actie"
+					value="concept"
+					type="submit"
+				></nldd-button>
+			</nldd-button-group>
+			<nldd-spacer size="16"></nldd-spacer>
+			<div role="status">
+				<nldd-text text="Nog niets verstuurd"></nldd-text>
+			</div>
+		</form>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met <code>name</code> en <code>value</code> weet de server welke knop is ingedrukt. Enter in een veld verstuurt de eerste knop.',
+			},
+		},
 	},
 };

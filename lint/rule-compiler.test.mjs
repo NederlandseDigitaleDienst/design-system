@@ -29,6 +29,10 @@ describe('forBrowser', () => {
 		assert.equal(forBrowser(':is([text], :named-by-field)', classes), ':is([text])');
 	});
 
+	it('drops :named-by-label too: on a page the control states it is labeled', () => {
+		assert.equal(forBrowser('[accessible-label], :state(labeled), :named-by-label', classes), '[accessible-label], :state(labeled)');
+	});
+
 	it('refuses :named-by-field that cannot be left out', () => {
 		assert.throws(() => forBrowser(':named-by-field', classes), /nothing is left/);
 		assert.throws(() => forBrowser('nldd-switch:named-by-field', classes), /on its own/);

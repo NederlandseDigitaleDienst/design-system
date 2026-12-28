@@ -24,7 +24,7 @@
  * @attr {number} number - Numeric value. Shortened when it is over max
  * @attr {number} max - Value above which number is shown as "{max}+" (default: 99)
  * @attr {string} icon - Icon name. Icon-only renders as a square; with text or number the icon goes on the left.
- * @attr {string} accessible-label - Accessible label for screen readers. Falls back to text/number; otherwise to the i18n default ("Notificatie").
+ * @attr {string} accessible-label - What a screen reader hears instead of the text or number, such as '10 taken' for `number="10"`. Without it a screen reader hears what the badge shows, and a dot or a lone icon is the i18n default ("Notificatie").
  * @attr {boolean} decorative - Hides the badge from assistive software (use when the text beside it says the same, such as a dot next to a status word)
  */
 

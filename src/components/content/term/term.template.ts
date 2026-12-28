@@ -49,18 +49,17 @@ export function termTemplate(component: NLDDTerm): TemplateResult {
 		`
 		: html`<nldd-container padding="16">${definition}</nldd-container>`;
 	const ownPopover = component.definition && !component.popovertarget
-		? html`
-			<nldd-popover
+		? html`<nldd-popover
 				accessible-label=${component._termText || nothing}
-			>${content}</nldd-popover>
-		`
+			>${content}</nldd-popover>`
 		: nothing;
 	// A span, not a button: a button lays out as inline-block, so a term of
 	// several words would not wrap with the sentence around it. The slot is
 	// only read: the span shows the term without the whitespace around it,
-	// which is why its content stays on the line of its tags.
-	return html`
-		<span class="term"
+	// which is why its content stays on the line of its tags. No whitespace
+	// around the elements here either: in running text it shows as a gap before
+	// the punctuation after the term.
+	return html`<span class="term"
 			role="button"
 			tabindex="0"
 			aria-haspopup="dialog"
@@ -69,11 +68,8 @@ export function termTemplate(component: NLDDTerm): TemplateResult {
 			@keydown=${(event: KeyboardEvent) => component._handleKeydown(event)}
 			@keyup=${(event: KeyboardEvent) => component._handleKeyup(event)}
 			@blur=${() => component._handleBlur()}
-		>${component._termDisplay}</span>
-		<slot
+		>${component._termDisplay}</span><slot
 			hidden
 			@slotchange=${() => component._handleSlotChange()}
-		></slot>
-		${ownPopover}
-	`;
+		></slot>${ownPopover}`;
 }

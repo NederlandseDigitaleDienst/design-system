@@ -163,7 +163,7 @@ export class ModalOverlay implements ReactiveController {
 
 	/** An `[autofocus]` inside, else the dialog itself, with a ring only for the keyboard. */
 	private _focusFirst(dialog: HTMLDialogElement): void {
-		if (focusAutofocusTarget(this.host)) return;
+		if (focusAutofocusTarget(this.host, { isOpen: () => dialog.open && !this._closing })) return;
 		dialog.classList.toggle('is-pointer-focus', isPointerMode());
 		dialog.focus();
 	}

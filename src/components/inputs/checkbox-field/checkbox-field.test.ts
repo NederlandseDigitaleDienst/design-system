@@ -23,6 +23,23 @@ describe('nldd-checkbox-field', () => {
 		expect(el.shadowRoot!.querySelector<HTMLElement>('.checkbox-field__label')).not.toBeNull();
 	});
 
+	it('shows **bold** in the label, and leaves the markers out of the name', async () => {
+		el = await fixture('<nldd-checkbox-field label="In kanaal **Uitvoering**"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		const label = el.shadowRoot!.querySelector('.checkbox-field__label')!;
+		expect(label.textContent!.trim()).toBe('In kanaal Uitvoering');
+		expect(label.querySelector('b')!.textContent).toBe('Uitvoering');
+		expect(el.shadowRoot!.querySelector('nldd-checkbox')!.getAttribute('accessible-label')).toBe('In kanaal Uitvoering');
+	});
+
+	it('takes a label that is removed', async () => {
+		el = await fixture('<nldd-checkbox-field label="Optie 1"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		el.removeAttribute('label');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.checkbox-field__label')!.textContent!.trim()).toBe('');
+	});
+
 	it('renders label text from attribute', async () => {
 		el = await fixture('<nldd-checkbox-field label="Optie 1"></nldd-checkbox-field>');
 		await waitForUpdate(el);
@@ -36,11 +53,13 @@ describe('nldd-checkbox-field', () => {
 		expect(el.shadowRoot!.querySelector('nldd-checkbox')).not.toBeNull();
 	});
 
-	it('forwards label as accessible-label to nldd-checkbox', async () => {
+	it('names the nldd-checkbox with a label around it, and on itself for axe', async () => {
 		el = await fixture('<nldd-checkbox-field label="Akkoord"></nldd-checkbox-field>');
 		await waitForUpdate(el);
 		const checkbox = el.shadowRoot!.querySelector('nldd-checkbox')!;
 		expect(checkbox.getAttribute('accessible-label')).toBe('Akkoord');
+		expect(checkbox.labels).toHaveLength(1);
+		expect(checkbox.labels[0].textContent!.trim()).toBe('Akkoord');
 	});
 });
 
@@ -249,13 +268,13 @@ describe('nldd-checkbox-field – label click', () => {
 		expect(form.checkValidity()).toBe(true);
 	});
 
-	it('focus() delegates through to the inner checkbox input', async () => {
+	it('focus() lands on the checkbox inside', async () => {
 		el = await fixture<NLDDCheckboxField>('<nldd-checkbox-field label="Optie"></nldd-checkbox-field>');
 		await waitForUpdate(el);
 		const inner = el.shadowRoot!.querySelector('nldd-checkbox')!;
 		await waitForUpdate(inner as HTMLElement);
 		el.focus();
-		expect(deepActiveElement()).toBe(inner.shadowRoot!.querySelector('.checkbox__input'));
+		expect(deepActiveElement()).toBe(inner);
 	});
 });
 
@@ -272,5 +291,40 @@ describe('nldd-checkbox-field – color="content"', () => {
 		await waitForUpdate(field);
 		expect(field.shadowRoot!.querySelector('nldd-checkbox')!.getAttribute('color')).toBe('content');
 		expect(getComputedStyle(field.shadowRoot!.querySelector('.checkbox-field__label')!).color).toBe('rgb(255, 255, 255)');
+	});
+});
+
+// The checkbox inside fires a composed `change` of its own, which would reach
+// a listener on the field as a second one.
+describe('nldd-checkbox-field: one change per click', () => {
+	let el: HTMLElement;
+	afterEach(() => cleanup(el));
+
+	it('sends one change, from the field itself', async () => {
+		el = await fixture('<nldd-checkbox-field label="Meldingen" value="aan"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		const sources: EventTarget[] = [];
+		el.addEventListener('change', (e) => sources.push(e.composedPath()[0]));
+		const inner = el.shadowRoot!.querySelector('nldd-checkbox')!;
+		inner.click();
+		await waitForUpdate(el);
+		expect(sources).toEqual([el]);
+		el.shadowRoot!.querySelector<HTMLElement>('.checkbox-field__label')!.click();
+		await waitForUpdate(el);
+		expect(sources).toEqual([el, el]);
+	});
+
+	it('sends input before change, both with the new state', async () => {
+		el = await fixture('<nldd-checkbox-field label="Meldingen" name="m" value="aan"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		const form = document.createElement('form');
+		el.replaceWith(form);
+		form.append(el);
+		const seen: unknown[] = [];
+		const log = (e: Event) => seen.push([e.type, (e.target as HTMLInputElement).checked, new FormData(form).get('m')]);
+		form.addEventListener('input', log);
+		form.addEventListener('change', log);
+		el.shadowRoot!.querySelector<HTMLElement>('nldd-checkbox')!.click();
+		expect(seen).toEqual([['input', true, 'aan'], ['change', true, 'aan']]);
 	});
 });

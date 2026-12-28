@@ -49,7 +49,7 @@
  * With the marks hidden (the default) a task item (`- [ ]`, `- [x]`) reads as a box in the
  * place of its bullet, and like every other mark shows its markdown on the line
  * the caret is on. A click on the box checks or unchecks it without moving the
- * caret. Cmd/Ctrl+Enter does the same for the tasks on the lines of the
+ * caret. Cmd/Ctrl+Shift+Enter does the same for the tasks on the lines of the
  * selection, in both syntax modes. The box is no tab stop: Tab leaves the
  * editor. A screen reader reads "Taak, open" or "Taak, afgerond" in its place.
  *
@@ -161,7 +161,7 @@
  * @attr {boolean} wrap - Wrap long lines (default true; prose wraps)
  * @attr {string} syntax - 'hidden' (default) or 'visible'. 'visible': every formatting mark stays in view, dimmed, a bullet as the character you typed (`-`, `*` or `+`), for people who write markdown. 'hidden': the marks of bold, italic, strikethrough, highlight, inline code, links and the `#` of a heading are hidden and come back where the caret or the selection touches that construct, so the text reads closer to the result while what you edit is still the markdown. A bullet reads as a dot, and shows its character on the line the caret is on. A quote reads as a line on the left per level, at the level the result gives each line, as in nldd-rich-text, with the spaces after a `>` beyond the first hidden and a missing one made room for, so every level is the same step; with the caret anywhere in it, its `>` marks and spaces show instead. A `---` line reads as a divider until the caret is on it, and a code block loses its closing ``` line until the caret is in it, since its own tint and edge already say what it is. Its opening line stays as the head of the block, with only the backticks hidden: the language as a label on the left, the copy button on the right. The numbers of a numbered list stay, in the color of the text: they are content. Read-only and disabled hide every mark, which makes a clean read view. The value is plain markdown either way.
  * @attr {boolean} annotatable - Enable the annotation overlay (off by default). Annotations only render when this is set.
- * @attr {boolean} enter-sends - Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Cmd/Ctrl+Enter sends too, also from a code block and with a typeahead open, except on a task line, where it checks the task. Set automatically by nldd-message-composer and nldd-message.
+ * @attr {boolean} enter-sends - Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Cmd/Ctrl+Enter sends too, also from a code block and with a typeahead open. Set automatically by nldd-message-composer and nldd-message, whose `send-key` can leave Enter a new line.
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Field name for form submission
  * @attr {string} input-id - Sets the id on the editable element. Set automatically by nldd-form-field.
@@ -225,6 +225,7 @@ import { spellcheck } from './rich-text-editor.spellcheck.js';
 import { annotations as annotationExtension, setAnnotations, currentAnnotations, type Annotation } from './rich-text-editor.annotations.js';
 import { AnnotationClipboard } from './rich-text-editor.clipboard.js';
 import { richTextEditorKeymap } from './rich-text-editor.keymap.js';
+import type { SendKey } from '../../../utilities/embedded-editor.js';
 import { sendOnEnter } from './rich-text-editor.enter-sends.js';
 import { orderedListRenumber } from './rich-text-editor.ordered-list.js';
 import { dragToMove, dragMovePlugin } from './rich-text-editor.drag.js';
@@ -554,7 +555,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 				success: () => this._t('components.rich-text-editor.code-copy-success-text'),
 				failure: () => this._t('components.rich-text-editor.code-copy-failure-text'),
 			}),
-			// Checking a task by click and Cmd/Ctrl+Enter. See rich-text-editor.tasks.ts.
+			// Checking a task by click and Cmd/Ctrl+Shift+Enter. See rich-text-editor.tasks.ts.
 			tasks({
 				open: () => this._t('components.rich-text-editor.task-open-label'),
 				done: () => this._t('components.rich-text-editor.task-done-label'),
@@ -573,7 +574,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 			dropCursor(),
 			dragToMove,
 			// Enter sends in a message field. See rich-text-editor.outgoing.ts.
-			sendOnEnter(() => this.enterSends && !this.readonly && !this.disabled, () => this._emitSend()),
+			sendOnEnter(() => this.enterSends && !this.readonly && !this.disabled, () => this._sendKey === 'mod-enter', () => this._emitSend()),
 			richTextEditorKeymap,
 			...this.inputExtensions(),
 			this._wrapCompartment.of(this.wrap ? EditorView.lineWrapping : []),
@@ -1220,6 +1221,10 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 	 *  as nldd-message-composer: Enter then leaves the text as it is, and that
 	 *  component tidies it once its checks let it go out. */
 	_senderTidies = false;
+
+	/** @internal The `send-key` of such a component: with `mod-enter` only
+	 *  Cmd/Ctrl+Enter sends. */
+	_sendKey: SendKey = 'enter';
 
 	/** @internal The text there is to send: without the pairs pressed on and
 	 *  left empty, also with the caret still in one, links without an address

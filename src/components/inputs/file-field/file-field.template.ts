@@ -47,9 +47,8 @@ interface Variant {
  * under a pointer that is dragging a file. The texts that only a drag brings
  * are left out on a device without hover, where nothing is dragged.
  *
- * A control holds the texts of both states, and of a field for one file and
- * for more, so every field of a size is as tall at one width, whatever it
- * shows and however it is set up.
+ * A control holds the texts of both states, so it is as tall empty as with a
+ * file.
  */
 function renderStack(element: 'text' | 'value', variants: Variant[]): TemplateResult {
 	return html`
@@ -73,26 +72,23 @@ function dragVariants(component: NLDDFileField, dragText: string, dropText: stri
 	];
 }
 
-/** Every text a control can show, none of them active: they only reserve
- *  their height. Only a field with `directory` offers a folder, so only it
- *  reserves that sentence. An area shows only the active text, and has a
- *  fixed height. */
+/** Every text this field can show, empty or with a file, none of them active:
+ *  they only reserve their height. Never a text of a field set up otherwise,
+ *  which could take a line more and leave this one with room it does not use.
+ *  An area shows only the active text, and has a fixed height. */
 function reservedVariants(component: NLDDFileField): Variant[] {
 	if (component.variant === 'area') return [];
-	type Key = Parameters<NLDDFileField['_t']>[0] extends `components.file-field.${infer K}` ? K : never;
-	const t = (key: Key) => component._t(`components.file-field.${key}`);
-	const sentence = (choose: Key, hint: Key) => html`<span class="file-field__choose-text">${t(choose)}</span> <span class="file-field__drop-hint-text">${t(hint)}</span>`;
+	const several = component._multiple;
+	const sentence = html`<span class="file-field__choose-text">${component._chooseLabel()}</span> <span class="file-field__drop-hint-text">${component._t(several
+		? 'components.file-field.drop-hint-multiple-lowercase-text'
+		: 'components.file-field.drop-hint-lowercase-text')}</span>`;
 	const texts: [TemplateResult | string, Kind][] = [
-		[sentence('to-choose-file-action', 'drop-hint-lowercase-text'), 'idle'],
-		[sentence('to-choose-files-action', 'drop-hint-multiple-lowercase-text'), 'idle'],
-		...(component.directory
-			? [[sentence('to-choose-files-or-folder-action', 'drop-hint-multiple-lowercase-text'), 'idle'] as [TemplateResult, Kind]]
-			: []),
-		...(['drag-here-text', 'drag-here-multiple-text', 'replace-drag-text'] as const).map((key): [string, Kind] => [t(key), 'drag']),
-		...(['drop-here-text', 'drop-here-multiple-text', 'replace-drop-text'] as const).map((key): [string, Kind] => [t(key), 'drop']),
-		...(['type', 'count', 'folder', 'empty-folder', 'unreadable-folder'] as const)
-			.map((reason): [string, Kind] => [component._rejectionText(reason), 'rejected']),
-		[t('wrong-file-type-error-text'), 'rejected'],
+		[sentence, 'idle'],
+		[component._t(several ? 'components.file-field.drag-here-multiple-text' : 'components.file-field.drag-here-text'), 'drag'],
+		[component._t(several ? 'components.file-field.drop-here-multiple-text' : 'components.file-field.drop-here-text'), 'drop'],
+		[component._t('components.file-field.replace-drag-text'), 'drag'],
+		[component._t('components.file-field.replace-drop-text'), 'drop'],
+		[component._t('components.file-field.wrong-file-type-error-text'), 'rejected'],
 	];
 	return texts.map(([content, kind]) => ({ content, kind, active: false }));
 }

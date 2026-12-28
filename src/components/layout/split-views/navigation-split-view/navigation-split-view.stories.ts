@@ -51,6 +51,21 @@ export default {
 			description: 'Toon de zijbalk altijd als sheet, inhoudsgebied blijft altijd zichtbaar',
 			table: { defaultValue: { summary: 'false' } },
 		},
+		inspectorAutoHidden: {
+			name: 'inspector-auto-hidden',
+			description: 'De inspector is verborgen om ruimte te maken voor de andere panes. Alleen om te lezen: de split view zet dit zelf',
+		},
+		inspectorAccessibleLabel: {
+			name: 'inspector-accessible-label',
+			description: 'Naam voor een schermlezer van de inspector als die een sheet is',
+		},
+		primarySidebarAccessibleLabel: {
+			name: 'primary-sidebar-accessible-label',
+			description: 'Naam voor een schermlezer van de eerste sidebar als die een sheet is',
+		},
+		empty: {
+			description: 'Voor het element in `main` of `secondary-sidebar`: er is nog niets gekozen, zoals bij "Kies een dossier". Passen de panes niet naast elkaar, dan toont de split view de pane ervoor',
+		},
 	},
 };
 
@@ -271,6 +286,50 @@ export const GenestdeSplitView = {
 				></nldd-button>
 			</nldd-container>
 		</nldd-bar-split-view>
+	</nldd-navigation-split-view>
+`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Ga je in een paneel een pagina dieper, dan leidt de terugknop naar de vorige
+ * pagina in datzelfde paneel. Zet dan `back-in-pane` op de titelbalk: de knop
+ * blijft staan, ook als het paneel ervoor in beeld is.
+ */
+export const TerugInHetzelfdePaneel = {
+	render: () => html`
+	<nldd-navigation-split-view style="height: 400px;">
+		<nldd-page
+			slot="primary-sidebar"
+			accessible-label="Navigatie"
+		>
+			<nldd-top-title-bar
+				heading-level="2"
+				slot="header"
+				text="Instellingen"
+			></nldd-top-title-bar>
+			<nldd-simple-section>
+				<nldd-rich-text>
+					<p>Teams, rollen en meldingen.</p>
+				</nldd-rich-text>
+			</nldd-simple-section>
+		</nldd-page>
+		<nldd-page
+			slot="main"
+			landmarks="page"
+		>
+			<nldd-top-title-bar
+				slot="header"
+				text="Team Uitvoering"
+				back-text="Teams"
+				back-in-pane
+			></nldd-top-title-bar>
+			<nldd-simple-section>
+				<nldd-rich-text>
+					<p>Dit team behandelt Dossier D-318.</p>
+				</nldd-rich-text>
+			</nldd-simple-section>
+		</nldd-page>
 	</nldd-navigation-split-view>
 `,
 	parameters: { controls: { disable: true } },

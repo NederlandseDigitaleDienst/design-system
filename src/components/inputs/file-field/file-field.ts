@@ -58,9 +58,8 @@
  * editable field takes is left alone. On a device without hover there is no
  * dragging, so the field there drops the hint.
  *
- * A control reserves the height of every text it can show, so fields of a
- * size are as tall at one width, empty or with a file. Only a field with
- * `directory` reserves the sentence that offers a folder, the longest of them. The name takes the lines
+ * A control reserves the height of every text it can show itself, so it is as
+ * tall empty as with a file. The name takes the lines
  * that leaves it, and is cut in the middle only once those are full. A narrow
  * field makes more room: below 320px "Wijzigen" and "Wis selectie" go in one
  * menu behind "Toon opties" and a folder is counted as "site (3)", below 240px
@@ -97,6 +96,7 @@
  * @keywords upload, file input, dropzone, bestand, uploaden
  * @attr {string} variant - 'control' (default): a row the height of a field. 'area': a tall surface with the upload icon and the accepted types when empty, and the file icon, name and buttons stacked once chosen; both states keep the same height
  * @attr {'md'|'sm'} size - Field size: 'md' (default) | 'sm'. Set automatically by nldd-form-field.
+ * @attr {string} width - Optional fixed width (a CSS length, e.g. "360px"), for a field that matters less than what is around it, such as the attachments of a message. Never wider than its container. Default: stretches to fill the container.
  * @attr {string} accessible-label - Accessible label forwarded to the inner input. Set automatically by nldd-form-field.
  * @attr {boolean} valid - Marks the field as valid; shows a check icon on the right, like nldd-dropdown
  * @attr {boolean} invalid - Marks the field as invalid; shows an alert icon on the right, like nldd-dropdown
@@ -173,6 +173,10 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 
 	@property({ reflect: true, converter: reflectNonDefault<'sm' | 'md'>('md') })
 	size: 'sm' | 'md' = 'md';
+
+	/** Optional fixed width (a CSS length). When unset, the field stretches to fill its container. */
+	@property({ reflect: true, converter: reflectNonDefault('') })
+	width = '';
 
 	/** Accessible label forwarded to the inner <input>. Set automatically by nldd-form-field. */
 	@property({ type: String, attribute: 'accessible-label' })
@@ -439,6 +443,13 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 	}
 
 	override updated(changed: PropertyValues): void {
+		if (changed.has('width')) {
+			const width = this.width;
+			// Checked as a padding, which takes a length but no keyword: with
+			// `fit-content` the field, which has no width of its own, would vanish.
+			if (width && CSS.supports('padding-left', width)) this.style.setProperty('--_file-field-width', width);
+			else this.style.removeProperty('--_file-field-width');
+		}
 		// Dragging hides the name, so it is measured again once it is back.
 		if (changed.has('_files') || changed.has('size') || changed.has('variant') || changed.has('_drag')) void this._fitNameAfterRender();
 	}

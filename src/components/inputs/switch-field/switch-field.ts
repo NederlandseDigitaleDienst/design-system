@@ -5,9 +5,9 @@
  *
  * @element nldd-switch-field
  * @keywords toggle, toggles, schakelaar
- * @related nldd-checkbox-field
+ * @related nldd-checkbox-field, nldd-radio-button-field
  * @attr {'content'} color - 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside.
- * @attr {string} label - Label text for the switch
+ * @attr {string} label - Label text for the switch. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it.
  * @attr {boolean} checked - Checked state
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
  * @attr {string} name - Name for form submission
@@ -26,6 +26,7 @@ import { switchFieldTemplate } from './switch-field.template.js';
 import type { NLDDSwitch } from '../switch/switch.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { FormAssociated, uncheckedValidity, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 @customElement('nldd-switch-field')
@@ -84,21 +85,23 @@ export class NLDDSwitchField extends DescribedBy(FormAssociated(LitElement)) {
 		return uncheckedValidity(this);
 	}
 
-	public _handleLabelClick(e: Event): void {
-		if (this.disabled) return;
-		if ((e.target as HTMLElement).closest?.('nldd-switch')) return;
-		const switchEl = this.shadowRoot?.querySelector('nldd-switch') as NLDDSwitch | null;
-		switchEl?.toggle();
+	/** Enter submits the form, as from a native one. The control inside is in this
+	 *  shadow root, out of reach of the form. */
+	public _handleKeyDown(e: KeyboardEvent): void {
+		submitOnEnter(this, e);
 	}
 
 	public _handleChange(e: Event): void {
+		// The switch inside fires a composed `input` and `change`; the field sends
+		// its own, once it has the new state.
+		e.stopPropagation();
 		this.checked = (e as CustomEvent<{ checked: boolean }>).detail.checked;
+		this.emitFormEvent('input');
 		this.emitFormEvent('change', { checked: this.checked, value: this.value });
 	}
 
 	/**
-	 * Delegates focus to the inner `<nldd-switch>`, which in turn focuses its
-	 * native checkbox input. Lets consumers call `switchFieldEl.focus()` without
+	 * Delegates focus to the inner `<nldd-switch>`. Lets consumers call `switchFieldEl.focus()` without
 	 * reaching into shadow DOM.
 	 */
 	override focus(options?: FocusOptions): void {

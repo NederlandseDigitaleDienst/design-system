@@ -86,6 +86,13 @@ export default {
 			description: 'Ongeldige toestand',
 			table: { defaultValue: { summary: false } },
 		},
+		name: {
+			description: 'Naam waaronder de code in het formulier wordt meegestuurd',
+		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op de `<input>`. Een `nldd-form-field` doet dit vanzelf',
+		},
 		value: {
 			control: 'text',
 			description: 'De code',

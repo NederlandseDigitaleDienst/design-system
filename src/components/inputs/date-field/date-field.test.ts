@@ -1090,3 +1090,32 @@ describe('nldd-date-field na een reset', () => {
 		expect(el.internals.validity.valid).toBe(true);
 	});
 });
+
+describe('nldd-date-field – focus op een eigen kalender', () => {
+	let el: HTMLElement;
+
+	afterEach(() => cleanup(el));
+
+	const veld = '<nldd-date-field accessible-label="Veld"><nldd-date-picker slot="picker"></nldd-date-picker></nldd-date-field>';
+
+	it('zet de focus in de eigen kalender als die opengaat', async () => {
+		el = await fixture(`<div>${veld}</div>`);
+		const field = el.querySelector('nldd-date-field') as HTMLElement;
+		await waitForUpdate(field);
+		(field.shadowRoot!.querySelector('nldd-icon-button') as HTMLElement).click();
+		const picker = el.querySelector('nldd-date-picker')!;
+		await vi.waitFor(() => expect(picker.shadowRoot!.activeElement).not.toBeNull());
+	});
+
+	// The field puts autofocus on the slotted picker, which is still hidden when
+	// the popover around the field opens.
+	it('laat een popover om het veld heen zelf de focus nemen', async () => {
+		el = await fixture(`<div><button id="om-date">Open</button><nldd-popover anchor="om-date" accessible-label="Paneel">${veld}</nldd-popover></div>`);
+		await waitForUpdate(el.querySelector('nldd-date-field') as HTMLElement);
+		expect(el.querySelector('nldd-date-picker')!.hasAttribute('autofocus')).toBe(true);
+		el.querySelector('button')!.focus();
+		const paneel = el.querySelector('nldd-popover') as HTMLElement & { show(): void };
+		paneel.show();
+		await vi.waitFor(() => expect(document.activeElement).toBe(paneel));
+	});
+});

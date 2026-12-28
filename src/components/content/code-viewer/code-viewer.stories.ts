@@ -62,6 +62,10 @@ export default {
 			description: 'De inhoud is een unified diff: toegevoegde regels groen, verwijderde rood, met oude en nieuwe regelnummers en de gewijzigde woorden gemarkeerd.',
 			table: { defaultValue: { summary: false } },
 		},
+		noCopy: {
+			name: 'no-copy',
+			description: 'Verbergt de knop om de code te kopiëren. De knop ontbreekt ook als de browser kopiëren niet toestaat, zoals zonder https',
+		},
 		copy: {
 			control: 'boolean',
 			description: 'Toon de kopieerknop rechtsboven. Klik kopieert de raw slot-tekst naar het klembord.',

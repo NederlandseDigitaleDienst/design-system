@@ -38,6 +38,14 @@ export default {
 			description: 'Grootte van de rij. Gaat door naar de cellen waar `size` hetzelfde betekent, dus je zet hem één keer per rij.',
 			table: { defaultValue: { summary: 'md' } },
 		},
+		dividerStart: {
+			name: 'divider-start',
+			description: 'Voor een cel in de rij: de divider begint bij deze cel in plaats van bij de eerste tekst- of titelcel',
+		},
+		dividerEnd: {
+			name: 'divider-end',
+			description: 'Voor een cel in de rij: de divider stopt na deze cel',
+		},
 		button: {
 			control: 'boolean',
 			description: 'Maakt het hele item een button. De laatste van de vier: `href`, `checkbox` en `radio` winnen er alle drie van.',
@@ -52,6 +60,9 @@ export default {
 			control: 'boolean',
 			description: 'Maakt de hele rij één radio van een groep. Zet de rijen in een `nldd-list type="radiogroup"`. Wint van `button`, verliest van `href` en `checkbox`.',
 			table: { defaultValue: { summary: false } },
+		},
+		expandable: {
+			description: 'De rij opent iets, ook als hij dicht is. Een schermlezer hoort dan "samengevouwen", ook zonder `expanded`',
 		},
 		accessibleLabel: {
 			name: 'accessible-label',
@@ -87,6 +98,15 @@ export default {
 		href: {
 			control: 'text',
 			description: 'Maakt het hele item een link. Wint van `checkbox`, `radio` en `button`.',
+		},
+		target: {
+			description: 'Waar de link opent, zoals `_blank`; alleen met `href`. Een schermlezer hoort erbij dat hij in een nieuw tabblad opent, of naar een andere website gaat',
+		},
+		rel: {
+			description: 'Waarde van `rel` op de link, alleen met `href`. Met `target="_blank"` komen `noopener noreferrer` er altijd bij',
+		},
+		download: {
+			description: 'Bewaart het bestand in plaats van het te openen, alleen met `href`. De waarde is de bestandsnaam; zonder waarde neemt de browser die uit de URL. Werkt niet voor een bestand op een andere website',
 		},
 		disabled: {
 			control: 'boolean',

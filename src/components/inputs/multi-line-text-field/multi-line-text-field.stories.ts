@@ -54,7 +54,7 @@ export default {
 		size: {
 			control: 'select',
 			options: ['sm', 'md'],
-			description: 'Size variant',
+			description: 'Maat van het veld',
 			table: { defaultValue: { summary: 'md' } },
 		},
 		resize: {
@@ -75,7 +75,7 @@ export default {
 		},
 		width: {
 			control: 'text',
-			description: 'Optional fixed width (any CSS length, bv. "240px"). Leeg = stretch.',
+			description: 'Vaste breedte als CSS-lengte (bv. "240px"). Leeg vult de ruimte',
 		},
 		placeholder: {
 			control: 'text',
@@ -96,19 +96,26 @@ export default {
 			control: false,
 			description: "Id's van elementen elders op de pagina die dit element beschrijven, zoals `aria-describedby`, maar doorgegeven aan de control binnenin. Gaat voor `accessible-description`.",
 		},
+		counter: {
+			description: 'Toont onder de tekst hoeveel tekens er over zijn, met `maxlength`. Je kunt dan voorbij de grens typen, en het veld is ongeldig tot de tekst kort genoeg is. Zonder `counter` stopt het typen bij de grens',
+		},
 		valid: {
 			control: 'boolean',
-			description: 'Valid state',
+			description: 'Toestand geldig',
 			table: { defaultValue: { summary: false } },
 		},
 		invalid: {
 			control: 'boolean',
-			description: 'Invalid state',
+			description: 'Toestand ongeldig',
 			table: { defaultValue: { summary: false } },
 		},
 		name: {
 			control: 'text',
 			description: 'Name voor form submission',
+		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op de `<textarea>`. Een `nldd-form-field` doet dit vanzelf',
 		},
 		value: {
 			control: 'text',
@@ -141,27 +148,27 @@ export default {
 		},
 		required: {
 			control: 'boolean',
-			description: 'Required state',
+			description: 'Verplicht veld',
 			table: { defaultValue: { summary: false } },
 		},
 		autocomplete: {
 			control: 'text',
-			description: 'Browser autofill hint (HTML autocomplete attribute, bv. "off")',
+			description: 'Hint voor automatisch invullen door de browser, zoals "name", "email" of "off"',
 		},
 		noSpellcheck: {
 			name: 'no-spellcheck',
 			control: 'boolean',
-			description: 'Disables browser spellchecking on the inner textarea',
+			description: 'Zet de spellingcontrole van de browser uit',
 			table: { defaultValue: { summary: false } },
 		},
 		readonly: {
 			control: 'boolean',
-			description: 'Readonly state',
+			description: 'Alleen-lezen: de waarde is leesbaar en selecteerbaar, maar niet te wijzigen',
 			table: { defaultValue: { summary: false } },
 		},
 		disabled: {
 			control: 'boolean',
-			description: 'Disabled state',
+			description: 'Uitgeschakelde staat',
 			table: { defaultValue: { summary: false } },
 		},
 	},

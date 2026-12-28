@@ -315,7 +315,7 @@ describe('nldd-token-field', () => {
 
 	it('reacts to a values change without a change-in-update warning', async () => {
 		// Regression: reacting to a values change in updated() re-syncs the menu,
-		// which sets reactive state (_highlightedId, as filter() re-seats the
+		// which sets reactive state (_activeOption, as filter() re-seats the
 		// highlight) after the update completed — tripping Lit's change-in-update
 		// warning. The reaction now runs in willUpdate() so it folds into the same
 		// cycle. Menu must be present: the sync is what touches the state.
@@ -883,6 +883,15 @@ describe('nldd-token-field typed option labels', () => {
 		expect(el.values).toEqual(['be']);
 	});
 
+	it('does not take a disabled option', async () => {
+		const input = await setup();
+		el.querySelector<HTMLElement & { disabled: boolean }>('[value="be"]')!.disabled = true;
+		await type(input, 'België');
+		input.dispatchEvent(new FocusEvent('blur', { relatedTarget: null }));
+		await waitForUpdate(el);
+		expect(el.values).toEqual(['België']);
+	});
+
 	it('takes the option value for a part before a comma', async () => {
 		const input = await setup();
 		await type(input, 'België, Luxemburg,');
@@ -922,4 +931,28 @@ describe('nldd-token-field in a narrow column', () => {
 			expect(area.getBoundingClientRect().right).toBeLessThanOrEqual(field.getBoundingClientRect().right + 0.5);
 		});
 	}
+});
+
+// The native `input` is composed, and would reach a listener on the field as a
+// second one without a value.
+describe('nldd-token-field: one input per keystroke', () => {
+	let el: HTMLElement;
+	afterEach(() => cleanup(el));
+
+	it('sends one input, with the value', async () => {
+		el = await fixture('<nldd-token-field accessible-label="Naam" allow-custom><nldd-menu></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const details: unknown[] = [];
+		el.addEventListener('input', (e) => details.push((e as CustomEvent).detail));
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('input')!;
+		const type = async (value: string) => {
+			input.value = value;
+			input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+			await waitForUpdate(el);
+		};
+		await type('t');
+		expect(details).toEqual([{ value: 't' }]);
+		await type('tim,');
+		expect(details).toEqual([{ value: 't' }, { value: '' }]);
+	});
 });

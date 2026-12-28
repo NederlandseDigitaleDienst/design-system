@@ -45,6 +45,8 @@
  * @attr {string} shortcut-linux - Override of `shortcut` on Linux (falls back to `shortcut`).
  * @attr {boolean} loading - Loading state of the main action, as on nldd-button. The chevron stays available.
  * @attr {string} form - Id of the form the main action submits or resets, for a split button outside it. Takes an `nldd-form` as well as a plain `<form>`, as on nldd-button.
+ * @attr {string} name - Name the main action adds to the form data when it submits, as on nldd-button. Only used with `type="submit"`.
+ * @attr {string} value - Value sent under `name`. Without a `name` nothing is sent.
  * @attr {'button'|'submit'|'reset'} type - What the main action does in a form: 'button' (default) | 'submit' | 'reset'. Ignored when `href` is set.
  * @attr {string} href - Turns the main action into a link, as on nldd-button.
  * @attr {string} download - Saves the file `href` points at instead of opening it, as on nldd-button. Only used with `href`.
@@ -62,6 +64,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { internalsOf } from '../../../utilities/element-state.js';
 import { ownerForm } from '../../../utilities/form-owner.js';
+import { submitForm } from '../../../utilities/form-submit.js';
 import { popoverTargetOf } from '../../../utilities/overlay-invoker.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { splitButtonStyles } from './split-button.styles.js';
@@ -138,6 +141,14 @@ export class NLDDSplitButton extends withTranslations(LitElement, nlddSplitButto
 	@property({ attribute: false })
 	popoverTargetElement: Element | null = null;
 
+	/** Sent with the form when the main action submits it. */
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
+	name = '';
+
+	/** The value sent under `name`. */
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
+	value = '';
+
 	/** What the main action does in a form. Ignored when `href` is set. */
 	@property({ reflect: true, converter: reflectNonDefault<'button' | 'submit' | 'reset'>('button') })
 	type: 'button' | 'submit' | 'reset' = 'button';
@@ -177,8 +188,9 @@ export class NLDDSplitButton extends withTranslations(LitElement, nlddSplitButto
 		this.dispatchEvent(new CustomEvent('action-click', { bubbles: true, composed: true }));
 		if (this.href) return;
 		const form = ownerForm(this, this._internals);
-		if (this.type === 'submit') form?.requestSubmit();
-		else if (this.type === 'reset') form?.reset();
+		if (!form) return;
+		if (this.type === 'submit') submitForm(form, this);
+		else if (this.type === 'reset') form.reset();
 	}
 
 	// — Lifecycle ————————————————————————————————————————————————————————————

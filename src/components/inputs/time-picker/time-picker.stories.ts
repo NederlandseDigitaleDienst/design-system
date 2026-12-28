@@ -63,6 +63,9 @@ export default {
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
 		},
+		name: {
+			description: 'Naam waaronder de tijd in het formulier wordt meegestuurd, als `UU:MM`',
+		},
 		value: {
 			control: 'text',
 			description: 'De gekozen tijd als HH:mm (24-uurs)',

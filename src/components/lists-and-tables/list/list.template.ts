@@ -6,7 +6,6 @@ import type { ListType } from './list.js';
 export interface ListboxOptions {
 	listboxId: string;
 	searchValue: string;
-	activeId: string;
 	searchPlaceholder: string;
 	searchAccessibleLabel: string;
 	searchClearLabel: string;
@@ -103,7 +102,6 @@ export const template = ({
 									aria-controls=${listbox.listboxId}
 									aria-expanded=${!isEmpty}
 									aria-autocomplete="list"
-									aria-activedescendant=${listbox.activeId || nothing}
 									aria-label=${listbox.searchAccessibleLabel}
 									placeholder=${listbox.searchPlaceholder}
 									.value=${listbox.searchValue}

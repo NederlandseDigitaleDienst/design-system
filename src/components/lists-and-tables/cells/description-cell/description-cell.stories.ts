@@ -57,6 +57,17 @@ export default {
 			control: 'text',
 			description: 'Verberg wanneer cells-container smaller is dan deze CSS-lengte (bv. "320px", "20rem")',
 		},
+		hyphens: {
+			description: 'Breekt een woord van 6 letters of meer af per lettergreep, met een streepje. Daar is een `lang` op de pagina voor nodig; zonder breekt een te lang woord tussen twee letters. Geldt ook voor tekst in de slots',
+		},
+		rowHeader: {
+			name: 'row-header',
+			description: 'Maakt deze cel in een `nldd-table` de kop van zijn rij, zodat een schermlezer de rij erbij noemt. De cel ziet er hetzelfde uit',
+		},
+		reorderHandle: {
+			name: 'reorder-handle',
+			description: 'Maakt deze cel de greep waaraan je de rij versleept in een `nldd-list` met `reorderable`. De cel staat er alleen als je de rij kunt verslepen',
+		},
 	},
 };
 

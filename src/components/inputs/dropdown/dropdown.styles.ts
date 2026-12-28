@@ -20,7 +20,7 @@ export const dropdownStyles = css`
 		--_dropdown-picker-icon-size: var(--primitives-space-24);
 		--_dropdown-picker-area: calc((var(--_dropdown-min-size) + var(--_dropdown-picker-icon-size)) / 2);
 		--_dropdown-end-inset: var(--_dropdown-picker-area);
-		--_dropdown-fade-size: var(--primitives-space-24);
+		--_dropdown-fade-size: var(--semantics-input-fields-inline-fade-size);
 		--_dropdown-background-color: var(--semantics-buttons-neutral-tinted-background-color);
 		--_dropdown-content-color: var(--semantics-buttons-neutral-tinted-content-color);
 		--_dropdown-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-is-hovered-background-color);
@@ -90,16 +90,16 @@ export const dropdownStyles = css`
 
 	.dropdown {
 		box-sizing: border-box;
-		display: flex;
+		display: grid;
 		position: relative;
 		border-radius: var(--_dropdown-corner-radius);
 		background-color: var(--_dropdown-background-color);
 		box-shadow: inset 0 0 0 var(--primitives-border-width-thin) var(--_dropdown-highlight-border-color);
 		width: 100%;
 		min-height: var(--_dropdown-min-size);
-		flex-direction: row;
+		padding-right: var(--_dropdown-fade-size);
+		grid-template-columns: minmax(0, 1fr) auto auto;
 		align-items: center;
-		justify-content: flex-end;
 		--context-content-color: var(--_dropdown-content-color);
 		color: var(--_dropdown-content-color);
 		transition:
@@ -149,18 +149,21 @@ export const dropdownStyles = css`
 
 	/* # Elements */
 
+	/* The select lies under the icons and counts for the width, which its longest
+	   option decides where the dropdown does not fill its container. It reaches
+	   over the padding that keeps the fade off that option. */
 	::slotted(select) {
 		${slottedReset}
 		${inheritedTextReset}
 		box-sizing: border-box !important;
-		position: absolute !important;
-		inset: 0 !important;
+		position: relative !important;
+		grid-area: 1 / 1 / 2 / -1 !important;
 		overflow: hidden !important;
 		margin: 0 !important;
 		outline: none !important;
 		border: none !important;
 		background: transparent !important;
-		width: 100% !important;
+		width: calc(100% + var(--_dropdown-fade-size)) !important;
 		height: 100% !important;
 		padding-block: 0 !important;
 		padding-inline: var(--_dropdown-inline-padding) var(--_dropdown-end-inset) !important;
@@ -182,7 +185,7 @@ export const dropdownStyles = css`
 
 	.dropdown__validation-icon-area {
 		display: flex;
-		height: 100%;
+		grid-area: 1 / 2;
 		padding-right: var(--_dropdown-validation-icon-area-padding-right);
 		flex-shrink: 0;
 		align-items: center;
@@ -208,8 +211,9 @@ export const dropdownStyles = css`
 		display: flex;
 		width: var(--_dropdown-picker-icon-size);
 		height: var(--_dropdown-picker-icon-size);
+		margin-right: calc(-1 * var(--_dropdown-fade-size));
 		padding-right: calc((var(--_dropdown-min-size) - var(--_dropdown-picker-icon-size)) / 2);
-		flex-shrink: 0;
+		grid-area: 1 / 3;
 		align-items: center;
 		justify-content: center;
 		color: inherit;

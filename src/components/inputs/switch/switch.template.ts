@@ -1,25 +1,18 @@
-import { html, nothing, TemplateResult } from 'lit';
+import { html, TemplateResult } from 'lit';
 import type { NLDDSwitch } from './switch.js';
 import './../../content/icon/icon.js';
 
 export function switchTemplate(component: NLDDSwitch): TemplateResult {
+	// The switch itself is the host element. The input is only there to answer
+	// `required` for the form, and hidden: rendered it would be a control inside
+	// the element that is the control.
 	return html`
-		<input class="switch__input"
-			?required=${component.required}
+		<input class="switch__validation-input"
 			type="checkbox"
-			role="switch"
-			.checked=${component.checked}
-			aria-checked=${component.checked}
+			hidden
+			?required=${component.required}
 			?disabled=${component.disabled}
-			value=${component.value}
-			aria-label=${component.accessibleLabel || nothing}
-			tabindex=${component.noTab ? '-1' : nothing}
-			@change=${component._handleChange}
-			@pointerdown=${component._handlePointerDown}
-			@pointermove=${component._handlePointerMove}
-			@pointerup=${component._handlePointerUp}
-			@pointercancel=${component._handlePointerCancel}
-			@click=${component._handleClick}
+			.checked=${component.checked}
 		>
 		<div class="switch__track"
 			aria-hidden="true"

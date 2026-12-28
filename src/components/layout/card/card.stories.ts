@@ -54,6 +54,9 @@ export default {
 			description: 'Vlakkleur van de kaart',
 			table: { defaultValue: { summary: 'base' } },
 		},
+		button: {
+			description: 'Maakt de hele kaart een knop; genegeerd als `href` is gezet',
+		},
 		accessibleLabel: {
 			name: 'accessible-label',
 			control: 'text',

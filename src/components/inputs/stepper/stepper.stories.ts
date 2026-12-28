@@ -23,6 +23,10 @@ export default {
 			description: 'Grootte van de stepper',
 			table: { defaultValue: { summary: 'md' } },
 		},
+		accessibleLabel: {
+			name: 'accessible-label',
+			description: 'Naam van de stepper voor een schermlezer. Zonder krijgt hij een algemene naam',
+		},
 		accessibleDescription: {
 			name: 'accessible-description',
 			control: 'text',
@@ -37,6 +41,9 @@ export default {
 			control: 'boolean',
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
+		},
+		name: {
+			description: 'Naam waaronder de waarde in het formulier wordt meegestuurd',
 		},
 		value: {
 			control: { type: 'number' },

@@ -200,6 +200,10 @@ export default {
 			description: 'Minimale zichtbare regels (de vloer in elke resize-modus)',
 			table: { defaultValue: { summary: 6 } },
 		},
+		maxRows: {
+			name: 'max-rows',
+			description: 'Meeste zichtbare regels; daarboven scrollt de tekst onder de werkbalk. Gaat voor `rows`. 0 = geen grens',
+		},
 		placeholder: {
 			control: 'text',
 			description: 'Placeholder tekst',
@@ -215,6 +219,14 @@ export default {
 			description: 'Toegankelijk label',
 			table: { defaultValue: { summary: 'Tekst' } },
 		},
+		accessibleDescription: {
+			name: 'accessible-description',
+			description: 'Beschrijving voor een schermlezer, gelezen na de naam, de rol en de toestand. Vervangt nooit de naam. Staat de tekst al op de pagina, gebruik dan `accessible-described-by`',
+		},
+		accessibleDescribedBy: {
+			name: 'accessible-described-by',
+			description: 'Id\'s van elementen op de pagina die dit veld beschrijven, gescheiden door spaties. Een schermlezer leest ze na de hulptekst en de foutmelding van een `nldd-form-field`. Gaat voor `accessible-description`',
+		},
 		wrap: {
 			control: 'boolean',
 			description: 'Lange regels afbreken (default aan; proza wrapt)',
@@ -226,10 +238,32 @@ export default {
 			description: 'Opmaaktekens. "hidden" verbergt ze en toont ze waar de cursor of selectie een constructie raakt; "visible" laat ze gedimd staan, voor wie markdown schrijft.',
 			table: { defaultValue: { summary: 'hidden' } },
 		},
+		annotatable: {
+			description: 'Maakt annotaties in de tekst mogelijk. Zonder zijn ze niet te zien',
+		},
+		enterSends: {
+			name: 'enter-sends',
+			description: 'Enter verstuurt, en Shift+Enter begint een nieuwe regel. Niet in een codeblok en niet op een touchscreen. Een `nldd-message-composer` en `nldd-message` zetten dit zelf',
+		},
+		richTextEditorFor: {
+			name: 'rich-text-editor-for',
+			description: 'Voor een element buiten de editor, zoals een `nldd-toolbar` elders op de pagina: het id van de editor die de knoppen erin bedienen',
+		},
+		richTextEditorCommand: {
+			name: 'rich-text-editor-command',
+			description: 'Voor een knop of menu-item: de opdracht die hij uitvoert op de editor, met een eventuele waarde achter een dubbele punt, zoals `setHeading:2`. De editor zet `selected` en `disabled` op de knop',
+		},
 		invalid: {
 			control: 'boolean',
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
+		},
+		name: {
+			description: 'Naam waaronder de tekst in het formulier wordt meegestuurd',
+		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op het bewerkbare element. Een `nldd-form-field` doet dit vanzelf',
 		},
 		value: {
 			control: 'text',
@@ -245,6 +279,10 @@ export default {
 			control: 'boolean',
 			description: 'Zet de spellingscontrole uit. Standaard aan, zonder code, URL\'s en mentions.',
 			table: { defaultValue: { summary: false } },
+		},
+		noTextHighlight: {
+			name: 'no-text-highlight',
+			description: 'Zet markeren met `==` uit, voor als de app die markdown niet kan tonen. `==` blijft dan gewone tekst',
 		},
 		readonly: {
 			control: 'boolean',

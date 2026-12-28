@@ -31,13 +31,20 @@ export default {
 		headingLevel: 2,
 	},
 	argTypes: {
+		variant: {
+			description: 'Wat de markering aangeeft: `moment` een dag of tijd, `new` waar de ongelezen berichten beginnen, `system` wat er gebeurde, zoals iemand die is toegevoegd',
+		},
 		text: {
 			description: 'Wat er staat. Vervangt het moment uit `datetime` en "Nieuw"; nodig bij `system`',
+		},
+		datetime: {
+			description: 'ISO-datum (`2026-12-10`), of met de tijd erbij (`2026-12-10T14:32`). Bij `moment` staat er "Vandaag", "Gisteren" of de datum, bij `system` komt de tijd achter de tekst',
 		},
 		headingLevel: {
 			control: 'select',
 			options: ['(geen)', 1, 2, 3, 4, 5, 6],
 			mapping: { '(geen)': undefined },
+			description: 'Maakt van `moment` of `new` een kop van dit niveau, één onder de titel van het gesprek. Een `system`-markering is nooit een kop',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 	},

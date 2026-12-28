@@ -72,6 +72,9 @@ export default {
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
 		},
+		name: {
+			description: 'Naam waaronder de datum in het formulier wordt meegestuurd. Een periode gaat mee als `begin/eind`, en is leeg tot beide gekozen zijn',
+		},
 		value: {
 			control: 'text',
 			description: 'De gekozen datum als ISO (jjjj-mm-dd). Alleen zonder range.',

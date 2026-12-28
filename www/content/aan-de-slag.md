@@ -52,7 +52,7 @@ Dat ene scriptbestand bevat alle componenten: ruim 2 MB, gzipped rond de 580 kB.
 
 ## Begin bij de schil
 
-Elke pagina begint met een [`nldd-shell`](/componenten/shell/) als buitenste element. Daarbinnen staat een [`nldd-page`](/componenten/page/) voor een pagina die je leest, of een split view voor een applicatie waarin je werkt. De twee [patronen](/patronen/) die dat uitwerken zijn de [contentpagina](/patronen/content-page/) en de [applicatie](/patronen/application/).
+Elke pagina begint met een [`nldd-shell`](/componenten/shell/) als buitenste element. Daarbinnen staat een [`nldd-page`](/componenten/page/) voor een pagina die je leest, of een split view voor een applicatie waarin je werkt. De twee [patronen](/patronen/) die dat uitwerken zijn de [artikelpagina](/patronen/article-page/) en de [applicatie](/patronen/application/).
 
 Lees de [ontwerprichtlijnen](/handleidingen/richtlijnen/) voordat je een nieuwe interface ontwerpt. De componenten zijn op die keuzes gebouwd, bijvoorbeeld dat een knop niet disabled is en dat je optionele velden markeert in plaats van verplichte.
 

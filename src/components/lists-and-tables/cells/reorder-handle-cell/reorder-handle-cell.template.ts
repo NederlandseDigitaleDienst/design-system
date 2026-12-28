@@ -106,11 +106,11 @@ const gripSm = svg`
 	</svg>
 `;
 
-export function template(size: 'sm' | 'md', label: string) {
+export function template(size: 'sm' | 'md', ariaLabel: string) {
 	return html`
 		<button class="reorder-handle-cell__control"
 			type="button"
-			aria-label=${label}
+			aria-label=${ariaLabel}
 		>
 			${size === 'sm' ? gripSm : gripMd}
 		</button>

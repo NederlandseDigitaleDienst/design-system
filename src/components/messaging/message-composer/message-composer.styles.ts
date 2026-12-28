@@ -25,6 +25,7 @@ export const messageComposerStyles = css`
 		--_message-composer-attachments-scroll-padding: var(--primitives-space-24);
 		--_message-composer-text-font: var(--semantics-input-fields-md-text-font);
 		--_message-composer-inline-padding: calc(var(--semantics-controls-md-inline-padding) - var(--_message-composer-border-width));
+		--_message-composer-enough-text-width: 20rem;
 		--_message-composer-text-controls-gap: var(--primitives-space-8);
 		--_message-composer-controls-gap: var(--primitives-space-4);
 		--_message-composer-nested-control-corner-radius: calc(var(--_message-composer-corner-radius) - var(--_message-composer-inset) - var(--_message-composer-border-width));
@@ -157,6 +158,12 @@ export const messageComposerStyles = css`
 		overflow: hidden;
 		font: var(--_message-composer-text-font);
 		white-space: pre;
+	}
+
+	.message-composer__enough-room-measure {
+		display: inline-block;
+		width: var(--_message-composer-enough-text-width);
+		padding-inline: var(--_message-composer-inline-padding) var(--_message-composer-text-controls-gap);
 	}
 
 	.message-composer__single-line-text-measure {
@@ -314,7 +321,7 @@ export const messageComposerStyles = css`
 		padding-inline-end: var(--_message-composer-text-controls-gap);
 	}
 
-	.message-composer__main:has(.message-composer__start:not([hidden])) :is(.message-composer__single-line-text-measure, .message-composer__beside-controls-text-measure),
+	.message-composer__main:has(.message-composer__start:not([hidden])) :is(.message-composer__enough-room-measure, .message-composer__single-line-text-measure, .message-composer__beside-controls-text-measure),
 	.message-composer:not(.is-stacked) .message-composer__main:has(.message-composer__start:not([hidden])) .message-composer__input {
 		padding-inline-start: var(--_message-composer-inset);
 	}

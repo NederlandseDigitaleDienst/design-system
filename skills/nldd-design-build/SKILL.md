@@ -187,7 +187,7 @@ Wat hieronder staat, hoort in geen van de drie thuis: het gaat telkens over meer
 | Vorm | Wanneer | Het patroon |
 |---|---|---|
 | **Applicatie** | Een scherm met panelen: editors, dashboards, beheerschermen. | [applicatie](patterns/application.md) |
-| **Pagina** | Een website: een verticale stapel inhoud. | [home](patterns/home-page.md), [onderwerppagina](patterns/topic-page.md), [navigatiepagina](patterns/navigation-page.md), [contentpagina](patterns/content-page.md), op de [paginaopbouw](patterns/page-structure.md) |
+| **Pagina** | Een website: een verticale stapel inhoud. | [home](patterns/home-page.md), [onderwerppagina](patterns/topic-page.md), [navigatiepagina](patterns/navigation-page.md), [artikelpagina](patterns/article-page.md), op de [paginaopbouw](patterns/page-structure.md) |
 
 Het verschil zit in de laag direct onder de shell: een split view met een pagina per paneel, of één pagina met secties eronder. Die keuze maak je aan het begin, en achteraf terugdraaien is duur. Maak die keuze dus bewust.
 
