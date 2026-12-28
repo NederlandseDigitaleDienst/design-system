@@ -139,7 +139,10 @@ const exports = {
 	// map answers nothing that is not listed in it.
 	'./favicon.svg': './dist/favicon.svg',
 	'./touch-icon.png': './dist/touch-icon.png',
-	// The same marks per theme: favicon/geel/favicon.svg and touch-icon.png.
+	'./app-icon-192.png': './dist/app-icon-192.png',
+	'./app-icon-512.png': './dist/app-icon-512.png',
+	'./app-icon-maskable-512.png': './dist/app-icon-maskable-512.png',
+	// The same marks per theme: favicon/geel/favicon.svg, touch-icon.png and the app icons.
 	'./favicon/*': './dist/favicon/*',
 	// Breakpoints for consumers that drive matchMedia / layout logic from the
 	// same source as CSS. Replaced the ./tokens aggregator, which only ever

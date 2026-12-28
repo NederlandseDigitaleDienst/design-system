@@ -626,6 +626,9 @@
     "./fonts/*": "./dist/fonts/*",
     "./favicon.svg": "./dist/favicon.svg",
     "./touch-icon.png": "./dist/touch-icon.png",
+    "./app-icon-192.png": "./dist/app-icon-192.png",
+    "./app-icon-512.png": "./dist/app-icon-512.png",
+    "./app-icon-maskable-512.png": "./dist/app-icon-maskable-512.png",
     "./favicon/*": "./dist/favicon/*",
     "./breakpoints": {
       "types": "./dist/utilities/breakpoints.d.ts",
@@ -681,7 +684,7 @@
   "scripts": {
     "build": "npm run build:styles && npm run build:assets && npm run validate:styles && npm run validate:host-styles && npm run build:components",
     "build:styles": "node scripts/build-styles.js",
-    "build:assets": "mkdir -p dist/favicon && cp src/assets/favicon/favicon.svg src/assets/favicon/touch-icon.png dist/ && for theme in src/assets/favicon/*/; do cp -R \"${theme%/}\" dist/favicon/; done",
+    "build:assets": "mkdir -p dist/favicon && cp src/assets/favicon/favicon.svg src/assets/favicon/*.png dist/ && for theme in src/assets/favicon/*/; do cp -R \"${theme%/}\" dist/favicon/; done",
     "generate:colors": "node scripts/generate-colors.js && npm run generate:themes",
     "generate:themes": "node scripts/generate-themes.js",
     "generate:component-reference": "node scripts/generate-component-reference.js",
@@ -710,6 +713,7 @@
     "build:components": "npm run clean:components && npm run build:icons && npm run generate:translations && npm run build:components:modules && npm run build:components:standalone && npm run build:components:cdn && npm run build:exports && npm run generate:cem",
     "build:icons": "node scripts/generate-icon-registry.js && node scripts/generate-logo.js",
     "optimize:icons": "node scripts/optimize-icons.js",
+    "generate:app-icons": "node scripts/generate-app-icons.js",
     "build:components:modules": "tsc -p tsconfig.build.json",
     "build:exports": "node scripts/generate-exports.js",
     "clean": "rm -rf dist",

@@ -2544,6 +2544,7 @@ A switch toggle with an inline label for use in forms.
 **Rules** (`nldd lint`)
 
 - `text-field-button-size-no-effect`: The button in the `button` slot has a size of its own, but the field sets it: `sm` in a field of `md`, `xs` in one of `sm`. Leave the size off the button.
+- `text-field-format-invalid`: `format` needs a `#` for each character, such as `#### ##`; without one the field ignores it.
 - `text-field-needs-type` (hint): Set the `type` that fits, `email` or `tel`, which brings the right keyboard and validation.
 - `text-field-no-keyboard-with-type`: `keyboard` contradicts `type`, which already raises a keyboard of its own. Drop one of the two.
 
@@ -2566,6 +2567,7 @@ A switch toggle with an inline label for use in forms.
 | `minlength` | `number` | Fewest characters the value may have. |
 | `maxlength` | `number` | Most characters the value may have. |
 | `pattern` | `string` | Regular expression the value has to match, as the native `pattern`. |
+| `format` | `string` | Shows a long number or code in groups, such as '#### ##' for a postcode: each `#` is a character, anything else a separator. The field takes every notation, with or without the separators, and groups the text when the focus leaves it, never while someone types. The value never holds a separator or a space: 'NL91 ABNA 0417 1643 00' is submitted as 'NL91ABNA0417164300'. `pattern`, `minlength` and `maxlength` are about that value, so write them without separators; characters past `maxlength` are not cut off, but make the field invalid. A shorter value fills the first groups, and what is longer than the format follows the last group without a break. So write out the longest value the field takes: '#### #### #### #### #### #### #### #### ##' for an IBAN, which has 18 characters in the Netherlands and up to 34 elsewhere. A separator cannot be a letter or a digit. Not for an amount, which is grouped from the right: use `nldd-number-field`. Not for a code someone receives once: use `nldd-one-time-code-field`. |
 | `required` | `boolean` | Required state |
 | `autocomplete` | `string` | Autocomplete hint |
 | `no-spellcheck` | `boolean` | Disables browser spellchecking on the inner input |

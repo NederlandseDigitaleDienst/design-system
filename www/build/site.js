@@ -62,7 +62,8 @@ function withBase(html, base) {
 	// Every href in a tag, so the `website-href` and `back-href` of the bar too.
 	return html
 		.replace(/(<link\b[^>]*>)|\bhref="\/(?!\/)/g, (match, link) => link ?? `href="${base}`)
-		.replace('src="/theme.js"', `src="${base}theme.js"`);
+		.replace('src="/theme.js"', `src="${base}theme.js"`)
+		.replace('href="/manifest.json"', `href="${base}manifest.json"`);
 }
 
 function read(path) {
@@ -79,6 +80,8 @@ function head({ title, description, entry, stylesheet = 'styles.css', robots = '
 	<title>${escapeHtml(pageTitle)}</title>
 	<meta name="description" content="${escapeHtml(description)}">${robots}
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+	<link rel="apple-touch-icon" href="/touch-icon.png">
+	<link vite-ignore rel="manifest" href="/manifest.json">
 	<link rel="stylesheet" href="/${stylesheet}">${theme ? '\n\t<script vite-ignore src="/theme.js"></script>' : ''}
 	<script type="module" src="/${entry}"></script>
 </head>`;

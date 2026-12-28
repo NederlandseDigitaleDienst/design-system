@@ -41,6 +41,14 @@ const ENTRIES = {
 // so Vite does not bundle it: it is copied as it is, in development and in
 // the build.
 const themeScript = resolve(repoRoot, 'www/client/theme-first-paint.js');
+const faviconDir = resolve(repoRoot, 'src/assets/favicon');
+/** The manifest and the icons it names. They keep their names, side by side at the root. */
+const HOME_SCREEN = {
+	'manifest.json': resolve(repoRoot, 'www/manifest.json'),
+	'app-icon-192.png': join(faviconDir, 'app-icon-192.png'),
+	'app-icon-512.png': join(faviconDir, 'app-icon-512.png'),
+	'app-icon-maskable-512.png': join(faviconDir, 'app-icon-maskable-512.png'),
+};
 
 const WATCHED = [/\.stories\.ts$/, /\.md$/, /custom-elements\.json$/, /www\/index\.html$/, /www\/build\//, /lint\/data\.generated\.json$/];
 
@@ -104,7 +112,8 @@ export function generate({ base = '/' } = {}) {
 	for (const file of htmlFiles(generatedDir)) {
 		if (!(relative(generatedDir, file) in pages)) rmSync(file);
 	}
-	copyFileSync(resolve(repoRoot, 'src/assets/favicon/favicon.svg'), join(generatedDir, 'favicon.svg'));
+	for (const name of ['favicon.svg', 'touch-icon.png']) copyFileSync(join(faviconDir, name), join(generatedDir, name));
+	for (const [name, file] of Object.entries(HOME_SCREEN)) copyFileSync(file, join(generatedDir, name));
 	copyFileSync(themeScript, join(generatedDir, 'theme.js'));
 	return { inputs: Object.keys(pages).map((path) => join(generatedDir, path)), counts };
 }
@@ -125,6 +134,7 @@ export function sitePages() {
 		},
 		generateBundle() {
 			this.emitFile({ type: 'asset', fileName: 'theme.js', source: readFileSync(themeScript, 'utf8') });
+			for (const [fileName, file] of Object.entries(HOME_SCREEN)) this.emitFile({ type: 'asset', fileName, source: readFileSync(file) });
 		},
 		config(config) {
 			base = config.base ?? '/';

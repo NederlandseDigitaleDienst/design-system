@@ -176,6 +176,10 @@ export const textFieldStyles = css`
 		align-items: center;
 	}
 
+	.text-field__button {
+		display: flex;
+	}
+
 	.text-field__button slot::slotted(*) {
 		--context-control-corner-radius: var(--_text-field-nested-control-corner-radius);
 	}

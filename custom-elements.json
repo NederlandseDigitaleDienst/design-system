@@ -36312,6 +36312,17 @@
             },
             {
               "kind": "field",
+              "name": "format",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Groups the text in the field, with a `#` for each character: '#### ##'.",
+              "attribute": "format",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "required",
               "type": {
                 "text": "boolean"
@@ -36368,6 +36379,20 @@
                 }
               },
               "description": "The value submitted under `name`; `null` submits nothing. Override.",
+              "inheritedFrom": {
+                "name": "FormAssociated",
+                "module": "src/utilities/form-associated-mixin.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "ownValidity",
+              "return": {
+                "type": {
+                  "text": "OwnValidity | null"
+                }
+              },
+              "description": "What the component knows is wrong and its native control does not, such\nas typed text that is no date in a text input. Override; null is valid.",
               "inheritedFrom": {
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
@@ -36644,20 +36669,6 @@
                 }
               },
               "description": "Where an invalid submit points its message and puts the focus.\n\nThe native control, where the user reads and fixes it. Not when that\ncontrol is hidden, as the radio that only carries `required` is: a radio\ninside an element that is itself the radio is a control inside a control,\nand a hidden element cannot hold the message. Then it goes on this\nelement. Override where neither is what the user should land on, such as\na group that has no focus of its own.",
-              "inheritedFrom": {
-                "name": "FormAssociated",
-                "module": "src/utilities/form-associated-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "ownValidity",
-              "return": {
-                "type": {
-                  "text": "OwnValidity | null"
-                }
-              },
-              "description": "What the component knows is wrong and its native control does not, such\nas typed text that is no date in a text input. Override; null is valid.",
               "inheritedFrom": {
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
@@ -36957,6 +36968,15 @@
               "default": "''",
               "description": "Regular expression the value has to match, as the native `pattern`.",
               "fieldName": "pattern"
+            },
+            {
+              "name": "format",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Shows a long number or code in groups, such as '#### ##' for a postcode: each `#` is a character, anything else a separator. The field takes every notation, with or without the separators, and groups the text when the focus leaves it, never while someone types. The value never holds a separator or a space: 'NL91 ABNA 0417 1643 00' is submitted as 'NL91ABNA0417164300'. `pattern`, `minlength` and `maxlength` are about that value, so write them without separators; characters past `maxlength` are not cut off, but make the field invalid. A shorter value fills the first groups, and what is longer than the format follows the last group without a break. So write out the longest value the field takes: '#### #### #### #### #### #### #### #### ##' for an IBAN, which has 18 characters in the Netherlands and up to 34 elsewhere. A separator cannot be a letter or a digit. Not for an amount, which is grouped from the right: use `nldd-number-field`. Not for a code someone receives once: use `nldd-one-time-code-field`.",
+              "fieldName": "format"
             },
             {
               "name": "required",

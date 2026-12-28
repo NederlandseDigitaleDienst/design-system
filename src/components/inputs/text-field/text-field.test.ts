@@ -240,6 +240,14 @@ describe('nldd-text-field – button slot', () => {
 		expect(button.getAttribute('size')).toBe('xs');
 	});
 
+	it.each(['md', 'sm'])('puts the button in the middle of a field of %s', async (size) => {
+		el = await fixture(`<nldd-text-field size="${size}"><nldd-button slot="button" text="Verzilver"></nldd-button></nldd-text-field>`);
+		await waitForUpdate(el);
+		const field = el.getBoundingClientRect();
+		const button = el.querySelector('nldd-button')!.getBoundingClientRect();
+		expect(button.top - field.top).toBeCloseTo(field.bottom - button.bottom, 1);
+	});
+
 	it('sizes a button added later', async () => {
 		el = await fixture('<nldd-text-field></nldd-text-field>');
 		const button = document.createElement('nldd-button');
@@ -269,5 +277,151 @@ describe('nldd-text-field – button slot', () => {
 		el.removeAttribute('disabled');
 		await waitForUpdate(el);
 		expect(el.querySelector('nldd-button')!.hasAttribute('disabled')).toBe(true);
+	});
+});
+
+describe('nldd-text-field – format', () => {
+	const IBAN = '#### #### #### #### #### #### #### #### ##';
+	let root: HTMLElement;
+
+	afterEach(() => {
+		if (root) cleanup(root);
+	});
+
+	type Field = HTMLElement & { value: string; format: string; validity: ValidityState; validationMessage: string; checkValidity(): boolean };
+
+	async function field(attributes: string): Promise<{ el: Field; input: HTMLInputElement }> {
+		root = await fixture(`<form><nldd-text-field name="code" ${attributes}></nldd-text-field><button type="button">Elders</button></form>`);
+		const el = root.querySelector<Field>('nldd-text-field')!;
+		await waitForUpdate(el);
+		return { el, input: el.shadowRoot!.querySelector('input')! };
+	}
+
+	function type(input: HTMLInputElement, text: string): void {
+		input.value = text;
+		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+	}
+
+	const submitted = () => new FormData(root as HTMLFormElement).get('code');
+
+	it('groups a value that is set, and submits it without separators', async () => {
+		const { el, input } = await field(`format="${IBAN}" value="NL91ABNA0417164300"`);
+		expect(input.value).toBe('NL91 ABNA 0417 1643 00');
+		expect(el.value).toBe('NL91ABNA0417164300');
+		expect(submitted()).toBe('NL91ABNA0417164300');
+	});
+
+	it('groups an IBAN of any country with the one format', async () => {
+		const { el, input } = await field(`format="${IBAN}"`);
+		for (const text of ['DE89 3704 0044 0532 0130 00', 'NO93 8601 1117 947', 'MT84 MALT 0110 0001 2345 MTLC AST0 01S']) {
+			el.value = text.replaceAll(' ', '');
+			await waitForUpdate(el);
+			expect(input.value).toBe(text);
+		}
+	});
+
+	it('leaves the text alone while someone types, and groups it when the focus leaves', async () => {
+		const { el, input } = await field(`format="${IBAN}"`);
+		el.focus();
+		type(input, 'NL91ABNA04');
+		await waitForUpdate(el);
+		expect(input.value).toBe('NL91ABNA04');
+		root.querySelector('button')!.focus();
+		expect(input.value).toBe('NL91 ABNA 04');
+		await waitForUpdate(el);
+		expect(input.value).toBe('NL91 ABNA 04');
+	});
+
+	it('keeps the text and the caret when a framework hands the value back', async () => {
+		const { el, input } = await field(`format="${IBAN}"`);
+		el.addEventListener('input', (e) => { el.value = (e as CustomEvent).detail.value; });
+		el.focus();
+		type(input, 'NL 91A');
+		input.setSelectionRange(3, 3);
+		await waitForUpdate(el);
+		expect(input.value).toBe('NL 91A');
+		expect(input.selectionStart).toBe(3);
+	});
+
+	it.each(['1234AB', '1234 AB', ' 12 34 AB '])('takes "%s" as the same value, in the events too', async (text) => {
+		const { el, input } = await field('format="#### ##"');
+		const values: string[] = [];
+		for (const name of ['input', 'change']) el.addEventListener(name, (e) => values.push((e as CustomEvent).detail.value));
+		el.focus();
+		type(input, text);
+		input.dispatchEvent(new Event('change', { bubbles: true }));
+		expect(values).toEqual(['1234AB', '1234AB']);
+		expect(submitted()).toBe('1234AB');
+	});
+
+	it('groups text that arrives without focus, as autofill does', async () => {
+		const { el, input } = await field('format="#### ##"');
+		type(input, '1234AB');
+		await waitForUpdate(el);
+		expect(input.value).toBe('1234 AB');
+	});
+
+	it('shows no separator without a character after it, and keeps what is longer', async () => {
+		const { el, input } = await field('format="##-##"');
+		for (const [value, text] of [['12', '12'], ['123', '12-3'], ['123456', '12-3456']]) {
+			el.value = value;
+			await waitForUpdate(el);
+			expect(input.value).toBe(text);
+			expect(el.value).toBe(value);
+		}
+	});
+
+	it('checks pattern against the value, not against the text', async () => {
+		const { el, input } = await field('format="#### ##" pattern="[0-9]{4}[A-Za-z]{2}" value="1234AB"');
+		expect(input.value).toBe('1234 AB');
+		expect(el.checkValidity()).toBe(true);
+		el.value = '12AB';
+		expect(el.checkValidity()).toBe(false);
+		expect(el.validity.patternMismatch).toBe(true);
+		expect(el.validationMessage).not.toBe('');
+	});
+
+	it('counts minlength and maxlength without separators, and cuts nothing off', async () => {
+		const { el, input } = await field('format="#### ##" minlength="6" maxlength="6" value="1234AB"');
+		expect(input.hasAttribute('maxlength')).toBe(false);
+		expect(el.checkValidity()).toBe(true);
+		el.value = '1234';
+		expect(el.validity.tooShort).toBe(true);
+		el.value = '1234ABC';
+		expect(el.validity.tooLong).toBe(true);
+		expect(el.value).toBe('1234ABC');
+		expect(el.validationMessage).not.toBe('');
+	});
+
+	it('counts only spaces as empty for required', async () => {
+		const { el, input } = await field('format="#### ##" required');
+		el.focus();
+		type(input, '   ');
+		expect(el.validity.valueMissing).toBe(true);
+	});
+
+	it('goes back to the grouped default on a reset', async () => {
+		const { el, input } = await field('format="#### ##" value="1234 AB"');
+		el.value = '9999ZZ';
+		await waitForUpdate(el);
+		(root as HTMLFormElement).reset();
+		await waitForUpdate(el);
+		expect(input.value).toBe('1234 AB');
+		expect(submitted()).toBe('1234AB');
+	});
+
+	it.each(['0000', 'NL## ####'])('ignores a format it cannot use: %s', async (format) => {
+		const { el, input } = await field(`format="${format}" value="NL 91"`);
+		expect(input.value).toBe('NL 91');
+		expect(el.value).toBe('NL 91');
+	});
+
+	it('changes nothing without a format', async () => {
+		const { el, input } = await field('pattern="[a-z ]+" maxlength="8"');
+		expect(input.getAttribute('maxlength')).toBe('8');
+		type(input, 'een twee');
+		root.querySelector('button')!.focus();
+		await waitForUpdate(el);
+		expect(el.value).toBe('een twee');
 	});
 });

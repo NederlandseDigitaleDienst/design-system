@@ -106,7 +106,7 @@ In een app die de componenten gebruikt, heb je deze bestanden niet nodig.
 
 ## Gebruik de favicon van je thema
 
-Elk thema heeft een eigen favicon en touch icon: het vlak achter het lint krijgt de themakleur, het lint en het wapen blijven zoals ze zijn. Kopieer de bestanden naar de map die je statisch serveert en verwijs ernaar:
+Elk thema heeft een eigen favicon, touch icon en app-iconen: het vlak achter het lint krijgt de themakleur, het lint en het wapen blijven zoals ze zijn. Kopieer de bestanden naar de map die je statisch serveert en verwijs ernaar:
 
 ```html
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -114,3 +114,33 @@ Elk thema heeft een eigen favicon en touch icon: het vlak achter het lint krijgt
 ```
 
 De bestanden staan in `@nldd/design-system/favicon/geel/`, met de naam van het thema in het pad. Zonder thema gebruik je `@nldd/design-system/favicon.svg` en `@nldd/design-system/touch-icon.png`.
+
+### Voeg een manifest toe voor het beginscherm
+
+Zet iemand je app op het beginscherm van een Android-telefoon of installeert iemand hem in Chrome, dan komen de naam en het icoon uit een webmanifest. Een iPhone gebruikt het touch icon. Kopieer `app-icon-192.png`, `app-icon-512.png` en `app-icon-maskable-512.png` uit dezelfde map, en zet dit bestand ernaast als `manifest.json`:
+
+```json
+{
+	"name": "Mijn Dienst",
+	"short_name": "Mijn Dienst",
+	"lang": "nl",
+	"start_url": "/",
+	"display": "minimal-ui",
+	"background_color": "#ffffff",
+	"icons": [
+		{ "src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{ "src": "/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+	]
+}
+```
+
+Verwijs ernaar in de `<head>`:
+
+```html
+<link rel="manifest" href="/manifest.json">
+```
+
+- **Vul je eigen naam in.** `short_name` staat onder het icoon, dus houd die kort.
+- **Kies `standalone` alleen als je app zelf een weg terug heeft.** De terugknop van de browser is dan weg. Met `minimal-ui` blijft die staan waar de browser dat ondersteunt.
+- **Gebruik voor `maskable` het aparte bestand.** Android kan van dat icoon aan elke kant tot 10% afsnijden, bijvoorbeeld tot een cirkel. Het lint en het wapen staan er daarom kleiner in.

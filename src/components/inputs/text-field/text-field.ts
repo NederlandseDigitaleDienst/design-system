@@ -20,6 +20,7 @@
  * @attr {number} minlength - Fewest characters the value may have.
  * @attr {number} maxlength - Most characters the value may have.
  * @attr {string} pattern - Regular expression the value has to match, as the native `pattern`.
+ * @attr {string} format - Shows a long number or code in groups, such as '#### ##' for a postcode: each `#` is a character, anything else a separator. The field takes every notation, with or without the separators, and groups the text when the focus leaves it, never while someone types. The value never holds a separator or a space: 'NL91 ABNA 0417 1643 00' is submitted as 'NL91ABNA0417164300'. `pattern`, `minlength` and `maxlength` are about that value, so write them without separators; characters past `maxlength` are not cut off, but make the field invalid. A shorter value fills the first groups, and what is longer than the format follows the last group without a break. So write out the longest value the field takes: '#### #### #### #### #### #### #### #### ##' for an IBAN, which has 18 characters in the Netherlands and up to 34 elsewhere. A separator cannot be a letter or a digit. Not for an amount, which is grouped from the right: use `nldd-number-field`. Not for a code someone receives once: use `nldd-one-time-code-field`.
  * @attr {boolean} required - Required state
  * @attr {string} autocomplete - Autocomplete hint
  * @attr {boolean} no-spellcheck - Disables browser spellchecking on the inner input
@@ -32,9 +33,9 @@
  * @fires change - When input value is committed
  */
 import { LitElement, type PropertyValues } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
-import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
+import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
 import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { textFieldStyles } from './text-field.styles.js';
@@ -63,6 +64,17 @@ const KEYBOARD_IMPLIED_BY_TYPE: Partial<Record<InputType, Keyboard>> = {
 	tel: 'tel',
 	url: 'url',
 };
+
+/** Checks a value in the browser's own words, away from the text in the field. */
+let probe: HTMLInputElement | undefined;
+
+function nativeMessage(value: string, pattern: string): string {
+	probe ??= document.createElement('input');
+	probe.required = true;
+	probe.pattern = pattern;
+	probe.value = value;
+	return probe.validationMessage;
+}
 
 @customElement('nldd-text-field')
 export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
@@ -141,6 +153,10 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 	@property({ reflect: true, converter: reflectNonDefault('') })
 	pattern = '';
 
+	/** Groups the text in the field, with a `#` for each character: '#### ##'. */
+	@property({ reflect: true, converter: reflectNonDefault('') })
+	format = '';
+
 	@property({ type: Boolean, reflect: true })
 	required = false;
 
@@ -156,12 +172,25 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
 
+	/** The text in the field while there is a `format`: as typed, or grouped. */
+	@state()
+	private _text = '';
+
 	@query('.text-field__input')
 	private _input!: HTMLInputElement;
 
 	/** @internal The `button` slot: its size, its disabled state, and whether it is filled. */
 	_button = new FieldButtonController(this);
 
+
+	override willUpdate(changed: PropertyValues): void {
+		if (!this._hasFormat || !(changed.has('value') || changed.has('format'))) return;
+		const value = this._clean(this.value ?? '');
+		if (value !== this.value) this.value = value;
+		// The value a framework hands back while someone types is the value of the
+		// text that is there already: leave that text, and the caret in it, alone.
+		if (changed.has('format') || this._clean(this._text) !== value) this._text = this._group(value);
+	}
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('keyboard') || changed.has('type')) this._syncKeyboardConflict();
@@ -183,8 +212,91 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 		setState(this, 'keyboard-contradicts-type', !!this.keyboard && !!implied && this.keyboard !== implied);
 	}
 
+	/** A format needs a `#`, and separators that cannot be part of the value. */
+	private get _hasFormat(): boolean {
+		return !!this.format && this.format.includes('#') && !/[\p{L}\p{N}]/u.test(this.format);
+	}
+
+	/** @internal The text the input shows. */
+	get _shownText(): string {
+		return this._hasFormat ? this._text : this.value;
+	}
+
+	/** @internal With a format the constraints are about the value, not about the text the input holds. */
+	get _nativeConstraints(): boolean {
+		return !this._hasFormat;
+	}
+
+	/** The value in a text: without spaces and without the separators of the format. */
+	private _clean(text: string): string {
+		return [...text].filter((char) => !/\s/.test(char) && (char === '#' || !this.format.includes(char))).join('');
+	}
+
+	/** The value in the groups of the format. A separator only shows once a character follows it. */
+	private _group(value: string): string {
+		const chars = [...value];
+		let text = '';
+		let separator = '';
+		for (const part of this.format) {
+			if (!chars.length) return text;
+			if (part === '#') {
+				text += separator + chars.shift();
+				separator = '';
+			} else {
+				separator += part;
+			}
+		}
+		return text + chars.join('');
+	}
+
+	/** Takes over what is in the input. Text that arrives without focus, as autofill does, is grouped at once. */
+	private _takeText(text: string): void {
+		if (!this._hasFormat) {
+			this.value = text;
+			return;
+		}
+		this.value = this._clean(text);
+		this._text = text;
+		if (this.shadowRoot?.activeElement !== this._input) this._regroup(text);
+	}
+
+	private _regroup(shown: string): void {
+		this._text = this._group(this.value);
+		if (this._text !== shown) this._input.value = this._text;
+	}
+
+	/** @internal */
+	_handleBlur(): void {
+		if (!this._hasFormat) return;
+		// Still the active element: the window lost focus, not the field. Someone who
+		// looks up the number elsewhere comes back to the caret where it was.
+		if (this.shadowRoot?.activeElement === this._input) return;
+		this._regroup(this._input.value);
+	}
+
 	override formValue(): FormValue {
-		return this.value;
+		return this._hasFormat ? this._clean(this.value ?? '') : this.value;
+	}
+
+	override ownValidity(): OwnValidity | null {
+		if (!this._hasFormat || this.disabled || this.readonly) return null;
+		const value = this._clean(this.value ?? '');
+		if (!value) {
+			// Only spaces or separators: the input holds text, the field has no value.
+			return this.required ? { flags: { valueMissing: true }, message: nativeMessage('', '') } : null;
+		}
+		const flags: ValidityStateFlags = {};
+		let message = '';
+		if (this.pattern) {
+			message = nativeMessage(value, this.pattern);
+			if (message) flags.patternMismatch = true;
+		}
+		// The browser words these two only after typing in a native input, so they
+		// borrow the message of a pattern that no value matches.
+		if (typeof this.minlength === 'number' && value.length < this.minlength) flags.tooShort = true;
+		if (typeof this.maxlength === 'number' && value.length > this.maxlength) flags.tooLong = true;
+		if (!Object.keys(flags).length) return null;
+		return { flags, message: message || nativeMessage(value, '(?!)') };
 	}
 
 	/** Enter submits the form this field belongs to, the way the browser would
@@ -196,14 +308,14 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 	public _handleInput(e: Event): void {
 		e.stopPropagation();
 		const input = e.target as HTMLInputElement;
-		this.value = input.value;
+		this._takeText(input.value);
 		this.emitFormEvent('input', { value: this.value });
 	}
 
 	public _handleChange(e: Event): void {
 		e.stopPropagation();
 		const input = e.target as HTMLInputElement;
-		this.value = input.value;
+		this._takeText(input.value);
 		this.emitFormEvent('change', { value: this.value });
 	}
 
