@@ -36,6 +36,14 @@ test('every component has one place in the order of the list, in its own group',
 	assert.deepEqual(placed.toSorted(), components.toSorted());
 });
 
+test('the search finds a sub-element by its tag, on the page of the component it belongs to', () => {
+	const words = Object.fromEntries([...pages['componenten/index.html'].matchAll(/data-site-search="([^"]*)"\s+data-site-slug="([^"]*)"/g)].map(([, text, slug]) => [slug, text.split(' ')]));
+	for (const { slug, elements } of collectComponents()) {
+		for (const { tagName } of elements) assert.ok(words[slug]?.includes(tagName), `${slug}: ${tagName}`);
+	}
+	assert.ok(words['tab-bar'].includes('nldd-tab-bar-item'));
+});
+
 test('every pattern directory gets a page', () => {
 	const directories = readdirSync(resolve(repoRoot, 'src/patterns'), { withFileTypes: true }).filter((e) => e.isDirectory());
 	assert.equal(counts.patterns, directories.length);
@@ -78,7 +86,7 @@ test('every page behind the landing page is an application: a toolbar around a s
 		assert.match(pages[path], /text="Documentatie"\s+heading-level="2"\s+back-text="Home"\s+back-href="\/"/, path);
 		assert.match(pages[path], /<nldd-toolbar-title\s+slot="start"\s+text="NLDD Designsysteem"\s+href="\/"\s+min-width="0"/, path);
 		assert.match(pages[path], /<nldd-page[^]*?slot="footer"[^]*?<nldd-link-group accessible-label="Over deze site" size="sm">/, path);
-		assert.doesNotMatch(pages[path], /nldd-top-navigation-bar|nldd-page-footer|nldd-breadcrumbs/, path);
+		assert.doesNotMatch(pages[path], /<nldd-(?:top-navigation-bar|page-footer|breadcrumbs)\b/, path);
 		for (const href of ['/componenten/', '/patronen/', '/handleidingen/themas/', '/handleidingen/toegankelijkheid/', '/changelog/']) {
 			assert.ok(pages[path].includes(`href="${href}"`), `${path} mist ${href}`);
 		}
@@ -97,12 +105,12 @@ test('a page marks its section in the first sidebar, itself in the second, and g
 	assert.match(button, /<nldd-list-item href="\/componenten\/" current>/);
 	assert.match(button, /<nldd-list-item\s+href="\/componenten\/button\/"\s+current\s/);
 	assert.match(button, /<nldd-search-field\s+data-site-filter\s+placeholder="Component zoeken"\s+shortcut="\/"/);
-	assert.match(button, /data-site-search="icon button icon-button acties icoonknop knop actions"/);
+	assert.match(button, /data-site-search="icon button icon-button acties nldd-icon-button icoonknop knop actions"/);
 	// Each row names the pages it relates to, which the search lists under its matches.
 	assert.match(button, /data-site-slug="sheet"\s+data-site-related="modal-dialog popover window"/);
 	assert.match(button, /<nldd-container\s+data-site-filter-related\s+hidden\s*>/);
 	// A keyword finds what its name does not: a toast is a notification.
-	assert.match(button, /data-site-search="notification notification status en feedback toast snackbar melding status &amp; feedback"/);
+	assert.match(button, /data-site-search="notification notification status en feedback nldd-notification toast snackbar melding status &amp; feedback"/);
 	assert.match(button, /slot="main"\s+landmarks="page"[^]*back-text="Componenten"\s+back-href="\/componenten\/"/);
 	// A page without a list of its own goes back to the sections.
 	assert.match(pages['iconen/index.html'], /slot="main"\s+landmarks="page"[^]*back-text="Documentatie"\s+back-href="\/documentatie\/"/);

@@ -177,8 +177,9 @@ export function collectComponents() {
 			// the stories that defines the element.
 			const sourceFile = story.sourceFile ?? (elements[0] ? elements[0].module.replace(/\.js$/, '.ts') : undefined);
 			// What the search finds a page by, besides its name, tag and group: the
-			// keywords of its elements and the English name of its group.
-			const keywords = [...new Set([...elements.flatMap((e) => e.keywords ?? []), category.toLowerCase()])];
+			// tags and keywords of its elements, so also a sub-element without a page
+			// of its own, and the English name of its group.
+			const keywords = [...new Set([...elements.flatMap((e) => [e.tagName, ...(e.keywords ?? [])]), category.toLowerCase()])];
 			return { ...story, sourceFile, name, slug, category: CATEGORY_LABELS[category] ?? category, dir, elements, keywords };
 		})
 		.filter(Boolean)
