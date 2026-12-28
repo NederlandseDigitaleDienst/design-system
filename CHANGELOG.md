@@ -76,6 +76,7 @@ here; consult the commit history if you need that level of detail.
 - **An `nldd-list` that gets rows while it is out of the document no longer throws `Maximum call stack size exceeded`.** This happened with rows parsed in a `<template>`, such as the next page of a long list. The new rows also follow a later change of `type` or `appearance`. Upgrading the rows yourself before you add them is no longer needed.
 - **The rows of an `nldd-list` with `type="tree"`, `listbox` or `radiogroup` keep their role when the list moves in the document.** They became a `listitem`, so a screen reader announced the wrong thing.
 - **A closed `nldd-menu` no longer makes the area around it scroll in Safari.** In an element that scrolls, such as a wide table, Safari kept counting the height of the menu after it closed, which left an empty space to scroll through.
+- **An `nldd-file-field` keeps the same room above and below its text when the text wraps.** At some widths the field kept a line free for a text it never shows, such as the one of a field for several files.
 
 ## [0.35.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.34.0...v0.35.0) (2026-12-26)
 

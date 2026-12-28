@@ -358,13 +358,33 @@ describe('nldd-file-field', () => {
 		expect(heights).toEqual([200, 240, 160, 200]);
 	});
 
-	it('reserves the sentence that offers a folder only in a field with directory', async () => {
+	it('keeps the same room above and below its text, at every width it wraps at', async () => {
+		const unloadTokens = loadTokens();
+		const rooms = new Set<string>();
+		for (const attributes of ['', 'multiple', 'directory']) {
+			const field = await fixture<NLDDFileField>(`<nldd-file-field accessible-label="Bijlage" ${attributes}></nldd-file-field>`);
+			await waitForUpdate(field);
+			const text = field.shadowRoot!.querySelector<HTMLElement>('.file-field__text > .is-active')!;
+			for (let width = 160; width <= 460; width += 10) {
+				field.style.width = `${width}px`;
+				const room = (field.getBoundingClientRect().height - text.getBoundingClientRect().height) / 2;
+				if (text.getBoundingClientRect().height > 30) rooms.add(room.toFixed(1));
+			}
+			cleanup(field);
+		}
+		unloadTokens();
+		expect([...rooms]).toEqual(['10.0']);
+	});
+
+	it('reserves only the texts it can show itself', async () => {
 		const reserved = async (attributes: string) => {
 			const control = await fixture<NLDDFileField>(`<nldd-file-field accessible-label="Bijlage" ${attributes}></nldd-file-field>`);
 			const texts = [...control.shadowRoot!.querySelectorAll('.file-field__text > :not(.is-active)')].map((text) => text.textContent!.trim());
 			cleanup(control);
 			return texts;
 		};
+		expect(await reserved('')).not.toContain('Bestanden kiezen of sleep ze hierheen');
+		expect(await reserved('')).toContain('Sleep hierheen om te vervangen');
 		expect(await reserved('multiple')).not.toContain('Bestanden of map kiezen of sleep ze hierheen');
 		expect(await reserved('directory')).toContain('Bestanden of map kiezen of sleep ze hierheen');
 	});
