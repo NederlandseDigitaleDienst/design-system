@@ -1,6 +1,7 @@
 import { css } from 'lit';
 import { wrapUiText } from '../../../utilities/text-wrap.js';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { boldText } from '../../../utilities/markdown-bold.js';
 
 export const radioButtonFieldStyles = css`
 	:host {
@@ -71,4 +72,9 @@ export const radioButtonFieldStyles = css`
 	:host([disabled]) .radio-button-field__label {
 		opacity: var(--primitives-opacity-disabled);
 	}
+
+
+	/* # Bold */
+
+	${boldText}
 `;

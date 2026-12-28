@@ -1,4 +1,4 @@
-import { html, type TemplateResult } from 'lit';
+import { css, html, type TemplateResult } from 'lit';
 
 /**
  * Renders text with `**bold**` markdown segments as `<b>` elements.
@@ -15,3 +15,14 @@ export function renderBold(text: string | null): TemplateResult | string {
 export function stripBold(text: string | null): string {
 	return text?.replace(/\*\*(.+?)\*\*/g, '$1') ?? '';
 }
+
+/**
+ * The weight of what `renderBold` and `renderQueryMark` render, for the styles
+ * of every component that uses them. Not the browser's "bolder", which is
+ * relative and lands on 700 or 900, whatever the theme calls bold.
+ */
+export const boldText = css`
+	b {
+		font-weight: var(--primitives-font-weight-body-bold);
+	}
+`;

@@ -68386,6 +68386,12 @@
             }
           ],
           "description": "The text of `**bold**` markdown without its markers, for an accessible name."
+        },
+        {
+          "kind": "variable",
+          "name": "boldText",
+          "default": "css` b { font-weight: var(--primitives-font-weight-body-bold); } `",
+          "description": "The weight of what `renderBold` and `renderQueryMark` render, for the styles\nof every component that uses them. Not the browser's \"bolder\", which is\nrelative and lands on 700 or 900, whatever the theme calls bold."
         }
       ],
       "exports": [
@@ -68402,6 +68408,14 @@
           "name": "stripBold",
           "declaration": {
             "name": "stripBold",
+            "module": "src/utilities/markdown-bold.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "boldText",
+          "declaration": {
+            "name": "boldText",
             "module": "src/utilities/markdown-bold.ts"
           }
         }

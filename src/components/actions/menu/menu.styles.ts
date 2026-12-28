@@ -4,6 +4,7 @@ import { scrollFade } from '../../../utilities/scroll-fade.js';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { surfaceContent } from '../../../utilities/surface-content.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
+import { boldText } from '../../../utilities/markdown-bold.js';
 
 export const menuStyles = css`
 	:host {
@@ -214,6 +215,11 @@ export const menuStyles = css`
 	}
 
 	${scrollFade('.menu__scroller')}
+
+
+	/* # Bold */
+
+	${boldText}
 `;
 
 export const menuItemStyles = css`
@@ -461,6 +467,11 @@ export const menuItemStyles = css`
 			color: inherit;
 		}
 	}
+
+
+	/* # Bold */
+
+	${boldText}
 `;
 
 export const menuDividerStyles = css`
