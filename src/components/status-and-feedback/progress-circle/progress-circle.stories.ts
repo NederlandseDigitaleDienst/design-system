@@ -57,6 +57,10 @@ export default {
 			description: 'Dikte van de lijn: `sm` zoals die van nldd-activity-indicator, `md` groeit mee met de grootte',
 			table: { defaultValue: { summary: 'md' } },
 		},
+		iconAligned: {
+			name: 'icon-aligned',
+			description: 'Tekent de ring op 5/6 van `size`, gecentreerd, zodat hij uitlijnt met een icoon van dezelfde maat',
+		},
 		text: {
 			control: 'text',
 			description: 'Label onder de cirkel, en de naam voor een schermlezer',
@@ -93,7 +97,7 @@ export default {
 		},
 		value: {
 			control: { type: 'number', min: 0 },
-			description: 'Single-segment shorthand',
+			description: 'Waarde, voor een cirkel met één segment',
 		},
 		max: {
 			control: { type: 'number', min: 1 },

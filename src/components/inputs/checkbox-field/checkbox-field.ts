@@ -21,7 +21,7 @@
  *
  * @element nldd-checkbox-field
  * @keywords selectievakje, vinkje, toggle, toggles
- * @related nldd-switch-field
+ * @related nldd-radio-button-field, nldd-switch-field
  * @attr {'content'} color - 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside.
  * @attr {string} label - Label text for the checkbox. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it.
  * @attr {boolean} checked - Checked state

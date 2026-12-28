@@ -65,6 +65,9 @@ export default {
 			description: 'Toegankelijke naam van de menuknop (control="menu")',
 			table: { defaultValue: { summary: 'Toon opties voor "{text}"' } },
 		},
+		roving: {
+			description: 'De token staat in een component dat de focus zelf regelt, zoals `nldd-token-field`. De token is dan de enige tabstop en de knop erin niet',
+		},
 		disabled: {
 			control: 'boolean',
 			description: 'Uitgeschakelde toestand',

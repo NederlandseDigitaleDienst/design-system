@@ -26,6 +26,35 @@ export default {
 			description: 'Wat het menu is. `menu` is een menu met acties. `listbox` is de popup van een combobox, met opties. `navigation` is een submenu in de sitenavigatie: een lijst links, zie de story "Variant navigation". `popover` houdt eigen inhoud in plaats van items, zie de story "Variant popover". Het beeld blijft gelijk; de rollen en een deel van het toetsenbord veranderen.',
 			table: { defaultValue: { summary: 'menu' } },
 		},
+		noBlink: {
+			name: 'no-blink',
+			description: 'Sluit het menu meteen na een keuze, zonder het knipperen. Voor een keuze die je direct naast het menu ziet, zoals in een token',
+		},
+		width: {
+			description: 'Vaste breedte als CSS-lengte. Zonder is het menu zo breed als zijn inhoud, met een minimum en een maximum',
+		},
+		placement: {
+			description: 'Kant van de knop waar het menu opent, en hoe het daar uitlijnt. Past het daar niet, dan opent het aan de andere kant',
+		},
+		accessibleLabel: {
+			name: 'accessible-label',
+			description: 'Naam van het menu voor een schermlezer. Zonder neemt het menu de naam van de knop of het veld waar het aan hangt',
+		},
+		maxItems: {
+			name: 'max-items',
+			description: 'Meeste zichtbare items; daarboven scrollt het menu. 0 = geen grens',
+		},
+		emptyText: {
+			name: 'empty-text',
+			description: 'Tekst als er geen items zijn. Zonder staat er "Geen opties beschikbaar"',
+		},
+		emptySupportingText: {
+			name: 'empty-supporting-text',
+			description: 'Toelichting onder de tekst als er geen items zijn',
+		},
+		anchor: {
+			description: 'Id van het element waar het menu aan hangt, en dat het opent en sluit. Alleen nodig bij een trigger die geen `nldd`-component is, zoals een gewone `<button>`. In een `nldd-button` zet je het menu in de slot `popup`',
+		},
 	},
 };
 

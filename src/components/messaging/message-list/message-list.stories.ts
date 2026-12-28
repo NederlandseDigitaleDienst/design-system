@@ -37,6 +37,30 @@ export default {
 		noAvatars: false,
 		loadingOlder: false,
 	},
+	argTypes: {
+		variant: {
+			description: 'Hoe de berichten eruitzien: `bubble` met een eigen vlak, of `plain` zonder, onder de naam en de tijd. Een `variant` op een bericht zelf gaat voor',
+		},
+		scrollable: {
+			description: 'Laat de berichten scrollen in de hoogte die de lijst krijgt, in plaats van mee te groeien. In een `nldd-messenger` gebeurt dat altijd',
+		},
+		accessibleLabel: {
+			name: 'accessible-label',
+			description: 'Naam van het gesprek voor een schermlezer, zoals met wie het is',
+		},
+		hideAuthors: {
+			name: 'hide-authors',
+			description: 'Toont geen naam en geen avatar naast de bubbels, voor een gesprek tussen twee mensen. Een schermlezer hoort de naam nog wel. Een `plain` bericht houdt zijn naam en avatar',
+		},
+		noAvatars: {
+			name: 'no-avatars',
+			description: 'Toont bij geen enkel bericht een avatar, voor een gesprek waarin de naam genoeg zegt',
+		},
+		loadingOlder: {
+			name: 'loading-older',
+			description: 'Oudere berichten worden geladen: toont een indicator boven het eerste bericht',
+		},
+	},
 };
 
 /** An ISO date a number of days back, where you are, so the markers keep saying "Gisteren" and "Vandaag". */

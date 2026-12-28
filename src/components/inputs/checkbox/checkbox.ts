@@ -11,7 +11,7 @@
  *
  * @element nldd-checkbox
  * @keywords selectievakje, vinkje, toggle, toggles
- * @related nldd-switch
+ * @related nldd-radio-button, nldd-switch
  * @attr {'content'} color - 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent.
  * @attr {string} accessible-label - Accessible label, set as aria-label on this element: it is the checkbox. Not needed when a `<label>` points at it.
  * @attr {boolean} decorative - Renders the box only: no role, no focus, no

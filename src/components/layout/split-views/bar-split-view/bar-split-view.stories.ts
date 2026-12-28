@@ -51,6 +51,26 @@ export default {
 			description: 'Achtergrondkleur. Zet --context-background-color, dat doorwerkt naar alle afstammelingen, ook nldd-page en de fade-overlays.',
 			table: { defaultValue: { summary: 'inherit' } },
 		},
+		smOrder: {
+			name: 'sm-order',
+			description: 'Plek van een pane op sm; de laagste komt eerst',
+		},
+		mdOrder: {
+			name: 'md-order',
+			description: 'Plek van een pane op md; de laagste komt eerst',
+		},
+		lgOrder: {
+			name: 'lg-order',
+			description: 'Plek van een pane op lg; de laagste komt eerst',
+		},
+		hideAbove: {
+			name: 'hide-above',
+			description: 'Verbergt een pane boven dit breakpoint: `sm`, `md` of een CSS-lengte. Met `sm` staat hij er alleen op sm',
+		},
+		hideBelow: {
+			name: 'hide-below',
+			description: 'Verbergt een pane onder dit breakpoint: `md`, `lg` of een CSS-lengte. Met `md` staat hij er vanaf md',
+		},
 	},
 };
 

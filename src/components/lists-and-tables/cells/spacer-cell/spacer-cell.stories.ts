@@ -33,6 +33,10 @@ export default {
 			control: 'text',
 			description: 'Verberg wanneer cells-container smaller is dan deze CSS-lengte (bv. "320px", "20rem")',
 		},
+		reorderHandle: {
+			name: 'reorder-handle',
+			description: 'Maakt deze cel de greep waaraan je de rij versleept in een `nldd-list` met `reorderable`. De cel staat er alleen als je de rij kunt verslepen',
+		},
 	},
 };
 

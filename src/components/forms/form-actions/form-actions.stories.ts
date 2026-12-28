@@ -30,6 +30,7 @@ export default {
 			name: 'label-alignment',
 			control: 'select',
 			options: ['top', 'right', 'left'],
+			description: 'Plaats van de knoppen: onder de velden, of ingesprongen naast de kolom met labels. Een eigen waarde gaat voor die van het formulier',
 			table: { defaultValue: { summary: 'top' } },
 		},
 	},

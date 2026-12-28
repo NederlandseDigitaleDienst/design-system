@@ -36,6 +36,10 @@ export default {
 			name: 'supporting-text',
 			description: 'Optionele ondersteunende tekst in de werkbalk (compact stand)',
 		},
+		headingLevel: {
+			name: 'heading-level',
+			description: 'Kopniveau van de titel. Kies een lager niveau als de balk niet boven aan de pagina staat, zoals in een pane naast inhoud met een eigen h1',
+		},
 		backText: {
 			control: 'text',
 			name: 'back-text',

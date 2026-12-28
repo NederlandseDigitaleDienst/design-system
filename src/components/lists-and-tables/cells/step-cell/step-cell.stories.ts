@@ -87,6 +87,14 @@ export default {
 			description: 'Plek van de rij in de lijst op het scherm; bepaalt waar de lijn doorloopt. first is de bovenste rij (alleen een lijn eronder), last de onderste (alleen een lijn erboven), ook bij direction up',
 			table: { defaultValue: { summary: 'between' } },
 		},
+		hideAbove: {
+			name: 'hide-above',
+			description: 'Verbergt de cel boven dit breakpoint: `sm`, `md` of een CSS-lengte. Met `sm` staat hij er alleen op sm',
+		},
+		hideBelow: {
+			name: 'hide-below',
+			description: 'Verbergt de cel onder dit breakpoint: `md`, `lg` of een CSS-lengte. Met `md` staat hij er vanaf md',
+		},
 		text: {
 			control: 'text',
 			description: 'Cijfer of korte tekst in de stip',
@@ -104,6 +112,10 @@ export default {
 		decorative: {
 			control: 'boolean',
 			description: 'Laat de woorden voor de schermlezer weg; de stip en de lijn blijven. Voor gebeurtenissen die geen stappen zijn, en voor een rij die zijn status al als tekst toont',
+		},
+		reorderHandle: {
+			name: 'reorder-handle',
+			description: 'Maakt deze cel de greep waaraan je de rij versleept in een `nldd-list` met `reorderable`. De cel staat er alleen als je de rij kunt verslepen',
 		},
 	},
 };

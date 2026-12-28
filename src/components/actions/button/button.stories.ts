@@ -65,7 +65,7 @@ export default {
 		},
 		width: {
 			control: 'text',
-			description: 'Width mode: "full" (stretches to container) or any CSS length (e.g. "240px")',
+			description: 'Breedte: `full` vult de ruimte, of een CSS-lengte (bv. "240px")',
 		},
 		maxWidth: {
 			name: 'max-width',
@@ -174,6 +174,10 @@ export default {
 			control: 'text',
 			description: 'Sneltoets op Linux en ChromeOS, als die afwijkt van `shortcut`.',
 		},
+		noTab: {
+			name: 'no-tab',
+			description: 'Haalt de knop uit de tabvolgorde, voor een plek waar een ander element de focus regelt, zoals een rij van een `nldd-list` waarin je met de pijltjestoetsen loopt. Met de muis en vanuit code kan de focus er nog wel op',
+		},
 		singleLine: {
 			name: 'single-line',
 			control: 'boolean',
@@ -193,6 +197,9 @@ export default {
 			table: {
 				defaultValue: { summary: false },
 			},
+		},
+		form: {
+			description: 'Id van het formulier dat de knop verstuurt of leegmaakt, als hij erbuiten staat: een `nldd-form` of een gewone `<form>`. Zonder `form` hoort hij bij het formulier waar hij in staat',
 		},
 		name: {
 			control: 'text',
@@ -220,6 +227,9 @@ export default {
 			mapping: { '(geen)': '' },
 			description: 'Link target (alleen gebruikt als href is gezet)',
 			table: { defaultValue: { summary: '(geen)' } },
+		},
+		rel: {
+			description: 'Waarde van `rel` op de link, alleen met `href`. Met `target="_blank"` komen `noopener noreferrer` er altijd bij',
 		},
 		download: {
 			control: 'select',

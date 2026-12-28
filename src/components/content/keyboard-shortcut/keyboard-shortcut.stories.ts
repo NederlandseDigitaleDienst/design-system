@@ -82,6 +82,10 @@ export default {
 				defaultValue: { summary: 'false' },
 			},
 		},
+		debugOs: {
+			name: 'debug-os',
+			description: 'Hulp bij het ontwikkelen: toont de toetsen van een ander besturingssysteem. Laat leeg in een app, dan herkent het component het systeem zelf',
+		},
 	},
 	args: {
 		appearance: 'keycap',

@@ -51,6 +51,9 @@ export default {
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
 		},
+		name: {
+			description: 'Naam van de groep, waaronder de keuze in het formulier wordt meegestuurd. Velden met dezelfde naam horen bij elkaar. Een `nldd-radio-button-group` zet dit vanzelf',
+		},
 		value: {
 			control: 'text',
 			description: 'Waarde voor formulierverwerking',

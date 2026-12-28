@@ -64,7 +64,7 @@ export default {
 		},
 		src: {
 			control: 'text',
-			description: 'Image URL',
+			description: 'URL van de afbeelding',
 		},
 		srcset: {
 			control: 'text',
@@ -104,6 +104,9 @@ export default {
 			control: 'text',
 			description: `CSS-only multi-color LQIP. CSV-string van 7 bytes (base + 6 cellen, 3×2 raster). Elke byte is een 8-bit Oklab triplet. Voorbeeld: \`${SAMPLE_LQIP}\`. Genereer eigen waarden via de story LQIP-encoder.`,
 		},
+		decoding: {
+			description: 'Hint voor de browser over wanneer hij de afbeelding decodeert',
+		},
 		fetchPriority: {
 			name: 'fetchpriority',
 			control: 'select',
@@ -128,7 +131,7 @@ export default {
 		loading: {
 			control: 'select',
 			options: ['lazy', 'eager'],
-			description: 'Loading-strategie. `lazy` is goed voor below-the-fold; gebruik `eager` voor hero / LCP-kandidaat (anders silent Core Web Vitals regressie).',
+			description: 'Wanneer de browser de afbeelding laadt: `lazy` als hij bijna in beeld komt, `eager` meteen. Gebruik `eager` voor een afbeelding bovenaan de pagina',
 			table: { defaultValue: { summary: 'lazy' } },
 		},
 	},

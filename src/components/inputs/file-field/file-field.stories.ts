@@ -90,6 +90,10 @@ export default {
 			control: 'text',
 			description: 'Naam waaronder het bestand wordt ingediend',
 		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op de `<input>`. Een `nldd-form-field` doet dit vanzelf',
+		},
 		accept: {
 			control: 'text',
 			description: 'Toegestane bestandstypen, doorgegeven aan de input (bijv. ".pdf,image/*")',

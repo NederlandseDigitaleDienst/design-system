@@ -51,6 +51,21 @@ export default {
 			description: 'Toon de zijbalk altijd als sheet, inhoudsgebied blijft altijd zichtbaar',
 			table: { defaultValue: { summary: 'false' } },
 		},
+		inspectorAutoHidden: {
+			name: 'inspector-auto-hidden',
+			description: 'De inspector is verborgen om ruimte te maken voor de andere panes. Alleen om te lezen: de split view zet dit zelf',
+		},
+		inspectorAccessibleLabel: {
+			name: 'inspector-accessible-label',
+			description: 'Naam voor een schermlezer van de inspector als die een sheet is',
+		},
+		primarySidebarAccessibleLabel: {
+			name: 'primary-sidebar-accessible-label',
+			description: 'Naam voor een schermlezer van de eerste sidebar als die een sheet is',
+		},
+		empty: {
+			description: 'Voor het element in `main` of `secondary-sidebar`: er is nog niets gekozen, zoals bij "Kies een dossier". Passen de panes niet naast elkaar, dan toont de split view de pane ervoor',
+		},
 	},
 };
 

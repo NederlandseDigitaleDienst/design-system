@@ -39,6 +39,18 @@ export default {
 			control: 'text',
 			description: 'Ondersteunende tekst onder de naamregel (bijv. rol of datum)',
 		},
+		avatarSrc: {
+			name: 'avatar-src',
+			description: 'Bron van één avatar, in plaats van de slot `avatars`. Staat er iets in die slot, dan gaat dat voor',
+		},
+		avatarSrcset: {
+			name: 'avatar-srcset',
+			description: 'Versies van de afbeelding uit `avatar-src` per breedte, waaruit de browser kiest',
+		},
+		avatarAlt: {
+			name: 'avatar-alt',
+			description: 'Alt-tekst van de afbeelding uit `avatar-src`; leeg = decoratief',
+		},
 	},
 };
 

@@ -54,6 +54,9 @@ export default {
 			control: 'text',
 			description: 'Hulptekst onder de invoer, als platte tekst. Een hulptekst met een link zet je in een `nldd-text` in het slot `help-text`.',
 		},
+		group: {
+			description: 'Eén vraag met meer dan één control, zoals radio\'s met een tekstveld bij "Anders". Het label benoemt dan de groep en elke control benoemt zichzelf. Een `nldd-radio-button-group` of `nldd-checkbox-group` is zelf al een groep',
+		},
 	},
 };
 

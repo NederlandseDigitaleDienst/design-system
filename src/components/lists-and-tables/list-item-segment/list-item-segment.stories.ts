@@ -65,6 +65,14 @@ export default {
 		disabled: false,
 	},
 	argTypes: {
+		dividerStart: {
+			name: 'divider-start',
+			description: 'Voor een cel in het segment: de divider van de rij begint bij deze cel',
+		},
+		dividerEnd: {
+			name: 'divider-end',
+			description: 'Voor een cel in het segment: de divider van de rij stopt na deze cel',
+		},
 		width: {
 			control: 'select',
 			options: ['fit-content', 'full'],
@@ -73,10 +81,17 @@ export default {
 		},
 		button: { control: 'boolean', description: 'Rendert het segment als button. De laatste van de drie: `href` en `checkbox` winnen er allebei van.' },
 		checkbox: { control: 'boolean', description: 'Maakt het segment een role="checkbox" control. Wint van `button`, verliest van `href`.' },
+		expandable: {
+			description: 'Het segment opent iets, ook als het dicht is. Een schermlezer hoort dan "samengevouwen", ook zonder `expanded`',
+		},
 		disclosure: {
 			control: 'boolean',
 			description: 'Maakt het segment de uitklapknop van de rij: `aria-expanded` komt van `expanded` op de rij, zodat de toestand op één plek staat. Een icooncel erin draait mee.',
 			table: { defaultValue: { summary: false } },
+		},
+		popupType: {
+			name: 'popup-type',
+			description: 'Wat het segment opent, zodat een schermlezer dat vooraf zegt. Een `nldd-menu` of `nldd-popover` aan het segment zet dit zelf',
 		},
 		popovertarget: {
 			control: false,
@@ -102,6 +117,15 @@ export default {
 			table: { defaultValue: { summary: false } },
 		},
 		href: { control: 'text', description: 'Rendert het segment als link. Wint van `checkbox` en `button`.' },
+		target: {
+			description: 'Waar de link opent, zoals `_blank`; alleen met `href`. Een schermlezer hoort erbij dat hij in een nieuw tabblad opent, of naar een andere website gaat',
+		},
+		rel: {
+			description: 'Waarde van `rel` op de link, alleen met `href`. Met `target="_blank"` komen `noopener noreferrer` er altijd bij',
+		},
+		download: {
+			description: 'Bewaart het bestand in plaats van het te openen, alleen met `href`. De waarde is de bestandsnaam; zonder waarde neemt de browser die uit de URL. Werkt niet voor een bestand op een andere website',
+		},
 		disabled: { control: 'boolean', description: 'Uitgeschakelde staat' },
 	},
 };

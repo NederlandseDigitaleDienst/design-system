@@ -65,6 +65,12 @@ export default {
 		outgoing: {
 			description: 'Een bericht dat de gebruiker stuurde: als bubbel aan de eindkant, in de kleur die het thema ervoor zet',
 		},
+		continued: {
+			description: 'Volgt op een bericht van dezelfde persoon: de avatar en de regel met naam en tijd vallen weg. De `nldd-message-list` zet dit zelf',
+		},
+		author: {
+			description: 'Wie het bericht schreef. Staat erboven, en een schermlezer begint ermee',
+		},
 		authorRole: {
 			name: 'author-role',
 			description: 'De rol van de auteur, zoals Beheerder of Medewerker: een tag naast de naam',
@@ -72,8 +78,22 @@ export default {
 		datetime: {
 			description: 'Wanneer het bericht verstuurd is, als ISO-datum en -tijd; getoond als de tijd',
 		},
+		ai: {
+			description: 'Het bericht is door AI geschreven. Toont een label naast de naam',
+		},
+		markdown: {
+			description: 'De tekst van het bericht in Markdown, zoals de app hem bewaart. Bewerken begint ermee en kopiëren neemt hem over. Zonder maakt het bericht Markdown van de tekst in zijn slot',
+		},
+		errorText: {
+			name: 'error-text',
+			description: 'Wat er onder een bericht met `unsent` staat, zoals waarom het niet aankwam. Zonder staat er "Niet verstuurd"',
+		},
 		actions: {
 			description: 'Wat je met het bericht kunt, gescheiden door spaties: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete`',
+		},
+		reactionPopover: {
+			name: 'reaction-popover',
+			description: 'Id van een eigen `nldd-popover` die de knoppen om te reageren openen, in plaats van de zes emoji van het bericht',
 		},
 		showActions: {
 			description: 'De acties in een rij onder het bericht, altijd in beeld, in plaats van ernaast bij hover en focus',
@@ -97,6 +117,21 @@ export default {
 		noCollapse: {
 			name: 'no-collapse',
 			description: 'Een lange tekst helemaal tonen, zonder "Toon meer"',
+		},
+		busy: {
+			description: 'De tekst komt nog binnen. Er staan drie puntjes onder, de acties zijn verborgen en een schermlezer wacht tot de tekst af is',
+		},
+		unsent: {
+			description: 'Het bericht is niet aangekomen. Dat staat eronder, met knoppen om het opnieuw te versturen, te bewerken of te verwijderen',
+		},
+		editing: {
+			description: 'Maakt van het bericht een veld met de tekst erin, met "Bewaar" en "Annuleer" eronder. Aanzetten verplaatst de focus naar het veld',
+		},
+		edited: {
+			description: 'Het bericht is na het versturen gewijzigd. Toont "Bewerkt" voor de tijd',
+		},
+		deleted: {
+			description: 'Het bericht is verwijderd. Toont "Dit bericht is verwijderd" met de naam en de tijd, en verder niets. Haal de tekst ook uit de slot, want die blijft anders in de pagina staan',
 		},
 	},
 };

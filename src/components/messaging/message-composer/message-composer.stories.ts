@@ -65,6 +65,10 @@ export default {
 			name: 'accessible-label',
 			description: 'Naam van het veld, ook voor een `nldd-rich-text-editor` erin. Nodig: een berichtveld heeft zelden een zichtbaar label',
 		},
+		noCollapse: {
+			name: 'no-collapse',
+			description: 'Houdt met een `nldd-rich-text-editor` de werkbalk en de knoppen in beeld, ook als het veld leeg is en geen focus heeft. Voor een veld dat niet onderaan een `nldd-messenger` staat',
+		},
 		sendKey: {
 			name: 'send-key',
 			options: ['enter', 'mod-enter'],

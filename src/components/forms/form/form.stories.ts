@@ -56,29 +56,35 @@ export default {
 		},
 		name: {
 			control: 'text',
-			description: 'Form name attribuut',
+			description: 'Naam van het formulier',
 		},
 		autocomplete: {
 			control: 'select',
 			options: ['(geen)', 'on', 'off'],
 			mapping: { '(geen)': '' },
-			description: 'Form-level autofill toggle',
+			description: 'Of de browser velden in het formulier automatisch mag invullen',
 			table: { defaultValue: { summary: '(geen)' } },
+		},
+		target: {
+			description: 'Waar het antwoord van de server opent, zoals `_self` of `_blank`',
 		},
 		method: {
 			control: 'select',
 			options: ['(geen)', 'get', 'post', 'dialog'],
 			mapping: { '(geen)': '' },
-			description: 'HTTP method',
+			description: 'HTTP-methode waarmee het formulier verstuurt',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 		action: {
 			control: 'text',
 			description: 'URL endpoint voor submission',
 		},
+		enctype: {
+			description: 'Hoe de gegevens verpakt worden bij het versturen, zoals `multipart/form-data` voor bestanden',
+		},
 		novalidate: {
 			control: 'boolean',
-			description: 'Skip native browser-validatie',
+			description: 'Slaat de validatie van de browser over',
 			table: { defaultValue: { summary: 'false' } },
 		},
 	},

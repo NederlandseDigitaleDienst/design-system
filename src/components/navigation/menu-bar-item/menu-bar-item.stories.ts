@@ -28,8 +28,15 @@ export default {
 		iconOnly: { name: 'icon-only', control: 'boolean', description: 'Verberg tekst visueel (altijd)', table: { defaultValue: { summary: false } } },
 		text: { control: 'text', description: 'Tekst van het item' },
 		icon: { control: 'select', options: ['(geen)', ...ICONS], mapping: { '(geen)': '' }, description: 'Icon naam (nldd-icon)', table: { defaultValue: { summary: '(geen)' } } },
-		expandable: { control: 'boolean', description: 'Toon disclosure icon', table: { defaultValue: { summary: false } } },
+		expandable: { control: 'boolean', description: 'Toont een chevron, voor een item dat iets opent', table: { defaultValue: { summary: false } } },
+		haspopup: {
+			description: 'Wat het item opent, als waarde van `aria-haspopup`, zoals `menu` of `dialog`',
+		},
 		accessibleLabel: { name: 'accessible-label', control: 'text', description: 'Toegankelijk label voor screen readers' },
+		currentType: {
+			name: 'current-type',
+			description: 'De waarde van `aria-current` als `current` aan staat',
+		},
 		contentPriority: {
 			name: 'content-priority',
 			control: 'select',
@@ -38,8 +45,14 @@ export default {
 			description: 'Bepaalt wat zichtbaar blijft in compact modus',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
+		expanded: {
+			description: 'Of de popover bij het item open is, als `aria-expanded` op de knop. Bij een `nldd-menu` in het item gaat dit vanzelf',
+		},
+		open: {
+			description: 'Of de popover of het menu bij het item open is',
+		},
 		current: { control: 'boolean', description: 'Markeer als actief/huidig', table: { defaultValue: { summary: false } } },
-		href: { control: 'text', description: 'Optionele link URL' },
+		href: { control: 'text', description: 'URL van de link; zonder is het item een knop' },
 		disabled: { control: 'boolean', description: 'Schakel interactie uit', table: { defaultValue: { summary: false } } },
 	},
 };

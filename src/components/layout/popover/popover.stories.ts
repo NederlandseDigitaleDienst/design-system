@@ -106,6 +106,16 @@ export default {
 			description: 'Toegankelijke naam van de popover. Verplicht: zonder label heet elke popover "Popover".',
 			table: { defaultValue: { summary: 'Popover' } },
 		},
+		role: {
+			description: 'ARIA-rol van de popover. Gebruik `region` voor uitleg zonder dialoog, en `menu` voor een menu',
+		},
+		mdTitleBar: {
+			name: 'md-title-bar',
+			description: 'Houdt een `nldd-top-title-bar` in de popover ook vanaf md in beeld, waar hij anders verborgen is. Voor een balk met een knop die nergens anders in de popover staat',
+		},
+		anchor: {
+			description: 'Id van het element waar de popover bij staat',
+		},
 		open: {
 			control: 'boolean',
 			description: 'Of de popover open is. Aanzetten opent hem bij zijn anker; sluit hij zichzelf (Escape, een klik erbuiten, het anker), dan gaat `open` vanzelf weer uit.',

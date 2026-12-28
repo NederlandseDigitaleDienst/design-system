@@ -74,6 +74,10 @@ export default {
 			control: 'text',
 			description: 'Ondersteunende tekst onder de heading',
 		},
+		headingLevel: {
+			name: 'heading-level',
+			description: 'Rendert de tekst als h1 tot en met h6. Zonder wordt het een `<p>`',
+		},
 		icon: {
 			control: 'select',
 			options: ['(geen)', ...ICONS],

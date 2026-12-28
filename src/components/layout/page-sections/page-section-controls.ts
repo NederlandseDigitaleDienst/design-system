@@ -80,6 +80,15 @@ export const pageSectionArgTypes = {
 	lgPaddingBottom: paddingControl('lg-padding-bottom', 'Padding onder op lg (vanaf 1008px)'),
 };
 
+/**
+ * Only the names and descriptions of those controls, for a story that does not
+ * bind these args: the control then sets the attribute on the element itself.
+ */
+export const pageSectionDescriptions = Object.fromEntries(
+	Object.entries(pageSectionArgTypes as Record<string, { name?: string; description: string }>)
+		.map(([key, { name, description }]) => [key, { ...(name ? { name } : {}), description }]),
+);
+
 const toAttribute = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 
 const PAGE_SECTION_ATTRS = Object.keys(pageSectionArgs).map((key) => [key, toAttribute(key)]);

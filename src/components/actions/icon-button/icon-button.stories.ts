@@ -61,7 +61,7 @@ export default {
 		},
 		width: {
 			control: 'text',
-			description: 'Width mode: "full" (stretches to container) or any CSS length (e.g. "240px")',
+			description: 'Breedte: `full` vult de ruimte, of een CSS-lengte (bv. "240px")',
 		},
 		text: {
 			control: 'text',
@@ -147,6 +147,14 @@ export default {
 			control: 'text',
 			description: 'Sneltoets op Linux en ChromeOS, als die afwijkt van `shortcut`.',
 		},
+		noTab: {
+			name: 'no-tab',
+			description: 'Haalt de knop uit de tabvolgorde, voor een plek waar een ander element de focus regelt, zoals een rij van een `nldd-list` waarin je met de pijltjestoetsen loopt. Met de muis en vanuit code kan de focus er nog wel op',
+		},
+		tooltipPlacement: {
+			name: 'tooltip-placement',
+			description: 'Kant waar de tooltip staat. Handig als er onder de knop iets staat dat de tooltip zou bedekken',
+		},
 		tooltipTiming: {
 			name: 'tooltip-timing',
 			control: 'select',
@@ -196,6 +204,9 @@ export default {
 			mapping: { '(geen)': '' },
 			description: 'Link target (alleen gebruikt als href is gezet)',
 			table: { defaultValue: { summary: '(geen)' } },
+		},
+		rel: {
+			description: 'Waarde van `rel` op de link, alleen met `href`. Met `target="_blank"` komen `noopener noreferrer` er altijd bij',
 		},
 		download: {
 			control: 'select',
