@@ -401,6 +401,14 @@ describe('nldd-button-group – labels, extra knoppen, maat en richting', () => 
 		});
 	}
 
+	it('telt ook een knop met een leeg slot-attribuut', async () => {
+		const button = '<nldd-button slot="" text="Ja"></nldd-button>';
+		el = await fixture(`<div style="width: 800px;"><nldd-button-group>${button.repeat(4)}</nldd-button-group></div>`);
+		await frames();
+		const shown = [...el.querySelectorAll('nldd-button')].filter((b) => getComputedStyle(b).display !== 'none');
+		expect(shown).toHaveLength(3);
+	});
+
 	it('ziet het als een knop een eigen maat meekrijgt, en zet toch die van de groep', async () => {
 		el = await fixture(`
 			<div style="width: 800px;">

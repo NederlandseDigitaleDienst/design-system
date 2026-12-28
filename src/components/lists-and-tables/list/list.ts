@@ -602,7 +602,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		// Read from the children and not with `_getItems`: a slot has nothing
 		// assigned until it has rendered, and a row that is not upgraded yet is a
 		// row all the same. Either would call a list with rows empty.
-		const items = Array.from(this.querySelectorAll(':scope > nldd-list-item:not([slot], [data-nldd-placeholder])'));
+		const items = Array.from(this.querySelectorAll(':scope > nldd-list-item:is(:not([slot]), [slot=""]):not([data-nldd-placeholder])'));
 		this._isEmpty = items.length === 0 || items.every(item => item.hasAttribute('hidden'));
 		// Nothing in it and nothing said about that is not a thing on the page.
 		// Drawing the surface anyway makes "nothing" look different per appearance:

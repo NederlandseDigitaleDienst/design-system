@@ -127,7 +127,7 @@ export const buttonGroupStyles = css`
 
 	/* A button in the actions slot of a dialog or a banner is still a child of
 	   that component, next to its content, so only the buttons count. */
-	::slotted(:nth-child(n + 4 of :not([slot]))),
+	::slotted(:nth-child(n + 4 of :is(:not([slot]), [slot=""]))),
 	::slotted(:nth-child(n + 4 of [slot="actions"])) {
 		display: none !important;
 	}

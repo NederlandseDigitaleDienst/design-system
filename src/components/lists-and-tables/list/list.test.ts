@@ -438,6 +438,14 @@ describe('nldd-list', () => {
 		expect(empty.hasAttribute('hidden')).toBe(true);
 	});
 
+	// A template that fills in the slot leaves `slot=""` on a row of its own list.
+	it('shows rows with an empty slot attribute', async () => {
+		el = await fixture('<nldd-list type="tree"><nldd-list-item slot="">Een</nldd-list-item></nldd-list>');
+		await waitForUpdate(el);
+		expect(el.matches(':state(empty)')).toBe(false);
+		expect(el.querySelector('nldd-list-item')!.getBoundingClientRect().height).toBeGreaterThan(0);
+	});
+
 	it('empty slot: visible when there are no items', async () => {
 		el = await fixture(`
 			<nldd-list>
