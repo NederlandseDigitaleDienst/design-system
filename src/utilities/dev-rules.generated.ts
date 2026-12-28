@@ -1250,6 +1250,16 @@ export const devRules: DevRule[] = [
 		"context": "nldd-text-field:state(own-button-size-overwritten)"
 	},
 	{
+		"id": "text-field-format-invalid",
+		"message": "`format` needs a `#` for each character, such as `#### ##`; without one the field ignores it.",
+		"context": "nldd-text-field[format]:not([format=\"\"]):not([format*=\"#\"])"
+	},
+	{
+		"id": "text-field-format-separator-invalid",
+		"message": "`format` has a letter or a digit, which could be part of the value, so the field ignores it. Write a `#` for each character of the value, also for one that is always the same.",
+		"context": "nldd-text-field:state(format-with-letter-or-digit)"
+	},
+	{
 		"id": "text-field-no-keyboard-with-type",
 		"message": "`keyboard` contradicts `type`, which already raises a keyboard of its own. Drop one of the two.",
 		"context": "nldd-text-field:state(keyboard-contradicts-type)"

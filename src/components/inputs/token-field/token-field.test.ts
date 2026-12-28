@@ -956,3 +956,41 @@ describe('nldd-token-field: one input per keystroke', () => {
 		expect(details).toEqual([{ value: 't' }, { value: '' }]);
 	});
 });
+
+describe('nldd-token-field: active descendant on a choice', () => {
+	it.each([
+		['a click', (option: HTMLElement) => option.click()],
+		['a typed comma', (_option: HTMLElement, input: HTMLInputElement) => {
+			input.value = 'Nederland,';
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		}],
+		['a value from the app', (_option: HTMLElement, _input: HTMLInputElement, el: TokenFieldEl) => { el.values = ['nl']; }],
+	])('lets go of the option before %s hides it', async (_name, choose) => {
+		const el = await fixture<TokenFieldEl & { _openMenu(): void }>(`
+			<nldd-token-field accessible-label="Landen" allow-custom>
+				<nldd-menu>
+					<nldd-menu-item value="nl" text="Nederland"></nldd-menu-item>
+					<nldd-menu-item value="be" text="België"></nldd-menu-item>
+				</nldd-menu>
+			</nldd-token-field>
+		`);
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector('input')!;
+		const option = el.querySelector<HTMLElement>('nldd-menu-item')!;
+		el._openMenu();
+		await vi.waitFor(() => expect(input.ariaActiveDescendantElement).toBe(option));
+
+		let atHide: Element | null | undefined;
+		const setAttribute = option.setAttribute.bind(option);
+		option.setAttribute = (name, value) => {
+			if (name === 'hidden') atHide = input.ariaActiveDescendantElement;
+			setAttribute(name, value);
+		};
+		choose(option, input, el);
+		await vi.waitFor(() => expect(option.hidden).toBe(true));
+
+		expect(el.values).toEqual(['nl']);
+		expect(atHide).toBeNull();
+		cleanup(el);
+	});
+});
