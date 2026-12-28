@@ -400,8 +400,9 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		this.addEventListener('click', this._onListClick);
 		if (this.hasUpdated) {
 			this._watchItems();
-			// Rows that came or went while the list was out of the document.
-			this._refreshItems(true);
+			// Rows that came or went while the list was out of the document. The
+			// browser upgrades the new ones right after this callback.
+			queueMicrotask(() => this._refreshItems(true));
 		}
 	}
 
@@ -502,10 +503,14 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 
 	// — Items ————————————————————————————————————————————————————————————————
 
+	/** The rows the list can talk to. A row that came out of a `<template>` while
+	 *  the list was out of the document is still a plain element: it answers
+	 *  nothing, and a value set on it would hide the row's own accessor for good.
+	 *  It counts once it is upgraded, see `connectedCallback`. */
 	private _getItems(): NLDDListItem[] {
 		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
 		return (slot?.assignedElements() ?? []).filter(
-			(el) => el.tagName.toLowerCase() === 'nldd-list-item' && !el.hasAttribute('data-nldd-placeholder'),
+			(el) => el.matches('nldd-list-item:defined:not([data-nldd-placeholder])'),
 		) as NLDDListItem[];
 	}
 
@@ -594,13 +599,10 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 	}
 
 	private _updateEmpty() {
-		// The rows are read off the slot, and a slot has nothing assigned until it
-		// has rendered. Before that they are read from the children, where they
-		// already are: judging on the slot called every list empty for one render,
-		// which hid the controls that belong to the rows.
-		const items = this.hasUpdated
-			? this._getItems()
-			: Array.from(this.querySelectorAll<NLDDListItem>(':scope > nldd-list-item'));
+		// Read from the children and not with `_getItems`: a slot has nothing
+		// assigned until it has rendered, and a row that is not upgraded yet is a
+		// row all the same. Either would call a list with rows empty.
+		const items = Array.from(this.querySelectorAll(':scope > nldd-list-item:not([slot], [data-nldd-placeholder])'));
 		this._isEmpty = items.length === 0 || items.every(item => item.hasAttribute('hidden'));
 		// Nothing in it and nothing said about that is not a thing on the page.
 		// Drawing the surface anyway makes "nothing" look different per appearance:

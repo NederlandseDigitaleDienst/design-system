@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import '../../content/tooltip/tooltip.js';
@@ -1776,5 +1776,105 @@ describe('nldd-list – a focusable element of your own in a row', () => {
 		await userEvent.tab();
 		await userEvent.tab();
 		expect(deepActiveElement()).toBe(el.querySelector('nldd-tag'));
+	});
+});
+
+// #550
+describe('nldd-list – rows added while the list is out of the document', () => {
+	let host: HTMLElement;
+	let errors: string[];
+	// Vitest reports these by itself as well; caught here so the test says which.
+	const onError = (event: ErrorEvent | PromiseRejectionEvent) => {
+		event.preventDefault();
+		errors.push(String('error' in event ? event.error : event.reason));
+	};
+
+	beforeEach(() => {
+		errors = [];
+		window.addEventListener('error', onError);
+		window.addEventListener('unhandledrejection', onError);
+	});
+
+	afterEach(() => {
+		window.removeEventListener('error', onError);
+		window.removeEventListener('unhandledrejection', onError);
+		host.remove();
+	});
+
+	const settle = () => new Promise(resolve => setTimeout(resolve, 50));
+	const row = (text: string, inside = '') => `<nldd-list-item><nldd-text-cell text="${text}"></nldd-text-cell>${inside}</nldd-list-item>`;
+	const make = async (attrs: string, rows = row('Aanvraag A-1042')) => {
+		host = document.createElement('div');
+		host.innerHTML = `<nldd-list accessible-label="Aanvragen" ${attrs}>${rows}</nldd-list>`;
+		document.body.append(host);
+		await settle();
+		return host.firstElementChild as HTMLElement & { type: string; dividers: string };
+	};
+	/** Rows as a page of HTML from the server: parsed in a template, so inert. */
+	const inert = (html: string) => {
+		const template = document.createElement('template');
+		template.innerHTML = html;
+		return template.content;
+	};
+	const roles = () => [...host.querySelectorAll('nldd-list-item')].map(item => item.getAttribute('role'));
+	const nested = '<nldd-list-item slot="children"><nldd-text-cell text="Dossier D-318"></nldd-text-cell></nldd-list-item>';
+
+	// At once, and with time for the list to update in between.
+	for (const wait of [false, true]) {
+		it(`takes them up when it comes back${wait ? ' later' : ''}`, async () => {
+			const list = await make('type="tree"');
+			host.remove();
+			list.append(inert(row('Aanvraag A-1043', nested) + row('Aanvraag A-1044')));
+			if (wait) await settle();
+			document.body.append(host);
+			await settle();
+
+			expect(errors).toEqual([]);
+			expect(roles()).toEqual(Array(4).fill('treeitem'));
+			const items = [...list.children];
+			expect(items.map(item => item.classList.contains('is-first'))).toEqual([true, false, false]);
+			expect(items.map(item => item.classList.contains('is-last'))).toEqual([false, false, true]);
+
+			// They follow the list from here on.
+			list.type = 'list';
+			await settle();
+			expect(roles()).toEqual(Array(4).fill('listitem'));
+		});
+	}
+
+	it('takes a change of dividers in the meantime', async () => {
+		const list = await make('');
+		host.remove();
+		list.append(inert(row('Aanvraag A-1043')));
+		list.dividers = 'never';
+		await settle();
+		document.body.append(host);
+		await settle();
+		expect(errors).toEqual([]);
+	});
+
+	it('is not empty with nothing but new rows', async () => {
+		const list = await make('', '<nldd-inline-dialog slot="empty" text="Geen aanvragen"></nldd-inline-dialog>');
+		expect(list.matches(':state(empty)')).toBe(true);
+		host.remove();
+		list.append(inert(row('Aanvraag A-1042')));
+		await settle();
+		expect(list.matches(':state(empty)')).toBe(false);
+		document.body.append(host);
+		expect(list.matches(':state(empty)')).toBe(false);
+	});
+
+	it.each([
+		['tree', 'treeitem'],
+		['listbox', 'option'],
+		['radiogroup', 'none'],
+		['list', 'listitem'],
+	])('keeps the role of a row when a %s moves', async (type, role) => {
+		await make(`type="${type}"`);
+		expect(roles()).toEqual([role]);
+		host.remove();
+		document.body.append(host);
+		await settle();
+		expect(roles()).toEqual([role]);
 	});
 });

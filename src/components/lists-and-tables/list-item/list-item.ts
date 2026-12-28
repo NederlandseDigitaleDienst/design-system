@@ -413,7 +413,8 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		this._captureAuthoredCellSizes();
 		// Skip setup for drag clones — they are visual-only copies inside nldd-list's shadow root
 		if (this.hasAttribute('data-nldd-clone')) return;
-		this.setAttribute('role', 'listitem');
+		// Not simply `listitem`: a row that comes back keeps the type of its list.
+		this._updateAriaState();
 		// Attach focus/click listeners here (not firstUpdated) so they are
 		// re-attached when the element is removed and re-inserted into the DOM.
 		// _action is resolved lazily via @query inside the handlers.
@@ -811,7 +812,7 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		this.classList.toggle('is-boxed', this._isBoxed);
 		this._parentType = context.type;
 		this._relayToChildren(item => { item._listContext = context; });
-		this._ownDescendants<HTMLElement & { _listContext?: ListContext }>('nldd-list-item-segment')
+		this._ownDescendants<HTMLElement & { _listContext?: ListContext }>('nldd-list-item-segment:defined')
 			.forEach(segment => { segment._listContext = context; });
 	}
 
@@ -826,9 +827,10 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 			.filter(el => el.getAttribute('slot') === 'children' && el.tagName.toLowerCase() === 'nldd-list-item') as NLDDListItem[];
 	}
 
-	/** Every push the item receives is relayed one level down. */
+	/** Every push the item receives is relayed one level down. A row that is not
+	 *  upgraded yet is skipped: it reads the list itself before it renders. */
 	private _relayToChildren(fn: (item: NLDDListItem) => void): void {
-		this.childRows.forEach(fn);
+		this.childRows.filter(row => row.matches(':defined')).forEach(fn);
 	}
 
 	private _updateAriaState() {
@@ -998,7 +1000,7 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		if (this._showChildren) {
 			// Nested rows are not in the list's own slot, so the list's pushes never
 			// reach them. Relay what we were given, and they relay it downwards.
-			rows.forEach(row => { (row as NLDDListItem)._listContext = this._context; });
+			this._relayToChildren(row => { row._listContext = this._context; });
 		}
 		this._syncExpandedFacts();
 	}
