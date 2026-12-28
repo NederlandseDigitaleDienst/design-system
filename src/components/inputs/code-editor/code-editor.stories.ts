@@ -93,6 +93,14 @@ export default {
 			description: 'Toegankelijk label',
 			table: { defaultValue: { summary: 'Code' } },
 		},
+		accessibleDescription: {
+			name: 'accessible-description',
+			description: 'Beschrijving voor een schermlezer, gelezen na de naam, de rol en de toestand. Vervangt nooit de naam. Staat de tekst al op de pagina, gebruik dan `accessible-described-by`',
+		},
+		accessibleDescribedBy: {
+			name: 'accessible-described-by',
+			description: 'Id\'s van elementen op de pagina die dit veld beschrijven, gescheiden door spaties. Een schermlezer leest ze na de hulptekst en de foutmelding van een `nldd-form-field`. Gaat voor `accessible-description`',
+		},
 		lineNumbers: {
 			name: 'line-numbers',
 			control: 'boolean',
@@ -108,6 +116,13 @@ export default {
 			control: 'boolean',
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
+		},
+		name: {
+			description: 'Naam waaronder de code in het formulier wordt meegestuurd',
+		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op het bewerkbare element. Een `nldd-form-field` doet dit vanzelf',
 		},
 		value: {
 			control: 'text',

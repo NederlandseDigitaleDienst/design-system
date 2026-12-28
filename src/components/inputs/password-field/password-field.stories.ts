@@ -25,16 +25,16 @@ export default {
 		size: {
 			control: 'select',
 			options: ['sm', 'md'],
-			description: 'Size variant',
+			description: 'Maat van het veld',
 			table: { defaultValue: { summary: 'md' } },
 		},
 		width: {
 			control: 'text',
-			description: 'Optional fixed width (any CSS length, bv. "240px"). Leeg = stretch.',
+			description: 'Vaste breedte als CSS-lengte (bv. "240px"). Leeg vult de ruimte',
 		},
 		placeholder: {
 			control: 'text',
-			description: 'Placeholder text',
+			description: 'Placeholdertekst',
 		},
 		accessibleLabel: {
 			name: 'accessible-label',
@@ -53,26 +53,30 @@ export default {
 		},
 		valid: {
 			control: 'boolean',
-			description: 'Valid state',
+			description: 'Toestand geldig',
 			table: { defaultValue: { summary: false } },
 		},
 		invalid: {
 			control: 'boolean',
-			description: 'Invalid state',
+			description: 'Toestand ongeldig',
 			table: { defaultValue: { summary: false } },
 		},
 		masked: {
 			control: 'boolean',
-			description: 'Whether the password is masked',
+			description: 'Of het wachtwoord verborgen is',
 			table: { defaultValue: { summary: true } },
 		},
 		name: {
 			control: 'text',
-			description: 'Form field name',
+			description: 'Naam waaronder de waarde in het formulier wordt meegestuurd',
+		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op de `<input>`. Een `nldd-form-field` doet dit vanzelf',
 		},
 		value: {
 			control: 'text',
-			description: 'Input value',
+			description: 'Waarde van het veld',
 		},
 		minlength: {
 			control: 'number',
@@ -97,7 +101,7 @@ export default {
 			control: 'select',
 			options: ['(geen)', 'off', 'current-password', 'new-password'],
 			mapping: { '(geen)': '' },
-			description: 'Browser autofill hint (HTML autocomplete attribute)',
+			description: 'Hint voor automatisch invullen door de browser, zoals "name", "email" of "off"',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 		readonly: {
@@ -107,7 +111,7 @@ export default {
 		},
 		disabled: {
 			control: 'boolean',
-			description: 'Disabled state',
+			description: 'Uitgeschakelde staat',
 			table: { defaultValue: { summary: false } },
 		},
 	},

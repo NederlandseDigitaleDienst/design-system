@@ -17,6 +17,7 @@ export const iconButtonStyles = css`
 		--_icon-button-min-size: var(--semantics-controls-md-min-size);
 		--_icon-button-block-padding: var(--semantics-buttons-md-is-icon-only-inline-padding);
 		--_icon-button-inline-padding: var(--semantics-buttons-md-is-icon-only-inline-padding);
+		--_icon-button-gap: var(--semantics-buttons-lg-is-stacked-gap);
 		--_icon-button-size: var(--semantics-buttons-md-is-icon-only-icon-size);
 		--_icon-button-disclosure-icon-margin-right: calc(var(--primitives-space-2) * -1);
 		--_icon-button-disclosure-icon-size: var(--primitives-space-20);
@@ -335,6 +336,7 @@ export const iconButtonStyles = css`
 		height: var(--_icon-button-min-size);
 		min-height: var(--_icon-button-min-size);
 		padding: var(--_icon-button-block-padding) var(--_icon-button-inline-padding);
+		gap: var(--_icon-button-gap);
 		flex-direction: column;
 		align-items: center;
 		justify-content: center;

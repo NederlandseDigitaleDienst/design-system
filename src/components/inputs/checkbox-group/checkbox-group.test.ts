@@ -79,7 +79,7 @@ describe('nldd-checkbox-group', () => {
 
 	it('keeps every box a stop of its own for Tab', async () => {
 		await setup();
-		const tabIndexes = fields.map((field) => field.shadowRoot!.querySelector('nldd-checkbox')!.shadowRoot!.querySelector('input')!.tabIndex);
+		const tabIndexes = fields.map((field) => field.shadowRoot!.querySelector('nldd-checkbox')!.tabIndex);
 		expect(tabIndexes).toEqual([0, 0]);
 	});
 

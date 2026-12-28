@@ -95,15 +95,22 @@ export default {
 			control: false,
 			description: "Id's van elementen elders op de pagina die dit element beschrijven, zoals `aria-describedby`, maar doorgegeven aan de control binnenin. Gaat voor `accessible-description`.",
 		},
+		noTab: {
+			name: 'no-tab',
+			description: 'Haalt de link uit de tabvolgorde, voor een plek waar een ander element de focus regelt, zoals een rij van een `nldd-list` waarin je met de pijltjestoetsen loopt. Met de muis en vanuit code kan de focus er nog wel op',
+		},
 		href: {
 			control: 'text',
-			description: 'Link doel',
+			description: 'URL van de link',
 		},
 		target: {
 			control: 'select',
 			options: ['(geen)', '_self', '_blank', '_parent', '_top'],
 			description: 'Link target (stelt rel automatisch bij voor _blank)',
 			table: { defaultValue: { summary: '(geen)' } },
+		},
+		rel: {
+			description: 'Waarde van `rel` op de link. Met `target="_blank"` komen `noopener noreferrer` er altijd bij',
 		},
 		download: {
 			control: 'select',

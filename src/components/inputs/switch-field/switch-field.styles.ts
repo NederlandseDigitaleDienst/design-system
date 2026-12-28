@@ -1,6 +1,7 @@
 import { css } from 'lit';
 import { wrapUiText } from '../../../utilities/text-wrap.js';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { boldText } from '../../../utilities/markdown-bold.js';
 
 export const switchFieldStyles = css`
 	:host {
@@ -64,4 +65,9 @@ export const switchFieldStyles = css`
 	:host([disabled]) .switch-field__label {
 		opacity: var(--primitives-opacity-disabled);
 	}
+
+
+	/* # Bold */
+
+	${boldText}
 `;

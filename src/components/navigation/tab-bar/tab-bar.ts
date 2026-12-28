@@ -37,14 +37,16 @@
  * @element nldd-tab-bar-item
  * @attr {'icon-and-text'|'text'|'icon'} variant - Forces this presentation on this item, over the one from nldd-tab-bar
  * @attr {'md'|'lg'} size - Size: 'md' (default) | 'lg'. Set by nldd-tab-bar from its own size; 'lg' enlarges the touch target while keeping the variant layout.
- * @attr {string} text - Tab text; also used as accessible name for icon-only items
+ * @attr {string} text - Tab text; also the accessible name of an icon-only item
  * @attr {string} icon - Icon name for nldd-icon; an icon in the icon slot wins. The icon and icon-and-text variants fall back to a placeholder icon when neither is provided.
  * @attr {string} controls - Id of the element this tab shows, looked up in the tab's own tree. The tab announces it as the content it controls (`aria-controls`). Give that element `role="tabpanel"` and an `aria-labelledby` with the id of this item, which names it after the tab. No effect in a `navigation` bar.
+ * @attr {string} accessible-label - Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called "Start 10 taken".
  * @attr {boolean} current - The item you are on. A tab bar switching content manages it itself and renders it as `aria-selected`; a `navigation` bar leaves it to the consumer, since it follows the route, and renders it as `aria-current="page"`. Unlike a list row, which separates `current` from `selected` because it can be both at once, a tab bar has exactly one active item.
  * @attr {string} href - Optional link URL; renders an anchor instead of a button
  * @prop {Element | null} controlsElement - The element this tab shows, for where an id does not reach: content in another shadow root, or content a framework renders after the tab (`controls` is looked up when the page loads and on every update of the tab, such as when it becomes current). Wins over `controls`. Browsers without element references (`ariaControlsElements`) get no relation.
  *
  * @slot icon - Icon content, such as an `<img>`. Wins over `icon`. The overflow menu shows a copy, made again each time the menu opens, so a new `src` shows there too.
+ * @slot badge - An `nldd-badge` for a count or a dot, and nothing else. The tab puts it on the corner of the icon when only the icon shows or the text is below it, and after the text otherwise. It is part of the name of the tab: with `number="10"` and `accessible-label="10 taken"` on the badge, a screen reader hears "Start 10 taken". In the overflow menu its text or number stands at the end of the item; a dot does not show there, but is still in the name. Leave the badge out when there is nothing to count, since it shows a 0.
  *
  * @fires select - When the item is activated; detail: { item: NLDDTabBarItem }
  */
@@ -52,6 +54,7 @@ import { LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { sharedResizeObserver, type SharedResizeObserver, FramePass } from '../../../utilities/layout-pass.js';
+import { itemsThatStay, rowFits, rowWidth, shownIndexes } from '../../../utilities/overflow-fit.js';
 import { setState } from '../../../utilities/element-state.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { tabBarStyles, tabBarItemStyles } from './tab-bar.styles.js';
@@ -63,6 +66,7 @@ import { afterParse } from '../../../utilities/after-parse.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/menu/menu.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
+import type { NLDDBadge } from '../../status-and-feedback/badge/badge.js';
 
 
 // # nldd-tab-bar-item
@@ -95,6 +99,10 @@ export class NLDDTabBarItem extends LitElement {
 	/** Id of the element this tab shows, looked up in the tab's own tree. */
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	controls = '';
+
+	/** Accessible name of the tab, instead of its text and its badge. */
+	@property({ type: String, attribute: 'accessible-label' })
+	accessibleLabel = '';
 
 	/** The item you are on. `aria-selected` in a tab bar that switches content,
 	 *  `aria-current="page"` in a `navigation` bar. */
@@ -195,6 +203,28 @@ export class NLDDTabBarItem extends LitElement {
 		return this.querySelector(':scope > [slot="icon"]');
 	}
 
+	_onBadgeSlotChange(): void {
+		const bar = this.closest('nldd-tab-bar');
+		bar?._badgeChanged();
+		// The badge may load after the tab, and has no width until then.
+		if (this.querySelector(':scope > nldd-badge:not(:defined)')) {
+			customElements.whenDefined('nldd-badge').then(() => bar?._badgeChanged());
+		}
+	}
+
+	/** @internal The badge in the slot, which the overflow menu reads. */
+	get _badge(): NLDDBadge | null {
+		return this.querySelector<NLDDBadge>(':scope > nldd-badge[slot="badge"]:not([hidden]):defined');
+	}
+
+	/** @internal The name in the overflow menu, where it says more than the text. */
+	get _menuLabel(): string {
+		if (this.accessibleLabel) return this.accessibleLabel;
+		const badge = this._badge;
+		if (!badge) return '';
+		return badge.decorative ? this.text : `${this.text} ${badge._ariaLabel}`.trim();
+	}
+
 	_handleClick(event: Event): void {
 		// A disabled bar is inert: swallow the activation and fire no `select`, so a
 		// clicked link never navigates and no tab becomes the current one.
@@ -219,6 +249,9 @@ export class NLDDTabBarItem extends LitElement {
 
 
 // # nldd-tab-bar
+
+/** What of a badge changes the width of its tab, or its entry in the menu. */
+const BADGE_ATTRIBUTES = ['number', 'max', 'hidden', 'decorative', 'accessible-label'];
 
 /** What a tab bar measures before it decides; see NLDDTabBar._measure. */
 interface TabBarMeasurement {
@@ -259,6 +292,8 @@ function observeSize(target: Element, bar: NLDDTabBar): void {
 		// Which targets actually changed width, deduped once per batch: a shared
 		// parent that two bars watch is weighed a single time here.
 		const changed = new Set<Element>();
+		// The first report of a target is no change: it closes no menu.
+		const resized = new Set<Element>();
 		const seen = new Set<Element>();
 		for (const bar of bars) {
 			for (const entry of entriesOf(bar)) {
@@ -266,12 +301,14 @@ function observeSize(target: Element, bar: NLDDTabBar): void {
 				seen.add(entry.target);
 				const width = entry.contentRect.width;
 				if (lastWidth.get(entry.target) === width) continue;
+				if (lastWidth.has(entry.target)) resized.add(entry.target);
 				lastWidth.set(entry.target, width);
 				changed.add(entry.target);
 			}
 		}
 		// Every bar watching a target whose width changed reschedules.
 		for (const bar of bars) {
+			if (entriesOf(bar).some(entry => resized.has(entry.target))) bar._closeOverflowMenu();
 			if (entriesOf(bar).some(entry => changed.has(entry.target))) bar._scheduleOverflow();
 		}
 	});
@@ -345,7 +382,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		this._sized = this.parentElement ? [this, this.parentElement] : [this];
 		this._sized.forEach(target => observeSize(target, this));
 		this._itemObserver = new MutationObserver(this._onItemsMutated);
-		this._itemObserver.observe(this, { subtree: true, attributes: true, attributeFilter: ['text', 'icon', 'current', 'variant', 'size'] });
+		this._itemObserver.observe(this, { subtree: true, attributes: true, attributeFilter: ['text', 'icon', 'current', 'variant', 'size', ...BADGE_ATTRIBUTES] });
 		document.fonts?.ready.then(() => this._scheduleOverflow());
 	}
 
@@ -365,17 +402,40 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 	 *  the content. */
 	private _onlyCurrentChanged = true;
 
+	/** Whether a tab changed since the last pass, so the bar may want another
+	 *  width. Told to a toolbar after the pass, see `_decideOverflow`. */
+	private _contentChanged = false;
+
 	/** @internal At the next frame, with the other tab bars. */
 	_scheduleOverflow = (full = true): void => {
 		if (full) this._onlyCurrentChanged = false;
 		overflowFrame.schedule(this);
 	};
 
+	/** @internal The bar or its parent has another width. What fits changes, so
+	 *  an open menu would list tabs that are back in the bar. */
+	_closeOverflowMenu(): void {
+		// Asked of the menu itself: `toggle`, which sets `_menuOpen`, comes later.
+		const menu = this.shadowRoot?.querySelector('nldd-menu');
+		if (menu?.matches(':popover-open')) menu.hidePopover();
+	}
+
+	/** @internal A badge came, went or loaded: the tab has another width, and
+	 *  the overflow menu lists it differently. */
+	_badgeChanged(): void {
+		this.requestUpdate();
+		this._contentChanged = true;
+		this._scheduleOverflow();
+	}
+
 	private _onItemsMutated = (records: MutationRecord[]): void => {
 		// A current set after the first render moves the keyboard entry point.
 		if (records.some(record => record.attributeName === 'current')) this._syncItems();
 		if (records.some(record => record.attributeName === 'variant')) this._syncStacked();
-		this._scheduleOverflow(records.some(record => record.attributeName !== 'current'));
+		if (records.some(record => (record.target as Element).localName === 'nldd-badge')) this.requestUpdate();
+		const contentChanged = records.some(record => record.attributeName !== 'current');
+		this._contentChanged ||= contentChanged;
+		this._scheduleOverflow(contentChanged);
 	};
 
 	/** Widths as the content wants them, and the room there is for them. */
@@ -404,7 +464,9 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		const button = this.shadowRoot?.querySelector<HTMLElement>('.tab-bar__overflow-button');
 		if (!row || !list || !button || items.length === 0) return null;
 
-		const available = row.clientWidth;
+		// Measured as the tabs are: a dialog that scales in shrinks both, and
+		// `clientWidth` would not see it.
+		const available = row.getBoundingClientRect().width;
 		const widths = items.map(item => item.getBoundingClientRect().width);
 		const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
 		const buttonWidth = button.getBoundingClientRect().width;
@@ -420,7 +482,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		const measured = this._measure();
 		if (!measured) return null;
 		const { items, available, widths, gap, budget } = measured;
-		const preferred = widths.reduce((sum, w) => sum + w, 0) + gap * (items.length - 1);
+		const preferred = rowWidth(widths, gap);
 		if (items.length < 2) return { preferred, minimum: preferred };
 		const current = Math.max(items.findIndex(item => item.current), 0);
 		const buttonWidth = available - budget - gap;
@@ -449,6 +511,11 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		const swapOnly = this._onlyCurrentChanged;
 		this._onlyCurrentChanged = true;
 		this._applyMeasurement(measured, swapOnly);
+		if (!this._contentChanged) return;
+		this._contentChanged = false;
+		// The bar narrows along with its toolbar, so its own size does not tell the
+		// toolbar that it wants another one. The other half of `_toolbarWidths`.
+		this.dispatchEvent(new Event('toolbar-widths-change', { bubbles: true }));
 	}
 
 	private _applyMeasurement(measured: TabBarMeasurement | null, swapOnly: boolean): void {
@@ -457,44 +524,21 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 			return;
 		}
 		const { items, available, widths, gap, budget } = measured;
-		const width = (shown: Set<number>) => [...shown].reduce((sum, i) => sum + widths[i], 0) + gap * Math.max(shown.size - 1, 0);
-
-		const total = widths.reduce((sum, w) => sum + w, 0) + gap * (items.length - 1);
-		if (total <= available) {
+		if (rowFits(rowWidth(widths, gap), available)) {
 			this._applyOverflow(items, new Set(), widths);
 			return;
 		}
 
-		const current = items.findIndex(item => item.current);
-		const previous = new Set(items.map((item, i) => (item.hasAttribute('data-overflow') ? -1 : i)).filter(i => i >= 0));
-		let shown: Set<number>;
-
-		if (swapOnly && this._overflowItems.length > 0 && previous.size > 0) {
-			shown = new Set(previous);
-			if (current >= 0 && !shown.has(current)) {
-				const last = [...shown].filter(i => i !== current).pop();
-				if (last !== undefined) shown.delete(last);
-				shown.add(current);
-			}
-			// A wider tab swapped in can push the row past the room it has.
-			while (shown.size > 1 && width(shown) > budget) {
-				const last = [...shown].sort((x, y) => x - y).filter(i => i !== current).pop();
-				if (last === undefined) break;
-				shown.delete(last);
-			}
-		} else {
-			shown = new Set();
-			if (current >= 0) shown.add(current);
-			for (let i = 0; i < items.length; i++) {
-				if (i === current) continue;
-				const next = new Set(shown).add(i);
-				if (width(next) > budget) break;
-				shown = next;
-			}
-			// Not even one tab fits beside the button: keep the first (or the
-			// current) one, cut off, rather than an empty bar.
-			if (shown.size === 0) shown.add(0);
-		}
+		const shown = itemsThatStay({
+			widths,
+			budget,
+			gap,
+			current: items.findIndex(item => item.current),
+			previous: swapOnly ? shownIndexes(items) : undefined,
+		});
+		// Not even one tab fits beside the button: keep the first one, cut off,
+		// rather than an empty bar.
+		if (shown.size === 0) shown.add(0);
 		this._applyOverflow(items, new Set(items.map((_, i) => i).filter(i => !shown.has(i))), widths);
 	}
 

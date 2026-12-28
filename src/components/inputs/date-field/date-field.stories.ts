@@ -91,6 +91,10 @@ export default {
 			control: 'text',
 			description: 'Naam voor formulierverzending',
 		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op de `<input>`. Een `nldd-form-field` doet dit vanzelf',
+		},
 		value: {
 			control: 'text',
 			description: 'De datum als ISO (jjjj-mm-dd)',

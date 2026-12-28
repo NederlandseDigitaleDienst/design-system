@@ -40,7 +40,7 @@ export default {
 		},
 		width: {
 			control: 'text',
-			description: 'Width mode: "full" (stretches to container), "fit-content" (per-item content size), or any CSS length (e.g. "240px")',
+			description: 'Breedte: `full` vult de ruimte, `fit-content` maakt elk item zo breed als zijn inhoud, of een CSS-lengte (bv. "240px")',
 		},
 		accessibleLabel: {
 			name: 'accessible-label',
@@ -56,6 +56,9 @@ export default {
 			control: 'boolean',
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
+		},
+		name: {
+			description: 'Naam waaronder de keuze in het formulier wordt meegestuurd',
 		},
 		value: {
 			control: 'text',

@@ -1137,9 +1137,9 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "switch-needs-name",
-		"message": "nldd-switch needs `accessible-label` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.",
+		"message": "nldd-switch needs `accessible-label`, a `<label>` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.",
 		"context": "nldd-switch",
-		"assert": "[accessible-label]:not([accessible-label=\"\"])",
+		"assert": "[accessible-label]:not([accessible-label=\"\"]), :state(labeled)",
 		"properties": [
 			"accessibleLabel"
 		]
@@ -2211,9 +2211,19 @@ export const devRules: DevRule[] = [
 		"context": "nldd-message[variant]:not([variant=\"bubble\"], [variant=\"plain\"])"
 	},
 	{
+		"id": "invalid-value-message-send-key",
+		"message": "`send-key` on nldd-message takes: enter, mod-enter.",
+		"context": "nldd-message[send-key]:not([send-key=\"enter\"], [send-key=\"mod-enter\"])"
+	},
+	{
 		"id": "invalid-value-message-rating",
 		"message": "`rating` on nldd-message takes: bad, good.",
 		"context": "nldd-message[rating]:not([rating=\"\"], [rating=\"bad\"], [rating=\"good\"])"
+	},
+	{
+		"id": "invalid-value-message-composer-send-key",
+		"message": "`send-key` on nldd-message-composer takes: enter, mod-enter.",
+		"context": "nldd-message-composer[send-key]:not([send-key=\"enter\"], [send-key=\"mod-enter\"])"
 	},
 	{
 		"id": "invalid-value-message-list-variant",

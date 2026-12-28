@@ -10,6 +10,8 @@
  * mirrors what `nldd-button type="submit"` already does from the other side.
  */
 
+import { submitForm, type SubmitterData } from './form-submit.js';
+
 /** Input types that block implicit submission, per the HTML specification. */
 const BLOCKING_INPUT_TYPES = new Set([
 	'text', 'search', 'url', 'tel', 'email', 'password',
@@ -26,12 +28,22 @@ function blocksImplicitSubmission(el: Element): boolean {
 	return (el.constructor as { blocksImplicitSubmission?: boolean }).blocksImplicitSubmission === true;
 }
 
+/** A `<button>` without a type is a submit button, and ours carry the same attribute. */
+const SUBMIT_BUTTON_SELECTOR = 'button:not([type]), [type="submit"], [type="image"]';
+
 /**
- * The button the browser would press. A `<button>` without a type is a submit
- * button, and `nldd-button type="submit"` carries the same attribute.
+ * Submits as the browser does on Enter: with the name and value of the button
+ * it would press, the first submit button in the form. A menu item is no such
+ * button, since it is only pressed from its open menu.
  */
-function hasDefaultButton(form: HTMLFormElement): boolean {
-	return form.querySelector('button:not([type]), [type="submit"], [type="image"]') !== null;
+function submitWithDefaultButton(form: HTMLFormElement, buttons: Element[]): void {
+	const button = buttons.find((candidate) => candidate.localName !== 'nldd-menu-item');
+	if (button instanceof HTMLButtonElement || button instanceof HTMLInputElement) {
+		form.requestSubmit(button.form === form ? button : null);
+		return;
+	}
+	const { name = '', value = '', disabled, href } = (button ?? {}) as Partial<SubmitterData> & { disabled?: boolean; href?: string };
+	submitForm(form, { name: disabled || href ? '' : name, value });
 }
 
 /**
@@ -59,12 +71,13 @@ export function submitOnEnter(
 	const form = host.internals.form;
 	if (!form) return false;
 
-	if (!hasDefaultButton(form)) {
+	const buttons = Array.from(form.querySelectorAll(SUBMIT_BUTTON_SELECTOR));
+	if (buttons.length === 0) {
 		const blocking = Array.from(form.elements).filter(blocksImplicitSubmission);
 		if (blocking.length > 1) return false;
 	}
 
 	event.preventDefault();
-	form.requestSubmit();
+	submitWithDefaultButton(form, buttons);
 	return true;
 }

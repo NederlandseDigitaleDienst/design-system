@@ -2,7 +2,7 @@ import { html, nothing } from 'lit';
 import './sidebar-section.js';
 import '../../page/page.js';
 import type { NLDDSidebarSection } from './sidebar-section.js';
-import { pageSectionArgTypes } from '../page-section-controls.js';
+import { pageSectionDescriptions } from '../page-section-controls.js';
 import '../../../content/title/title.js';
 import '../../../content/rich-text/rich-text.js';
 import '../../../actions/button/button.js';
@@ -97,7 +97,7 @@ export default {
 		noCollapse: false,
 	},
 	argTypes: {
-		width: pageSectionArgTypes.width,
+		...pageSectionDescriptions,
 		stickyTop: {
 			name: 'sticky-top',
 			control: 'text',
@@ -121,6 +121,13 @@ export default {
 			control: 'boolean',
 			description: 'Niet inklappen tot een sheet; is de sectie smaller dan lg, dan stapelt de zijbalk boven de main.',
 			table: { defaultValue: { summary: 'false' } },
+		},
+		sidebarSectionOnly: {
+			name: 'sidebar-section-only',
+			description: 'Voor een element in de sectie: toont het alleen als de zijbalk een sheet is (`collapsed`), zoals de knop die hem opent, of alleen als hij naast de inhoud staat (`expanded`)',
+		},
+		collapsed: {
+			description: 'De zijbalk is een sheet, omdat de sectie smaller is dan lg. Alleen om te lezen: de sectie zet dit zelf',
 		},
 	},
 };

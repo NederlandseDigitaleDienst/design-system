@@ -12,7 +12,7 @@ De set groeit met wat zich in productie bewijst. Staat jouw geval er nog niet bi
 | [Home](home-page.md) | Het startpunt van een website: wat je er kunt vinden en doen |
 | [Onderwerppagina](topic-page.md) | De home voor een onderwerp op een lager niveau |
 | [Navigatiepagina](navigation-page.md) | De weg wijzen naar de pagina's eronder |
-| [Contentpagina](content-page.md) | De details op het laagste niveau: uitleg over één onderwerp, taak of besluit |
+| [Artikelpagina](article-page.md) | De details op het laagste niveau: uitleg over één onderwerp, taak of besluit |
 | [Applicatie](application.md) | Een scherm met panelen naast elkaar, elk met een eigen pagina |
 | [Chat](chat.md) | Een gesprek dat heen en weer gaat, dat het scherm vult of als blok op een pagina staat |
 | [Werkbalk met acties](toolbar-with-actions.md) | Acties boven een scherm die ook op smal bereikbaar blijven |

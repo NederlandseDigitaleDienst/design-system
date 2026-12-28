@@ -84,6 +84,35 @@ export class NLDDToolbarItem extends LitElement {
 	/** @internal */
 	set shrunk(on: boolean) { this._toggleState('shrunk', on); }
 
+	private _contentObserver: MutationObserver | null = null;
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		this._contentObserver = new MutationObserver(this._onContentChange);
+		this._contentObserver.observe(this, { subtree: true, attributes: true, characterData: true });
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this._contentObserver?.disconnect();
+		this._contentObserver = null;
+	}
+
+	/**
+	 * Hidden, the item has no width for the toolbar to watch, so it says itself
+	 * that something in it changed: it may fit again. A control that overflows
+	 * by itself tells the toolbar on its own, and writes attributes while it
+	 * measures, which would go round in circles here.
+	 */
+	private _onContentChange = (mutations: MutationRecord[]): void => {
+		if (!this.hidden || this.shrinkable) return;
+		const inControl = ({ target }: MutationRecord): boolean => {
+			const el = target instanceof Element ? target : target.parentElement;
+			return el !== this && !el?.closest('[slot="overflow"]');
+		};
+		if (mutations.some(inControl)) this.dispatchEvent(new Event('toolbar-widths-change', { bubbles: true }));
+	};
+
 	override render() {
 		return toolbarItemTemplate();
 	}

@@ -812,6 +812,25 @@ describe('nldd-form-field – finds a control that arrives late', () => {
 		if (el) cleanup(el);
 	});
 
+	it('does not go on looking for a child that never gets its class', async () => {
+		el = await fixture('<nldd-form-field label="Naam"></nldd-form-field>');
+		await waitForUpdate(el);
+		const child = document.implementation.createHTMLDocument().createElement('nldd-text-field');
+		const all = el.querySelectorAll.bind(el);
+		vi.spyOn(el, 'querySelectorAll').mockImplementation(((selector: string) => (selector === ':not(:defined)' ? [child] : all(selector))) as typeof el.querySelectorAll);
+		const whenDefined = customElements.whenDefined.bind(customElements);
+		let waits = 0;
+		// Capped: without an end it would hang the page.
+		const waiting = vi.spyOn(customElements, 'whenDefined').mockImplementation((tag) => (++waits > 20 ? new Promise(() => {}) : whenDefined(tag)));
+		try {
+			(el as unknown as { _onSlotChange(): void })._onSlotChange();
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(waits).toBe(1);
+		} finally {
+			waiting.mockRestore();
+		}
+	});
+
 	it('wires an input that is defined after the field, as with the autoloader (#512)', async () => {
 		const tag = `late-input-${Math.random().toString(36).slice(2)}`;
 		el = await fixture(`

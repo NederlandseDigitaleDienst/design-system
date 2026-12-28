@@ -24,6 +24,23 @@ describe('nldd-radio-button-field', () => {
 		expect(el.shadowRoot!.querySelector('.radio-button-field__label')).not.toBeNull();
 	});
 
+	it('shows **bold** in the label, and leaves the markers out of the name', async () => {
+		el = await fixture('<nldd-radio-button-field label="In kanaal **Uitvoering**"></nldd-radio-button-field>');
+		await waitForUpdate(el);
+		const label = el.shadowRoot!.querySelector('.radio-button-field__label')!;
+		expect(label.textContent!.trim()).toBe('In kanaal Uitvoering');
+		expect(label.querySelector('b')!.textContent).toBe('Uitvoering');
+		expect(el.getAttribute('aria-label')).toBe('In kanaal Uitvoering');
+	});
+
+	it('takes a label that is removed', async () => {
+		el = await fixture('<nldd-radio-button-field label="Optie 1"></nldd-radio-button-field>');
+		await waitForUpdate(el);
+		el.removeAttribute('label');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.radio-button-field__label')!.textContent!.trim()).toBe('');
+	});
+
 	it('renders label text from attribute', async () => {
 		el = await fixture('<nldd-radio-button-field label="Optie 1"></nldd-radio-button-field>');
 		await waitForUpdate(el);

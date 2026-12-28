@@ -179,7 +179,7 @@ const NESTED_CONTROL_SELECTOR = [
  * @attr {boolean} selected - Marks the item as selected: it is one of the rows you picked. Selection is consumer-managed; the list never sets it. In a `navigation` parent it puts `aria-current` on the inner action, with `current-type` as its value; in a `listbox` parent it drives `aria-selected`.
  * @attr {boolean} checked - Checked state of a `checkbox` or `radio` row. A checkbox row toggles it on activation, a radio row only ever sets it
  * @attr {boolean} expanded - Disclosure state. Drives the `children` group's visibility AND supplies `aria-expanded`, to the row's own control when the row is interactive, or to the segment marked `disclosure`. Written once either way; the item DEV-warns when there is nowhere for it to live.
- * @attr {boolean} current - Marks the item as the one you are on: the page a menu row points at, the record a list has open. Exactly one row in a list carries it, where `selected` may be on many. It paints like `selected` at rest, a quiet fill on purpose: the page itself says where you are, in its title, heading and breadcrumb, so the fill is an extra that should not pull attention from the content, and an automated check that flags its contrast is expected. The fill alone stays under 3:1 (1.3:1 in light, 1.5:1 in dark), so a WCAG audit fails 1.4.1 and 1.4.11 on it unless the place also shows another way, such as in the page title or the breadcrumb. A table of contents that follows the scroll, as in the content page pattern, has no such other sign: expect the finding there, and name it as a deviation in the accessibility statement. It takes the highlighted fill while focus is anywhere in the row, including inside a nested `nldd-list-item-segment`, which is what a segmented row needs: the focus never reaches the row's own control, because there is none. In a `navigation` parent it puts `aria-current` on the inner action, with `current-type` as its value. On a segmented row set it on the segment that holds the link instead: the row reads `current` off its own segments and paints itself, so it is written once, where `aria-current` belongs.
+ * @attr {boolean} current - Marks the item as the one you are on: the page a menu row points at, the record a list has open. Exactly one row in a list carries it, where `selected` may be on many. It paints like `selected` at rest, a quiet fill on purpose: the page itself says where you are, in its title, heading and breadcrumb, so the fill is an extra that should not pull attention from the content, and an automated check that flags its contrast is expected. The fill alone stays under 3:1 (1.3:1 in light, 1.5:1 in dark), so a WCAG audit fails 1.4.1 and 1.4.11 on it unless the place also shows another way, such as in the page title or the breadcrumb. A table of contents that follows the scroll, as in the article page pattern, has no such other sign: expect the finding there, and name it as a deviation in the accessibility statement. It takes the highlighted fill while focus is anywhere in the row, including inside a nested `nldd-list-item-segment`, which is what a segmented row needs: the focus never reaches the row's own control, because there is none. In a `navigation` parent it puts `aria-current` on the inner action, with `current-type` as its value. On a segmented row set it on the segment that holds the link instead: the row reads `current` off its own segments and paints itself, so it is written once, where `aria-current` belongs.
  * @attr {string} href - Renders the item as an `<a>` with this URL. Wins over `checkbox` and `button`; without any of the three the item is a plain container with no action.
  * @attr {string} target - Link target forwarded to the `<a>` (e.g. '_blank'); only applies with `href`. With '_blank' a visually hidden "opens in new tab" announcement is added for assistive technology. An `href` to another origin than the page (another website, a subdomain too) adds a visually hidden "andere website", in one sentence with the new-tab announcement when both apply; there is no way to switch it off.
  * @attr {string} rel - Link rel forwarded to the `<a>`, only with `href`; with target '_blank', 'noopener noreferrer' is added to whatever you set
@@ -413,7 +413,8 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		this._captureAuthoredCellSizes();
 		// Skip setup for drag clones — they are visual-only copies inside nldd-list's shadow root
 		if (this.hasAttribute('data-nldd-clone')) return;
-		this.setAttribute('role', 'listitem');
+		// Not simply `listitem`: a row that comes back keeps the type of its list.
+		this._updateAriaState();
 		// Attach focus/click listeners here (not firstUpdated) so they are
 		// re-attached when the element is removed and re-inserted into the DOM.
 		// _action is resolved lazily via @query inside the handlers.
@@ -811,7 +812,7 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		this.classList.toggle('is-boxed', this._isBoxed);
 		this._parentType = context.type;
 		this._relayToChildren(item => { item._listContext = context; });
-		this._ownDescendants<HTMLElement & { _listContext?: ListContext }>('nldd-list-item-segment')
+		this._ownDescendants<HTMLElement & { _listContext?: ListContext }>('nldd-list-item-segment:defined')
 			.forEach(segment => { segment._listContext = context; });
 	}
 
@@ -826,9 +827,10 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 			.filter(el => el.getAttribute('slot') === 'children' && el.tagName.toLowerCase() === 'nldd-list-item') as NLDDListItem[];
 	}
 
-	/** Every push the item receives is relayed one level down. */
+	/** Every push the item receives is relayed one level down. A row that is not
+	 *  upgraded yet is skipped: it reads the list itself before it renders. */
 	private _relayToChildren(fn: (item: NLDDListItem) => void): void {
-		this.childRows.forEach(fn);
+		this.childRows.filter(row => row.matches(':defined')).forEach(fn);
 	}
 
 	private _updateAriaState() {
@@ -998,7 +1000,7 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		if (this._showChildren) {
 			// Nested rows are not in the list's own slot, so the list's pushes never
 			// reach them. Relay what we were given, and they relay it downwards.
-			rows.forEach(row => { (row as NLDDListItem)._listContext = this._context; });
+			this._relayToChildren(row => { row._listContext = this._context; });
 		}
 		this._syncExpandedFacts();
 	}

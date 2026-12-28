@@ -2,7 +2,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import type { NLDDStepBar, NLDDStepBarItem } from './step-bar.js';
 
 export function stepBarTemplate(component: NLDDStepBar): TemplateResult {
-	const label = component.accessibleLabel || component._t('components.step-bar.accessible-label');
+	const ariaLabel = component.accessibleLabel || component._t('components.step-bar.accessible-label');
 	const current = component.resolvedCurrent;
 	const total = component.total;
 	const currentTitle = component.currentItem?.text ?? '';
@@ -12,7 +12,7 @@ export function stepBarTemplate(component: NLDDStepBar): TemplateResult {
 
 	return html`
 		<nav class="step-bar"
-			aria-label=${label || nothing}
+			aria-label=${ariaLabel || nothing}
 		>
 			<div class="step-bar__items"
 				role="list"

@@ -70,6 +70,8 @@ function placeOnPage(current: LoadedStory): void {
 		target = target.appendChild(document.createElement('nldd-page'));
 		if (!names.some((name) => SECTION.test(name))) target = target.appendChild(document.createElement('nldd-simple-section'));
 	}
+	// A shell fills what it stands in, and a split view gives it no height of its own.
+	root.style.height = '100dvh';
 	root.append(shell);
 }
 

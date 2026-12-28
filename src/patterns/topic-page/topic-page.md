@@ -1,6 +1,9 @@
 # Onderwerppagina
 
-Een onderwerppagina is de [home](/patronen/home-page/) voor een onderwerp op een lager niveau in de website. De pagina geeft overzicht van wat bezoekers over dat onderwerp kunnen vinden en doen, en brengt relevante informatie en taken bij elkaar. Gebruik een [navigatiepagina](/patronen/navigation-page/) als bezoekers vooral naar onderliggende pagina’s moeten navigeren.
+Een onderwerppagina is de [home](/patronen/home-page/) voor één onderwerp binnen de website. Hij brengt bij elkaar wat bezoekers over dat onderwerp kunnen vinden en doen.
+
+- Gaat het om de hele website, dan is het de [home](/patronen/home-page/).
+- Gaat het vooral om de keuze tussen pagina's eronder, kies dan een [navigatiepagina](/patronen/navigation-page/).
 
 ## Compositie
 
@@ -34,14 +37,10 @@ nldd-shell                            de buitenste schil
 
 ## Waarom zo
 
-**De onderwerppagina werkt zoals de home.** De secties introduceren wat bij het onderwerp hoort, geven de ingangen ernaartoe en scheppen de verwachting van wat je daar vindt. Wat bij de [home](/patronen/home-page/) staat over de hero, de secties en de koppen geldt hier ook. Hieronder staat alleen wat anders is.
+De hero, de secties en de koppen werken hetzelfde als bij de [home](/patronen/home-page/). Eén ding is anders:
 
-**Een onderwerppagina heeft een terugknop en een kruimelpad.** Dat is het grote verschil met de home: er ligt een pagina boven. De bovenbalk heeft daarom een terugknop daarnaartoe, en de footer een kruimelpad dat laat zien waar je bent.
-
-Het geraamte van de pagina, met de header en de footer, staat bij de [paginaopbouw](/patronen/page-structure/).
+**Geef de pagina een terugknop en een kruimelpad.** Er ligt een pagina boven. De terugknop in de header gaat daarheen, en het kruimelpad in de footer laat zien waar je bent. Zie de [paginaopbouw](/patronen/page-structure/).
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: wat bij de [paginaopbouw](/patronen/page-structure/) staat, en een knop met `href` die een echte link is.
-
-Wat jij nog moet doen: wat bij de [paginaopbouw](/patronen/page-structure/) staat, de kop van het juiste niveau in het slot van elke titel, en een knoptekst die de taak noemt, want hij staat los van de kaarten en moet zonder de tekst eromheen te begrijpen zijn.
+Noem in de knop van de hero de taak, zoals "Aanvraag starten". De knop moet ook zonder de tekst eromheen te begrijpen zijn. Wat voor elke pagina geldt, staat bij de [paginaopbouw](/patronen/page-structure/).

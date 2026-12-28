@@ -23,6 +23,23 @@ describe('nldd-switch-field', () => {
 		expect(el.shadowRoot!.querySelector('.switch-field__label')).not.toBeNull();
 	});
 
+	it('shows **bold** in the label, and leaves the markers out of the name', async () => {
+		el = await fixture('<nldd-switch-field label="In kanaal **Uitvoering**"></nldd-switch-field>');
+		await waitForUpdate(el);
+		const label = el.shadowRoot!.querySelector('.switch-field__label')!;
+		expect(label.textContent!.trim()).toBe('In kanaal Uitvoering');
+		expect(label.querySelector('b')!.textContent).toBe('Uitvoering');
+		expect(el.shadowRoot!.querySelector('nldd-switch')!.getAttribute('accessible-label')).toBe('In kanaal Uitvoering');
+	});
+
+	it('takes a label that is removed', async () => {
+		el = await fixture('<nldd-switch-field label="Optie 1"></nldd-switch-field>');
+		await waitForUpdate(el);
+		el.removeAttribute('label');
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.switch-field__label')!.textContent!.trim()).toBe('');
+	});
+
 	it('renders label text from attribute', async () => {
 		el = await fixture('<nldd-switch-field label="Optie 1"></nldd-switch-field>');
 		await waitForUpdate(el);
@@ -36,11 +53,13 @@ describe('nldd-switch-field', () => {
 		expect(el.shadowRoot!.querySelector('nldd-switch')).not.toBeNull();
 	});
 
-	it('forwards label as accessible-label to nldd-switch', async () => {
+	it('names the nldd-switch with a label around it, and on itself for axe', async () => {
 		el = await fixture('<nldd-switch-field label="Meldingen"></nldd-switch-field>');
 		await waitForUpdate(el);
 		const switchEl = el.shadowRoot!.querySelector('nldd-switch')!;
 		expect(switchEl.getAttribute('accessible-label')).toBe('Meldingen');
+		expect(switchEl.labels).toHaveLength(1);
+		expect(switchEl.labels[0].textContent!.trim()).toBe('Meldingen');
 	});
 });
 
@@ -160,13 +179,13 @@ describe('nldd-switch-field – label click', () => {
 		expect(el.checked).toBe(false);
 	});
 
-	it('focus() delegates through to the inner switch input', async () => {
+	it('focus() lands on the switch inside', async () => {
 		el = await fixture<NLDDSwitchField>('<nldd-switch-field label="Optie 1"></nldd-switch-field>');
 		await waitForUpdate(el);
 		const inner = el.shadowRoot!.querySelector('nldd-switch')!;
 		await waitForUpdate(inner as HTMLElement);
 		el.focus();
-		expect(deepActiveElement()).toBe(inner.shadowRoot!.querySelector('.switch__input'));
+		expect(deepActiveElement()).toBe(inner);
 	});
 });
 
@@ -234,5 +253,40 @@ describe('nldd-switch-field – color="content"', () => {
 		field.shadowRoot!.querySelector<HTMLElement>('.switch-field__label')!.click();
 		await waitForUpdate(field);
 		expect(form.checkValidity()).toBe(true);
+	});
+});
+
+// The switch inside fires a composed `change` of its own, which would reach
+// a listener on the field as a second one.
+describe('nldd-switch-field: one change per click', () => {
+	let el: HTMLElement;
+	afterEach(() => cleanup(el));
+
+	it('sends one change, from the field itself', async () => {
+		el = await fixture('<nldd-switch-field label="Meldingen" value="aan"></nldd-switch-field>');
+		await waitForUpdate(el);
+		const sources: EventTarget[] = [];
+		el.addEventListener('change', (e) => sources.push(e.composedPath()[0]));
+		const inner = el.shadowRoot!.querySelector('nldd-switch')!;
+		inner.click();
+		await waitForUpdate(el);
+		expect(sources).toEqual([el]);
+		el.shadowRoot!.querySelector<HTMLElement>('.switch-field__label')!.click();
+		await waitForUpdate(el);
+		expect(sources).toEqual([el, el]);
+	});
+
+	it('sends input before change, both with the new state', async () => {
+		el = await fixture('<nldd-switch-field label="Meldingen" name="m" value="aan"></nldd-switch-field>');
+		await waitForUpdate(el);
+		const form = document.createElement('form');
+		el.replaceWith(form);
+		form.append(el);
+		const seen: unknown[] = [];
+		const log = (e: Event) => seen.push([e.type, (e.target as HTMLInputElement).checked, new FormData(form).get('m')]);
+		form.addEventListener('input', log);
+		form.addEventListener('change', log);
+		el.shadowRoot!.querySelector<HTMLElement>('nldd-switch')!.click();
+		expect(seen).toEqual([['input', true, 'aan'], ['change', true, 'aan']]);
 	});
 });

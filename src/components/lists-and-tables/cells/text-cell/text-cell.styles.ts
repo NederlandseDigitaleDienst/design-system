@@ -1,6 +1,7 @@
 import { css } from 'lit';
 import { hyphenateBodyText, wrapBodyText } from '../../../../utilities/text-wrap.js';
 import { inheritedTextReset, slottedBlockReset, slottedText } from '../../../../utilities/shadow-resets.js';
+import { boldText } from '../../../../utilities/markdown-bold.js';
 
 export const textCellStyles = css`
 	:host {
@@ -203,4 +204,9 @@ export const textCellStyles = css`
 
 	/* An nldd-text in a slot takes the text style of the region. */
 	${slottedText('nldd-text')}
+
+
+	/* # Bold */
+
+	${boldText}
 `;

@@ -47,7 +47,7 @@ function wireHome(): void {
 
 /**
  * Below the width where the sidebar is a sheet, a button opens it. The button
- * says whether the sheet is open, as the content page pattern has it.
+ * says whether the sheet is open, as the article page pattern has it.
  */
 function wireSidebar(root: ParentNode = document): void {
 	for (const trigger of root.querySelectorAll<HTMLElement & { expanded: boolean }>('[data-site-sidebar]')) {
@@ -181,7 +181,7 @@ let contentsWatcher: IntersectionObserver | null = null;
 /**
  * The row in the table of contents of the heading being read is current: the
  * last heading past the top third of the window, else the first, as the
- * content page pattern has it.
+ * article page pattern has it.
  */
 function wireContents(root: ParentNode = document): void {
 	contentsWatcher?.disconnect();

@@ -85,6 +85,7 @@ import { InterestInvoker } from '../../../utilities/interest-invoker.js';
 import { applyDescribedBy, DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { downloadLinkHintKey } from '../../../utilities/link-hint.js';
 import { linkRel } from '../../../utilities/link-rel.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import './../../content/icon/icon.js';
 
 type Size = 'xs' | 'sm' | 'md' | 'lg' | 'inherit';
@@ -274,6 +275,13 @@ export class NLDDLink extends DescribedBy(withTranslations(LitElement, nlddLinkT
 		super.updated(changed);
 		if (changed.has('interestfor')) this._interest.refresh();
 		if (this._anchor) this._updateAnchor(this._anchor);
+	}
+
+	/** Focuses the link itself: the `<a>` of the app, or else the one this
+	 *  component renders. The host takes no focus of its own. */
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		(this._anchor ?? this.shadowRoot?.querySelector<HTMLElement>('.link'))?.focus(options);
 	}
 
 	/** The `<a>` of the app, or else the one this component renders. */

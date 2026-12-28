@@ -21,10 +21,14 @@ export default {
 		size: {
 			control: 'select',
 			options: ['sm', 'md'],
-			description: 'Handle size',
+			description: 'Maat van de greep',
 			table: {
 				defaultValue: { summary: 'md' },
 			},
+		},
+		reorderHandle: {
+			name: 'reorder-handle',
+			description: 'Maakt de cel de greep waaraan je de rij versleept. Deze cel heeft dat altijd al',
 		},
 	},
 };

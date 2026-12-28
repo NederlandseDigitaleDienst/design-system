@@ -6,23 +6,27 @@
 
 # Patroon: formulier
 
-Een formulier verzamelt de gegevens die nodig zijn om een taak uit te voeren of een aanvraag te versturen. Vraag alleen wat nodig is, leg onduidelijke vragen uit en vertel wat er na het verzenden gebeurt. Zet de vragen in de volgorde van het gedachteproces en niet van de database, zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren). Er zijn vijf patronen voor een formulier. Welk je kiest, hangt af van hoe je de vragen ordent: hoeveel het er zijn, hoe ze samenhangen en of ze afhangen van een eerder antwoord.
+Een formulier verzamelt de gegevens die nodig zijn om een taak uit te voeren of een aanvraag te versturen. Vraag alleen wat nodig is, in een volgorde die voor de invuller logisch is. Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren).
+
+Deze pagina helpt je een vorm kiezen en geeft de regels die voor elk formulier gelden.
 
 ## Welke vorm
 
-Verdeel de vragen naar hoe ze samenhangen. Een paar vragen passen op één pagina, en veel vragen over hetzelfde onderwerp ook, in secties. Veel vragen over verschillende onderwerpen verdeel je over stappen. Een vraag die afhangt van een eerder antwoord, kan op dezelfde pagina verschijnen. Hangt er een hele reeks vragen van af, dan past een volgende pagina vaak beter. De vorm volgt daaruit:
+Kijk hoeveel vragen er zijn en hoe ze samenhangen:
 
 | Het formulier heeft | Patroon |
 |---|---|
-| Eén pagina, zonder secties | [Formulier op één pagina](form-one-page.md) |
-| Eén pagina, met secties | [Formulier met secties](form-with-sections.md) |
-| 2 tot en met 7 stappen | [Formulier met step-bar](form-with-step-bar.md) |
-| Meer dan 7 stappen | [Formulier met step-list](form-with-step-list.md) |
-| Subpagina's, hoeveel stappen ook | [Formulier met subpagina's](form-with-subpages.md) |
+| Een paar vragen over één ding | [Formulier op één pagina](form-one-page.md) |
+| Meer vragen over hetzelfde onderwerp | [Formulier met secties](form-with-sections.md) |
+| Verschillende onderwerpen, in 2 tot en met 7 stappen | [Formulier met step-bar](form-with-step-bar.md) |
+| Verschillende onderwerpen, in meer dan 7 stappen | [Formulier met step-list](form-with-step-list.md) |
+| Stappen die zelf uit pagina's bestaan | [Formulier met subpagina's](form-with-subpages.md) |
 
-De aantallen komen uit de componenten: tot en met 7 stappen passen in een step-bar, daarboven krijgt het formulier een zijbalk. Een stap is een pagina van het formulier. De [samenvatting](form-summary.md) telt mee als stap, de [bevestiging](form-confirmation.md) na het versturen niet. Zes pagina's met vragen en een samenvatting passen dus nog in een step-bar, zeven niet. Heeft één pagina subpagina's, dan krijgt het hele formulier de zijbalk, ook als het minder dan zeven stappen heeft: een step-bar heeft geen plek voor een tweede niveau.
+**Zo tel je de stappen.** Elke pagina van het formulier is een stap, ook de [samenvatting](form-summary.md). De [bevestiging](form-confirmation.md) na het versturen telt niet mee. Zes pagina's met vragen en een samenvatting zijn dus 7 stappen.
 
-**Of een formulier in een sheet komt, kies je zelf.** Op één pagina, met secties of met een step-bar past het goed, zie [bewerken in een sheet](edit-in-a-sheet.md). Met een zijbalk kan het ook, maar de zijbalk vraagt ruimte die een sheet niet altijd heeft.
+**Hangt een vraag af van een eerder antwoord?** Eén vraag kan op dezelfde pagina verschijnen. Een hele reeks vragen past beter op een volgende pagina.
+
+**Een formulier kan ook in een sheet.** Dat past goed bij één pagina, secties of een step-bar, zie [bewerken in een sheet](edit-in-a-sheet.md). Een zijbalk vraagt meer ruimte dan een sheet vaak heeft.
 
 ## Compositie
 
@@ -37,45 +41,62 @@ nldd-form                              name, method, label-alignment
        └─ nldd-button-group            de primaire actie, type="submit"
 ```
 
-## Waarom zo
+Voor een aantal vaste onderdelen is er een eigen patroon:
 
-**Het veld regelt de koppelingen, jij zet alleen de onderdelen erin.** Een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) vindt het invoerveld tussen zijn kinderen en koppelt het label, de eisen en de hulptekst eraan. Geen `for` en geen `id`: zet je die zelf, dan ga je ertegen in.
+- [Start](form-start.md): wat iemand nodig heeft en wat je al weet, boven de eerste vraag
+- [Uitleg bij een vraag](form-explanation.md): een moeilijk begrip of voorwaarden
+- [Adres](form-address.md): een adres opzoeken met de postcode en het huisnummer
+- [Samenvatting](form-summary.md): alles controleren voor het versturen
+- [Bevestiging](form-confirmation.md): wat er na het versturen gebeurt
 
-**Korte velden die samen één vraag zijn, staan in een rij.** Zoals postcode en huisnummer: een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row) met een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) per vak, elk met zijn eigen label erboven. De meldingen en de hulptekst staan onder de hele rij, zodat een smal vak geen lange melding hoeft te dragen.
+## De vragen
 
-**Elk formulier begint met wat iemand nodig heeft, en met wat je al weet.** Bovenaan de eerste pagina, boven de eerste vraag, ook in een formulier met stappen. Hoe, staat bij [start](form-start.md).
+**Schrijf een antwoord dat je zonder de vraag begrijpt.** Bij "Is het dak eerder geïsoleerd?" zijn de keuzes "Ja, het dak is eerder geïsoleerd" en "Nee, het dak is nog niet geïsoleerd". Je kiest dan minder snel verkeerd, en het antwoord is ook in de samenvatting duidelijk. Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#copywriting).
 
-**Een adres vraag je met de postcode en het huisnummer.** Zoek de straat en de plaats erbij op, en laat zien wat je vond. Hoe, en wat er gebeurt als de opzoeking niets vindt, staat bij [adres](form-address.md).
+**Markeer wat optioneel is, niet wat verplicht is.** Zet `optional` op het veld. Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren).
 
-**Zet `label-alignment` op het formulier, niet per veld.** Het [`nldd-form`](../../nldd-design/reference.md#nldd-form) geeft die door aan elk veld en aan de acties, zodat de knoppen onder de velden uitkomen en niet onder de labels. Daarom staan de acties in een [`nldd-form-actions`](../../nldd-design/reference.md#nldd-form-actions) en niet los onder het formulier.
+**Schrijf een eis als eis, niet als opdracht.** Bijvoorbeeld "Een KvK-nummer moet 8 cijfers bevatten". Die zin klopt vooraf als uitleg en achteraf als foutmelding. Zet eisen in een [`nldd-validation-list`](../../nldd-design/reference.md#nldd-validation-list). Tekst die niemand tegenhoudt, zoals "We sturen een bevestigingsmail naar dit adres", is een `help-text`.
 
-**Eén primaire actie, zonder "Annuleer" ernaast.** Een uitweg pal naast de knop die verstuurt kan bij een misklik alles kosten wat er is ingevuld. Heeft het formulier een uitweg nodig, zet die dan op afstand, bijvoorbeeld in de titelbalk. Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren).
+**Zet korte velden die samen één vraag zijn in een rij.** Bijvoorbeeld de postcode en het huisnummer, in een [`nldd-form-field-row`](../../nldd-design/reference.md#nldd-form-field-row).
 
-**Zeg onder de knop dat het formulier bewaart wat iemand invult.** Een korte `nldd-text` met `size="sm"` en `color="secondary"` in de [`nldd-form-actions`](../../nldd-design/reference.md#nldd-form-actions), onder de button group: "We bewaren wat je invult. Log je opnieuw in, dan ga je verder waar je was." Daar lees je het op het moment dat je een stap afrondt en je afvraagt of je kunt stoppen. Bovenaan zou het ruimte kosten die de vragen nodig hebben. Een knop om het formulier af te sluiten is dan niet nodig, want wie weggaat, raakt niets kwijt. Schrijf het alleen als je dienst het echt doet.
+## De knoppen
 
-**Verwijderen staat onderaan in de zijbalk, zonder eigen vlak.** Een formulier met een zijbalk zet onder de stappen eerst de vraag en de gevolgen, in kleine secondary tekst: "Wil je stoppen met deze aanvraag? Dan verwijderen we alles wat je hebt ingevuld. Dat kun je niet terugdraaien." Daaronder staat de knop "Aanvraag verwijderen", met `size="sm"` en `appearance="neutral-base"`. Zo leest iemand wat er gebeurt voordat die klikt. Geen vlak eromheen, en zeker geen rood zoals bij een [onomkeerbare actie](irreversible-action.md): het staat er bij elke stap, en een vlak trekt dan elke keer de aandacht weg van de vragen.
+**Geef het formulier één primaire actie.** Zet er geen "Annuleer" naast: een misklik kan dan alles kosten wat iemand heeft ingevuld. Is er een uitweg nodig, zet die dan op afstand, bijvoorbeeld in de titelbalk.
 
-Dat het onder een lange lijst uit beeld zakt, is geen bezwaar, want het is een handeling die zelden nodig is. Een klik opent de bevestiging uit [onomkeerbare actie](irreversible-action.md). Een formulier zonder zijbalk heeft deze knop nog niet. Die komt als er een dienst is die hem nodig heeft.
+**Zeg in de knop wat er gebeurt.** Op de laatste pagina is dat bijvoorbeeld "Verstuur aanvraag". Een knop naar de volgende stap noemt die stap, zoals "Verder naar het dak", met een chevron. "Volgende" zegt niet waar je heen gaat.
 
-**De knop naar de volgende stap noemt die stap.** "Verder naar het dak", met `end-icon="chevron-right"`, en niet "Volgende" of "Volgende stap": zo weet iemand voor het klikken waar die heen gaat, en de chevron zegt dat het formulier doorloopt. De knop op de laatste stap zegt wat hij doet, zoals "Verstuur aanvraag", zonder chevron.
+**Zeg onder de knop dat je bewaart wat iemand invult.** "We bewaren wat je invult. Log je opnieuw in, dan ga je verder waar je was." Iemand leest dat op het moment dat die zich afvraagt of stoppen kan. Een aparte knop om het formulier te sluiten is dan niet nodig. Schrijf dit alleen als je dienst het echt doet.
 
-**Een antwoord staat op zichzelf.** Schrijf een keuze als een antwoord dat je zonder de vraag begrijpt: bij "Is het dak eerder geïsoleerd?" zijn de keuzes "Ja, het dak is eerder geïsoleerd" en "Nee, het dak is nog niet geïsoleerd", en niet een kaal "Ja" en "Nee". Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#copywriting).
+## Formulieren met stappen
 
-**Zet de actie in een button group, ook als het er één is.** De [`nldd-button-group`](../../nldd-design/reference.md#nldd-button-group) kijkt naar de eigen breedte: een rij, en bij 480px of smaller gestapeld over de volle breedte. Dat scheelt je een `width="full"` die je in een breder formulier weer niet wilt, en komt er later een tweede knop bij, dan hoeft er niets te veranderen.
+Dit geldt voor de step-bar, de step-list en subpagina's:
 
-**De knop hoort in het formulier.** Binnen `nldd-form` verstuurt `type="submit"` het formulier zelf, met de validatie en de foutafhandeling die daarbij horen. Moet de knop er toch buiten staan, bijvoorbeeld in een sticky footer, geef het [`nldd-form`](../../nldd-design/reference.md#nldd-form) dan een `id` en de knop een `form` die daarnaar wijst. Zonder een van die twee is het een knop zonder formulier, en die doet niets.
+**Maak van elke stap een eigen formulier.** De knop controleert en verstuurt alleen de vragen van deze stap. Iemand hoort dan meteen wat er niet klopt, en niet pas bij de samenvatting.
 
-**Markeer wat optioneel is, niet wat verplicht is.** `optional` op het veld toont zelf het label "Optioneel". Waarom dat zo is, staat in de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren).
+**Laat iemand terug naar elke stap die af is.** Die stappen zijn een link. Een stap die nog komt niet, want daar kom je als de stappen ervoor kloppen. Wat iemand al had ingevuld, blijft bewaard.
 
-**De eisen staan in een validation list.** Een [`nldd-validation-list`](../../nldd-design/reference.md#nldd-validation-list) toont een eis pas als de waarde er niet aan voldoet, en koppelt de fout aan het veld. Schrijf een item als eis en niet als opdracht, zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#copywriting): dezelfde regel staat er vooraf als wat het veld wil en achteraf als wat er nog niet klopt, dus hij moet op allebei die momenten kloppen. Tekst die niemand tegenhoudt, zoals "We sturen een bevestigingsmail naar dit adres", is geen eis maar een `help-text` op het veld. Een optioneel veld is niet `required`, en een lege waarde komt door elke eis heen. Een formaateis mag er dus wel onder: een telefoonnummer dat je mag weglaten, moet nog steeds een telefoonnummer zijn als je het invult.
+**Geef elke stap een eigen adres.** Verversen en de terugknop van de browser doen dan wat iemand verwacht.
 
-**Importeer de globale stylesheet.** [`nldd-form`](../../nldd-design/reference.md#nldd-form) staat in de light DOM, dus zijn opmaak, ook de afstand tussen de secties, zit in `@nldd/design-system/styles` en niet in een shadow root. Laat je die stylesheet weg, dan lijkt het formulier kapot.
+**Noem de stap in de kop.** De kop van de pagina is "Het dak", niet de naam van het hele formulier. Met een schermlezer kom je dan direct bij de vragen van deze stap.
+
+**Zet "Aanvraag verwijderen" onderaan in de zijbalk.** Schrijf erboven wat er gebeurt: "Wil je stoppen met deze aanvraag? Dan verwijderen we alles wat je hebt ingevuld. Dat kun je niet terugdraaien." Houd het klein en zonder rood vlak, want het staat bij elke stap en leidt anders steeds af van de vragen. Een klik opent de bevestiging uit [onomkeerbare actie](irreversible-action.md).
+
+## Gedrag dat je zelf schrijft
+
+- **De stylesheet:** importeer `@nldd/design-system/styles`. De opmaak van [`nldd-form`](../../nldd-design/reference.md#nldd-form) staat daarin. Zonder die stylesheet lijkt het formulier kapot.
+- **Een knop buiten het formulier:** geef het formulier een `id` en de knop een `form` dat daarnaar wijst, bijvoorbeeld bij een knop in een sticky footer. Anders verstuurt de knop niets.
 
 ## Toegankelijkheid
 
-Wat het formulier zelf regelt: de koppeling van label en veld, de groepsnaam van een rij met een `label`, van een veld met `group` en van elke form section, de fout die aan het veld gekoppeld wordt, en de focus die bij het versturen naar het eerste veld gaat dat niet klopt.
+Zorg zelf voor:
 
-Wat jij nog moet doen: `autocomplete` per veld, want de browser kan niet raden wat een veld betekent, en een `type` die bij de invoer past, zoals `email` of `tel`.
+- `autocomplete` op elk veld dat de browser kan invullen, zoals een naam of een e-mailadres
+- een `type` dat bij de invoer past, zoals `email` of `tel`
+
+Bij een formulier met stappen komt daarbij:
+
+- de stap in de `<title>` van het document, voor de naam van het formulier: "Het dak, Aanvraag dakisolatie"
+- focus op de kop van de stap, als de volgende stap verschijnt zonder dat de pagina herlaadt
 
 ## Regels
 
@@ -89,7 +110,7 @@ Wat jij nog moet doen: `autocomplete` per veld, want de browser kan niet raden w
 - `multi-line-text-field-needs-name`: nldd-multi-line-text-field needs `accessible-label`, `input-id` or a labeled nldd-form-field around it, or it has no accessible name.
 - `number-field-needs-name`: nldd-number-field needs `accessible-label` or a labeled nldd-form-field around it, or a screen reader cannot announce its purpose.
 - `radio-button-group-needs-name`: nldd-radio-button-group needs `accessible-label`, `accessible-labeled-by` or a labeled nldd-form-field around it, or it has no accessible name.
-- `switch-needs-name`: nldd-switch needs `accessible-label` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.
+- `switch-needs-name`: nldd-switch needs `accessible-label`, a `<label>` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.
 
 Hints: zo is het bedoeld. Die laten niets falen.
 

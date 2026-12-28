@@ -1,6 +1,6 @@
 import { html, render, nothing } from 'lit';
 import { beforeEach, afterEach, describe, expect, it } from 'vitest';
-import { renderBold, renderQueryMark } from './query-mark.js';
+import { renderQueryMark } from './query-mark.js';
 
 function segments(host: HTMLElement): Array<{ text: string; bold: boolean }> {
 	return Array.from(host.childNodes)
@@ -10,39 +10,6 @@ function segments(host: HTMLElement): Array<{ text: string; bold: boolean }> {
 			: { text: n.textContent ?? '', bold: false })
 		.filter(s => s.text.length > 0);
 }
-
-describe('renderBold', () => {
-	let host: HTMLElement;
-
-	beforeEach(() => {
-		host = document.createElement('div');
-		document.body.appendChild(host);
-	});
-
-	afterEach(() => {
-		host.remove();
-	});
-
-	it('returns plain text when no ** markers', () => {
-		const result = renderBold('Hello world');
-		expect(result).toBe('Hello world');
-	});
-
-	it('renders **...** as <b>', () => {
-		render(html`${renderBold('Hello **world**')}`, host);
-		expect(host.textContent).toBe('Hello world');
-		expect(segments(host)).toEqual([
-			{ text: 'Hello ', bold: false },
-			{ text: 'world', bold: true },
-		]);
-	});
-
-	it('leaves unbalanced ** as plain text', () => {
-		render(html`${renderBold('Hello **world')}`, host);
-		expect(host.textContent).toBe('Hello **world');
-		expect(host.querySelector('b')).toBeNull();
-	});
-});
 
 describe('renderQueryMark', () => {
 	let host: HTMLElement;
@@ -143,5 +110,13 @@ describe('renderQueryMark', () => {
 	it('trims whitespace-only queries', () => {
 		const result = renderQueryMark('Aardappelen', '   ');
 		expect(result).toBe('Aardappelen');
+	});
+
+	it('marks a match with other accents in the text as it is written', () => {
+		const host = document.createElement('div');
+		render(renderQueryMark('België', 'belg'), host);
+		expect(host.textContent).toBe('België');
+		render(renderQueryMark('België', 'gie', 'match'), host);
+		expect(host.querySelector('b')!.textContent).toBe('gië');
 	});
 });

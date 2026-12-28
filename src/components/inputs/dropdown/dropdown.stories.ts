@@ -26,9 +26,13 @@ export default {
 		},
 		width: {
 			control: 'text',
-			description: 'Optionele vaste breedte (any CSS length, bv. "240px"). Leeg = stretch.',
+			description: 'Vaste breedte als CSS-lengte (bv. "240px"). Leeg vult de ruimte',
 		},
 
+		accessibleLabel: {
+			name: 'accessible-label',
+			description: 'Naam van de keuzelijst voor een schermlezer, doorgegeven aan de `<select>`',
+		},
 		accessibleDescription: {
 			name: 'accessible-description',
 			control: 'text',

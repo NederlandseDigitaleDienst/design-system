@@ -195,7 +195,7 @@ const overview = (scheme: 'light' | 'dark') => html`
 		${section('Tijdlijn', html`
 			<nldd-list dividers="never" accessible-label="Voortgang aanvraag" style="max-width: 420px;">
 				<nldd-list-item>
-					<nldd-step-cell status="past" size="md" position="first" icon="check-mark"></nldd-step-cell>
+					<nldd-step-cell status="past" size="md" position="first" icon="check-mark" decorative></nldd-step-cell>
 					<nldd-spacer-cell size="12"></nldd-spacer-cell>
 					<nldd-title-cell text="Gegevens" supporting-text="Afgerond"></nldd-title-cell>
 				</nldd-list-item>
@@ -210,7 +210,7 @@ const overview = (scheme: 'light' | 'dark') => html`
 					<nldd-text-cell text="Bankrekening"></nldd-text-cell>
 				</nldd-list-item>
 				<nldd-list-item aria-current="step">
-					<nldd-step-cell status="current" size="md" text="2"></nldd-step-cell>
+					<nldd-step-cell status="current" size="md" text="2" decorative></nldd-step-cell>
 					<nldd-spacer-cell size="12"></nldd-spacer-cell>
 					<nldd-title-cell text="Controle" supporting-text="Huidige stap"></nldd-title-cell>
 				</nldd-list-item>
@@ -220,7 +220,7 @@ const overview = (scheme: 'light' | 'dark') => html`
 					<nldd-text-cell text="Bijlagen"></nldd-text-cell>
 				</nldd-list-item>
 				<nldd-list-item>
-					<nldd-step-cell status="future" size="md" position="last" text="3"></nldd-step-cell>
+					<nldd-step-cell status="future" size="md" position="last" text="3" decorative></nldd-step-cell>
 					<nldd-spacer-cell size="12"></nldd-spacer-cell>
 					<nldd-title-cell text="Bevestigen" supporting-text="Nog te doen"></nldd-title-cell>
 				</nldd-list-item>

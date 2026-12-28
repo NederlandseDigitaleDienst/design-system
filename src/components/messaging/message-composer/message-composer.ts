@@ -5,45 +5,48 @@
  * room for what goes with a message. Plain text by default, in a textarea of
  * its own that grows with the text and scrolls past ten lines, or past 40% of
  * the nldd-messenger it is in (without one, of the nearest container with a
- * size of its own, or the screen), so the messages stay in view. One line stands
- * between the controls; text that does not fit there gets the full width, with
- * the controls in a row under it, until it fits on one line again. With only
- * the send button, without controls in `start` and `end` or `attachable`, the
- * text stays beside it, with the button at the last line, until it would
- * scroll there: then it gets the full width too, with the button under it, so
- * the scrollbar stands at the edge. It goes back beside the button as soon as
- * it would not scroll there. Formatted text pasted in it, from a page, a mail
- * or a document, comes in as Markdown, which reads as plain text: a list stays
- * a list, and a link keeps its address. Nothing gets a backslash, as the field
- * shows its text as it is. Text without formatting comes in as it is.
+ * size of its own, or the screen), so the messages stay in view. One line
+ * stands between the controls; text that does not fit there gets the full
+ * width, with the controls in a row under it, until it fits on one line again.
+ * Where the text has 20rem (320px) or more beside the controls, about 45
+ * characters, or with only the send button, without controls in `start` and
+ * `end` or `attachable`, the text stays beside them, with the controls at the
+ * last line, until it would scroll there: then it gets the full width too,
+ * with the controls under it, so the scrollbar stands at the edge. It goes
+ * back beside them as soon as it would not scroll there. Formatted text pasted
+ * in it, from a page, a mail or a document, comes in as Markdown, which reads
+ * as plain text: a list stays a list, and a link keeps its address. Nothing
+ * gets a backslash, as the field shows its text as it is. Text without
+ * formatting comes in as it is.
  *
  * Put an nldd-rich-text-editor in it for formatting and mentions: the composer
- * makes it `embedded`, gives it `enter-sends`, one row to start from and ten at
- * most (`rows` and `max-rows`, unless you set them), and its own
+ * makes it `embedded`, gives it `enter-sends`, one row to start from and ten
+ * at most (`rows` and `max-rows`, unless you set them), and its own
  * `accessible-label` and `placeholder`, and the editor takes the place of the
  * textarea. Its controls go in an nldd-toolbar in `formatting-toolbar`, not in
  * the `toolbar` of the editor: the composer hands them to its editor, sets the
  * `size` of the toolbar to `sm`, the size of the other controls, and puts it
- * above the text at the full width. It shows while there is text, and from when
- * the focus comes in the text or the toolbar until it leaves the composer and a
- * menu, popover or dialog it went into: empty and without focus, the composer
- * is one row, as without an editor. A control such as the paperclip opens
- * nothing. Tab goes from `start` to the text, which shows the toolbar, then to
- * the toolbar and then to `end`. With only the send button the text stays
- * beside it until it would scroll there, as in the plain field. With controls
- * in `start` or `end`, the text gets the full width once the toolbar shows, and
- * the controls go in a row under it, as in the chat apps with formatting;
- * without a toolbar, once the text does not fit on one line beside them, as in
- * the plain field. Past ten rows, or 40% of the messenger, the text scrolls
- * inside the editor. The ring goes round the composer while the text has focus;
- * a control in the toolbar has its own.
+ * above the text at the full width. It shows while there is text, and from
+ * when the focus comes in the text or the toolbar until it leaves the composer
+ * and a menu, popover or dialog it went into: empty and without focus, the
+ * composer is one row, as without an editor. A control such as the paperclip
+ * opens nothing. Tab goes from `start` to the text, which shows the toolbar,
+ * then to the toolbar and then to `end`. With only the send button the text
+ * stays beside it until it would scroll there, as in the plain field. With
+ * controls in `start` or `end`, the text gets the full width once the toolbar
+ * shows, and the controls go in a row under it, as in the chat apps with
+ * formatting; without a toolbar, the text goes above them when it does in the
+ * plain field. Past ten rows, or 40% of the messenger, the text scrolls inside
+ * the editor. The ring goes round the composer while the text has focus; a
+ * control in the toolbar has its own.
  *
- * Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. On a
+ * Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. With
+ * `send-key="mod-enter"` only Cmd/Ctrl+Enter sends; set it on the messages
+ * too, where the same key sends an edit. On a
  * touch screen Enter starts a new line and the button sends, as in the
  * messaging apps there: the keyboard has no Shift. In the editor Enter stays a
  * new line in a code block, and chooses in an open typeahead list;
- * Cmd/Ctrl+Enter sends from a code block and an open typeahead list too, and
- * checks a task on a task line.
+ * Cmd/Ctrl+Enter sends from there too.
  *
  * Sending fires `send` with the text. The composer then empties the field, with
  * an `input` for a binding of `value`, and puts focus in it, so the next
@@ -138,6 +141,7 @@
  * @attr {boolean} attachable - Lets the user add files, with a paperclip, by dropping and by pasting. Each fires `attach`.
  * @attr {string} accessible-label - The name of the field, also passed to an nldd-rich-text-editor in it. Needed: a message field rarely has a visible label.
  * @attr {boolean} no-collapse - With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom of an nldd-messenger, such as on its own under the messages of a page: collapsed, it grows downward on focus and moves what stands under it.
+ * @attr {'enter'|'mod-enter'} send-key - The key that sends: `enter` (the default) for Enter and Cmd/Ctrl+Enter, or `mod-enter` for Cmd/Ctrl+Enter alone, and Enter starts a new line. For an app where people write long messages. Set the same on your nldd-messages. On a touch screen the button sends either way.
  * @attr {boolean} waiting - An answer is coming in: with an empty field the send button becomes a stop button that fires `stop`. Text written meanwhile can be sent.
  * @attr {boolean} invalid - The text does not pass a check of the app: the border turns red, `error-text` shows, and nothing is sent
  * @attr {string} name - Field name for form submission: the text, from the textarea or from an nldd-rich-text-editor in it
@@ -296,6 +300,7 @@ let growsWithText: boolean | undefined;
 /* Read for all of them before any writes: a page can have more than one. */
 const measurePass = new LayoutPass<NLDDMessageComposer>((composers) => {
 	growsWithText ??= CSS.supports('field-sizing', 'content');
+	for (const composer of composers) composer._roomy = composer._hasRoomBeside();
 	// An editor with only the send button beside it, and text in it.
 	const editors = composers.map((composer) => composer._editor !== null && composer._stacksOnScroll && composer.value !== '');
 	const wraps = composers.map((composer) => composer._textWraps());
@@ -384,6 +389,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@property({ type: Boolean, reflect: true, attribute: 'no-collapse' })
 	noCollapse = false;
 
+	@property({ reflect: true, attribute: 'send-key', converter: reflectNonDefault<'enter' | 'mod-enter'>('enter') })
+	sendKey: 'enter' | 'mod-enter' = 'enter';
+
 	@property({ type: Boolean, reflect: true })
 	waiting = false;
 
@@ -421,6 +429,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  and its `send`, which the composer's takes the place of. */
 	private _embedded = new EmbeddedEditorController(this, {
 		onSend: () => this._send(),
+		sendKey: () => this.sendKey,
 	});
 
 	/** @internal The count under the field, with `maxlength`. */
@@ -552,6 +561,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 			}
 			this._valueFromInput = false;
 		}
+		if (changed.has('_roomy')) measurePass.schedule(this);
 		if (changed.has('disabled') && !this.disabled && this._focusedBeforeDisabled) this._restoreFocus();
 		// What the app finds wrong as the user sends or types, a screen reader hears
 		// at once. Without the focus here, the field says it when it gets it.
@@ -748,7 +758,12 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		// then it has nothing to work with, and the plain field stands in for it.
 		if (editor && !('addController' in editor)) {
 			void customElements.whenDefined('nldd-rich-text-editor').then(() => {
-				if (this.isConnected) this._takeEditor();
+				if (!this.isConnected) return;
+				// The tag can be defined and this editor still wait for its class:
+				// Safari runs this between the two when the markup did not come from
+				// a script. Looking again without the class would go on forever.
+				customElements.upgrade(editor);
+				if ('addController' in editor) this._takeEditor();
 			});
 			return;
 		}
@@ -1081,9 +1096,9 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		this.emitFormEvent('input', { value: this.value });
 	};
 
-	/** @internal Enter sends, Shift+Enter is a new line; on a touch screen Enter is a new line. */
+	/** @internal The key of `send-key` sends, Shift+Enter is a new line; on a touch screen Enter is a new line. */
 	_handleKeydown = (event: KeyboardEvent): void => {
-		if (!sendsOnEnter(event)) return;
+		if (!sendsOnEnter(event, this.sendKey)) return;
 		event.preventDefault();
 		// Held down, it sends no more than once, and nothing after a press that
 		// brought the focus here, such as on the stop button.
@@ -1360,11 +1375,18 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	@state()
 	_scrolled = false;
 
-	/** @internal With only the send button, the text stays beside it until it
-	 *  would scroll there, so the scrollbar stands at the edge. With other
-	 *  controls it goes above them at its second line. */
+	/** @internal Whether the text has room beside the controls for lines that
+	 *  read well. */
+	@state()
+	_roomy = false;
+
+	/** @internal With only the send button, or with enough room, the text stays
+	 *  beside the controls until it would scroll there, so the scrollbar stands
+	 *  at the edge. In a narrow field with other controls it goes above them at
+	 *  its second line. An editor with a toolbar keeps its row of controls. */
 	get _stacksOnScroll(): boolean {
-		return !this._hasStart && !this.attachable && !this._hasEnd;
+		if (!this._hasStart && !this.attachable && !this._hasEnd) return true;
+		return this._roomy && !(this._editor && this._hasToolbar);
 	}
 
 	/** @internal Whether the text stands above the controls, at the full width.
@@ -1381,7 +1403,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	 *  controls beside it, and the text itself, which a font that loads changes.
 	 *  And the height the text gets, which a keyboard that opens changes. */
 	private _watchSize(): void {
-		for (const part of ['total-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
+		for (const part of ['total-room-measure', 'enough-room-measure', 'single-line-text-measure', 'start', 'end', 'attachments', 'input-area']) sizeObserver.observe(this.shadowRoot!.querySelector(`.message-composer__${part}`)!, this);
 	}
 
 	/** @internal Whether the text does not fit on the line between the controls.
@@ -1419,6 +1441,13 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 		return this._widthOf('total-room-measure') - this._widthOf('start') - this._widthOf('end');
 	}
 
+	/** @internal Whether that width is enough for lines that read well. The same
+	 *  answer above the controls and beside them. */
+	_hasRoomBeside(): boolean {
+		const enough = this._widthOf('enough-room-measure');
+		return enough > 0 && this._roomBeside() >= enough;
+	}
+
 	/** The width of the part of the composer with the class `message-composer__${part}`. */
 	private _widthOf(part: string): number {
 		return this.shadowRoot!.querySelector(`.message-composer__${part}`)!.getBoundingClientRect().width;
@@ -1436,7 +1465,8 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	/** @internal Whether the text, beside the controls, would show whole. Only
 	 *  without an editor, so with the textarea. */
 	_textFitsBeside(): boolean {
-		if (!this._mightFitBeside) return false;
+		// The copy comes with the update after the room for it.
+		if (!this._mightFitBeside || !this._besideControlsTextMeasure.textContent) return false;
 		return this._besideControlsTextMeasure.getBoundingClientRect().height <= parseFloat(getComputedStyle(this._textarea!).maxHeight) + 1;
 	}
 

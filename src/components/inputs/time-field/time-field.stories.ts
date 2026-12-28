@@ -89,6 +89,10 @@ export default {
 			control: 'text',
 			description: 'Naam voor formulierverzending',
 		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op de `<input>`. Een `nldd-form-field` doet dit vanzelf',
+		},
 		value: {
 			control: 'text',
 			description: 'De tijd als HH:mm (24-uurs)',
@@ -110,6 +114,9 @@ export default {
 			control: 'boolean',
 			description: 'Verplichte staat',
 			table: { defaultValue: { summary: false } },
+		},
+		autocomplete: {
+			description: 'Hint voor automatisch invullen door de browser',
 		},
 		readonly: {
 			control: 'boolean',

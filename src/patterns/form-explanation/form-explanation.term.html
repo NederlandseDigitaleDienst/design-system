@@ -1,0 +1,20 @@
+<nldd-form
+  name="aanvraag"
+  method="post"
+>
+  <nldd-form-field label="Heeft het dak een dampremmende laag?">
+    <nldd-radio-button-group name="dampremmende-laag">
+      <nldd-radio-button-field
+        value="ja"
+        label="Ja, het dak heeft een dampremmende laag"
+      ></nldd-radio-button-field>
+      <nldd-radio-button-field
+        value="nee"
+        label="Nee, het dak heeft geen dampremmende laag"
+      ></nldd-radio-button-field>
+    </nldd-radio-button-group>
+    <nldd-text slot="help-text">
+      <p>Wat is een <nldd-term definition="Een folie aan de binnenkant van de isolatie. Die houdt vocht uit het huis tegen, zodat de isolatie droog blijft.">dampremmende laag</nldd-term>?</p>
+    </nldd-text>
+  </nldd-form-field>
+</nldd-form>

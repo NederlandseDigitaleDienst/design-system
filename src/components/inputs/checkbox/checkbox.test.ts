@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { loadTokens } from '../../../test-tokens.js';
-import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
+import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDCheckbox } from './checkbox.js';
 import './checkbox.js';
 
@@ -17,10 +17,11 @@ describe('nldd-checkbox', () => {
 		expect(el.shadowRoot).not.toBeNull();
 	});
 
-	it('renders a native checkbox input', async () => {
+	it('is itself the checkbox, and holds no other one', async () => {
 		el = await fixture('<nldd-checkbox></nldd-checkbox>');
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('input[type="checkbox"]')).not.toBeNull();
+		expect(el.getAttribute('role')).toBe('checkbox');
+		expect(el.shadowRoot!.querySelector('input:not([hidden])')).toBeNull();
 	});
 });
 
@@ -36,46 +37,35 @@ describe('nldd-checkbox – state', () => {
 		if (el) cleanup(el);
 	});
 
-	it('is unchecked by default', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox></nldd-checkbox>');
+	it.each([
+		['', 'false'],
+		['checked', 'true'],
+		['indeterminate', 'mixed'],
+		['checked indeterminate', 'mixed'],
+	])('announces "%s" as %s', async (attrs, state) => {
+		el = await fixture<NLDDCheckbox>(`<nldd-checkbox ${attrs}></nldd-checkbox>`);
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.checked).toBe(false);
+		expect(el.getAttribute('aria-checked')).toBe(state);
 	});
 
-	it('is checked when checked attribute is set', async () => {
+	it('says that it is disabled or required', async () => {
+		el = await fixture<NLDDCheckbox>('<nldd-checkbox disabled required></nldd-checkbox>');
+		await waitForUpdate(el);
+		expect([el.getAttribute('aria-disabled'), el.getAttribute('aria-required')]).toEqual(['true', 'true']);
+		el.disabled = false;
+		el.required = false;
+		await waitForUpdate(el);
+		expect([el.hasAttribute('aria-disabled'), el.hasAttribute('aria-required')]).toEqual([false, false]);
+	});
+
+	it('shows the dash instead of the check mark when indeterminate', async () => {
 		el = await fixture<NLDDCheckbox>('<nldd-checkbox checked></nldd-checkbox>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.checked).toBe(true);
-	});
-
-	it('is indeterminate when indeterminate attribute is set', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox indeterminate></nldd-checkbox>');
+		const shown = () => ['check', 'indeterminate'].map((name) => getComputedStyle(el.shadowRoot!.querySelector(`.checkbox__${name}-icon`)!).display !== 'none');
+		expect(shown()).toEqual([true, false]);
+		el.indeterminate = true;
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.indeterminate).toBe(true);
-	});
-
-	it('is disabled when disabled attribute is set', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox disabled></nldd-checkbox>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.disabled).toBe(true);
-	});
-
-	it('forwards value to the native input', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox value="agree"></nldd-checkbox>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.value).toBe('agree');
-	});
-
-	it('forwards name to the native input', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox name="terms"></nldd-checkbox>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.name).toBe('terms');
+		expect(shown()).toEqual([false, true]);
 	});
 });
 
@@ -91,79 +81,21 @@ describe('nldd-checkbox – change event', () => {
 		if (el) cleanup(el);
 	});
 
-	it('updates checked property when native input changes', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox></nldd-checkbox>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.checked = true;
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-		await waitForUpdate(el);
-		expect(el.checked).toBe(true);
-	});
-
-	it('dispatches a change event with checked and value detail', async () => {
+	it('fires input and change once for a click, with the new state', async () => {
 		el = await fixture<NLDDCheckbox>('<nldd-checkbox value="agree"></nldd-checkbox>');
 		await waitForUpdate(el);
-
-		let detail: any;
-		el.addEventListener('change', ((e: CustomEvent) => {
-			detail = e.detail;
-		}) as EventListener);
-
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.checked = true;
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-
-		expect(detail).toBeDefined();
-		expect(detail.checked).toBe(true);
-		expect(detail.value).toBe('agree');
+		const heard: unknown[] = [];
+		el.addEventListener('input', () => heard.push(['input', el.checked]));
+		el.addEventListener('change', (e) => heard.push(['change', (e as CustomEvent).detail]));
+		el.click();
+		expect(heard).toEqual([['input', true], ['change', { checked: true, value: 'agree' }]]);
 	});
 
-	it('updates indeterminate property when native input changes', async () => {
+	it('a click settles an indeterminate one', async () => {
 		el = await fixture<NLDDCheckbox>('<nldd-checkbox indeterminate></nldd-checkbox>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.indeterminate = false;
-		input.checked = true;
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-		await waitForUpdate(el);
-		expect(el.indeterminate).toBe(false);
-		expect(el.checked).toBe(true);
-	});
-});
-
-
-
-/* ============================================================
-   Keyboard interaction
-   ============================================================ */
-
-describe('nldd-checkbox – keyboard interaction', () => {
-	let el: NLDDCheckbox;
-
-	afterEach(() => {
-		if (el) cleanup(el);
-	});
-
-	it('toggles checked state when Space is pressed on the native input', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox></nldd-checkbox>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.focus();
-		input.checked = true;
-		input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-		await waitForUpdate(el);
-		expect(el.checked).toBe(true);
-	});
-
-	it('does not toggle when disabled and Space is pressed', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox disabled></nldd-checkbox>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-		await waitForUpdate(el);
-		expect(el.checked).toBe(false);
+		el.click();
+		expect([el.checked, el.indeterminate]).toEqual([true, false]);
 	});
 });
 
@@ -172,21 +104,6 @@ describe('nldd-checkbox – accessibility', () => {
 
 	afterEach(() => {
 		if (el) cleanup(el);
-	});
-
-	it('forwards aria-label to the native input', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox accessible-label="Accepteer voorwaarden"></nldd-checkbox>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.getAttribute('aria-label')).toBe('Accepteer voorwaarden');
-	});
-
-	it('focus lands on the native input', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox></nldd-checkbox>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.focus();
-		expect(input.matches(':focus')).toBe(true);
 	});
 
 	it('participates in FormData when checked', async () => {
@@ -220,43 +137,16 @@ describe('nldd-checkbox – accessibility', () => {
 		it('rendert geen input', async () => {
 			el = await fixture(`<nldd-checkbox decorative checked></nldd-checkbox>`);
 			await waitForUpdate(el);
-			expect(el.shadowRoot!.querySelector('.checkbox__input')).toBeNull();
 			expect(el.shadowRoot!.querySelector('input')).toBeNull();
 		});
 
 		it('is niet focusbaar', async () => {
 			el = await fixture(`<nldd-checkbox decorative></nldd-checkbox>`);
 			await waitForUpdate(el);
-			expect(el.shadowRoot!.querySelector('[tabindex]')).toBeNull();
+			expect(['role', 'tabindex', 'aria-checked'].filter((name) => el.hasAttribute(name))).toEqual([]);
+			el.click();
+			expect((el as NLDDCheckbox).checked).toBe(false);
 		});
-	});
-
-
-	it('focus() lands on the inner native input', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox label="Optie"></nldd-checkbox>');
-		await waitForUpdate(el);
-		el.focus();
-		expect(deepActiveElement()).toBe(el.shadowRoot!.querySelector('.checkbox__input'));
-	});
-});
-
-describe('nldd-checkbox no-tab', () => {
-	let el: HTMLElement;
-
-	afterEach(() => {
-		if (el) cleanup(el);
-	});
-
-	it('takes the input out of the tab order', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox label="X" no-tab></nldd-checkbox>');
-		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.checkbox__input')!.getAttribute('tabindex')).toBe('-1');
-	});
-
-	it('is in the tab order by default (no tabindex attribute)', async () => {
-		el = await fixture<NLDDCheckbox>('<nldd-checkbox label="X"></nldd-checkbox>');
-		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.checkbox__input')!.hasAttribute('tabindex')).toBe(false);
 	});
 });
 

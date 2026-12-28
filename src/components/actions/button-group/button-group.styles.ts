@@ -121,8 +121,14 @@ export const buttonGroupStyles = css`
 
 	/* The stack rules set display on slotted children at a higher specificity,
 	   so without !important a hidden or a fourth button still shows. */
-	::slotted([hidden]),
-	::slotted(:nth-child(n + 4)) {
+	::slotted([hidden]) {
+		display: none !important;
+	}
+
+	/* A button in the actions slot of a dialog or a banner is still a child of
+	   that component, next to its content, so only the buttons count. */
+	::slotted(:nth-child(n + 4 of :is(:not([slot]), [slot=""]))),
+	::slotted(:nth-child(n + 4 of [slot="actions"])) {
 		display: none !important;
 	}
 

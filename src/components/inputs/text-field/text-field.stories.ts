@@ -29,16 +29,20 @@ export default {
 		size: {
 			control: 'select',
 			options: ['sm', 'md'],
-			description: 'Size variant',
+			description: 'Maat van het veld',
 			table: { defaultValue: { summary: 'md' } },
 		},
 		width: {
 			control: 'text',
-			description: 'Optional fixed width (any CSS length, bv. "240px"). Leeg = stretch.',
+			description: 'Vaste breedte als CSS-lengte (bv. "240px"). Leeg vult de ruimte',
 		},
 		placeholder: {
 			control: 'text',
-			description: 'Placeholder text',
+			description: 'Placeholdertekst',
+		},
+		accessibleLabel: {
+			name: 'accessible-label',
+			description: 'Naam van het veld voor een schermlezer. Een `nldd-form-field` zet dit vanzelf',
 		},
 		accessibleDescription: {
 			name: 'accessible-description',
@@ -52,26 +56,30 @@ export default {
 		},
 		valid: {
 			control: 'boolean',
-			description: 'Valid state',
+			description: 'Toestand geldig',
 			table: { defaultValue: { summary: false } },
 		},
 		invalid: {
 			control: 'boolean',
-			description: 'Invalid state',
+			description: 'Toestand ongeldig',
 			table: { defaultValue: { summary: false } },
 		},
 		name: {
 			control: 'text',
-			description: 'Input name for form submission',
+			description: 'Naam waaronder de waarde in het formulier wordt meegestuurd',
+		},
+		inputId: {
+			name: 'input-id',
+			description: 'Zet het id op de `<input>`. Een `nldd-form-field` doet dit vanzelf',
 		},
 		value: {
 			control: 'text',
-			description: 'Input value',
+			description: 'Waarde van het veld',
 		},
 		type: {
 			control: 'select',
 			options: ['text', 'email', 'tel', 'url'],
-			description: 'Input type',
+			description: 'Type van de `<input>`',
 			table: { defaultValue: { summary: 'text' } },
 		},
 		keyboard: {
@@ -105,27 +113,27 @@ export default {
 		},
 		required: {
 			control: 'boolean',
-			description: 'Required state',
+			description: 'Verplicht veld',
 			table: { defaultValue: { summary: false } },
 		},
 		autocomplete: {
 			control: 'text',
-			description: 'Browser autofill hint (HTML autocomplete attribute, bv. "name", "email", "off")',
+			description: 'Hint voor automatisch invullen door de browser, zoals "name", "email" of "off"',
 		},
 		noSpellcheck: {
 			name: 'no-spellcheck',
 			control: 'boolean',
-			description: 'Disables browser spellchecking on the inner input',
+			description: 'Zet de spellingcontrole van de browser uit',
 			table: { defaultValue: { summary: false } },
 		},
 		readonly: {
 			control: 'boolean',
-			description: 'Readonly state',
+			description: 'Alleen-lezen: de waarde is leesbaar en selecteerbaar, maar niet te wijzigen',
 			table: { defaultValue: { summary: false } },
 		},
 		disabled: {
 			control: 'boolean',
-			description: 'Disabled state',
+			description: 'Uitgeschakelde staat',
 			table: { defaultValue: { summary: false } },
 		},
 	},

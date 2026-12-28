@@ -1,21 +1,8 @@
 import { html, nothing, type TemplateResult } from 'lit';
+import { renderBold } from './markdown-bold.js';
+import { findFolded } from './text-fold.js';
 
 export type QueryMarkMode = 'match' | 'predictive';
-
-/**
- * Renders text with `**bold**` markdown segments as `<b>` elements.
- * Returns the original string when no markers are present (cheap path).
- */
-export function renderBold(text: string): TemplateResult | string {
-	if (!text.includes('**')) return text;
-	const parts = text.split(/\*\*(.+?)\*\*/g);
-	return html`${parts.map((part, i) => i % 2 === 1 ? html`<b>${part}</b>` : part)}`;
-}
-
-/** The text of `**bold**` markdown without its markers, for an accessible name. */
-export function stripBold(text: string): string {
-	return text.replace(/\*\*(.+?)\*\*/g, '$1');
-}
 
 /**
  * Renders text with the query (or its complement) wrapped in `<b>`, based on `mode`.
@@ -32,7 +19,7 @@ export function stripBold(text: string): string {
  * nor the cherry-picked SR-only semantics without the matching visual. `<b>`
  * gives consistent presentation for sighted and AT users.
  *
- * The match is case-insensitive substring. If the query is empty or does not
+ * The match is a substring, whatever its case or accents. If the query is empty or does not
  * appear in the text, the text is returned as-is (falls back to `renderBold`
  * so existing `**bold**` syntax still renders).
  */
@@ -45,24 +32,17 @@ export function renderQueryMark(
 	const q = query.trim();
 	if (!q) return renderBold(text);
 
-	const qLower = q.toLowerCase();
-	const textLower = text.toLowerCase();
-	if (!textLower.includes(qLower)) return renderBold(text);
+	const found = findFolded(text, q);
+	if (found.length === 0) return renderBold(text);
 
 	const segments: Array<{ text: string; bold: boolean }> = [];
 	let cursor = 0;
-	while (cursor < text.length) {
-		const idx = textLower.indexOf(qLower, cursor);
-		if (idx === -1) {
-			segments.push({ text: text.slice(cursor), bold: mode === 'predictive' });
-			break;
-		}
-		if (idx > cursor) {
-			segments.push({ text: text.slice(cursor, idx), bold: mode === 'predictive' });
-		}
-		segments.push({ text: text.slice(idx, idx + q.length), bold: mode === 'match' });
-		cursor = idx + q.length;
+	for (const [start, end] of found) {
+		if (start > cursor) segments.push({ text: text.slice(cursor, start), bold: mode === 'predictive' });
+		segments.push({ text: text.slice(start, end), bold: mode === 'match' });
+		cursor = end;
 	}
+	if (cursor < text.length) segments.push({ text: text.slice(cursor), bold: mode === 'predictive' });
 
 	return html`${segments.map(s => s.bold ? html`<b>${s.text}</b>` : s.text)}`;
 }

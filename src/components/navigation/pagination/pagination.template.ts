@@ -18,13 +18,13 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 
 	const renderPageButton = (page: number) => {
 		const isCurrent = page === component.current;
-		const label = t('components.pagination.go-to-page-action', { page });
+		const ariaLabel = t('components.pagination.go-to-page-action', { page });
 
 		if (hasHref) {
 			return html`
 				<a class="pagination__page-button ${classMap({ 'is-current': isCurrent })}"
 					href=${!isDisabled ? component._hrefForPage(page) : nothing}
-					aria-label=${label}
+					aria-label=${ariaLabel}
 					aria-current=${isCurrent ? 'page' : nothing}
 					tabindex=${isDisabled ? -1 : nothing}
 					aria-disabled=${isDisabled ? 'true' : nothing}
@@ -38,7 +38,7 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 		return html`
 			<button class="pagination__page-button ${classMap({ 'is-current': isCurrent })}"
 				type="button"
-				aria-label=${label}
+				aria-label=${ariaLabel}
 				aria-current=${isCurrent ? 'page' : nothing}
 				?disabled=${isDisabled}
 				@click=${() => component._goToPage(page)}

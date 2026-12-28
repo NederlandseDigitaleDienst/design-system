@@ -7,6 +7,7 @@ import '../../../actions/button/button.js';
 import '../../../actions/button-group/button-group.js';
 import '../../spacer/spacer.js';
 import '../../container/container.js';
+import { pageSectionDescriptions } from '../page-section-controls.js';
 import { sampleImage } from '../../../../sample-images.js';
 
 const MEDIA = sampleImage('butterfly-1200.jpg');
@@ -52,6 +53,7 @@ export default {
 		mediaHeight: '',
 	},
 	argTypes: {
+		...pageSectionDescriptions,
 		mainBackground: {
 			name: 'main-background',
 			control: 'select',

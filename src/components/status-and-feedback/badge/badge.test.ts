@@ -97,6 +97,23 @@ describe('nldd-badge', () => {
 		expect(badge.hasAttribute('aria-label')).toBe(false);
 	});
 
+	// #525: the label only counted for a dot or a lone icon.
+	it.each(['number="10"', 'text="Nieuw"', 'icon="check-mark" text="OK"', 'icon="check-mark"', ''])('says accessible-label instead of what it shows (%s)', async (attrs) => {
+		el = await fixture(`<nldd-badge ${attrs} accessible-label="10 taken"></nldd-badge>`);
+		await waitForUpdate(el);
+		const badge = el.shadowRoot!.querySelector('.badge')!;
+		expect(badge.getAttribute('role')).toBe('img');
+		expect(badge.getAttribute('aria-label')).toBe('10 taken');
+	});
+
+	it('says nothing when decorative, also with an accessible-label', async () => {
+		el = await fixture('<nldd-badge number="10" accessible-label="10 taken" decorative></nldd-badge>');
+		await waitForUpdate(el);
+		const badge = el.shadowRoot!.querySelector('.badge')!;
+		expect(badge.getAttribute('aria-hidden')).toBe('true');
+		expect(badge.hasAttribute('aria-label')).toBe(false);
+	});
+
 	it('sets role=img + i18n notification label in dot mode', async () => {
 		el = await fixture('<nldd-badge></nldd-badge>');
 		await waitForUpdate(el);

@@ -24,6 +24,7 @@
  *
  * @element nldd-radio-button
  * @keywords keuzerondje, toggle, toggles
+ * @related nldd-checkbox, nldd-switch
  * @attr {'content'} color - 'content' draws the control in the color of the text around it, with the mark in the surface color (`--context-background-color`). A colored surface of your own sets that variable. For a control on a colored surface, such as the content area of nldd-hero, where the accent would not stand out. Without it the control uses the accent.
  * @attr {string} accessible-label - Accessible label, set as aria-label on this element: it is the radio.
  * @attr {boolean} decorative - Renders the shape only: no role, no focus, no
@@ -33,7 +34,6 @@
  * @attr {boolean} no-tab - Takes the control out of the tab order (tabindex="-1"), for a control owned by a roving container (a row of an nldd-list, where the arrow keys move between rows) that manages focus itself. Still mouse- and script-focusable.
  * @attr {boolean} checked - Checked state
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
- *   Note: aria-labelledby is not supported as IDREF resolution cannot cross shadow DOM boundaries.
  * @attr {string} name - Radio group name for form submission; ties the buttons of one group together
  * @attr {string} value - Value submitted with the form when this radio button is checked
  * @attr {boolean} required - Required state. What it asks is whether anything in the group is checked, as a native radio does.
@@ -50,8 +50,8 @@ import { radioButtonTemplate } from './radio-button.template.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { RadioGrouping } from '../../../utilities/radio-grouping.js';
-import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
-import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
+import { CheckableHost } from '../../../utilities/checkable-host.js';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { styleState } from '../../../utilities/element-state.js';
 
 @customElement('nldd-radio-button')
@@ -121,8 +121,14 @@ export class NLDDRadioButton extends DescribedBy(FormAssociated(LitElement)) {
 	 *  them is checked. */
 	private _grouping = new RadioGrouping(this);
 
-	/** The aria-label this radio wrote on itself, so it only takes back its own. */
-	private _appliedLabel: string | null = null;
+	/** This element is the radio: a native one per shadow root would leave each a
+	 *  group of one, announced as "1 of 1" and with a tab stop of its own. */
+	private _control = new CheckableHost(this, {
+		role: 'radio',
+		label: () => this.accessibleLabel,
+		activate: () => this.select(),
+		position: () => this._grouping.position,
+	});
 
 	/** Whether anything in its group is checked, which is what `required` asks
 	 *  of a radio: one of these, not this one. */
@@ -132,13 +138,11 @@ export class NLDDRadioButton extends DescribedBy(FormAssociated(LitElement)) {
 
 	override connectedCallback(): void {
 		super.connectedCallback();
-		this.addEventListener('click', this._onClick);
 		this.addEventListener('keydown', this._onKeyDown);
 	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		this.removeEventListener('click', this._onClick);
 		this.removeEventListener('keydown', this._onKeyDown);
 	}
 
@@ -157,42 +161,6 @@ export class NLDDRadioButton extends DescribedBy(FormAssociated(LitElement)) {
 	override updated(changed: PropertyValues<this>): void {
 		super.updated(changed);
 		if (changed.has('focusRing')) styleState(this, 'focus-ring', this.focusRing);
-		this._syncHostAria();
-	}
-
-	/**
-	 * This element is the radio.
-	 *
-	 * A native `<input type="radio">` groups with the radios of the same name in
-	 * its own tree, and one per shadow root leaves every radio a group of one: a
-	 * screen reader announces "1 of 1" and Tab stops at each of them. The role
-	 * on the element itself puts every radio of a group in one tree again, where
-	 * the browser counts them together.
-	 */
-	private _syncHostAria(): void {
-		if (this.decorative) {
-			for (const name of ['role', 'aria-checked', 'aria-disabled', 'aria-posinset', 'aria-setsize', 'tabindex']) {
-				this.removeAttribute(name);
-			}
-			return;
-		}
-		this.setAttribute('role', 'radio');
-		this.setAttribute('aria-checked', String(this.checked));
-		this._appliedLabel = setOwnedAttribute(this, 'aria-label', this.accessibleLabel, this._appliedLabel);
-		if (this.disabled) this.setAttribute('aria-disabled', 'true');
-		else this.removeAttribute('aria-disabled');
-
-		const position = this._grouping.position;
-		if (position) {
-			this.setAttribute('aria-posinset', String(position.posInSet));
-			this.setAttribute('aria-setsize', String(position.setSize));
-		} else {
-			this.removeAttribute('aria-posinset');
-			this.removeAttribute('aria-setsize');
-		}
-		// A disabled radio is not in the tab order, as a native one is not.
-		const tabbable = !this.disabled && !this.noTab && position?.tabbable !== false;
-		this.setAttribute('tabindex', tabbable ? '0' : '-1');
 	}
 
 	/** The element assistive software meets is this one, so the description and
@@ -204,6 +172,12 @@ export class NLDDRadioButton extends DescribedBy(FormAssociated(LitElement)) {
 
 	override formValue(): FormValue {
 		return this.checked ? this.value : null;
+	}
+
+	/** Focus before the first render waits: this is not focusable until then. */
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		super.focus(options);
 	}
 
 	/** Checks this radio, the way a click or the space bar does. */
@@ -219,23 +193,8 @@ export class NLDDRadioButton extends DescribedBy(FormAssociated(LitElement)) {
 		}));
 	}
 
-	private _onClick = (): void => {
-		this.select();
-	};
-
 	private _onKeyDown = (e: KeyboardEvent): void => {
 		if (this.disabled || this.decorative) return;
-		// The keys a native radio answers to. Space checks it, Enter submits the
-		// form it belongs to, and the arrow keys move through the group.
-		if (e.key === ' ') {
-			e.preventDefault();
-			this.select();
-			return;
-		}
-		if (e.key === 'Enter') {
-			submitOnEnter(this, e);
-			return;
-		}
 		// The arrow keys move through the group and check what they land on, as
 		// with native radios. Not when a roving container manages focus itself:
 		// it set no-tab and owns the keys.

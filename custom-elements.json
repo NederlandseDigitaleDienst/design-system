@@ -528,6 +528,28 @@
             },
             {
               "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Sent with the form when this button submits it.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value sent under `name`.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "type",
               "type": {
                 "text": "ButtonType"
@@ -908,6 +930,24 @@
               "default": "false",
               "description": "Loading state (default: false). Shows an activity indicator over the visually hidden content, sets aria-busy on the inner control and blocks activation, without dropping the button from the tab order (unlike disabled). The content stays laid out, so the button keeps its width. Meant for an action that has to wait for the server, such as sending an application. For most actions, show the result right away and confirm in the background, as the design guidelines describe.",
               "fieldName": "loading"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name this button adds to the form data when it is the one that submits, as on a native `<button>`: with two submit buttons the server sees which one was pressed. Only used with `type=\"submit\"`. In a `submit` handler, read it with `new FormData(form, event.submitter)` before the handler returns: `event.submitter` is a temporary native button with this name and value, not this element, and it is gone after the event. Enter in a field sends the name of the first submit button in the form.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value sent under `name`. Without a `name` nothing is sent.",
+              "fieldName": "value"
             },
             {
               "name": "type",
@@ -1341,6 +1381,28 @@
             },
             {
               "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Sent with the form when this button submits it.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value sent under `name`.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "type",
               "type": {
                 "text": "ButtonType"
@@ -1708,6 +1770,24 @@
               "fieldName": "loading"
             },
             {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name this button adds to the form data when it is the one that submits, as on a native `<button>`: with two submit buttons the server sees which one was pressed. Only used with `type=\"submit\"`. In a `submit` handler, read it with `new FormData(form, event.submitter)` before the handler returns: `event.submitter` is a temporary native button with this name and value, not this element, and it is gone after the event. Enter in a field sends the name of the first submit button in the form.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value sent under `name`. Without a `name` nothing is sent.",
+              "fieldName": "value"
+            },
+            {
               "name": "type",
               "type": {
                 "text": "ButtonType"
@@ -2049,6 +2129,16 @@
             },
             {
               "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "accessible-label",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "shortcut",
               "type": {
                 "text": "string"
@@ -2136,6 +2226,17 @@
               "default": "''",
               "description": "Id of the form a `submit` item submits, when it does not stand in that form.",
               "attribute": "form",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Sent with the form when a `submit` item submits it.",
+              "attribute": "name",
               "reflects": true
             },
             {
@@ -2305,6 +2406,15 @@
               "type": {
                 "text": "string"
               },
+              "description": "What a screen reader hears instead of the item's text, `details` and `shortcut` together, for when `details` says too little on its own: 'Start, 10 taken' for `text=\"Start\"` with `details=\"10\"`. Start it with the visible text, so voice control finds the item by what is on screen.",
+              "name": "accessible-label",
+              "default": "''",
+              "fieldName": "accessibleLabel"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
               "description": "Keyboard shortcut hint shown on the right, e.g. 'Cmd+E'. Display only (rendered via nldd-keyboard-shortcut). It does not bind the key, so wire up the handling in your app. Hidden on touch-only devices, where it isn't invokable.",
               "name": "shortcut",
               "default": "''",
@@ -2371,7 +2481,16 @@
               "type": {
                 "text": "string"
               },
-              "description": "A value of the item's own, read off the item in a `select` handler. The default filter matches on it as well as on `text` and `aliases`. Not a form value: this component is not form-associated.",
+              "description": "Name a `submit` item adds to the form data, with `value`, when it submits, as on nldd-button.",
+              "name": "name",
+              "default": "''",
+              "fieldName": "name"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "A value of the item's own, read off the item in a `select` handler. The default filter matches on it as well as on `text` and `aliases`. Only a `submit` item with a `name` sends it with a form.",
               "name": "value",
               "default": "''",
               "fieldName": "value"
@@ -3179,6 +3298,217 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/actions/menu/menu.search.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "matchesQuery",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "query",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "item",
+              "type": {
+                "text": "NLDDMenuItem"
+              }
+            }
+          ],
+          "description": "The default `filterFn` of a menu: a substring of the text, the value or an\nalias, whatever its case or accents."
+        },
+        {
+          "kind": "function",
+          "name": "itemNamed",
+          "return": {
+            "type": {
+              "text": "NLDDMenuItem | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "NLDDMenuItem[]"
+              }
+            },
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "chosenValue",
+              "optional": true,
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The item whose text was typed in full, whatever its case or accents and the\nspaces around it. With more than one, the one with `chosenValue`, then the\none spelled that way. A disabled item cannot be chosen by typing it either."
+        },
+        {
+          "kind": "class",
+          "description": "Puts the best matches first, within each group and between two dividers.\nThe elements belong to the page, which may render them again, so they stay\nwhere they are and only CSS `order` changes. A screen reader counts in the\norder of the document, so the place in the list is spelled out.",
+          "name": "MenuRanking",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_query",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "_ranks",
+              "privacy": "private",
+              "default": "new Map<Element, number>()",
+              "description": "How well each item answers the query. Empty while nothing is sorted."
+            },
+            {
+              "kind": "method",
+              "name": "rankOn",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "query",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sorts on `query`. An empty one puts everything back."
+            },
+            {
+              "kind": "method",
+              "name": "refresh",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sorts again on the same query, for items that came or went."
+            },
+            {
+              "kind": "method",
+              "name": "inOrder",
+              "return": {
+                "type": {
+                  "text": "NLDDMenuItem[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "items",
+                  "type": {
+                    "text": "NLDDMenuItem[]"
+                  }
+                }
+              ],
+              "description": "`items` as they are on screen, so the keys follow what is there."
+            },
+            {
+              "kind": "method",
+              "name": "best",
+              "return": {
+                "type": {
+                  "text": "NLDDMenuItem | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "items",
+                  "type": {
+                    "text": "NLDDMenuItem[]"
+                  }
+                }
+              ],
+              "description": "The item to start on: the best match, in whatever group it is, and\notherwise the first."
+            },
+            {
+              "kind": "method",
+              "name": "_sort",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "elements",
+                  "type": {
+                    "text": "HTMLElement[]"
+                  }
+                }
+              ],
+              "description": "Every element in the order it gets, each group followed by what is in it."
+            },
+            {
+              "kind": "method",
+              "name": "_reset",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "parts",
+                  "type": {
+                    "text": "HTMLElement[]"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "matchesQuery",
+          "declaration": {
+            "name": "matchesQuery",
+            "module": "src/components/actions/menu/menu.search.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "itemNamed",
+          "declaration": {
+            "name": "itemNamed",
+            "module": "src/components/actions/menu/menu.search.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MenuRanking",
+          "declaration": {
+            "name": "MenuRanking",
+            "module": "src/components/actions/menu/menu.search.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/actions/menu/menu.ts",
       "declarations": [
         {
@@ -3200,7 +3530,7 @@
             },
             {
               "name": "empty",
-              "description": "Shown when no items are visible. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely."
+              "description": "Shown while no items are visible, also when items come or go in an open menu. Defaults to `nldd-inline-dialog` driven by `empty-text` / `empty-supporting-text`. Slot content overrides the default dialog entirely."
             }
           ],
           "members": [
@@ -3309,8 +3639,8 @@
               "type": {
                 "text": "(query: string, item: NLDDMenuItem) => boolean"
               },
-              "default": "defaultFilterFn",
-              "description": "Custom filter function. Defaults to case-insensitive substring match\non text, value, and aliases attributes."
+              "default": "matchesQuery",
+              "description": "Custom filter function. Defaults to a substring match, whatever its case or accents,\non text, value, and aliases attributes."
             },
             {
               "kind": "method",
@@ -3347,7 +3677,7 @@
                   }
                 }
               ],
-              "description": "Filter items based on a query string.\n\nMatching items are kept visible. Non-matching items are hidden. Matching\nitems receive `query=<query>` so their text bolds the non-typed\nremainder (predictive completion, the ARIA APG pattern for combobox).\n\nWhen the query is empty, all items are shown and `query` is cleared.\n\nWith `hide: false` nothing is hidden and every item gets the `query`, for\na list someone else already filtered, such as a server answering per\nkeystroke. Text without the query in it is shown as it is."
+              "description": "Filter items based on a query string.\n\nMatching items are kept visible. Non-matching items are hidden. Matching\nitems receive `query=<query>` so their text bolds the non-typed\nremainder (predictive completion, the ARIA APG pattern for combobox).\nThe best matches come first, within their group: the text itself, then what\nstarts with it, then the rest.\n\nWhen the query is empty, all items are shown and `query` is cleared.\n\nWith `hide: false` nothing is hidden and every item gets the `query`, for\na list someone else already filtered, such as a server answering per\nkeystroke. Those stay in the order they were given. Text without the query in\nit is shown as it is."
             },
             {
               "kind": "method",
@@ -3397,17 +3727,6 @@
                 }
               },
               "description": "Returns the currently highlighted item, or null if none."
-            },
-            {
-              "kind": "method",
-              "name": "getHighlightedId",
-              "privacy": "public",
-              "return": {
-                "type": {
-                  "text": "string"
-                }
-              },
-              "description": "Returns the ID of the currently highlighted item, or empty string if none."
             },
             {
               "kind": "method",
@@ -3761,6 +4080,28 @@
             },
             {
               "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Sent with the form when the main action submits it.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value sent under `name`.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "type",
               "type": {
                 "text": "'button' | 'submit' | 'reset'"
@@ -3931,6 +4272,24 @@
               "default": "false",
               "description": "Loading state of the main action, as on nldd-button. The chevron stays available.",
               "fieldName": "loading"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name the main action adds to the form data when it submits, as on nldd-button. Only used with `type=\"submit\"`.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value sent under `name`. Without a `name` nothing is sent.",
+              "fieldName": "value"
             },
             {
               "name": "type",
@@ -6749,7 +7108,7 @@
           "type": {
             "text": "Record<string, string[]>"
           },
-          "default": "{ 'Pijlen en richting': [ 'arrow-2-counter-clockwise', 'arrow-clockwise', 'arrow-down', 'arrow-down-in-bucket', 'arrow-down-left-arrow-up-right', 'arrow-left', 'arrow-left-right', 'arrow-left-to-line', 'arrow-right', 'arrow-right-in-bucket', 'arrow-right-out-bucket', 'arrow-right-to-line', 'arrow-turn-up-left', 'arrow-turn-up-right', 'arrow-u-turn-backward', 'arrow-u-turn-forward', 'arrow-up', 'arrow-up-arrow-down', 'arrow-up-circle', 'arrow-up-out-bucket', 'arrow-up-right-arrow-down-left', 'rectangle-split-2x3-badge-arrow-down', 'square-arrow-down', 'square-arrow-right-top', 'square-arrow-up', ], 'Chevrons': [ 'chevron-double-left', 'chevron-double-left-small', 'chevron-double-left-extra-small', 'chevron-double-right', 'chevron-double-right-small', 'chevron-double-right-extra-small', 'chevron-down', 'chevron-down-small', 'chevron-down-extra-small', 'chevron-left', 'chevron-left-small', 'chevron-left-extra-small', 'chevron-left-to-line', 'chevron-left-to-line-small', 'chevron-left-to-line-extra-small', 'chevron-right', 'chevron-right-small', 'chevron-right-extra-small', 'chevron-right-to-line', 'chevron-right-to-line-small', 'chevron-right-to-line-extra-small', 'chevron-up', 'chevron-up-small', 'chevron-up-extra-small', 'chevron-up-chevron-down', ], 'Carets': [ 'caret-down', 'caret-down-small', 'caret-down-extra-small', 'caret-left', 'caret-left-small', 'caret-left-extra-small', 'caret-right', 'caret-right-small', 'caret-right-extra-small', 'caret-up', 'caret-up-small', 'caret-up-extra-small', ], 'Status en feedback': [ 'check-mark', 'check-mark-small', 'check-mark-extra-small', 'check-mark-circle', 'check-mark-circle-filled', 'check-mark-circle-light', 'check-mark-square', 'dismiss', 'dismiss-small', 'dismiss-extra-small', 'dismiss-circle', 'dismiss-circle-filled', 'exclamation-circle', 'exclamation-circle-filled', 'exclamation-2-circle', 'exclamation-2-circle-filled', 'exclamation-3-circle', 'exclamation-3-circle-filled', 'exclamation-triangle', 'exclamation-triangle-filled', 'info-circle', 'info-circle-filled', 'question-mark-circle', 'slash-circle', 'slash-circle-light', ], 'Vormen en rekenen': [ 'circle', 'circle-light', 'circle-circle', 'circle-circle-light', 'circle-dashed', 'circle-filled', 'circle-filled-small', 'circle-filled-extra-small', 'circle-grid-2x2-top-left-check-mark', 'ellipsis', 'minus', 'minus-small', 'minus-extra-small', 'minus-circle', 'plus', 'plus-small', 'square', 'square-1', ], 'Zoeken en ontdekken': [ 'binoculars', 'magnifier', 'radar', 'viewfinder', 'viewfinder-line', ], 'Mensen': [ 'accessibility', 'brain', 'ear', 'ear-slash', 'eye', 'eye-slash', 'eyeglasses', 'face-frowning', 'face-smiling', 'face-smiling-badge-plus', 'hand', 'hand-thumbs-down', 'hand-thumbs-up', 'handshake', 'head-profile-with-brain', 'lips', 'person', 'person-2', 'person-badge-gear', 'person-badge-minus', 'person-badge-plus', 'person-circle', 'person-circle-badge-plus', 'person-text-rectangle', ], 'Favorieten en markeringen': [ 'bell', 'bookmark', 'bookmark-filled', 'certificate', 'flag', 'flag-filled', 'heart', 'heart-filled', 'megaphone', 'seal-check-mark', 'seal', 'seal-filled', 'seal-star', 'star', 'star-filled', 'starburst-filled', 'tag', 'tag-on-tag', ], 'Communicatie': [ 'languages', 'at', 'envelope', 'phone-horn', 'link', 'link-badge-lock', 'message-rectangle-text', 'paper-plane', 'paperclip', 'tray', ], 'Documenten en mappen': [ 'file', 'file-badge-arrow-down', 'file-badge-arrow-up', 'file-badge-minus', 'file-badge-plus', 'file-box', 'file-on-file', 'file-text', 'file-text-badge-check-mark', 'file-text-badge-check-plus', 'file-text-on-file-text', 'file-text-pencil', 'markdown-rectangle', 'folder', 'folder-badge-plus', 'folder-on-folder', 'folder-open', 'note', 'file-markdown', 'file-pdf', 'file-odt', 'file-ods', 'file-csv', 'file-odp', 'file-odg', 'file-odf', 'file-jpg', 'file-png', 'file-gif', 'file-heic', 'file-svg', 'file-tiff', 'file-webp', ], 'Boeken': [ 'book', 'book-badge-play', 'book-badge-plus', 'book-with-bookmark', 'books-vertical', ], 'Tekstopmaak': [ 'bold', 'heading-1', 'heading-2', 'heading-3', 'heading-4', 'heading-5', 'heading-6', 'highlighter', 'indent-decrease', 'indent-increase', 'italic', 'paragraph-sign', 'strikethrough', 'text-format-size', 'text-quote', 'underlined', 'superscript', 'subscript', ], 'Lijsten en sorteren': [ 'bullet-list', 'checkbox-list', 'task-list', 'list', 'list-decreasing-lines', 'numbered-list', 'list-arrow-up', 'list-arrow-down', ], 'Objecten en gereedschap': [ 'triangle-square-circle', 'clipboard', 'clipboard-bullet-list', 'clipboard-pencil', 'clipboard-square', 'gear', 'paintbrush', 'pencil', 'pencil-on-square', 'pencil-ruler', 'scissor', 'slider-horizontal-3', 'square-on-square', 'square-plus-on-square', 'trash', 'boxes-3', 'screwdriver-wrench', 'erlenmeyer-flask', 'erlenmeyer-flask-light', 'microscope', 'wrench', 'color-chart', 'diamond', 'lifebuoy', 'lightbulb', 'lightbulb-circle', 'lightbulb-circle-filled', ], 'Indeling': [ 'rectangle', 'rectangle-split-2x1', 'rectangle-split-2x3', 'rectangle-split-3x1', 'rectangle-stack', 'rectangle-stack-text', 'sidebar-left', 'sidebar-right', 'square-grid-2x2', 'square-grid-2x2-pencil', 'square-grid-3x3', 'blocks-9', 'kanban-columns', ], 'Data en structuur': [ 'chart-line-x-y-axis', 'chart-bar-x-axis', 'score-meter', 'centralized-structure', 'tree-structure', 'share-network', 'network-structure', ], 'Media': [ 'media-backward', 'media-backward-filled', 'media-backward-end', 'media-backward-end-filled', 'media-backward-frame', 'media-backward-frame-filled', 'media-forward', 'media-forward-filled', 'media-forward-end', 'media-forward-end-filled', 'media-forward-frame', 'media-forward-frame-filled', 'media-pause', 'media-pause-filled', 'media-play', 'media-play-filled', 'media-play-pause', 'media-play-pause-filled', 'media-stop', 'media-stop-filled', 'microphone', 'microphone-filled', 'microphone-slash', 'photo', 'photo-camera', 'photo-on-photo-angled', 'photo-slash', 'photo-stack', 'speaker', 'speaker-slash', 'speaker-volume-low', 'speaker-volume-medium', 'speaker-volume-high', 'video-camera', 'projection-screen', ], 'Tijd en agenda': [ 'calendar-event', 'clock', 'clock-light', 'clock-arrow-clockwise', 'clock-arrow-counter-clockwise', 'timer', ], 'Privacy en beveiliging': [ 'cookie', 'key', 'lock-closed', 'lock-open', 'shield', 'shield-check-mark', 'shield-lock', 'shield-arrow-right-arrow-left', ], 'Natuur': [ 'cloud', 'leaf', 'lightning', 'lightning-filled', 'moon', 'snowflake', 'sun', 'wheat', 'tulip', 'tulip-light', 'bug', 'flower', 'bird', 'bird-light', ], 'Kaarten en plaatsen': [ 'apartment-building', 'apartment-building-2', 'brick-wall', 'foundation', 'foundation-light', 'globe', 'house', 'house-apartment-building', 'map', 'map-pin', 'map-pin-badge-minus', 'map-pin-badge-plus', 'map-pin-oval', 'parking-sign-square', 'point-bottom-left-to-point-top-right-s-curve-path', 'signpost', ], 'Software en ontwikkeling': [ 'component', 'app-window', 'puzzle-piece', 'puzzle-piece-badge-plus', 'puzzle-piece-filled', 'brackets-ellipsis', 'brackets-ellipsis-badge-plus', 'git-branch', 'git-commit', 'git-compare', 'git-fork', 'git-merge', 'git-pull-request', 'git-pull-request-closed', 'git-pull-request-draft', 'terminal', 'chevron-left-chevron-right', 'chevron-left-forward-slash-chevron-right', 'chevron-left-forward-slash-chevron-right-rectangle', 'rectangle-stack-chevron-left-forward-slash-chevron-right', ], 'Infrastructuur en hardware': [ 'laptop', 'laptop-mobile', 'mobile', 'cpu', 'cylinder-split', 'cylinder-split-badge-lock', 'cylinder-split-slash', 'cylinder-2-big-small-split', 'display', 'external-hard-drive', 'external-hard-drives', 'globe-rack-server', 'gpu', 'printer', 'memory-chip', 'waving-crossing-lines', 'pipeline-corner-2', 'pipeline-machine-gear', 'pipeline-valve', 'power-plug', 'power-plug-socket', 'pci-card', 'ssd-hard-drive', 'rack-server', 'rack-servers', 'psu', 'network-switch', 'transceiver-module', 'kvm-switch', 'ship-wheel', 'ship-wheel-badge-plus', ], 'Verbinding': [ 'wi-fi', 'cloud-arrow-up', 'cloud-arrow-down', 'antenna-radio-waves', 'rss', ], 'Handel': [ 'euro-sign', 'shopping-cart', 'creditcard', ], 'Kantoor': [ 'business-suitcase', 'business-suitcase-light', 'desk-with-screen', ], 'Overig': [ 'sparkles', ], }"
+          "default": "{ 'Pijlen en richting': [ 'arrow-2-counter-clockwise', 'arrow-clockwise', 'arrow-down', 'arrow-down-in-bucket', 'arrow-down-left-arrow-up-right', 'arrow-left', 'arrow-left-right', 'arrow-left-to-line', 'arrow-right', 'arrow-right-in-bucket', 'arrow-right-out-bucket', 'arrow-right-to-line', 'arrow-turn-up-left', 'arrow-turn-up-right', 'arrow-u-turn-backward', 'arrow-u-turn-forward', 'arrow-up', 'arrow-up-arrow-down', 'arrow-up-circle', 'arrow-up-out-bucket', 'arrow-up-right-arrow-down-left', 'rectangle-split-2x3-badge-arrow-down', 'square-arrow-down', 'square-arrow-right-top', 'square-arrow-up', ], 'Chevrons': [ 'chevron-double-left', 'chevron-double-left-small', 'chevron-double-left-extra-small', 'chevron-double-right', 'chevron-double-right-small', 'chevron-double-right-extra-small', 'chevron-down', 'chevron-down-small', 'chevron-down-extra-small', 'chevron-left', 'chevron-left-small', 'chevron-left-extra-small', 'chevron-left-to-line', 'chevron-left-to-line-small', 'chevron-left-to-line-extra-small', 'chevron-right', 'chevron-right-small', 'chevron-right-extra-small', 'chevron-right-to-line', 'chevron-right-to-line-small', 'chevron-right-to-line-extra-small', 'chevron-up', 'chevron-up-small', 'chevron-up-extra-small', 'chevron-up-chevron-down', ], 'Carets': [ 'caret-down', 'caret-down-small', 'caret-down-extra-small', 'caret-left', 'caret-left-small', 'caret-left-extra-small', 'caret-right', 'caret-right-small', 'caret-right-extra-small', 'caret-up', 'caret-up-small', 'caret-up-extra-small', ], 'Status en feedback': [ 'check-mark', 'check-mark-small', 'check-mark-extra-small', 'check-mark-circle', 'check-mark-circle-filled', 'check-mark-circle-light', 'check-mark-square', 'dismiss', 'dismiss-small', 'dismiss-extra-small', 'dismiss-circle', 'dismiss-circle-filled', 'exclamation-circle', 'exclamation-circle-filled', 'exclamation-2-circle', 'exclamation-2-circle-filled', 'exclamation-3-circle', 'exclamation-3-circle-filled', 'exclamation-triangle', 'exclamation-triangle-filled', 'info-circle', 'info-circle-filled', 'question-mark-circle', 'slash-circle', 'slash-circle-light', ], 'Vormen en rekenen': [ 'circle', 'circle-light', 'circle-circle', 'circle-circle-light', 'circle-dashed', 'circle-filled', 'circle-filled-small', 'circle-filled-extra-small', 'circle-grid-2x2-top-left-check-mark', 'ellipsis', 'minus', 'minus-small', 'minus-extra-small', 'minus-circle', 'plus', 'plus-small', 'square', 'square-1', ], 'Zoeken en ontdekken': [ 'binoculars', 'magnifier', 'radar', 'viewfinder', 'viewfinder-line', ], 'Mensen': [ 'accessibility', 'brain', 'ear', 'ear-slash', 'eye', 'eye-slash', 'eyeglasses', 'face-frowning', 'face-smiling', 'face-smiling-badge-plus', 'hand', 'hand-thumbs-down', 'hand-thumbs-up', 'handshake', 'head-profile-with-brain', 'lips', 'person', 'person-2', 'person-badge-gear', 'person-badge-minus', 'person-badge-plus', 'person-circle', 'person-circle-badge-plus', 'person-rolling-in-wheelchair', 'person-text-rectangle', ], 'Favorieten en markeringen': [ 'bell', 'bookmark', 'bookmark-filled', 'certificate', 'flag', 'flag-filled', 'heart', 'heart-filled', 'megaphone', 'seal-check-mark', 'seal', 'seal-filled', 'seal-star', 'star', 'star-filled', 'starburst-filled', 'tag', 'tag-on-tag', ], 'Communicatie': [ 'languages', 'at', 'envelope', 'phone-horn', 'link', 'link-badge-lock', 'message-rectangle-text', 'paper-plane', 'paperclip', 'tray', ], 'Documenten en mappen': [ 'file', 'file-badge-arrow-down', 'file-badge-arrow-up', 'file-badge-minus', 'file-badge-plus', 'file-box', 'file-on-file', 'file-text', 'file-text-badge-check-mark', 'file-text-badge-check-plus', 'file-text-on-file-text', 'file-text-pencil', 'markdown-rectangle', 'folder', 'folder-badge-plus', 'folder-on-folder', 'folder-open', 'note', 'file-markdown', 'file-pdf', 'file-odt', 'file-ods', 'file-csv', 'file-odp', 'file-odg', 'file-odf', 'file-jpg', 'file-png', 'file-gif', 'file-heic', 'file-svg', 'file-tiff', 'file-webp', ], 'Boeken': [ 'book', 'book-badge-play', 'book-badge-plus', 'book-with-bookmark', 'books-vertical', ], 'Tekstopmaak': [ 'bold', 'heading-1', 'heading-2', 'heading-3', 'heading-4', 'heading-5', 'heading-6', 'highlighter', 'indent-decrease', 'indent-increase', 'italic', 'paragraph-sign', 'strikethrough', 'text-format-size', 'text-quote', 'underlined', 'superscript', 'subscript', ], 'Lijsten en sorteren': [ 'bullet-list', 'checkbox-list', 'task-list', 'list', 'list-decreasing-lines', 'numbered-list', 'list-arrow-up', 'list-arrow-down', ], 'Objecten en gereedschap': [ 'triangle-square-circle', 'clipboard', 'clipboard-bullet-list', 'clipboard-pencil', 'clipboard-square', 'gear', 'paintbrush', 'pencil', 'pencil-on-square', 'pencil-ruler', 'scissor', 'slider-horizontal-3', 'square-on-square', 'square-plus-on-square', 'trash', 'boxes-3', 'screwdriver-wrench', 'erlenmeyer-flask', 'erlenmeyer-flask-light', 'microscope', 'wrench', 'color-chart', 'diamond', 'lifebuoy', 'lightbulb', 'lightbulb-circle', 'lightbulb-circle-filled', ], 'Indeling': [ 'rectangle', 'rectangle-split-2x1', 'rectangle-split-2x3', 'rectangle-split-3x1', 'rectangle-stack', 'rectangle-stack-text', 'sidebar-left', 'sidebar-right', 'square-grid-2x2', 'square-grid-2x2-pencil', 'square-grid-3x3', 'blocks-9', 'kanban-columns', ], 'Data en structuur': [ 'chart-line-x-y-axis', 'chart-bar-x-axis', 'score-meter', 'centralized-structure', 'tree-structure', 'share-network', 'network-structure', ], 'Media': [ 'media-backward', 'media-backward-filled', 'media-backward-end', 'media-backward-end-filled', 'media-backward-frame', 'media-backward-frame-filled', 'media-forward', 'media-forward-filled', 'media-forward-end', 'media-forward-end-filled', 'media-forward-frame', 'media-forward-frame-filled', 'media-pause', 'media-pause-filled', 'media-play', 'media-play-filled', 'media-play-pause', 'media-play-pause-filled', 'media-stop', 'media-stop-filled', 'microphone', 'microphone-filled', 'microphone-slash', 'photo', 'photo-camera', 'photo-on-photo-angled', 'photo-slash', 'photo-stack', 'speaker', 'speaker-slash', 'speaker-volume-low', 'speaker-volume-medium', 'speaker-volume-high', 'video-camera', 'projection-screen', ], 'Tijd en agenda': [ 'calendar-event', 'clock', 'clock-light', 'clock-arrow-clockwise', 'clock-arrow-counter-clockwise', 'timer', ], 'Privacy en beveiliging': [ 'cookie', 'key', 'lock-closed', 'lock-open', 'shield', 'shield-check-mark', 'shield-lock', 'shield-arrow-right-arrow-left', ], 'Natuur': [ 'cloud', 'leaf', 'lightning', 'lightning-filled', 'moon', 'snowflake', 'sun', 'wheat', 'tulip', 'tulip-light', 'bug', 'flower', 'bird', 'bird-light', ], 'Kaarten en plaatsen': [ 'apartment-building', 'apartment-building-2', 'brick-wall', 'foundation', 'foundation-light', 'globe', 'house', 'house-apartment-building', 'map', 'map-pin', 'map-pin-badge-minus', 'map-pin-badge-plus', 'map-pin-oval', 'parking-sign-square', 'point-bottom-left-to-point-top-right-s-curve-path', 'signpost', ], 'Software en ontwikkeling': [ 'component', 'app-window', 'puzzle-piece', 'puzzle-piece-badge-plus', 'puzzle-piece-filled', 'brackets-ellipsis', 'brackets-ellipsis-badge-plus', 'git-branch', 'git-commit', 'git-compare', 'git-fork', 'git-merge', 'git-pull-request', 'git-pull-request-closed', 'git-pull-request-draft', 'terminal', 'chevron-left-chevron-right', 'chevron-left-forward-slash-chevron-right', 'chevron-left-forward-slash-chevron-right-rectangle', 'rectangle-stack-chevron-left-forward-slash-chevron-right', ], 'Infrastructuur en hardware': [ 'laptop', 'laptop-mobile', 'mobile', 'cpu', 'cylinder-split', 'cylinder-split-badge-lock', 'cylinder-split-slash', 'cylinder-2-big-small-split', 'display', 'external-hard-drive', 'external-hard-drives', 'globe-rack-server', 'gpu', 'printer', 'memory-chip', 'waving-crossing-lines', 'pipeline-corner-2', 'pipeline-machine-gear', 'pipeline-valve', 'power-plug', 'power-plug-socket', 'pci-card', 'ssd-hard-drive', 'rack-server', 'rack-servers', 'psu', 'network-switch', 'transceiver-module', 'kvm-switch', 'ship-wheel', 'ship-wheel-badge-plus', ], 'Verbinding': [ 'wi-fi', 'cloud-arrow-up', 'cloud-arrow-down', 'antenna-radio-waves', 'rss', ], 'Handel': [ 'euro-sign', 'shopping-cart', 'creditcard', ], 'Kantoor': [ 'business-suitcase', 'business-suitcase-light', 'desk-with-screen', ], 'Overig': [ 'sparkles', ], }"
         }
       ],
       "exports": [
@@ -8943,7 +9302,7 @@
             },
             {
               "name": "end",
-              "description": "One thing at the end of the title line: a button, a menu, a status badge, a version. Named for the position, not for a kind of content, because anything can sit there. More than one action goes in an nldd-toolbar below the title, not in this slot: the line has no room for a row of buttons on a narrow screen, and a toolbar moves what does not fit to its overflow menu."
+              "description": "One small thing at the end of the title line: a status badge, a version, or a small button, meant for a narrow place such as a pane. For a button take an nldd-icon-button (a plus, or a chevron that expands and collapses) or an nldd-button with `size=\"sm\"` and a short text (\"Bewerk\", \"Nieuw\"), with a title that says what it is about. It keeps its width, and the title gets what is left. On a wide screen it ends up far from the title, so a button there, or one that needs more text, goes below the title, on its own or in an nldd-toolbar. More than one action always goes in an nldd-toolbar below the title: the line has no room for a row of buttons on a narrow screen, and a toolbar moves what does not fit to its overflow menu."
             }
           ]
         }
@@ -12271,7 +12630,7 @@
                   }
                 }
               ],
-              "description": "Delegates focus to the inner `<nldd-checkbox>`, which in turn focuses its\nnative input. Lets consumers call `checkboxFieldEl.focus()` without\nreaching into shadow DOM."
+              "description": "Delegates focus to the inner `<nldd-checkbox>`. Lets consumers call `checkboxFieldEl.focus()` without\nreaching into shadow DOM."
             },
             {
               "kind": "method",
@@ -12684,7 +13043,7 @@
               },
               "default": "''",
               "fieldName": "label",
-              "description": "Label text for the checkbox"
+              "description": "Label text for the checkbox. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it."
             },
             {
               "name": "checked",
@@ -12799,6 +13158,7 @@
             "toggles"
           ],
           "related": [
+            "nldd-radio-button-field",
             "nldd-switch-field"
           ],
           "slots": [
@@ -13036,7 +13396,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "",
+          "description": "The element itself is the checkbox. A `<label>` names it and switches it, with `for` or around it, as with a native one. A checkbox with its label beside it is nldd-checkbox-field. <nldd-checkbox id=\"theme\"></nldd-checkbox> <label for=\"theme\">Thema</label>",
           "name": "NLDDCheckbox",
           "members": [
             {
@@ -13215,7 +13575,21 @@
                   }
                 }
               ],
-              "description": "Delegates focus to the inner native checkbox `<input>`, so consumers can\ncall `checkboxEl.focus()` without reaching into shadow DOM."
+              "description": "Focus before the first render waits: this is not focusable until then."
+            },
+            {
+              "kind": "method",
+              "name": "describedTarget",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              },
+              "description": "The element assistive software meets is this one, so the description and\nthe invalid state belong here rather than on something inside.",
+              "inheritedFrom": {
+                "name": "DescribedBy",
+                "module": "src/utilities/described-by-mixin.ts"
+              }
             },
             {
               "kind": "field",
@@ -13255,20 +13629,6 @@
               "description": "IDs of elements whose text describes this control, separated by spaces,\nas `aria-describedby` takes them. Looked up in the tree of this element\nand handed to the control inside, where an `aria-describedby` on the\nhost would not reach. Read after the name, role and state, after the\nhelp and error text of an nldd-form-field. Looked up again on each render\nand when focus comes in, so an element added later counts from then on.",
               "attribute": "accessible-described-by",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "describedTarget",
-              "return": {
-                "type": {
-                  "text": "Element | null"
-                }
-              },
-              "description": "The element the description belongs to. Override where it differs.\n\nPublic rather than protected because TypeScript refuses to emit a\ndeclaration for an anonymous class with protected members, and a mixin\nreturns exactly that. Same reason `formValue()` is public in\nFormAssociated.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -13649,7 +14009,7 @@
               },
               "default": "''",
               "fieldName": "accessibleLabel",
-              "description": "Accessible label forwarded as aria-label to the native input."
+              "description": "Accessible label, set as aria-label on this element: it is the checkbox. Not needed when a `<label>` points at it."
             },
             {
               "name": "decorative",
@@ -13658,7 +14018,7 @@
               },
               "default": "false",
               "fieldName": "decorative",
-              "description": "Renders the box without the input: no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row that is itself the checkbox; putting a real input in there would nest a control inside a control."
+              "description": "Renders the box only: no role, no focus, no name/value, nothing announced. For a control that owns the state elsewhere, such as a list row that is itself the checkbox; a second checkbox in there would nest a control inside a control."
             },
             {
               "name": "no-tab",
@@ -13693,7 +14053,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. Note: aria-labelledby is not supported as IDREF resolution cannot cross shadow DOM boundaries.",
+              "description": "Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.",
               "fieldName": "invalid"
             },
             {
@@ -13788,6 +14148,7 @@
             "toggles"
           ],
           "related": [
+            "nldd-radio-button",
             "nldd-switch"
           ]
         }
@@ -14761,7 +15122,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A text input with autocomplete dropdown via nldd-menu. Add a slotted nldd-menu with nldd-menu-item children to provide options. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle. The slotted nldd-menu keeps its default focus behavior (menu container receives focus) so that typing keeps focus on the input. The picker button moves focus to the menu explicitly on activation. Note: Only nldd-menu-item type=\"button\" is supported. Radio and checkbox types are not supported in this context.",
+          "description": "A text input with autocomplete dropdown via nldd-menu. Add a slotted nldd-menu with nldd-menu-item children to provide options. Typing searches in the text, the `value` and the `aliases` of the options, whatever the case or accents: \"belgie\" finds \"België\". The best match comes first and is the one Enter picks: the text itself, then what starts with it, then the rest. Groups keep their place, and with `no-filter` so does every option. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle. The slotted nldd-menu keeps its default focus behavior (menu container receives focus) so that typing keeps focus on the input. The picker button moves focus to the menu explicitly on activation. Note: Only nldd-menu-item type=\"button\" is supported. Radio and checkbox types are not supported in this context.",
           "name": "NLDDComboBox",
           "members": [
             {
@@ -15595,7 +15956,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow committing free-typed values that match no option (Enter/blur). Default false: only menu options are accepted. Typing an option's label in full picks that option, ignoring case and the spaces around it; with two such labels, the first one.",
+              "description": "Allow committing free-typed values that match no option (Enter/blur). Default false: only menu options are accepted. With or without it, typing an option's label in full picks that option on leaving the field, ignoring case, accents and the spaces around it; with two such labels, the one already chosen, or else the first one.",
               "fieldName": "allowCustom"
             },
             {
@@ -17978,7 +18339,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Optional fixed width (any CSS length, e.g. \"240px\"). Default: stretches to fill container.",
+              "description": "Optional fixed width (any CSS length, e.g. \"240px\"). Default: stretches to fill container. Where nothing gives it a width to fill, as in an nldd-form-field-row, it is as wide as its longest option.",
               "fieldName": "width"
             },
             {
@@ -18119,7 +18480,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A file picker that reads as one control. Empty, the whole tinted surface is one button with one sentence centered in it, \"Bestand kiezen of sleep het hierheen\", its first part accented, so a press anywhere on it opens the file dialog. Once a file is chosen, the surface shows it with the icon of its format, its name, a button to choose another and a dismiss button to clear it again. A long name is cut in the middle, so its start and its end stay in view (\"Screenshot 20…at 13.12.21.png\"); it then shows whole in a tooltip, and a screen reader reads it whole either way. It wraps a hidden native `<input type=\"file\">`, which is what makes the picker open at all: a file dialog only opens from a user gesture on a real input. Files can be dropped on the whole field. A drop goes through the same input, so it fires the same `change` with the same detail and submits the same way as a pick. `accept` and `multiple` hold for a drop too, which the native input does not do: a drop that does not fit is refused as a whole, the previous choice stays, and the field says why for a few seconds: \"Sleep één bestand\", or what `accept` takes, named from it (\"Alleen PDF\"; \"Bestandstype past niet\" where a type in it has no name). The message stays for a few seconds and then gives way to the field again. While it shows, the message is a button of its own over the whole field, \"Alleen PDF, sluit melding, Bijlage\" to a screen reader: a press on it, or Enter, Space or Escape, dismisses it and puts focus on the button of the field again. A field that had focus when the message came gives it to the message, so focus does not fall back to the page. With `multiple`, a dropped folder is read down to the files in it, its subfolders included, and mixed with loose files in one drop if need be. The field then names the folder (\"site (124 bestanden)\", also \"site (1 bestand)\" for one), `paths` says where each file sat (\"site/css/main.css\"), and a form submits each file with its path as its name, as a native folder input does, so two files with one name in different folders stay apart. `accept` holds for every file in it. Without `multiple` a folder is refused (\"Sleep bestand, geen map\"): one file cannot be a folder. Only a drop tells a folder apart, not the drag. A folder that takes longer than a second to read shows the field empty with an `nldd-activity-indicator` (\"Laden\" in an area, the circle alone otherwise), as what was chosen gives way to it. An empty or unreadable folder is refused as any other drop, and the previous choice comes back after the message. `directory` offers a folder in the file dialog too. A dialog picks files or a folder, never both, so with it the field says \"Bestanden of map kiezen\" and a click opens a menu with both where it lands, as a context menu does; the keyboard opens it under the button. An area has room for both, so there it shows \"Bestanden kiezen\" and \"Map kiezen\" as two buttons with the drop hint under them, and the surface around them only takes a drop. \"Wijzigen\" opens the menu under itself. A folder is many files, so `directory` takes several without `multiple`. Safari on iOS picks a folder as well; a browser that cannot opens a dialog for files instead. While files are dragged over the page, every field marks itself as a place to put them, and the field under the pointer says it will take them (a field with a file: that they replace it), or turns critical and refuses already when the number or the type rules them out. A file dropped next to a field no longer makes the browser open it and leave the page; a drop that another drop zone or an editable field takes is left alone. On a device without hover there is no dragging, so the field there drops the hint. A control reserves the height of every text it can show, so fields of a size are as tall at one width, empty or with a file. Only a field with `directory` reserves the sentence that offers a folder, the longest of them. The name takes the lines that leaves it, and is cut in the middle only once those are full. A narrow field makes more room: below 320px \"Wijzigen\" and \"Wis selectie\" go in one menu behind \"Toon opties\" and a folder is counted as \"site (3)\", below 240px it leaves out the icon of the format. A refused drop says why in place of the name and the buttons, and an area shows its upload icon in red with it, as it did while the drop was refused. The surface deliberately does not look like an input field. A border with field semantics promises you can type into it; here you can only press it or drop a file on it, so it has the border of a tinted surface instead of `--semantics-input-fields-*`. Several files are summarized, not listed: \"3 bestanden\" with a single cross that clears all of them. Every pick replaces the whole FileList, and rebuilding it to add or drop one file means going through DataTransfer, which does not deduplicate (even the same File object twice yields two entries), and a File has no id, so deduplicating would come down to guessing from name, size and last-modified. A list with a cross per file would promise an edit the platform does not support. A page that does want to show the files renders its own list from the `File[]` in the change event. `variant=\"area\"` lays the same field out as a tall surface, for a page where handing in files is the main task. Empty, it shows an upload icon, the sentence and the types it takes (\"Toegestaan: PDF of JPG\"), named from `accept`; with a file, the icon of its format (a folder for a folder, a stack for several files), its name and the buttons \"Wijzigen\" and \"Wis selectie\" stacked in the middle. Both states have the same height, so the page does not move when a file is chosen: 160px, 120px at `size=\"sm\"`, and a step more with `directory`, whose buttons take a row of their own. Where those buttons no longer fit side by side, below 360px or 300px at `size=\"sm\"`, it is one step taller again.",
+          "description": "A file picker that reads as one control. Empty, the whole tinted surface is one button with one sentence centered in it, \"Bestand kiezen of sleep het hierheen\", its first part accented, so a press anywhere on it opens the file dialog. Once a file is chosen, the surface shows it with the icon of its format, its name, a button to choose another and a dismiss button to clear it again. A long name is cut in the middle, so its start and its end stay in view (\"Screenshot 20…at 13.12.21.png\"); it then shows whole in a tooltip, and a screen reader reads it whole either way. It wraps a hidden native `<input type=\"file\">`, which is what makes the picker open at all: a file dialog only opens from a user gesture on a real input. Files can be dropped on the whole field. A drop goes through the same input, so it fires the same `change` with the same detail and submits the same way as a pick. `accept` and `multiple` hold for a drop too, which the native input does not do: a drop that does not fit is refused as a whole, the previous choice stays, and the field says why for a few seconds: \"Sleep één bestand\", or what `accept` takes, named from it (\"Alleen PDF\"; \"Bestandstype past niet\" where a type in it has no name). The message stays for a few seconds and then gives way to the field again. While it shows, the message is a button of its own over the whole field, \"Alleen PDF, sluit melding, Bijlage\" to a screen reader: a press on it, or Enter, Space or Escape, dismisses it and puts focus on the button of the field again. A field that had focus when the message came gives it to the message, so focus does not fall back to the page. With `multiple`, a dropped folder is read down to the files in it, its subfolders included, and mixed with loose files in one drop if need be. The field then names the folder (\"site (124 bestanden)\", also \"site (1 bestand)\" for one), `paths` says where each file sat (\"site/css/main.css\"), and a form submits each file with its path as its name, as a native folder input does, so two files with one name in different folders stay apart. `accept` holds for every file in it. Without `multiple` a folder is refused (\"Sleep bestand, geen map\"): one file cannot be a folder. Only a drop tells a folder apart, not the drag. A folder that takes longer than a second to read shows the field empty with an `nldd-activity-indicator` (\"Laden\" in an area, the circle alone otherwise), as what was chosen gives way to it. An empty or unreadable folder is refused as any other drop, and the previous choice comes back after the message. `directory` offers a folder in the file dialog too. A dialog picks files or a folder, never both, so with it the field says \"Bestanden of map kiezen\" and a click opens a menu with both where it lands, as a context menu does; the keyboard opens it under the button. An area has room for both, so there it shows \"Bestanden kiezen\" and \"Map kiezen\" as two buttons with the drop hint under them, and the surface around them only takes a drop. \"Wijzigen\" opens the menu under itself. A folder is many files, so `directory` takes several without `multiple`. Safari on iOS picks a folder as well; a browser that cannot opens a dialog for files instead. While files are dragged over the page, every field marks itself as a place to put them, and the field under the pointer says it will take them (a field with a file: that they replace it), or turns critical and refuses already when the number or the type rules them out. A file dropped next to a field no longer makes the browser open it and leave the page; a drop that another drop zone or an editable field takes is left alone. On a device without hover there is no dragging, so the field there drops the hint. A control reserves the height of every text it can show itself, so it is as tall empty as with a file. The name takes the lines that leaves it, and is cut in the middle only once those are full. A narrow field makes more room: below 320px \"Wijzigen\" and \"Wis selectie\" go in one menu behind \"Toon opties\" and a folder is counted as \"site (3)\", below 240px it leaves out the icon of the format. A refused drop says why in place of the name and the buttons, and an area shows its upload icon in red with it, as it did while the drop was refused. The surface deliberately does not look like an input field. A border with field semantics promises you can type into it; here you can only press it or drop a file on it, so it has the border of a tinted surface instead of `--semantics-input-fields-*`. Several files are summarized, not listed: \"3 bestanden\" with a single cross that clears all of them. Every pick replaces the whole FileList, and rebuilding it to add or drop one file means going through DataTransfer, which does not deduplicate (even the same File object twice yields two entries), and a File has no id, so deduplicating would come down to guessing from name, size and last-modified. A list with a cross per file would promise an edit the platform does not support. A page that does want to show the files renders its own list from the `File[]` in the change event. `variant=\"area\"` lays the same field out as a tall surface, for a page where handing in files is the main task. Empty, it shows an upload icon, the sentence and the types it takes (\"Toegestaan: PDF of JPG\"), named from `accept`; with a file, the icon of its format (a folder for a folder, a stack for several files), its name and the buttons \"Wijzigen\" and \"Wis selectie\" stacked in the middle. Both states have the same height, so the page does not move when a file is chosen: 160px, 120px at `size=\"sm\"`, and a step more with `directory`, whose buttons take a row of their own. Where those buttons no longer fit side by side, below 360px or 300px at `size=\"sm\"`, it is one step taller again.",
           "name": "NLDDFileField",
           "members": [
             {
@@ -18150,6 +18511,17 @@
               },
               "default": "'md'",
               "attribute": "size",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional fixed width (a CSS length). When unset, the field stretches to fill its container.",
+              "attribute": "width",
               "reflects": true
             },
             {
@@ -18766,6 +19138,15 @@
                 "text": "'md' | 'sm'"
               },
               "description": "Field size: 'md' (default) | 'sm'. Set automatically by nldd-form-field."
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Optional fixed width (a CSS length, e.g. \"360px\"), for a field that matters less than what is around it, such as the attachments of a message. Never wider than its container. Default: stretches to fill the container.",
+              "fieldName": "width"
             },
             {
               "name": "accessible-label",
@@ -22907,6 +23288,25 @@
             },
             {
               "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focus before the first render waits: this is not focusable until then."
+            },
+            {
+              "kind": "method",
               "name": "select",
               "privacy": "public",
               "return": {
@@ -23354,7 +23754,7 @@
               },
               "default": "''",
               "fieldName": "label",
-              "description": "Label text for the radio button"
+              "description": "Label text for the radio button. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it."
             },
             {
               "name": "checked",
@@ -23457,6 +23857,10 @@
             "keuzerondje",
             "toggle",
             "toggles"
+          ],
+          "related": [
+            "nldd-checkbox-field",
+            "nldd-switch-field"
           ]
         }
       ],
@@ -23852,6 +24256,25 @@
                 "name": "FormAssociated",
                 "module": "src/utilities/form-associated-mixin.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focus before the first render waits: this is not focusable until then."
             },
             {
               "kind": "method",
@@ -24323,7 +24746,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it. Note: aria-labelledby is not supported as IDREF resolution cannot cross shadow DOM boundaries.",
+              "description": "Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.",
               "fieldName": "invalid"
             },
             {
@@ -24409,6 +24832,10 @@
             "keuzerondje",
             "toggle",
             "toggles"
+          ],
+          "related": [
+            "nldd-checkbox",
+            "nldd-switch"
           ]
         }
       ],
@@ -25856,13 +26283,19 @@
               }
             },
             {
+              "name": "modOnly",
+              "type": {
+                "text": "() => boolean"
+              }
+            },
+            {
               "name": "send",
               "type": {
                 "text": "() => void"
               }
             }
           ],
-          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An open\ntypeahead keeps Enter for its choice, a composition for its candidate, and a\ncode block for a new line. Shift+Enter is a new line that continues a list or\na quote, as Enter does without this. Cmd/Ctrl+Enter sends as well, also from\na code block or a typeahead, except on a task line, where it checks the task.\nHeld down it sends no more than once: the repeats do nothing."
+          "description": "Enter sends, for an editor that is a message field. Off while `enabled()`\nsays so, and on a touch screen (where `shortcutsAvailable()` says no): the\nkeyboard there has no Shift for a new line, so the send button sends. An\nopen typeahead keeps Enter for its choice, a composition for its candidate,\nand a code block for a new line. Shift+Enter is a new line that continues a\nlist or a quote, as Enter does without this. Cmd/Ctrl+Enter sends as well,\nalso from a code block or a typeahead. With `modOnly()` it is the only one\nthat does, and Enter does what it does without this. Held down it sends no\nmore than once: the repeats do nothing."
         }
       ],
       "exports": [
@@ -27691,24 +28124,6 @@
         },
         {
           "kind": "function",
-          "name": "selectsTask",
-          "return": {
-            "type": {
-              "text": "boolean"
-            }
-          },
-          "parameters": [
-            {
-              "name": "state",
-              "type": {
-                "text": "EditorState"
-              }
-            }
-          ],
-          "description": "Whether a line of the selection is a task, so Cmd/Ctrl+Enter checks it."
-        },
-        {
-          "kind": "function",
           "name": "toggleTasks",
           "return": {
             "type": {
@@ -27741,7 +28156,7 @@
               }
             }
           ],
-          "description": "Checking a task by click and by Cmd/Ctrl+Enter, with the texts a screen\nreader reads for a box."
+          "description": "Checking a task by click and by Cmd/Ctrl+Shift+Enter, with the texts a screen\nreader reads for a box."
         }
       ],
       "exports": [
@@ -27758,14 +28173,6 @@
           "name": "taskBox",
           "declaration": {
             "name": "taskBox",
-            "module": "src/components/inputs/rich-text-editor/rich-text-editor.tasks.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "selectsTask",
-          "declaration": {
-            "name": "selectsTask",
             "module": "src/components/inputs/rich-text-editor/rich-text-editor.tasks.ts"
           }
         },
@@ -28093,7 +28500,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A hybrid markdown editor built on CodeMirror 6 (via NLDDCodeMirrorElement): the document stays plain markdown text, but formatting is shown inline (bold is bold, headings are larger, links are colored) while the syntax markers stay visible, only dimmed (the iA Writer / Kirby approach). No WYSIWYG tree, so the data stays portable. Framed like the other input fields by default. `embedded` drops the frame, fill, padding and focus ring, for an editor inside a composition (e.g. a message field) that owns its chrome and focus; the caret is then a prominent accent. A toolbar is markup: put an nldd-toolbar in the `toolbar` slot, or anywhere on the page inside an element with `rich-text-editor-for` set to the editor's id, and give each control a `rich-text-editor-command`. The editor runs the command, gives focus back to the text and keeps the control's state: `selected` on a toggle, a menu item or a segmented-control item, the list type on a segmented control, and `disabled` where the command cannot run. Controls without the attribute, such as a send button, are left alone. There is no built-in toolbar: which controls, in what order, is the app's. A consumer can also drive formatting itself via the command methods (toggleBold/toggleItalic/toggleInlineCode/toggleStrikethrough/ toggleTextHighlight/ toggleHeading/toggleBulletList/toggleTaskList/toggleQuote/toggleLink/runCommand to toggle, and setHeading/setList for picker-style \"set\" semantics), reads the active formats with getState(), listens to the state-change event to render toggle states, forwards padding clicks with focusFromPoint() and puts the caret after the last character with focusAtEnd(). Cmd/Ctrl+B/I/E/K are bound out of the box. Enter in a list or a quote puts the next marker down, and Enter on an empty item ends the list, or steps one level out of a nested one. A marker typed where the editor already put one does not stack: `- ` on a fresh `- `, or right after the bullet of an item with text, stays one bullet, `2. ` on `2. ` stays `2. `, `> ` on `> ` one quote. `1. ` on a later number starts a numbered list under the item above, and a marker of the other kind takes the place of the editor's: `1. ` on `- ` makes a numbered list at that level. Spaces typed before a marker nest it one level under the item above, at the indent markdown needs (2 spaces under `- `, 3 under `1. `); Cmd/Ctrl+] does the same, and so does a space typed before the marker of an item that is there already, the way to nest on a phone: each space one level deeper, next to a nested item above first and then under it. Backspace right after a marker is the way back: a nested item steps one level out, an item on the first level leaves the list. Cmd/Ctrl+Z brings back what was typed. Pasted text and a value the app sets stay as they are. With the marks hidden (the default) a task item (`- [ ]`, `- [x]`) reads as a box in the place of its bullet, and like every other mark shows its markdown on the line the caret is on. A click on the box checks or unchecks it without moving the caret. Cmd/Ctrl+Enter does the same for the tasks on the lines of the selection, in both syntax modes. The box is no tab stop: Tab leaves the editor. A screen reader reads \"Taak, open\" or \"Taak, afgerond\" in its place. A code block that names its language after the backticks is highlighted in it, as in nldd-code-viewer; the grammar loads with the first such block. Its opening line is the head of the block, with a \"Kopieer\" button at the right edge that copies the code without its fences and says \"Gekopieerd\" or \"Kopiëren mislukt\", as the code viewer does: the outcome stays while the pointer or the focus is on the button, and goes when you leave it, press Escape or go on in the editor. In an editable editor the button is no tab stop (select and copy is the keyboard route); read-only or disabled it can be focused. Where the browser does not allow copying (without https, or in an iframe of another site without `allow=\"clipboard-write\"`) there is no button. Commands keep focus on the editor. An inline toggle wraps the selected text (whitespace at its edges stays outside the markers), unwraps a run the caret is in, and with the caret at the very end of a run steps out of it. Bold that a typed space has broken (`**woord **`) keeps its styling while the caret is inside; the space moves outside the markers when the caret leaves. insertAtCursor(text) puts text at the caret and replaceRange(from, to, text) writes at the same clean offsets getSelection() reads. applyChanges(changes) takes text from outside, such as what a collaborator types, without moving the caret or entering the user's undo history. An @-mention typeahead (mentionSource) collapses to an atomic token, further typeahead lists on their own trigger (typeaheads) write what you tell them to, and a W3C-style annotation overlay (annotations) marks ranges with a light tint and a count badge without touching the underlying text. To show the value, render the markdown into nldd-rich-text, which uses the same type, bold and code as the editor. A mention is stored as `[@Name](user:id)`: turn it into `<a href=\"…\" data-mention>Name</a>` (or a `span` when there is no page for the person), without the `@`. A link reads as the same token there; a span keeps the color and the icon without the tint. `==text==` marks text, as a highlighter does: for what someone still has to fill in or look at, not for a remark (that is an annotation). It is no CommonMark or GFM, so the renderer needs it too: markdown-it-mark in markdown-it, the `mark` extension in Python-Markdown's pymdown-extensions. It renders to `<mark>`, which nldd-rich-text shows in the same color. The `==` opens and closes as `_` does, so never inside a word: `a==b` stays text. A field whose renderer does not read it sets `no-text-highlight`. A variable is data the app already has, named in the text as `{{key}}`, as in a mail merge: `Je begint op {{startdatum}}.` The editor shows the value from `variables` in its place, and the stored text keeps the key, so it stays right when the value changes. A variable is one fixed piece, as a mention is: the caret steps over it, the first Backspace or Delete next to it selects it and the second removes it, and to change it you put another in its place. The app fills in the values when it renders the text, with Mustache for example. Not with a template engine that runs code, such as Jinja: the text is the user's. A variable goes in like any other text: from a typeahead whose `insert` writes `{{key}}`, with insertAtCursor(), or typed whole, when its closing braces make it one. A link destination typed without a scheme gets one when the caret leaves it: `[tekst](google.com)` becomes `[tekst](https://google.com)`, an email address gets `mailto:`. A link pasted or dropped whole gets it at once. Whatever ends its first part in a dot and letters, as a host does, gets `https://`, also `handleiding.md`, which may be a file or a site (`.md` is a top-level domain): a relative path to a file starts with `/`, `./`, `#` or `?`. Any other path (`contact`, `docs/handleiding`, `v1.2`) stays relative, `http:` or `file:` is written out, and a merge field (`{{url}}`) and a value the app sets stay as they are. The open-link badge reads every destination that way, so a renderer should too: an older value can still hold `google.com`, which a browser reads as a path under the page. A line indented four spaces stays text, unlike CommonMark, where it starts a code block: in a field for prose that is pasted or indented text, and code takes a fence. That holds whatever the line starts with, so ` - punt` is no list and ` # kop` no heading; in a list the four spaces count from the text of the item. Turn indented code off in the renderer too, so the page shows what the editor showed: `md.disable('code')` in markdown-it and markdown-it-py, for example. Text pasted at the start of a line becomes the markdown it looks like: the indent all its lines share goes, a bullet from Word or Outlook (`•` and a tab) becomes `- `, and a pasted list nests the way typing does (with indent of its own one level under the item above, without it at the level of the empty item it lands on). A list of several lines pasted at the end of a line with text starts on the next line. Cmd/Ctrl+Z brings back the text as pasted, and Cmd/Ctrl+Shift+V pastes it as it is. Nothing changes in a code block. Formatted text, from a page, a mail or a document, keeps its formatting: the editor writes it as Markdown, with its code, bold, italic, links, lists, quotes, headings and tables. That includes a list from Word or Outlook, the bold and italic Google Docs writes in its styles, and the boxes of a task list; a heading, quote, table or list pasted among text gets lines of its own, so the text around it stays out of it, and one cell of a spreadsheet comes in as its text. Bold in a heading or a header cell goes. Code from a code editor comes in as it is, also with bold or italic in its colors, and so does text whose formatting says nothing more. So does all text in code, and with Cmd/Ctrl+Shift+V. A code block keeps its lines, also from a site that writes each line as an element of its own, without a label or copy button next to the code. Line breaks in text that keeps them, as a message in a chat, stay lines, and a code block in a pasted list item keeps its indent. Nothing in what is pasted runs or loads: a link that would run comes in as its text. An image that is only in the clipboard comes in as its alt text, or in nldd-message-composer with `attachable` as a file it attaches.",
+          "description": "A hybrid markdown editor built on CodeMirror 6 (via NLDDCodeMirrorElement): the document stays plain markdown text, but formatting is shown inline (bold is bold, headings are larger, links are colored) while the syntax markers stay visible, only dimmed (the iA Writer / Kirby approach). No WYSIWYG tree, so the data stays portable. Framed like the other input fields by default. `embedded` drops the frame, fill, padding and focus ring, for an editor inside a composition (e.g. a message field) that owns its chrome and focus; the caret is then a prominent accent. A toolbar is markup: put an nldd-toolbar in the `toolbar` slot, or anywhere on the page inside an element with `rich-text-editor-for` set to the editor's id, and give each control a `rich-text-editor-command`. The editor runs the command, gives focus back to the text and keeps the control's state: `selected` on a toggle, a menu item or a segmented-control item, the list type on a segmented control, and `disabled` where the command cannot run. Controls without the attribute, such as a send button, are left alone. There is no built-in toolbar: which controls, in what order, is the app's. A consumer can also drive formatting itself via the command methods (toggleBold/toggleItalic/toggleInlineCode/toggleStrikethrough/ toggleTextHighlight/ toggleHeading/toggleBulletList/toggleTaskList/toggleQuote/toggleLink/runCommand to toggle, and setHeading/setList for picker-style \"set\" semantics), reads the active formats with getState(), listens to the state-change event to render toggle states, forwards padding clicks with focusFromPoint() and puts the caret after the last character with focusAtEnd(). Cmd/Ctrl+B/I/E/K are bound out of the box. Enter in a list or a quote puts the next marker down, and Enter on an empty item ends the list, or steps one level out of a nested one. A marker typed where the editor already put one does not stack: `- ` on a fresh `- `, or right after the bullet of an item with text, stays one bullet, `2. ` on `2. ` stays `2. `, `> ` on `> ` one quote. `1. ` on a later number starts a numbered list under the item above, and a marker of the other kind takes the place of the editor's: `1. ` on `- ` makes a numbered list at that level. Spaces typed before a marker nest it one level under the item above, at the indent markdown needs (2 spaces under `- `, 3 under `1. `); Cmd/Ctrl+] does the same, and so does a space typed before the marker of an item that is there already, the way to nest on a phone: each space one level deeper, next to a nested item above first and then under it. Backspace right after a marker is the way back: a nested item steps one level out, an item on the first level leaves the list. Cmd/Ctrl+Z brings back what was typed. Pasted text and a value the app sets stay as they are. With the marks hidden (the default) a task item (`- [ ]`, `- [x]`) reads as a box in the place of its bullet, and like every other mark shows its markdown on the line the caret is on. A click on the box checks or unchecks it without moving the caret. Cmd/Ctrl+Shift+Enter does the same for the tasks on the lines of the selection, in both syntax modes. The box is no tab stop: Tab leaves the editor. A screen reader reads \"Taak, open\" or \"Taak, afgerond\" in its place. A code block that names its language after the backticks is highlighted in it, as in nldd-code-viewer; the grammar loads with the first such block. Its opening line is the head of the block, with a \"Kopieer\" button at the right edge that copies the code without its fences and says \"Gekopieerd\" or \"Kopiëren mislukt\", as the code viewer does: the outcome stays while the pointer or the focus is on the button, and goes when you leave it, press Escape or go on in the editor. In an editable editor the button is no tab stop (select and copy is the keyboard route); read-only or disabled it can be focused. Where the browser does not allow copying (without https, or in an iframe of another site without `allow=\"clipboard-write\"`) there is no button. Commands keep focus on the editor. An inline toggle wraps the selected text (whitespace at its edges stays outside the markers), unwraps a run the caret is in, and with the caret at the very end of a run steps out of it. Bold that a typed space has broken (`**woord **`) keeps its styling while the caret is inside; the space moves outside the markers when the caret leaves. insertAtCursor(text) puts text at the caret and replaceRange(from, to, text) writes at the same clean offsets getSelection() reads. applyChanges(changes) takes text from outside, such as what a collaborator types, without moving the caret or entering the user's undo history. An @-mention typeahead (mentionSource) collapses to an atomic token, further typeahead lists on their own trigger (typeaheads) write what you tell them to, and a W3C-style annotation overlay (annotations) marks ranges with a light tint and a count badge without touching the underlying text. To show the value, render the markdown into nldd-rich-text, which uses the same type, bold and code as the editor. A mention is stored as `[@Name](user:id)`: turn it into `<a href=\"…\" data-mention>Name</a>` (or a `span` when there is no page for the person), without the `@`. A link reads as the same token there; a span keeps the color and the icon without the tint. `==text==` marks text, as a highlighter does: for what someone still has to fill in or look at, not for a remark (that is an annotation). It is no CommonMark or GFM, so the renderer needs it too: markdown-it-mark in markdown-it, the `mark` extension in Python-Markdown's pymdown-extensions. It renders to `<mark>`, which nldd-rich-text shows in the same color. The `==` opens and closes as `_` does, so never inside a word: `a==b` stays text. A field whose renderer does not read it sets `no-text-highlight`. A variable is data the app already has, named in the text as `{{key}}`, as in a mail merge: `Je begint op {{startdatum}}.` The editor shows the value from `variables` in its place, and the stored text keeps the key, so it stays right when the value changes. A variable is one fixed piece, as a mention is: the caret steps over it, the first Backspace or Delete next to it selects it and the second removes it, and to change it you put another in its place. The app fills in the values when it renders the text, with Mustache for example. Not with a template engine that runs code, such as Jinja: the text is the user's. A variable goes in like any other text: from a typeahead whose `insert` writes `{{key}}`, with insertAtCursor(), or typed whole, when its closing braces make it one. A link destination typed without a scheme gets one when the caret leaves it: `[tekst](google.com)` becomes `[tekst](https://google.com)`, an email address gets `mailto:`. A link pasted or dropped whole gets it at once. Whatever ends its first part in a dot and letters, as a host does, gets `https://`, also `handleiding.md`, which may be a file or a site (`.md` is a top-level domain): a relative path to a file starts with `/`, `./`, `#` or `?`. Any other path (`contact`, `docs/handleiding`, `v1.2`) stays relative, `http:` or `file:` is written out, and a merge field (`{{url}}`) and a value the app sets stay as they are. The open-link badge reads every destination that way, so a renderer should too: an older value can still hold `google.com`, which a browser reads as a path under the page. A line indented four spaces stays text, unlike CommonMark, where it starts a code block: in a field for prose that is pasted or indented text, and code takes a fence. That holds whatever the line starts with, so ` - punt` is no list and ` # kop` no heading; in a list the four spaces count from the text of the item. Turn indented code off in the renderer too, so the page shows what the editor showed: `md.disable('code')` in markdown-it and markdown-it-py, for example. Text pasted at the start of a line becomes the markdown it looks like: the indent all its lines share goes, a bullet from Word or Outlook (`•` and a tab) becomes `- `, and a pasted list nests the way typing does (with indent of its own one level under the item above, without it at the level of the empty item it lands on). A list of several lines pasted at the end of a line with text starts on the next line. Cmd/Ctrl+Z brings back the text as pasted, and Cmd/Ctrl+Shift+V pastes it as it is. Nothing changes in a code block. Formatted text, from a page, a mail or a document, keeps its formatting: the editor writes it as Markdown, with its code, bold, italic, links, lists, quotes, headings and tables. That includes a list from Word or Outlook, the bold and italic Google Docs writes in its styles, and the boxes of a task list; a heading, quote, table or list pasted among text gets lines of its own, so the text around it stays out of it, and one cell of a spreadsheet comes in as its text. Bold in a heading or a header cell goes. Code from a code editor comes in as it is, also with bold or italic in its colors, and so does text whose formatting says nothing more. So does all text in code, and with Cmd/Ctrl+Shift+V. A code block keeps its lines, also from a site that writes each line as an element of its own, without a label or copy button next to the code. Line breaks in text that keeps them, as a message in a chat, stay lines, and a code block in a pasted list item keeps its indent. Nothing in what is pasted runs or loads: a link that would run comes in as its text. An image that is only in the clipboard comes in as its alt text, or in nldd-message-composer with `attachable` as a file it attaches.",
           "name": "NLDDRichTextEditor",
           "members": [
             {
@@ -29335,7 +29742,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Cmd/Ctrl+Enter sends too, also from a code block and with a typeahead open, except on a task line, where it checks the task. Set automatically by nldd-message-composer and nldd-message.",
+              "description": "Enter sends: the editor fires `send` instead of starting a new line, and Shift+Enter starts one, continuing a list or a quote. Not in a code block, where Enter stays a new line, not while a typeahead is open or a composition is under way, and not on a touch screen, whose keyboard has no Shift: there the send button sends. Cmd/Ctrl+Enter sends too, also from a code block and with a typeahead open. Set automatically by nldd-message-composer and nldd-message, whose `send-key` can leave Enter a new line.",
               "fieldName": "enterSends"
             },
             {
@@ -34354,7 +34761,7 @@
                   }
                 }
               ],
-              "description": "Delegates focus to the inner `<nldd-switch>`, which in turn focuses its\nnative checkbox input. Lets consumers call `switchFieldEl.focus()` without\nreaching into shadow DOM."
+              "description": "Delegates focus to the inner `<nldd-switch>`. Lets consumers call `switchFieldEl.focus()` without\nreaching into shadow DOM."
             },
             {
               "kind": "method",
@@ -34774,7 +35181,7 @@
               },
               "default": "''",
               "fieldName": "label",
-              "description": "Label text for the switch"
+              "description": "Label text for the switch. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it."
             },
             {
               "name": "checked",
@@ -34885,7 +35292,8 @@
             "schakelaar"
           ],
           "related": [
-            "nldd-checkbox-field"
+            "nldd-checkbox-field",
+            "nldd-radio-button-field"
           ]
         }
       ],
@@ -34914,7 +35322,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage. It combines the switch with a visible label. Direct use of nldd-switch requires an accessible-label attribute for screen reader accessibility.",
+          "description": "A toggle control for on/off settings. Prefer nldd-switch-field for labeled usage. It combines the switch with a visible label. The element itself is the switch. A `<label>` names it and switches it, with `for` or around it, as with a native control. Without one, set accessible-label.",
           "name": "NLDDSwitch",
           "members": [
             {
@@ -35083,7 +35491,21 @@
                   }
                 }
               ],
-              "description": "Delegates focus to the inner native checkbox `<input>`, so consumers can\ncall `switchEl.focus()` without reaching into shadow DOM."
+              "description": "Focus before the first render waits: this is not focusable until then."
+            },
+            {
+              "kind": "method",
+              "name": "describedTarget",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              },
+              "description": "The element assistive software meets is this one, so the description and\nthe invalid state belong here rather than on something inside.",
+              "inheritedFrom": {
+                "name": "DescribedBy",
+                "module": "src/utilities/described-by-mixin.ts"
+              }
             },
             {
               "kind": "field",
@@ -35123,20 +35545,6 @@
               "description": "IDs of elements whose text describes this control, separated by spaces,\nas `aria-describedby` takes them. Looked up in the tree of this element\nand handed to the control inside, where an `aria-describedby` on the\nhost would not reach. Read after the name, role and state, after the\nhelp and error text of an nldd-form-field. Looked up again on each render\nand when focus comes in, so an element added later counts from then on.",
               "attribute": "accessible-described-by",
               "reflects": true,
-              "inheritedFrom": {
-                "name": "DescribedBy",
-                "module": "src/utilities/described-by-mixin.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "describedTarget",
-              "return": {
-                "type": {
-                  "text": "Element | null"
-                }
-              },
-              "description": "The element the description belongs to. Override where it differs.\n\nPublic rather than protected because TypeScript refuses to emit a\ndeclaration for an anonymous class with protected members, and a mixin\nreturns exactly that. Same reason `formValue()` is public in\nFormAssociated.",
               "inheritedFrom": {
                 "name": "DescribedBy",
                 "module": "src/utilities/described-by-mixin.ts"
@@ -35529,7 +35937,7 @@
               },
               "default": "''",
               "fieldName": "accessibleLabel",
-              "description": "Accessible label forwarded as aria-label to the native input. Required when using nldd-switch without nldd-switch-field."
+              "description": "Accessible label, set as aria-label on this element: it is the switch. Required unless a `<label>` points at it."
             },
             {
               "name": "no-tab",
@@ -35650,6 +36058,7 @@
           ],
           "related": [
             "nldd-checkbox",
+            "nldd-radio-button",
             "nldd-toggle-button"
           ]
         }
@@ -39998,7 +40407,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A multi-select input that looks like a normal input field: chosen values show as dismissible tokens in a wrapping row, followed by an inline text input that stretches to fill the remaining space and wraps to a new line (growing the field) when it no longer fits. Options are supplied as a slotted nldd-menu, exactly like nldd-combo-box; the menu filters as you type, with a chevron picker button, arrow-key roving across the tokens and ElementInternals form participation. Options can arrive after the keystroke, from a server you query per keystroke. Slot them into the menu when they come in: if the user is still in the field and the keystroke found nothing to show, the menu opens then. After Escape, or once the user left the field, it stays shut. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle.",
+          "description": "A multi-select input that looks like a normal input field: chosen values show as dismissible tokens in a wrapping row, followed by an inline text input that stretches to fill the remaining space and wraps to a new line (growing the field) when it no longer fits. Options are supplied as a slotted nldd-menu, exactly like nldd-combo-box; the menu filters as you type, with a chevron picker button, arrow-key roving across the tokens and ElementInternals form participation. Options can arrive after the keystroke, from a server you query per keystroke. Slot them into the menu when they come in: if the user is still in the field and the keystroke found nothing to show, the menu opens then. After Escape, or once the user left the field, it stays shut. It searches and sorts the options as nldd-combo-box does. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle.",
           "name": "NLDDTokenField",
           "members": [
             {
@@ -40755,7 +41164,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow free-typed values (not just menu options). Typing an option's label in full adds that option, with its value, ignoring case and the spaces around it; with two such labels, the first one.",
+              "description": "Allow free-typed values (not just menu options). Typing an option's label in full adds that option, with its value, ignoring case, accents and the spaces around it; with two such labels, the first one.",
               "fieldName": "allowCustom"
             },
             {
@@ -45622,6 +46031,11 @@
         },
         {
           "kind": "variable",
+          "name": "pageSectionDescriptions",
+          "description": "Only the names and descriptions of those controls, for a story that does not\nbind these args: the control then sets the attribute on the element itself."
+        },
+        {
+          "kind": "variable",
           "name": "pageSectionAttrs",
           "description": "Element-part directive that mirrors the PageSectionMixin args onto a section\nhost: `<nldd-simple-section ${pageSectionAttrs(args)}>`. Empty/non-string\nvalues remove the attribute so unset controls fall back to the defaults."
         }
@@ -45640,6 +46054,14 @@
           "name": "pageSectionArgTypes",
           "declaration": {
             "name": "pageSectionArgTypes",
+            "module": "src/components/layout/page-sections/page-section-controls.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "pageSectionDescriptions",
+          "declaration": {
+            "name": "pageSectionDescriptions",
             "module": "src/components/layout/page-sections/page-section-controls.ts"
           }
         },
@@ -47617,7 +48039,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A non-modal floating panel anchored to a trigger element. Built on the native Popover API (popover=\"auto\") with Floating UI for positioning. The browser handles opening, toggling and light dismiss; this component only handles positioning and focus. The recommended use is through popovertarget, so the browser owns the toggle. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment also positions the popover against itself, so the popover needs no `anchor`: <nldd-button popovertarget=\"info-popover\">Info</nldd-button> <nldd-popover id=\"info-popover\" accessible-label=\"Info\"> <nldd-container> <p>Content of the popover.</p> </nldd-container> </nldd-popover> To open it from your own state instead, bind `open` together with the close event: the popover clears `open` itself on light dismiss, Escape or a click on its anchor. It needs that anchor to open against. For a custom focus target inside the popover, put `autofocus` on the child you want. Without it the popover host itself takes focus. Content taller than the room the window leaves scrolls in the popover, with a fade at the edge where more content waits: at the bottom while you can scroll down, at the top once you have scrolled. On md and up the popover closes with Escape or a click outside it, and that click goes on to what it lands on, as with any native popover: the page has no backdrop and stays in use, so a click on another control does what it says in one go. It needs no close button of its own. Content that does, because a stray click must not close it (a form, a few steps, work you would lose), is more than a popover holds: use an nldd-sheet. nldd-just-in-time-education is the exception, a manual popover that stays until it is dismissed. In the `interest` slot of an nldd-button or nldd-icon-button, or named by `interestfor` on those or on an nldd-link, the popover describes that control instead: it opens when the pointer rests on the control, when the control gets keyboard focus, and on a long press on touch, and the control keeps its own click. Focus stays on the control, the control gets no expanded state, and the popover's content is read as its description. It holds information only, no link or button. In the slot it needs no `accessible-label`; one that `interestfor` names keeps its label, which is left out while it describes. On sm the popover is a bottom sheet with a dimmed backdrop, which closes with Escape or a tap outside it, and slides down as it goes. It is a manual popover there and closes itself, so a close request from the system, such as the back gesture on Android, leaves it open; a `popover` you set yourself is kept. That tap stops at the backdrop, as on every native sheet: the dimming says the page is out of play. Where that is not enough, give its content a title bar of its own, as in a sheet: an nldd-page with an nldd-top-title-bar and a `dismiss-text`. The popover catches the dismiss of that bar and closes. It draws no bar itself. On md and up that title bar is hidden: anchored beside its trigger, the popover closes with Escape or a click outside it and needs no bar to say what it is. This holds for an nldd-top-title-bar anywhere in the popover, also in the header of an nldd-page. Set `md-title-bar` to keep it there too. An nldd-sheet always shows its bar.",
+          "description": "A non-modal floating panel anchored to a trigger element. Built on the native Popover API (popover=\"auto\") with Floating UI for positioning. The browser handles opening, toggling and light dismiss; this component only handles positioning and focus. The recommended use is through popovertarget, so the browser owns the toggle. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment also positions the popover against itself, so the popover needs no `anchor`: <nldd-button popovertarget=\"info-popover\">Info</nldd-button> <nldd-popover id=\"info-popover\" accessible-label=\"Info\"> <nldd-container> <p>Content of the popover.</p> </nldd-container> </nldd-popover> To open it from your own state instead, bind `open` together with the close event: the popover clears `open` itself on light dismiss, Escape or a click on its anchor. It needs that anchor to open against. For a custom focus target inside the popover, put `autofocus` on the child you want. Without it, or while that child is hidden, the popover host itself takes focus. Content taller than the room the window leaves scrolls in the popover, with a fade at the edge where more content waits: at the bottom while you can scroll down, at the top once you have scrolled. On md and up the popover closes with Escape or a click outside it, and that click goes on to what it lands on, as with any native popover: the page has no backdrop and stays in use, so a click on another control does what it says in one go. It needs no close button of its own. Tab goes round in the popover, as in an nldd-sheet: past its last control it goes on at the first. With nothing to focus in it, Tab closes it. nldd-just-in-time-education is the exception, a manual popover that stays until it is dismissed. Put a form in an nldd-sheet: a form often grows, with its validation messages for instance, and a sheet has the room for that. In the `interest` slot of an nldd-button or nldd-icon-button, or named by `interestfor` on those or on an nldd-link, the popover describes that control instead: it opens when the pointer rests on the control, when the control gets keyboard focus, and on a long press on touch, and the control keeps its own click. Focus stays on the control, the control gets no expanded state, and the popover's content is read as its description. It holds information only, no link or button. In the slot it needs no `accessible-label`; one that `interestfor` names keeps its label, which is left out while it describes. On sm the popover is a bottom sheet with a dimmed backdrop, which closes with Escape or a tap outside it, and slides down as it goes. It is a manual popover there and closes itself, so a close request from the system, such as the back gesture on Android, leaves it open; a `popover` you set yourself is kept. That tap stops at the backdrop, as on every native sheet: the dimming says the page is out of play. Where that is not enough, give its content a title bar of its own, as in a sheet: an nldd-page with an nldd-top-title-bar and a `dismiss-text`. The popover catches the dismiss of that bar and closes. It draws no bar itself. On md and up that title bar is hidden: anchored beside its trigger, the popover closes with Escape or a click outside it and needs no bar to say what it is. This holds for an nldd-top-title-bar anywhere in the popover, also in the header of an nldd-page. Set `md-title-bar` to keep it there too. An nldd-sheet always shows its bar.",
           "name": "NLDDPopover",
           "members": [
             {
@@ -50400,7 +50822,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A cell that draws steps under each other in an `nldd-list`: a vertical track with a dot per row, colored by how far along each step is. It is the vertical counterpart of `nldd-step-bar`, with the same `status` values. Other systems call this a stepper, a progress list or a timeline. The row's block padding belongs to the cell itself (via `--context-cell-padding-block`), so the line spans the cell's own box edge to edge and consecutive steps connect without gaps. By default the dot is small and empty, for steps without a number, such as the moments in the history of a case. With `size=\"md\"` it grows big enough for a number or an icon. The size belongs to the lane rather than to the content: every dot in a list is the same size, or the track would jump. The dot says how far along a step is in color and shape only, so the cell also says it in words, as hidden text in front of the row: \"Afgerond\", \"Huidige stap\" or \"Nog te doen\", the same words as `nldd-step-bar`. A screen reader then hears \"Afgerond, Je woning\" for a link row, and the row needs no visible status of its own. What stands in the dot, `text`, `icon` or what is slotted, is hidden from assistive tech: the list already says where a row is. A `level=\"none\"` row is not a step and says nothing.",
+          "description": "A cell that draws steps under each other in an `nldd-list`: a vertical track with a dot per row, colored by how far along each step is. It is the vertical counterpart of `nldd-step-bar`, with the same `status` values. Other systems call this a stepper, a progress list or a timeline. The row's block padding belongs to the cell itself (via `--context-cell-padding-block`), so the line spans the cell's own box edge to edge and consecutive steps connect without gaps. By default the dot is small and empty, for steps without a number, such as the moments in the history of a case. With `size=\"md\"` it grows big enough for a number or an icon. The size belongs to the lane rather than to the content: every dot in a list is the same size, or the track would jump. The dot says how far along a step is in color and shape only, so the cell also says it in words, as hidden text in front of the row: \"Afgerond\", \"Huidige stap\" or \"Nog te doen\", the same words as `nldd-step-bar`. A screen reader then hears \"Afgerond, Je woning\" for a link row, and the row needs no visible status of its own. Set `accessible-label` for a row where another word fits, such as \"Afgewezen\", and `decorative` where the word adds nothing: the row shows the status as text, or the rows are events and not steps. What stands in the dot, `text`, `icon` or what is slotted, is hidden from assistive tech: the list already says where a row is. A `level=\"none\"` row is not a step and says nothing.",
           "name": "NLDDStepCell",
           "members": [
             {
@@ -50507,6 +50929,25 @@
             },
             {
               "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "accessible-label"
+            },
+            {
+              "kind": "field",
+              "name": "decorative",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "decorative",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "showsContent",
               "type": {
                 "text": "boolean"
@@ -50520,7 +50961,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "The status in words, for anyone who does not see the dot.",
+              "description": "The status in words, for anyone who does not see the dot; empty when\nthere is nothing to say.",
               "readonly": true
             },
             {
@@ -50685,6 +51126,24 @@
               "default": "''",
               "fieldName": "icon",
               "description": "Icon name in the dot; wins over `text`"
+            },
+            {
+              "name": "accessible-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "accessibleLabel",
+              "description": "What assistive tech hears in front of the row instead of the status, such as \"Afgewezen\" for a step that ended another way than its `status` says"
+            },
+            {
+              "name": "decorative",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "decorative",
+              "description": "Leaves out the words in front of the row; the dot and the track stay. For a timeline of events such as news, which are not steps, and for a row that shows its status as text. Not for steps without such a text: then only the color says how far along they are"
             },
             {
               "name": "reorder-handle",
@@ -52471,7 +52930,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Marks the item as the one you are on: the page a menu row points at, the record a list has open. Exactly one row in a list carries it, where `selected` may be on many. It paints like `selected` at rest, a quiet fill on purpose: the page itself says where you are, in its title, heading and breadcrumb, so the fill is an extra that should not pull attention from the content, and an automated check that flags its contrast is expected. The fill alone stays under 3:1 (1.3:1 in light, 1.5:1 in dark), so a WCAG audit fails 1.4.1 and 1.4.11 on it unless the place also shows another way, such as in the page title or the breadcrumb. A table of contents that follows the scroll, as in the content page pattern, has no such other sign: expect the finding there, and name it as a deviation in the accessibility statement. It takes the highlighted fill while focus is anywhere in the row, including inside a nested `nldd-list-item-segment`, which is what a segmented row needs: the focus never reaches the row's own control, because there is none. In a `navigation` parent it puts `aria-current` on the inner action, with `current-type` as its value. On a segmented row set it on the segment that holds the link instead: the row reads `current` off its own segments and paints itself, so it is written once, where `aria-current` belongs.",
+              "description": "Marks the item as the one you are on: the page a menu row points at, the record a list has open. Exactly one row in a list carries it, where `selected` may be on many. It paints like `selected` at rest, a quiet fill on purpose: the page itself says where you are, in its title, heading and breadcrumb, so the fill is an extra that should not pull attention from the content, and an automated check that flags its contrast is expected. The fill alone stays under 3:1 (1.3:1 in light, 1.5:1 in dark), so a WCAG audit fails 1.4.1 and 1.4.11 on it unless the place also shows another way, such as in the page title or the breadcrumb. A table of contents that follows the scroll, as in the article page pattern, has no such other sign: expect the finding there, and name it as a deviation in the accessibility statement. It takes the highlighted fill while focus is anywhere in the row, including inside a nested `nldd-list-item-segment`, which is what a segmented row needs: the focus never reaches the row's own control, because there is none. In a `navigation` parent it puts `aria-current` on the inner action, with `current-type` as its value. On a segmented row set it on the segment that holds the link instead: the row reads `current` off its own segments and paints itself, so it is written once, where `aria-current` belongs.",
               "fieldName": "current"
             },
             {
@@ -53249,7 +53708,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines, or past 40% of the nldd-messenger it is in (without one, of the nearest container with a size of its own, or the screen), so the messages stay in view. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. With only the send button, without controls in `start` and `end` or `attachable`, the text stays beside it, with the button at the last line, until it would scroll there: then it gets the full width too, with the button under it, so the scrollbar stands at the edge. It goes back beside the button as soon as it would not scroll there. Formatted text pasted in it, from a page, a mail or a document, comes in as Markdown, which reads as plain text: a list stays a list, and a link keeps its address. Nothing gets a backslash, as the field shows its text as it is. Text without formatting comes in as it is. Put an nldd-rich-text-editor in it for formatting and mentions: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. Its controls go in an nldd-toolbar in `formatting-toolbar`, not in the `toolbar` of the editor: the composer hands them to its editor, sets the `size` of the toolbar to `sm`, the size of the other controls, and puts it above the text at the full width. It shows while there is text, and from when the focus comes in the text or the toolbar until it leaves the composer and a menu, popover or dialog it went into: empty and without focus, the composer is one row, as without an editor. A control such as the paperclip opens nothing. Tab goes from `start` to the text, which shows the toolbar, then to the toolbar and then to `end`. With only the send button the text stays beside it until it would scroll there, as in the plain field. With controls in `start` or `end`, the text gets the full width once the toolbar shows, and the controls go in a row under it, as in the chat apps with formatting; without a toolbar, once the text does not fit on one line beside them, as in the plain field. Past ten rows, or 40% of the messenger, the text scrolls inside the editor. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list; Cmd/Ctrl+Enter sends from a code block and an open typeahead list too, and checks a task on a task line. Sending fires `send` with the text. The composer then empties the field, with an `input` for a binding of `value`, and puts focus in it, so the next message can follow; on a touch screen only when the focus was in the text, so a closed keyboard stays closed. Cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. A press on another button, such as the paperclip, the cross of an attachment or Bold in the formatting toolbar, leaves the focus where it is, so on a phone it does not open the keyboard. In a form, sending submits the form, with the text under `name`, before the field is emptied. A form with another field that is not valid sends nothing: it shows what is wrong there, and the text stays. With `attachable` you can add files: with a paperclip before the text, by dropping them, and by pasting them, such as a screenshot. Inside an nldd-messenger the whole conversation takes a drop. All three fire `attach` with the files, and the composer does nothing else with them: show each as an nldd-attachment and upload it. Check the type and the size there, for every file: `accept` only filters the file picker, as on a native input, and what is dropped or pasted can be anything. A dropped folder is left out. With the files the focus goes to the text, so you can write what goes with them, but not when it is elsewhere on the page, such as in a message you are editing, nor on a touch screen. A control of your own in `attachment-action`, such as a plus with a menu, takes the place of the paperclip: call `showAttachmentPicker()` from it. Files and images the user adds go in `attachments`, each an nldd-attachment with `dismissible`. They stand in one row above the text, which scrolls sideways when they do not fit, so the field stays low however many there are. One you add later scrolls into view, and a screen reader hears how many there are. With an attachment there is something to send, so `send` then also fires without text, with an empty `value`. The composer does not keep the files: send them along and remove the attachments yourself, and cancel `send` while one is still `loading`. When a keyboard user removes one, focus goes to the next attachment, else to the one before it, and to the field after the only one. A screen reader hears the name of each attachment the user adds or removes, from its `text`: one for each file of an `attach` that you show within two seconds, and one that goes after its `dismiss`. A draft you put back and the attachments you clear after sending stay quiet. `maxlength` is the most characters a message may have. You can type and paste past it, so nothing is lost: the count shows under the field from 80% of the limit on, turns red past it with how many are too many, and a screen reader hears it when typing pauses. Past the limit the press sends nothing and puts focus in the field, and a screen reader hears the limit. With an nldd-rich-text-editor in it, the count is of its markdown. `invalid` is for a check of the app itself, such as a word that is not allowed. The border turns red and `error-text`, when set, stands under the field and describes it. The press sends nothing while it is `invalid`; take it away when the text changes. Set in a `send` listener that cancels it, or through a binding right after it, the focus goes to the text, unless the listener moves it elsewhere, and a screen reader hears it at once, as with each new `error-text` while the focus is in the composer. A message the server did not take is not the field's: it stands in the list, `unsent` on its nldd-message. `waiting` is for while an answer is still coming in, from an assistant or a process: the composer waits for it. With an empty field the send button becomes a stop button that fires `stop`. What you write meanwhile you can send, with Enter or the send button that comes back with the text: the app decides whether it goes after the answer or stops it, and cancels `send` when it can take nothing now, which keeps the text in the field. For half a second after it comes, the stop button takes no click of a mouse or a finger: the second click of a double click on send does not stop the answer. A key or a screen reader stops it at once. A press on the stop button leaves the focus where it is. Clear `waiting` when the answer is in: focus on the stop button then goes to the field, after a key or a mouse. After a tap it does not, as focus in the field would open the keyboard. The send button shows once there is text or an attachment: an empty field has nothing to send. It is disabled only with the composer. Other controls go in `start` (more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What else belongs to the message you are writing, such as the message you reply to, or suggestions for what to ask, goes in `top`. When a keyboard user dismisses the nldd-message-quote of a reply there and the app removes it, focus goes to the field. A message you edit is edited in its own place: see `editing` on nldd-message. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
+          "description": "The field you write a message in, as in a chat: text, a send button, and room for what goes with a message. Plain text by default, in a textarea of its own that grows with the text and scrolls past ten lines, or past 40% of the nldd-messenger it is in (without one, of the nearest container with a size of its own, or the screen), so the messages stay in view. One line stands between the controls; text that does not fit there gets the full width, with the controls in a row under it, until it fits on one line again. Where the text has 20rem (320px) or more beside the controls, about 45 characters, or with only the send button, without controls in `start` and `end` or `attachable`, the text stays beside them, with the controls at the last line, until it would scroll there: then it gets the full width too, with the controls under it, so the scrollbar stands at the edge. It goes back beside them as soon as it would not scroll there. Formatted text pasted in it, from a page, a mail or a document, comes in as Markdown, which reads as plain text: a list stays a list, and a link keeps its address. Nothing gets a backslash, as the field shows its text as it is. Text without formatting comes in as it is. Put an nldd-rich-text-editor in it for formatting and mentions: the composer makes it `embedded`, gives it `enter-sends`, one row to start from and ten at most (`rows` and `max-rows`, unless you set them), and its own `accessible-label` and `placeholder`, and the editor takes the place of the textarea. Its controls go in an nldd-toolbar in `formatting-toolbar`, not in the `toolbar` of the editor: the composer hands them to its editor, sets the `size` of the toolbar to `sm`, the size of the other controls, and puts it above the text at the full width. It shows while there is text, and from when the focus comes in the text or the toolbar until it leaves the composer and a menu, popover or dialog it went into: empty and without focus, the composer is one row, as without an editor. A control such as the paperclip opens nothing. Tab goes from `start` to the text, which shows the toolbar, then to the toolbar and then to `end`. With only the send button the text stays beside it until it would scroll there, as in the plain field. With controls in `start` or `end`, the text gets the full width once the toolbar shows, and the controls go in a row under it, as in the chat apps with formatting; without a toolbar, the text goes above them when it does in the plain field. Past ten rows, or 40% of the messenger, the text scrolls inside the editor. The ring goes round the composer while the text has focus; a control in the toolbar has its own. Enter and Cmd/Ctrl+Enter send, and Shift+Enter starts a new line. With `send-key=\"mod-enter\"` only Cmd/Ctrl+Enter sends; set it on the messages too, where the same key sends an edit. On a touch screen Enter starts a new line and the button sends, as in the messaging apps there: the keyboard has no Shift. In the editor Enter stays a new line in a code block, and chooses in an open typeahead list; Cmd/Ctrl+Enter sends from there too. Sending fires `send` with the text. The composer then empties the field, with an `input` for a binding of `value`, and puts focus in it, so the next message can follow; on a touch screen only when the focus was in the text, so a closed keyboard stays closed. Cancel the event to keep the text, for instance when sending failed. Empty text, or only spaces, is not sent: the press puts focus in the field. A press on another button, such as the paperclip, the cross of an attachment or Bold in the formatting toolbar, leaves the focus where it is, so on a phone it does not open the keyboard. In a form, sending submits the form, with the text under `name`, before the field is emptied. A form with another field that is not valid sends nothing: it shows what is wrong there, and the text stays. With `attachable` you can add files: with a paperclip before the text, by dropping them, and by pasting them, such as a screenshot. Inside an nldd-messenger the whole conversation takes a drop. All three fire `attach` with the files, and the composer does nothing else with them: show each as an nldd-attachment and upload it. Check the type and the size there, for every file: `accept` only filters the file picker, as on a native input, and what is dropped or pasted can be anything. A dropped folder is left out. With the files the focus goes to the text, so you can write what goes with them, but not when it is elsewhere on the page, such as in a message you are editing, nor on a touch screen. A control of your own in `attachment-action`, such as a plus with a menu, takes the place of the paperclip: call `showAttachmentPicker()` from it. Files and images the user adds go in `attachments`, each an nldd-attachment with `dismissible`. They stand in one row above the text, which scrolls sideways when they do not fit, so the field stays low however many there are. One you add later scrolls into view, and a screen reader hears how many there are. With an attachment there is something to send, so `send` then also fires without text, with an empty `value`. The composer does not keep the files: send them along and remove the attachments yourself, and cancel `send` while one is still `loading`. When a keyboard user removes one, focus goes to the next attachment, else to the one before it, and to the field after the only one. A screen reader hears the name of each attachment the user adds or removes, from its `text`: one for each file of an `attach` that you show within two seconds, and one that goes after its `dismiss`. A draft you put back and the attachments you clear after sending stay quiet. `maxlength` is the most characters a message may have. You can type and paste past it, so nothing is lost: the count shows under the field from 80% of the limit on, turns red past it with how many are too many, and a screen reader hears it when typing pauses. Past the limit the press sends nothing and puts focus in the field, and a screen reader hears the limit. With an nldd-rich-text-editor in it, the count is of its markdown. `invalid` is for a check of the app itself, such as a word that is not allowed. The border turns red and `error-text`, when set, stands under the field and describes it. The press sends nothing while it is `invalid`; take it away when the text changes. Set in a `send` listener that cancels it, or through a binding right after it, the focus goes to the text, unless the listener moves it elsewhere, and a screen reader hears it at once, as with each new `error-text` while the focus is in the composer. A message the server did not take is not the field's: it stands in the list, `unsent` on its nldd-message. `waiting` is for while an answer is still coming in, from an assistant or a process: the composer waits for it. With an empty field the send button becomes a stop button that fires `stop`. What you write meanwhile you can send, with Enter or the send button that comes back with the text: the app decides whether it goes after the answer or stops it, and cancels `send` when it can take nothing now, which keeps the text in the field. For half a second after it comes, the stop button takes no click of a mouse or a finger: the second click of a double click on send does not stop the answer. A key or a screen reader stops it at once. A press on the stop button leaves the focus where it is. Clear `waiting` when the answer is in: focus on the stop button then goes to the field, after a key or a mouse. After a tap it does not, as focus in the field would open the keyboard. The send button shows once there is text or an attachment: an empty field has nothing to send. It is disabled only with the composer. Other controls go in `start` (more options) and `end` (dictation, an emoji picker), where the composer sizes them to fit inside the border and disables them with itself. Those in `end` stand against the right edge while the field is empty, and move over for the send button when it comes. What else belongs to the message you are writing, such as the message you reply to, or suggestions for what to ask, goes in `top`. When a keyboard user dismisses the nldd-message-quote of a reply there and the app removes it, focus goes to the field. A message you edit is edited in its own place: see `editing` on nldd-message. Name it with `accessible-label`: a placeholder is no name, and a message field usually has no visible label.",
           "name": "NLDDMessageComposer",
           "members": [
             {
@@ -53339,6 +53798,16 @@
               },
               "default": "false",
               "attribute": "no-collapse",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "sendKey",
+              "type": {
+                "text": "'enter' | 'mod-enter'"
+              },
+              "default": "'enter'",
+              "attribute": "send-key",
               "reflects": true
             },
             {
@@ -53869,6 +54338,18 @@
               "default": "false",
               "fieldName": "noCollapse",
               "description": "With an nldd-rich-text-editor: keeps the formatting toolbar, and the row of controls under the text, also while it is empty and has no focus. For a composer that does not stand at the bottom of an nldd-messenger, such as on its own under the messages of a page: collapsed, it grows downward on focus and moves what stands under it."
+            },
+            {
+              "name": "send-key",
+              "type": {
+                "text": "'enter' | 'mod-enter'"
+              },
+              "default": "'enter'",
+              "fieldName": "sendKey",
+              "expandedType": {
+                "text": "'enter' | 'mod-enter'"
+              },
+              "description": "The key that sends: `enter` (the default) for Enter and Cmd/Ctrl+Enter, or `mod-enter` for Cmd/Ctrl+Enter alone, and Enter starts a new line. For an app where people write long messages. Set the same on your nldd-messages. On a touch screen the button sends either way."
             },
             {
               "name": "waiting",
@@ -54698,12 +55179,7 @@
             "text": "Record<MessageAction, { icon: string; text: TranslationKey }>"
           },
           "default": "{ react: { icon: 'add-emoji', text: 'components.message.to-add-emoji-action' }, reply: { icon: 'reply', text: 'components.message.to-reply-action' }, copy: { icon: 'copy', text: 'components.message.copy-action' }, rate: { icon: 'like', text: 'components.message.good-answer-label' }, retry: { icon: 'refresh', text: 'components.message.retry-action' }, 'read-aloud': { icon: 'high-volume', text: 'components.message.read-aloud-action' }, share: { icon: 'share', text: 'components.message.to-share-action' }, forward: { icon: 'arrow-turn-up-right', text: 'components.message.to-forward-action' }, edit: { icon: 'edit', text: 'components.message.to-edit-action' }, delete: { icon: 'delete', text: 'components.message.to-delete-action' }, }",
-          "description": "Every action, in the order they stand, with its icon and its text."
-        },
-        {
-          "kind": "variable",
-          "name": "ACTION_ORDER",
-          "default": "Object.keys(MESSAGE_ACTIONS)"
+          "description": "Every action, with its icon and its text."
         },
         {
           "kind": "variable",
@@ -54731,12 +55207,12 @@
         },
         {
           "kind": "variable",
-          "name": "PLACES_IN_ROW",
+          "name": "PLACES",
           "type": {
-            "text": "number"
+            "text": "object"
           },
-          "default": "5",
-          "description": "Places in the row under the message, the menu button included."
+          "default": "{ row: 5, plain: 4, bubble: 2 }",
+          "description": "Places for buttons, the menu button included: in the row under the message,\nin the corner of a plain message, and beside a bubble, which gives up width\nfor them."
         }
       ],
       "exports": [
@@ -54766,14 +55242,6 @@
         },
         {
           "kind": "js",
-          "name": "ACTION_ORDER",
-          "declaration": {
-            "name": "ACTION_ORDER",
-            "module": "src/components/messaging/message/message.actions.ts"
-          }
-        },
-        {
-          "kind": "js",
           "name": "BUTTON_ACTIONS",
           "declaration": {
             "name": "BUTTON_ACTIONS",
@@ -54798,9 +55266,9 @@
         },
         {
           "kind": "js",
-          "name": "PLACES_IN_ROW",
+          "name": "PLACES",
           "declaration": {
-            "name": "PLACES_IN_ROW",
+            "name": "PLACES",
             "module": "src/components/messaging/message/message.actions.ts"
           }
         }
@@ -54828,7 +55296,7 @@
         },
         {
           "kind": "class",
-          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-rich-text with `spacing=\"tight\"`, also when it is one line: what someone writes can have line breaks, a link or a list, and an nldd-text with `text` draws it all as one line. An nldd-text is for a line the app writes itself, such as \"We hebben je vraag ontvangen\". Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in a background color of its own, which a theme sets (`--components-message-outgoing-background-color`), without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. A message has no room around itself: the list puts it between them, 12px, and 2px before a `continued` bubble or 4px before a `continued` plain one. In a list of your own, set that room there. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. While an assistant works on its answer, `busy-text` says what it does beside the dots, such as \"Leest je vraag…\" and then the source it consults: dots alone say nothing about a wait that takes long. A text of more than twenty lines folds, with the last lines fading out, and \"Toon meer\" under it shows the rest; \"Toon minder\" folds it again. It does not fold while it comes in, nor once an answer that came in `busy` is done, as it was read as it grew. It opens when the focus goes into the text, such as to a link in it, and when an nldd-message-list goes to it. The view stays where the reader is as it opens, also at the end of a list, and \"Toon minder\" stays where it was as it folds. `no-collapse` shows a message whole. For a person who is typing, put a message with `busy`, their `author` and no text where their message will come, and set `hidden` on it when they stop. In an nldd-message-list it grows in as it comes and out again, so the conversation slides instead of jumping. It stays three seconds before it goes, so a pause to think does not make it come and go; typing again in that time keeps it. When the message comes, put the text in it and take `busy` away: it becomes the message, and nothing moves. Taken out of the page, it goes at once. `unsent` is for a message of the user that did not arrive. It stays where it is, with a line under it in the color of an error, `error-text` (by default \"Niet verstuurd\"), and buttons under it: \"Probeer opnieuw\" fires `action` with `retry` (not while an nldd-messenger around it reconnects or is `closed`), \"Bewerken\" with `edit` and \"Verwijder\" with `delete`. Handle all three: send it again and take `unsent` away when it arrives, set `editing` on it, or take the message away. A saved edit can be sent at once; without a connection it keeps its new text and stays `unsent`, for \"Probeer opnieuw\" once the connection is back. Editing is there whatever its `actions` say, as nobody read it yet, and deleting and typing it again would come to the same. Its other actions and its reactions are hidden while it is `unsent`, and a screen reader hears the line once. Trying again by itself, and how often, is up to the app. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. `editing` turns the message into a field with its text, in its own place, as in Slack and Mattermost: you see what you edit among what was said around it, and what you were writing in the composer stays there. Set it on `edit`. The field grows with the text up to ten lines, with \"Bewaar\" and \"Annuleer\" under it. Enter saves and Shift+Enter starts a new line, as in the composer, and Escape cancels. Saving fires `edit-save` with the text in `detail.value`, as the user typed it: put the new text in the message there. The message then takes `editing` away itself, unless you cancel the event, for instance when saving failed. Canceling fires `edit-cancel`, as does saving the same text. Empty text is not saved: delete the message instead. If your composer writes with an nldd-rich-text-editor, put one in `editor` as the message turns `editing`, and take it away on an `edit-save` you do not cancel and on `edit-cancel`: an editor in every message makes a long conversation slow to draw. Give it the toolbar of the composer, in its own `toolbar` slot: the message fills it with the text, as markdown, sets its toolbar to `sm` as the composer does, and uses it in place of its plain field, so a message is edited as it was written. A web address comes back between angle brackets, `<https://…>`, with `http://` before one that starts with `www.`. The text comes from what the message shows: a mention you render as a link or as text comes back as that, not as a mention. While it is `editing`, its actions, its reactions, its footer and the line of `unsent` step aside, and a bubble gives up its surface, so the field has the width it can get. Focus goes back to the message afterwards, so Tab goes on from there. What you can do with a message is a fixed set, so it looks and reads the same in every app. List the ones that apply in `actions`, in any order: the message draws them in its own order, each with its icon and its text. `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`. Unset it is `copy`; empty there are none. Each fires `action` with its name in `detail.action`, and what follows is up to the app. Copying, adding an emoji and reading aloud the message does itself. It reads with the voice of the browser, in the language of the message, one message at a time; the item then stops it. Cancel `action` to read with a voice of your own. Beside a bubble, or in the top corner of a `plain` message, `react` stands as a button, as people react most, and the rest goes in a menu. A menu of one is no choice, so one other action that can be a button (`reply`, `copy` or `retry`) stands beside it instead. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Beside a bubble their room is kept, so nothing shifts. In a `plain` message they stand over the end of its first line, on its surface, which fades out around them: its text keeps its width. The message lights up with them, as a row of an nldd-list does, so you see which message they are for. With `show-actions` they stand in a row under the message instead, always in view, as under the answer of an assistant: four buttons, and the menu for the rest. `rate` is two buttons there, a thumb up and a thumb down that stay pressed, kept in `rating`; beside the message it is two choices in the menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu, and `delete` last, in red, under a divider. Actions of your own are nldd-menu-items in the `menu` slot: they go in the menu after the fixed ones, above `delete`. Choosing one fires its own `select`. `react` opens six emoji beside its button: an nldd-menu with `variant=\"popover\"`. Choosing one adds it to `reactions`, or takes it out, and fires `action` with `reaction` and `selected` in its detail. For a popover of your own, such as one with more emoji, put its id in `reaction-popover`: the buttons to react open that one instead, and your app sets `reactions` when one is chosen. `copy` copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field: the `markdown` of the app, or else what the message makes of its text. The button says whether it worked, as that of nldd-code-viewer does; from the menu, the button of the menu says so. Leave `copy` out where copying makes no sense, such as on a fixed line of the app itself in an nldd-text. There is no button where there is no text, and none where the browser does not allow it: without https, and in an iframe of another site without `allow=\"clipboard-write\"`. A reply shows the message it replies to in `quote`, above everything else in it: an nldd-message-quote with the author and the text of that message. Files and images that came with the message go in `attachments`, above the text, each an nldd-attachment with `href` to open it. Several stand side by side and wrap. One image on its own can have `size=\"lg\"`. The text can be left out: there is then no button to copy either. The reactions others and the user gave are in `reactions`, a list of `{ emoji, count, mine, names }` in the order they were first given. The message shows them in a row under it, each emoji with how many gave it. Under a bubble the row overlaps its bottom edge, so the two read as one, and the number shows from two: in a conversation between two people a 1 says nothing. A `plain` message always has it. A screen reader hears it in both. With `react` each is a toggle button, on when `mine` is set: pressing it joins in or takes the reaction back, with the same `action` as an emoji of `react`. A button at the end of the row opens the six emoji, so there is one place to react where reactions are. An `outgoing` bubble leaves it out: people seldom react to themselves, and `react` beside the bubble does it. Without `react` each is a button that opens who gave it, with a line that says reacting is off. With it, who gave an emoji, from `names` and with \"Jij\" first, opens on interest: when the pointer rests on it, on keyboard focus, and on a long press on touch, and always adds up to the count, in one sentence: \"Jij, Bram Jansen en nog 1 persoon\" for one that `names` leaves out. What else belongs under the message and stays in view, such as the sources of an answer, goes in `footer`.",
+          "description": "One message in a conversation: who wrote it, when, and what. Put the text in it as an nldd-rich-text with `spacing=\"tight\"`, also when it is one line: what someone writes can have line breaks, a link or a list, and an nldd-text with `text` draws it all as one line. An nldd-text is for a line the app writes itself, such as \"We hebben je vraag ontvangen\". Two variants. `bubble` (the default) puts the text on a surface of its own, as in the messaging apps: a message from someone else on the start side, one you sent (`outgoing`) on the end side in a background color of its own, which a theme sets (`--components-message-outgoing-background-color`), without an avatar. `plain` puts every message on the start side without a surface, under a line with the name and the time, as in Slack and Mattermost, and for the answer of an assistant. An nldd-message-list sets one for all its messages, and a message with a `variant` of its own wins from it: the question you ask an assistant as a bubble, its answer plain. A bubble is no wider than a line reads well, and leaves some room free on the other side, so you see whose it is: more for a message with `actions`, which stand there. It is as wide as its text, so an nldd-rich-text straight in it gets `width=\"fit-content\"`, unless you set a `width`. In an nldd-message-list a message that follows one of the same author is `continued`: the list sets it, and the avatar and the line with the name and the time step aside, though a screen reader still hears them. A message has no room around itself: the list puts it between them, 12px, and 2px before a `continued` bubble or 4px before a `continued` plain one. In a list of your own, set that room there. `busy` is for an answer that is still coming in, or a person who is typing. The message says so to assistive software, which then waits for the text, and shows three dots, under the text once there is some, so a pause does not read as the end. Actions are hidden until it is done. While an assistant works on its answer, `busy-text` says what it does beside the dots, such as \"Leest je vraag…\" and then the source it consults: dots alone say nothing about a wait that takes long. A text of more than twenty lines folds, with the last lines fading out, and \"Toon meer\" under it shows the rest; \"Toon minder\" folds it again. It does not fold while it comes in, nor once an answer that came in `busy` is done, as it was read as it grew. It opens when the focus goes into the text, such as to a link in it, and when an nldd-message-list goes to it. The view stays where the reader is as it opens, also at the end of a list, and \"Toon minder\" stays where it was as it folds. `no-collapse` shows a message whole. For a person who is typing, put a message with `busy`, their `author` and no text where their message will come, and set `hidden` on it when they stop. In an nldd-message-list it grows in as it comes and out again, so the conversation slides instead of jumping. It stays three seconds before it goes, so a pause to think does not make it come and go; typing again in that time keeps it. When the message comes, put the text in it and take `busy` away: it becomes the message, and nothing moves. Taken out of the page, it goes at once. `unsent` is for a message of the user that did not arrive. It stays where it is, with a line under it in the color of an error, `error-text` (by default \"Niet verstuurd\"), and buttons under it: \"Probeer opnieuw\" fires `action` with `retry` (not while an nldd-messenger around it reconnects or is `closed`), \"Bewerken\" with `edit` and \"Verwijder\" with `delete`. Handle all three: send it again and take `unsent` away when it arrives, set `editing` on it, or take the message away. A saved edit can be sent at once; without a connection it keeps its new text and stays `unsent`, for \"Probeer opnieuw\" once the connection is back. Editing is there whatever its `actions` say, as nobody read it yet, and deleting and typing it again would come to the same. Its other actions and its reactions are hidden while it is `unsent`, and a screen reader hears the line once. Trying again by itself, and how often, is up to the app. `ai` labels a message an AI wrote, so nobody has to guess whether a person answered. `editing` turns the message into a field with its text, in its own place, as in Slack and Mattermost: you see what you edit among what was said around it, and what you were writing in the composer stays there. Set it on `edit`. The field grows with the text up to ten lines, with \"Bewaar\" and \"Annuleer\" under it. Enter saves and Shift+Enter starts a new line, as in the composer, with the same `send-key`, and Escape cancels. Saving fires `edit-save` with the text in `detail.value`, as the user typed it: put the new text in the message there. The message then takes `editing` away itself, unless you cancel the event, for instance when saving failed. Canceling fires `edit-cancel`, as does saving the same text. Empty text is not saved: delete the message instead. If your composer writes with an nldd-rich-text-editor, put one in `editor` as the message turns `editing`, and take it away on an `edit-save` you do not cancel and on `edit-cancel`: an editor in every message makes a long conversation slow to draw. Give it the toolbar of the composer, in its own `toolbar` slot: the message fills it with the text, as markdown, sets its toolbar to `sm` as the composer does, and uses it in place of its plain field, so a message is edited as it was written. A web address comes back between angle brackets, `<https://…>`, with `http://` before one that starts with `www.`. The text comes from what the message shows: a mention you render as a link or as text comes back as that, not as a mention. While it is `editing`, its actions, its reactions, its footer and the line of `unsent` step aside, and a bubble gives up its surface, so the field has the width it can get. Focus goes back to the message afterwards, so Tab goes on from there. What you can do with a message is a fixed set, each with its icon and its text, so it looks and reads the same in every app. List the ones that apply in `actions`, the most important first: the message draws them in that order, and the first ones stay in view as buttons. `react` always does, as people react most. `react` adds an emoji, `reply`, `copy`, `rate` says whether an answer was good or bad, `retry`, `read-aloud`, `share`, `forward`, `edit` and `delete`. Unset it is `copy`; empty there are none. Each fires `action` with its name in `detail.action`, and what follows is up to the app. Copying, adding an emoji and reading aloud the message does itself. It reads with the voice of the browser, in the language of the message, one message at a time; the item then stops it. Cancel `action` to read with a voice of your own. Beside a bubble there are two places, and in the top corner of a `plain` message four. `react`, `reply`, `copy` and `retry` can be a button there. What does not fit goes in a menu, which takes the last place: with `reply copy edit` a bubble shows `reply` and the menu. `react` keeps a place for itself wherever it is listed, so beside a bubble it leaves room for the menu alone. They show while the pointer is over the message or focus is in it, while the menu or popover of one is open, and on a touch screen after a tap on the message, until a tap on it again or beside it. A screen reader finds them at any time. Beside a bubble their room is kept, so nothing shifts. In a `plain` message they stand over the end of its first line, on its surface, which fades out around them: its text keeps its width. The message lights up with them, as a row of an nldd-list does, so you see which message they are for. With `show-actions` they stand in a row under the message instead, always in view, as under the answer of an assistant: four buttons, and the menu for the rest. `rate` is two buttons there, a thumb up and a thumb down that stay pressed, kept in `rating`; beside the message it is two choices in the menu. `read-aloud`, `share`, `forward`, `edit` and `delete` always go in the menu, and `delete` last, in red, under a divider. Actions of your own are nldd-menu-items in the `menu` slot: they go in the menu after the fixed ones, above `delete`. Choosing one fires its own `select`. `react` opens six emoji beside its button: an nldd-menu with `variant=\"popover\"`. Choosing one adds it to `reactions`, or takes it out, and fires `action` with `reaction` and `selected` in its detail. For a popover of your own, such as one with more emoji, put its id in `reaction-popover`: the buttons to react open that one instead, and your app sets `reactions` when one is chosen. `copy` copies the text, without the author and the time. Formatted text goes along twice, with its formatting for an app like Word and as Markdown for a plain field: the `markdown` of the app, or else what the message makes of its text. The button says whether it worked, as that of nldd-code-viewer does; from the menu, the button of the menu says so. Leave `copy` out where copying makes no sense, such as on a fixed line of the app itself in an nldd-text. There is no button where there is no text, and none where the browser does not allow it: without https, and in an iframe of another site without `allow=\"clipboard-write\"`. A reply shows the message it replies to in `quote`, above everything else in it: an nldd-message-quote with the author and the text of that message. Files and images that came with the message go in `attachments`, above the text, each an nldd-attachment with `href` to open it. Several stand side by side and wrap. One image on its own can have `size=\"lg\"`. The text can be left out: there is then no button to copy either. The reactions others and the user gave are in `reactions`, a list of `{ emoji, count, mine, names }` in the order they were first given. The message shows them in a row under it, each emoji with how many gave it. Under a bubble the row overlaps its bottom edge, so the two read as one, and the number shows from two: in a conversation between two people a 1 says nothing. A `plain` message always has it. A screen reader hears it in both. With `react` each is a toggle button, on when `mine` is set: pressing it joins in or takes the reaction back, with the same `action` as an emoji of `react`. A button at the end of the row opens the six emoji, so there is one place to react where reactions are. An `outgoing` bubble leaves it out: people seldom react to themselves, and `react` beside the bubble does it. Without `react` each is a button that opens who gave it, with a line that says reacting is off. With it, who gave an emoji, from `names` and with \"Jij\" first, opens on interest: when the pointer rests on it, on keyboard focus, and on a long press on touch, and always adds up to the count, in one sentence: \"Jij, Bram Jansen en nog 1 persoon\" for one that `names` leaves out. What else belongs under the message and stays in view, such as the sources of an answer, goes in `footer`.",
           "name": "NLDDMessage",
           "members": [
             {
@@ -54975,6 +55443,16 @@
               },
               "default": "false",
               "attribute": "no-collapse",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "sendKey",
+              "type": {
+                "text": "'enter' | 'mod-enter'"
+              },
+              "default": "'enter'",
+              "attribute": "send-key",
               "reflects": true
             },
             {
@@ -55201,7 +55679,7 @@
               },
               "default": "'copy'",
               "fieldName": "actions",
-              "description": "What you can do with the message, separated by spaces, in any order: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). Empty for none. Hidden while `busy`."
+              "description": "What you can do with the message, separated by spaces, the most important first: `react`, `reply`, `copy`, `rate`, `retry`, `read-aloud`, `share`, `forward`, `edit`, `delete` (default: `copy`). The first ones stand as buttons, `react` always; the rest goes in a menu, in the same order, with `delete` last. Empty for none. Hidden while `busy`."
             },
             {
               "name": "reaction-popover",
@@ -55219,7 +55697,7 @@
               },
               "default": "false",
               "fieldName": "showActions",
-              "description": "Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places, the second a menu when there are more."
+              "description": "Puts the actions in a row under the message, always in view: four buttons and a menu for the rest. Without it they stand beside the message on hover and focus: two places beside a bubble and four in a `plain` message, the last a menu when there are more."
             },
             {
               "name": "busy-text",
@@ -55238,6 +55716,18 @@
               "default": "false",
               "fieldName": "noCollapse",
               "description": "Shows a long text whole, without \"Toon meer\": for a message that should be read in full, such as an answer to a question the user just asked"
+            },
+            {
+              "name": "send-key",
+              "type": {
+                "text": "'enter' | 'mod-enter'"
+              },
+              "default": "'enter'",
+              "fieldName": "sendKey",
+              "expandedType": {
+                "text": "'enter' | 'mod-enter'"
+              },
+              "description": "The key that sends the text while `editing`: `enter` (the default) for Enter and Cmd/Ctrl+Enter, or `mod-enter` for Cmd/Ctrl+Enter alone, and Enter starts a new line. For an app where people write long messages. Set what your nldd-message-composer has."
             },
             {
               "name": "rating",
@@ -56429,6 +56919,25 @@
             },
             {
               "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Focuses the link itself: the `<a>` of the app, or else the one this\ncomponent renders. The host takes no focus of its own."
+            },
+            {
+              "kind": "method",
               "name": "describedTarget",
               "return": {
                 "type": {
@@ -57056,7 +57565,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Horizontal row of nldd-menu-bar-item elements with automatic overflow detection. Items that do not fit are hidden behind an overflow button with a popover menu. The `current` item always stays in the bar: if it would fall in the part that does not fit, the items before it go to the menu instead, all of them if the current item alone is wider than the bar.",
+          "description": "Horizontal row of nldd-menu-bar-item elements with automatic overflow detection. Items that do not fit are hidden behind an overflow button with a popover menu. The `current` item always stays in the bar: if it would fall in the part that does not fit, the items before it go to the menu instead, all of them if the current item alone is wider than the bar. When an item in the menu becomes current, it swaps with the last item in the bar, as in nldd-tab-bar; one that is in the bar changes nothing about what is shown.",
           "name": "NLDDMenuBar",
           "members": [
             {
@@ -57545,6 +58054,16 @@
             },
             {
               "kind": "field",
+              "name": "accessibleLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name of the tab, instead of its text and its badge.",
+              "attribute": "accessible-label"
+            },
+            {
+              "kind": "field",
               "name": "current",
               "type": {
                 "text": "boolean"
@@ -57617,7 +58136,7 @@
               },
               "default": "''",
               "fieldName": "text",
-              "description": "Tab text; also used as accessible name for icon-only items"
+              "description": "Tab text; also the accessible name of an icon-only item"
             },
             {
               "name": "icon",
@@ -57636,6 +58155,15 @@
               "default": "''",
               "description": "Id of the element this tab shows, looked up in the tab's own tree. The tab announces it as the content it controls (`aria-controls`). Give that element `role=\"tabpanel\"` and an `aria-labelledby` with the id of this item, which names it after the tab. No effect in a `navigation` bar.",
               "fieldName": "controls"
+            },
+            {
+              "name": "accessible-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Accessible name of the tab, instead of its `text` and its badge. Start it with the visible text, so voice control finds the tab by what is on screen. For a count, set `accessible-label` on the badge instead: the tab is then called \"Start 10 taken\".",
+              "fieldName": "accessibleLabel"
             },
             {
               "name": "current",
@@ -57673,6 +58201,10 @@
             {
               "name": "icon",
               "description": "Icon content, such as an `<img>`. Wins over `icon`. The overflow menu shows a copy, made again each time the menu opens, so a new `src` shows there too."
+            },
+            {
+              "name": "badge",
+              "description": "An `nldd-badge` for a count or a dot, and nothing else. The tab puts it on the corner of the icon when only the icon shows or the text is below it, and after the text otherwise. It is part of the name of the tab: with `number=\"10\"` and `accessible-label=\"10 taken\"` on the badge, a screen reader hears \"Start 10 taken\". In the overflow menu its text or number stands at the end of the item; a dot does not show there, but is still in the name. Leave the badge out when there is nothing to count, since it shows a 0."
             }
           ]
         },
@@ -58395,6 +58927,16 @@
             },
             {
               "kind": "field",
+              "name": "backInPane",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "back-in-pane",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "dismissText",
               "type": {
                 "text": "string"
@@ -58471,6 +59013,15 @@
               "default": "''",
               "fieldName": "backHref",
               "description": "URL for the back button; renders a link and suppresses the `back` event."
+            },
+            {
+              "name": "back-in-pane",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "backInPane",
+              "description": "The back button goes to an earlier page in the same pane of an nldd-navigation-split-view, such as from a person to the address book they came from. The split view then leaves the button in view. Without it, the button is taken to lead to the pane before this one, and is hidden while that pane is in view."
             },
             {
               "name": "dismiss-text",
@@ -58952,7 +59503,7 @@
               },
               "default": "''",
               "fieldName": "accessibleLabel",
-              "description": "Accessible label for screen readers. Falls back to text/number; otherwise to the i18n default (\"Notificatie\")."
+              "description": "What a screen reader hears instead of the text or number, such as '10 taken' for `number=\"10\"`. Without it a screen reader hears what the badge shows, and a dot or a lone icon is the i18n default (\"Notificatie\")."
             },
             {
               "name": "decorative",
@@ -61839,6 +62390,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/aria-active-descendant.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "setActiveDescendant",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Element | null | undefined"
+              }
+            },
+            {
+              "name": "option",
+              "type": {
+                "text": "Element | null | undefined"
+              }
+            }
+          ],
+          "description": "Says which option is active while focus stays in `input`. By reference, not\nby id: the input sits in a shadow root and the option does not, and an id\ndoes not resolve across that boundary. The option needs its role on the\nelement itself, since a reference cannot point into its shadow root."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "setActiveDescendant",
+          "declaration": {
+            "name": "setActiveDescendant",
+            "module": "src/utilities/aria-active-descendant.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/attachment-slot.ts",
       "declarations": [
         {
@@ -62201,6 +62792,113 @@
           "declaration": {
             "name": "CharacterCountController",
             "module": "src/utilities/character-count.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/checkable-host.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "",
+          "name": "CheckableHost",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_appliedLabel",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The aria-label written here, so only that one is taken back."
+            },
+            {
+              "kind": "field",
+              "name": "_spaceDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether Space went down on this control, so its keyup may switch it."
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdated",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "_write",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "true | number | undefined"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "_inert",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "_onClick",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_onKeyDown",
+              "privacy": "private",
+              "description": "The keys a native one answers to: space, and Enter for the form."
+            },
+            {
+              "kind": "field",
+              "name": "_onKeyUp",
+              "privacy": "private",
+              "description": "On letting go, as a native one does, so moving away first changes nothing."
+            },
+            {
+              "kind": "field",
+              "name": "_onBlur",
+              "privacy": "private"
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "CheckableHost",
+          "declaration": {
+            "name": "CheckableHost",
+            "module": "src/utilities/checkable-host.ts"
           }
         }
       ]
@@ -64833,13 +65531,20 @@
               "type": {
                 "text": "KeyboardEvent"
               }
+            },
+            {
+              "name": "sendKey",
+              "default": "'enter'",
+              "type": {
+                "text": "SendKey"
+              }
             }
           ],
-          "description": "Whether a key press in a plain field sends, as Enter does in the editor:\nEnter without Shift or Alt, not while an input method composes, and not on\na touch screen, where Enter starts a new line."
+          "description": "Whether a key press in a plain field sends, as Enter does in the editor:\nEnter without Shift or Alt, not while an input method composes, and not on\na touch screen, where Enter starts a new line. With `mod-enter` only\ntogether with Cmd or Ctrl."
         },
         {
           "kind": "class",
-          "description": "An nldd-rich-text-editor of the app that a component takes in a slot in\nplace of its plain field, as nldd-message-composer and nldd-message do: the\neditor gets `enter-sends`, one row to start from and ten at most (unless the\napp set `rows` or `max-rows`), and its toolbar the size `sm`, also a toolbar\nput in later. Its `send` goes no further than the host, which gets\n`onSend` instead.",
+          "description": "An nldd-rich-text-editor of the app that a component takes in a slot in\nplace of its plain field, as nldd-message-composer and nldd-message do: the\neditor gets `enter-sends` and the send key of the host, one row to start\nfrom and ten at most (unless the app set `rows` or `max-rows`), and its\ntoolbar the size `sm`, also a toolbar put in later. Its `send` goes no\nfurther than the host, which gets `onSend` instead.",
           "name": "EmbeddedEditorController",
           "members": [
             {
@@ -64919,6 +65624,15 @@
             {
               "kind": "method",
               "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdated",
               "return": {
                 "type": {
                   "text": "void"
@@ -65533,6 +66247,24 @@
       "declarations": [
         {
           "kind": "function",
+          "name": "findAutofocusTarget",
+          "return": {
+            "type": {
+              "text": "HTMLElement | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "overlay",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "The first element with `autofocus` in an overlay that is on screen, in the\norder the user meets them, or null.\n\n- What a `<slot>` in the overlay shows counts too: the calendar an app puts in\n  an nldd-date-field stands in the popover of that field through a slot.\n- What is not on screen does not: that same calendar has `autofocus` for when\n  its own popover opens, and focusing it before then does nothing."
+        },
+        {
+          "kind": "function",
           "name": "focusAutofocusTarget",
           "return": {
             "type": {
@@ -65541,16 +66273,30 @@
           },
           "parameters": [
             {
-              "name": "host",
+              "name": "overlay",
               "type": {
                 "text": "Element"
               }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "AutofocusOptions"
+              }
             }
           ],
-          "description": "Focus the `[autofocus]` element inside an overlay, if there is one.\n\nThe browser's own autofocus only reaches natively focusable elements. A\ndesign-system field is a custom element whose input sits in its shadow root,\nso `<nldd-text-field autofocus>` would be skipped entirely and the overlay\nwould open with focus on the dialog. Calling `focus()` on the host covers\nboth: our components forward it inward, and for a native element the browser\nhas already done it, which makes the second call a no-op.\n\nCustom elements may not have rendered yet when an overlay opens right after\nan htmx swap, so a component that exposes `updateComplete` gets a second\nattempt once it has."
+          "description": "Focus the `[autofocus]` element inside an overlay, if there is one on screen.\n\nThe browser's own autofocus only reaches natively focusable elements. A\ndesign-system field is a custom element whose input sits in its shadow root,\nso `<nldd-text-field autofocus>` would be skipped entirely and the overlay\nwould open with focus on the dialog. Calling `focus()` on the host covers\nboth: our components forward it inward, and for a native element the browser\nhas already done it, which makes the second call a no-op.\n\nAn overlay that opens right after an htmx swap can hold a component that has\nnot rendered yet, or whose module the autoloader is still fetching. That one\ngets focus as soon as it can take it, however long that takes, unless the\noverlay has closed or the user has moved focus by then."
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "findAutofocusTarget",
+          "declaration": {
+            "name": "findAutofocusTarget",
+            "module": "src/utilities/focus-autofocus.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "focusAutofocusTarget",
@@ -66528,6 +67274,46 @@
           "declaration": {
             "name": "ownerForm",
             "module": "src/utilities/form-owner.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/form-submit.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "submitForm",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement"
+              }
+            },
+            {
+              "name": "{ name, value }",
+              "type": {
+                "text": "SubmitterData"
+              }
+            }
+          ],
+          "description": "Submits a form for a button, with validation and a cancelable `submit` event.\n\nWith a `name`, the button's name and value go along, as they do for a native\n`<button type=\"submit\" name=\"…\" value=\"…\">`. The browser only takes them from\na real submit button that belongs to the form: ours stands in a shadow root\nand the host is no submit button, so `requestSubmit()` refuses both. A real,\nhidden button therefore stands in the form for the length of this call, and\nis `event.submitter` in it. The browser collects the data and runs every\n`submit` handler before `requestSubmit()` returns, so it can go right after.\n\nWithout a `name` there is nothing to send and `event.submitter` stays null."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "submitForm",
+          "declaration": {
+            "name": "submitForm",
+            "module": "src/utilities/form-submit.ts"
           }
         }
       ]
@@ -68048,6 +68834,80 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/markdown-bold.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "renderBold",
+          "return": {
+            "type": {
+              "text": "TemplateResult | string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string | null"
+              }
+            }
+          ],
+          "description": "Renders text with `**bold**` markdown segments as `<b>` elements.\nReturns the original string when no markers are present (cheap path)."
+        },
+        {
+          "kind": "function",
+          "name": "stripBold",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string | null"
+              }
+            }
+          ],
+          "description": "The text of `**bold**` markdown without its markers, for an accessible name."
+        },
+        {
+          "kind": "variable",
+          "name": "boldText",
+          "default": "css` b { font-weight: var(--primitives-font-weight-body-bold); } `",
+          "description": "The weight of what `renderBold` and `renderQueryMark` render, for the styles\nof every component that uses them. Not the browser's \"bolder\", which is\nrelative and lands on 700 or 900, whatever the theme calls bold."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "renderBold",
+          "declaration": {
+            "name": "renderBold",
+            "module": "src/utilities/markdown-bold.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "stripBold",
+          "declaration": {
+            "name": "stripBold",
+            "module": "src/utilities/markdown-bold.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "boldText",
+          "declaration": {
+            "name": "boldText",
+            "module": "src/utilities/markdown-bold.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/markdown-escape.ts",
       "declarations": [
         {
@@ -68573,11 +69433,133 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/overflow-fit.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "shownIndexes",
+          "return": {
+            "type": {
+              "text": "Set<number>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "Element[]"
+              }
+            }
+          ],
+          "description": "The indexes of the items that are in the bar now, for `previous`."
+        },
+        {
+          "kind": "function",
+          "name": "rowFits",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "width",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "room",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Whether a row of this width fits. Half a pixel of slack: a bar as wide as its\ncontent measures a fraction less than its items together, and would move one\nthat fits to the menu."
+        },
+        {
+          "kind": "function",
+          "name": "rowWidth",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "widths",
+              "type": {
+                "text": "number[]"
+              }
+            },
+            {
+              "name": "gap",
+              "default": "0"
+            }
+          ],
+          "description": "The width of a row of items."
+        },
+        {
+          "kind": "function",
+          "name": "itemsThatStay",
+          "return": {
+            "type": {
+              "text": "Set<number>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "{ widths, budget, gap = 0, current, previous }",
+              "type": {
+                "text": "OverflowFit"
+              }
+            }
+          ],
+          "description": "Which items stay in a bar that is too narrow for all of them; the rest go to\nits overflow menu. Shared by nldd-tab-bar and nldd-menu-bar, so both keep the\nsame items. What they measure, and how, is up to each.\n\nThe current item stays, then the others in order for as long as they fit. A\nchange of current item alone moves as little as it can: one that is in the\nbar already changes nothing, and one from the menu takes the place of the\nlast item in the bar.\n\nCan be empty, when there is no current item and the first one does not fit."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "shownIndexes",
+          "declaration": {
+            "name": "shownIndexes",
+            "module": "src/utilities/overflow-fit.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "rowFits",
+          "declaration": {
+            "name": "rowFits",
+            "module": "src/utilities/overflow-fit.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "rowWidth",
+          "declaration": {
+            "name": "rowWidth",
+            "module": "src/utilities/overflow-fit.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "itemsThatStay",
+          "declaration": {
+            "name": "itemsThatStay",
+            "module": "src/utilities/overflow-fit.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/overflow-menu.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "The \"more\" menu of a bar that hides what does not fit: nldd-toolbar,\nnldd-menu-bar and nldd-document-tab-bar. Each bar decides for itself what\nfits; this is the menu that lists the rest. The bar imports nldd-menu\nitself, so one that seldom has a menu, such as nldd-message, can load it later.\n\nIt lives in the bar's shadow root, not in document.body. It is a popover,\nso the top layer gets it past any clipping anyway, and a menu in the body\ngoes inert (visible but untouchable) when the bar sits in a modal dialog:\neverything outside the dialog is inert then. In the shadow root it also\ninherits the bar's color scheme, language and context, with nothing to carry.\n\nA `select` in the menu stays in the menu: what the bar wants the app to hear\nit sends on itself, from the original the entry stands for. Leaving it would\nreach the bar's own listeners as if one of its items had been chosen.\n\nBefore an entry's action runs, focus goes to the bar's button (`handOff`).\nWhatever the action opens, a sheet or a dialog, remembers where focus was,\nand the entry is gone from view once the menu closes.",
+          "description": "The \"more\" menu of a bar that hides what does not fit: nldd-toolbar,\nnldd-menu-bar and nldd-document-tab-bar. Each bar decides for itself what\nfits; this is the menu that lists the rest. The bar imports nldd-menu\nitself, so one that seldom has a menu, such as nldd-message, can load it later.\n\nIt lives in the bar's shadow root, not in document.body. It is a popover,\nso the top layer gets it past any clipping anyway, and a menu in the body\ngoes inert (visible but untouchable) when the bar sits in a modal dialog:\neverything outside the dialog is inert then. In the shadow root it also\ninherits the bar's color scheme, language and context, with nothing to carry.\n\nA `select` in the menu stays in the menu: what the bar wants the app to hear\nit sends on itself, from the original the entry stands for. Leaving it would\nreach the bar's own listeners as if one of its items had been chosen.\n\nA copy only shows an item; the item the app wrote does the work. That one\nstands where the app put it, so its listeners hear the `select`, and a\n`submit` item finds its form, which a copy in a shadow root cannot.\n\nBefore an entry's action runs, focus goes to the bar's button (`handOff`).\nWhatever the action opens, a sheet or a dialog, remembers where focus was,\nand the entry is gone from view once the menu closes.",
           "name": "OverflowMenu",
           "members": [
             {
@@ -68616,6 +69598,32 @@
             },
             {
               "kind": "field",
+              "name": "_copiedAttributes",
+              "privacy": "private",
+              "default": "new Map<string, Set<string>>()"
+            },
+            {
+              "kind": "field",
+              "name": "_pending",
+              "type": {
+                "text": "(() => void) | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The refill that waits for the menu to close."
+            },
+            {
+              "kind": "field",
+              "name": "_width",
+              "type": {
+                "text": "number | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The width of the bar at its last report."
+            },
+            {
+              "kind": "field",
               "name": "menu",
               "type": {
                 "text": "NLDDMenu | null"
@@ -68640,6 +69648,24 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "closeOnResize",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "width",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Close the menu when the bar has another width: what fits changes then, and\nthe menu would list what stands in the bar again. The bar reports its\nwidth from its own observer. The menu itself closes when the window is\nresized; this is for a bar that is resized without it, as in a pane."
             },
             {
               "kind": "method",
@@ -68712,7 +69738,7 @@
                   }
                 }
               ],
-              "description": "Fill the menu with copies of `items`, in this order. The originals stay\nwhere the app put them, so a copy's `select`, which never reaches\nlisteners on its original, is dispatched again on the original: every\noriginal is stamped with an id that its copy carries."
+              "description": "Fill the menu with copies of `items`, in this order. The originals stay\nwhere the app put them, so choosing a copy chooses its original: every\noriginal is stamped with an id that its copy carries."
             },
             {
               "kind": "method",
@@ -68743,21 +69769,6 @@
                 }
               },
               "description": "Carry what changed on the originals over to their copies, in place: a\nchoice that checks an item shows its check mark while it blinks. Only the\nattributes the original has or had: the menu writes its own on an entry.\nThe text of an element without children of its own, such as a label."
-            },
-            {
-              "kind": "field",
-              "name": "_copiedAttributes",
-              "privacy": "private",
-              "default": "new Map<string, Set<string>>()"
-            },
-            {
-              "kind": "field",
-              "name": "_pending",
-              "type": {
-                "text": "(() => void) | null"
-              },
-              "privacy": "private",
-              "default": "null"
             },
             {
               "kind": "method",
@@ -70075,42 +71086,6 @@
       "declarations": [
         {
           "kind": "function",
-          "name": "renderBold",
-          "return": {
-            "type": {
-              "text": "TemplateResult | string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "text",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
-          "description": "Renders text with `**bold**` markdown segments as `<b>` elements.\nReturns the original string when no markers are present (cheap path)."
-        },
-        {
-          "kind": "function",
-          "name": "stripBold",
-          "return": {
-            "type": {
-              "text": "string"
-            }
-          },
-          "parameters": [
-            {
-              "name": "text",
-              "type": {
-                "text": "string"
-              }
-            }
-          ],
-          "description": "The text of `**bold**` markdown without its markers, for an accessible name."
-        },
-        {
-          "kind": "function",
           "name": "renderQueryMark",
           "return": {
             "type": {
@@ -70138,26 +71113,10 @@
               }
             }
           ],
-          "description": "Renders text with the query (or its complement) wrapped in `<b>`, based on `mode`.\n\n- `mode: 'match'` bolds the typed query — useful in long texts where the user\n  wants to spot the search term quickly (search-result highlighting).\n- `mode: 'predictive'` bolds all non-matched segments. Named for the ARIA APG\n  combobox pattern where the query is a prefix, so the non-matched tail\n  reads as a predictive completion.\n\nUses `<b>` (not `<mark>`) deliberately: `<mark>` triggers a screen-reader\n\"highlight start/end\" announcement AND a yellow background by default. We\nwant neither the yellow background (visually disruptive in cell contexts)\nnor the cherry-picked SR-only semantics without the matching visual. `<b>`\ngives consistent presentation for sighted and AT users.\n\nThe match is case-insensitive substring. If the query is empty or does not\nappear in the text, the text is returned as-is (falls back to `renderBold`\nso existing `**bold**` syntax still renders)."
+          "description": "Renders text with the query (or its complement) wrapped in `<b>`, based on `mode`.\n\n- `mode: 'match'` bolds the typed query — useful in long texts where the user\n  wants to spot the search term quickly (search-result highlighting).\n- `mode: 'predictive'` bolds all non-matched segments. Named for the ARIA APG\n  combobox pattern where the query is a prefix, so the non-matched tail\n  reads as a predictive completion.\n\nUses `<b>` (not `<mark>`) deliberately: `<mark>` triggers a screen-reader\n\"highlight start/end\" announcement AND a yellow background by default. We\nwant neither the yellow background (visually disruptive in cell contexts)\nnor the cherry-picked SR-only semantics without the matching visual. `<b>`\ngives consistent presentation for sighted and AT users.\n\nThe match is a substring, whatever its case or accents. If the query is empty or does not\nappear in the text, the text is returned as-is (falls back to `renderBold`\nso existing `**bold**` syntax still renders)."
         }
       ],
       "exports": [
-        {
-          "kind": "js",
-          "name": "renderBold",
-          "declaration": {
-            "name": "renderBold",
-            "module": "src/utilities/query-mark.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "stripBold",
-          "declaration": {
-            "name": "stripBold",
-            "module": "src/utilities/query-mark.ts"
-          }
-        },
         {
           "kind": "js",
           "name": "renderQueryMark",
@@ -71563,6 +72522,72 @@
           "declaration": {
             "name": "tabbablesIn",
             "module": "src/utilities/tab-order.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/text-fold.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "foldText",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Text as someone types it in a hurry: lower case and without accents, so\n\"Curaçao\" and \"curacao\" are the same."
+        },
+        {
+          "kind": "function",
+          "name": "findFolded",
+          "return": {
+            "type": {
+              "text": "Array<[number, number]>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "query",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Where `query` stands in `text`, as [start, end] in `text` itself. Folding can\nchange the length of a text, so an index in the folded text says nothing\nabout the original."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "foldText",
+          "declaration": {
+            "name": "foldText",
+            "module": "src/utilities/text-fold.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "findFolded",
+          "declaration": {
+            "name": "findFolded",
+            "module": "src/utilities/text-fold.ts"
           }
         }
       ]

@@ -13,7 +13,7 @@ export function pageTemplate(component: NLDDPage): TemplateResult {
 	const region = component._isRegion;
 	const outer = region ? literal`section` : literal`div`;
 	const body = region ? literal`div` : literal`main`;
-	const label = component.accessibleLabel.trim() || nothing;
+	const ariaLabel = component.accessibleLabel.trim() || nothing;
 	const header = staticHtml`
 		<header class="page__header ${classMap({ 'is-scrolled': component._scrolled })}">
 			<slot name="header"></slot>
@@ -32,13 +32,13 @@ export function pageTemplate(component: NLDDPage): TemplateResult {
 
 	return staticHtml`
 		<${outer} class="page"
-			aria-label=${region ? label : nothing}
+			aria-label=${region ? ariaLabel : nothing}
 		>
 			${headerScrolls ? nothing : header}
 			<div class="page__scroll">
 				${headerScrolls ? header : nothing}
 				<${body} class="page__main"
-					aria-label=${region ? nothing : label}
+					aria-label=${region ? nothing : ariaLabel}
 				>
 					<slot></slot>
 				</${body}>

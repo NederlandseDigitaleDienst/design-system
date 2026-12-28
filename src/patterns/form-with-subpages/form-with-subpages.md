@@ -1,6 +1,8 @@
 # Formulier met subpagina's
 
-Een formulier waarin een stap zelf uit pagina's bestaat, zoals een stap over je woning met een pagina voor het adres, het dak en het eigendom. De stappen staan in een zijbalk, en een stap waar je in zit of die af is, klapt open tot zijn subpagina's. Dat geldt ook bij minder dan 8 stappen: een step-bar heeft geen plek voor een tweede niveau. Welke vorm bij welk formulier hoort, staat bij [formulier](/patronen/form/).
+Een formulier waarin een stap zelf uit pagina's bestaat, zoals een stap over je woning met een pagina voor het adres, het dak en het eigendom. De stappen staan in een zijbalk en klappen open tot hun subpagina's. Kies deze vorm ook bij minder dan 8 stappen, want een step-bar heeft geen plek voor een tweede niveau.
+
+Wat voor elk formulier met stappen geldt, staat bij [formulier](/patronen/form/#formulieren-met-stappen). Hoe de zijbalk op een smal scherm werkt, staat bij het [formulier met step-list](/patronen/form-with-step-list/).
 
 ## Compositie
 
@@ -32,24 +34,25 @@ nldd-shell
 
 ## Waarom zo
 
-**Een stap met subpagina's klapt open, zoals elke tak in een boom.** Een [`nldd-list`](/componenten/list/) met `type="tree"` zet de subpagina's in de `slot="children"` van hun stap en verbergt ze zolang de stap dicht is. Een schermlezer hoort het niveau en hoeveel subpagina's er zijn, zonder dat je dat opschrijft. De stap waar je in zit staat open; een stap die af is, is dicht, en die klap je zelf open om terug te gaan naar een subpagina.
+**Open alleen de stap waar je in zit.** De andere stappen blijven dicht, zodat de lijst overzichtelijk is. Een stap die af is, klap je zelf open om terug te gaan naar een subpagina.
 
-**De link en het pijltje zijn twee knoppen.** De stap zelf is een link naar zijn eerste subpagina, het pijltje ernaast klapt hem open en dicht. Daarom bestaat de rij uit twee segmenten: een [`nldd-list-item-segment`](/componenten/list-item-segment/) met `href` over de volle breedte, en een met `button` en `disclosure` voor het pijltje. Open en dicht zet jij, met `expanded` op de rij: de boom drukt op het pijltje, maar schrijft de stand niet zelf. Het pijltje staat aan het eind van de rij en wijst naar beneden, zoals bij een accordion: geef het `icon="chevron-down"`, dan klapt het segment het om naar boven zolang de stap open is. Een `chevron-right` hoort bij een pijltje vóór de rij, zoals in een gewone boom.
+**Laat een stap die nog komt dicht, zonder pijltje.** Welke subpagina's er komen, hangt vaak af van eerdere antwoorden. Een lijst die later verandert, belooft iets wat niet klopt. De subpagina's verschijnen zodra iemand de stap begint.
 
-**Een stap die nog komt, klapt niet open.** Zijn subpagina's staan vaak nog niet vast: welke er komen, kan afhangen van wat iemand eerder kiest. Een lijst die je laat zien en later verandert, belooft iets wat niet klopt, en de naam van de stap zegt al wat er komt. Zet zo'n stap daarom als een gewone rij in de boom, zonder subpagina's en zonder pijltje, net als een stap die geen subpagina's heeft. Zodra iemand de stap begint, krijgt hij zijn subpagina's.
+**Maak van de link en het pijltje twee knoppen.** De naam van de stap gaat naar de eerste subpagina, het pijltje klapt de stap open en dicht. Zo kun je kijken wat erin zit zonder weg te gaan van je pagina. Gebruik een [`nldd-list-item-segment`](/componenten/list-item-segment/) voor elk.
 
-**De subpagina's blijven op het spoor.** Een subpagina krijgt een [`nldd-step-cell`](/componenten/step-cell/) met `level="minor"`: een kleinere stip in dezelfde baan, zodat het spoor doorloopt van stap naar subpagina naar stap. Spring de tekst in met een bredere [`nldd-spacer-cell`](/componenten/spacer-cell/), niet de stip. De stap waar je in zit, krijgt `line` zolang hij open is: zijn stip blijft "huidig", maar het spoor eronder is al afgelegd tot de subpagina waar je echt staat. Dat is `line="bottom"` op de eerste stap, die geen spoor erboven heeft, en `line="both"` op een stap verderop. Klapt iemand hem dicht, haal `line` dan weg, want dan staat die subpagina niet meer in beeld en loopt het spoor naar de volgende stap, die nog moet komen.
+**Noem in de kop de subpagina en de stap.** "Het dak" is de kop, met "Je woning" erboven als `overline`. Op een smal scherm is de zijbalk niet in beeld, en dan weet je toch waar je bent.
 
-**Huidig staat op de subpagina, niet op de stap.** `current` met `current-type="step"` zet je op het segment van de subpagina waar je bent, want dat is de pagina die open is. In een boom zet alleen een segment `aria-current`, daarom staat ook de link van een subpagina in een segment.
+**Laat de knop doorlopen naar de volgende stap.** "Verder naar eigendom" gaat naar de volgende subpagina. Is de stap af, dan noemt de knop de volgende stap.
 
-**Alleen waar je geweest bent, is een link.** Een stap of subpagina die af is, of waar je nu bent, heeft een `href`. Wat nog komt is een gewone rij. Of iets af is, zegt de step-cell zelf, ook tegen een schermlezer, zoals bij een [formulier met step-list](/patronen/form-with-step-list/).
+## Gedrag dat je zelf schrijft
 
-**De kop noemt de subpagina en de stap.** "Het dak" is de `h1`, met de stap "Je woning" als `overline` erboven. Zo weet je waar je bent als de zijbalk op een smal scherm niet in beeld is.
-
-**Elke subpagina is een eigen formulier, met één knop.** "Verder naar eigendom" verstuurt alleen deze subpagina en gaat naar de volgende, ook als die in de volgende stap ligt. De knop noemt de subpagina waar je heen gaat, of de stap als je een stap verder gaat. Terug gaat via de zijbalk, en op een smal scherm via "Aanvraag dakisolatie" in de titelbalk, die naar de lijst met stappen gaat.
+- **Openen en dichtklappen:** zet `expanded` op de rij als iemand op het pijltje drukt, en haal het weg als de stap weer dichtgaat.
+- **Het spoor langs de stappen:** zet `line` op de [`nldd-step-cell`](/componenten/step-cell/) van de stap waar je in zit, zolang die open is. Het spoor loopt dan door tot de huidige subpagina. Op de eerste stap is dat `line="bottom"`, op een stap verderop `line="both"`. Haal het weg als de stap dichtgaat.
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: de boom geeft het niveau, de positie en het aantal van elke rij, het pijltje zegt of de stap open of dicht is, en de pijltjestoetsen openen, sluiten en lopen door de boom. De subpagina waar je bent, draagt `aria-current="step"`, en elke step-cell zegt in verborgen tekst of zijn stap af is.
+Zorg zelf voor:
 
-Wat jij nog moet doen: geef het pijltje een `accessible-label` met de naam van de stap, zoals "Subpagina's van Je woning", want een icoon zegt niets. Zet de subpagina en de stap in de `<title>` van het document, zoals "Het dak, Je woning, Aanvraag dakisolatie". Laadt de volgende pagina zonder dat de pagina herlaadt, zet de focus dan op de kop.
+- `current` met `current-type="step"` op het segment van de huidige subpagina, niet op de stap
+- een `accessible-label` op het pijltje met de naam van de stap, zoals "Subpagina's van Je woning"
+- de subpagina en de stap in de `<title>`: "Het dak, Je woning, Aanvraag dakisolatie"

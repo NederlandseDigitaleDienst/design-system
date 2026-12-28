@@ -130,6 +130,24 @@ export const KleurContent = {
 	`,
 };
 
+export const VetInLabel = {
+	name: 'Vet in het label',
+	render: () => html`
+	<nldd-container gap="8">
+		<nldd-checkbox-field
+			label="Bericht bij een **nieuwe** aanvraag"
+			value="nieuw"
+			checked
+		></nldd-checkbox-field>
+		<nldd-checkbox-field
+			label="Bericht bij een **afgeronde** aanvraag"
+			value="afgerond"
+		></nldd-checkbox-field>
+	</nldd-container>
+`,
+	parameters: { controls: { disable: true } },
+};
+
 export const AlleToestanden = {
 	render: () => html`
 	<nldd-container gap="8">

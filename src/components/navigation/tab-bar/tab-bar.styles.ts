@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 
 export const tabBarStyles = css`
 	:host {
@@ -60,6 +61,7 @@ export const tabBarStyles = css`
 		display: flex;
 		position: relative;
 		border-radius: var(--_tab-bar-corner-radius);
+		--context-background-color: var(--semantics-buttons-neutral-tinted-background-color);
 		background-color: var(--semantics-buttons-neutral-tinted-background-color);
 		min-width: 0;
 		align-items: center;
@@ -170,6 +172,9 @@ export const tabBarItemStyles = css`
 		--_tab-bar-item-icon-size: var(--semantics-buttons-md-icon-size);
 		--_tab-bar-item-highlight-border-color: transparent;
 		--_tab-bar-item-content-z-index: 1;
+		--_tab-bar-item-badge-top: var(--primitives-space-2);
+		--_tab-bar-item-badge-right: calc(-1 * var(--primitives-space-6));
+		--_tab-bar-item-badge-margin-left: calc(var(--primitives-space-4) - var(--_tab-bar-item-gap));
 		--_tab-bar-item-natural-width: 0;
 
 		${inheritedTextReset}
@@ -203,7 +208,7 @@ export const tabBarItemStyles = css`
 	:host([variant="icon-and-text"][size="lg"]) {
 		--_tab-bar-item-block-padding: var(--primitives-space-8);
 		--_tab-bar-item-inline-padding: var(--primitives-space-8);
-		--_tab-bar-item-gap: var(--primitives-space-2);
+		--_tab-bar-item-gap: var(--semantics-buttons-lg-is-stacked-gap);
 		--_tab-bar-item-font: var(--primitives-font-body-xxs-medium-flat);
 		--_tab-bar-item-icon-size: var(--semantics-buttons-md-is-icon-only-icon-size);
 	}
@@ -254,12 +259,18 @@ export const tabBarItemStyles = css`
 		width: var(--_tab-bar-item-min-size);
 	}
 
+	/* A grid, so the badge can stand in the cell of the icon. */
+	:host([variant="icon"]) .tab-bar__item,
 	:host([variant="icon-and-text"][size="lg"]) .tab-bar__item {
-		flex-direction: column;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: center;
+		justify-items: center;
 	}
 
 	@media (hover: hover) {
 		.tab-bar__item:hover {
+			--context-background-color: var(--semantics-buttons-neutral-tinted-is-hovered-background-color);
 			background-color: var(--semantics-buttons-neutral-tinted-is-hovered-background-color);
 			--context-content-color: var(--semantics-buttons-neutral-tinted-is-hovered-content-color);
 			color: var(--semantics-buttons-neutral-tinted-is-hovered-content-color);
@@ -267,6 +278,7 @@ export const tabBarItemStyles = css`
 	}
 
 	.tab-bar__item:active {
+		--context-background-color: var(--semantics-buttons-neutral-tinted-is-active-background-color);
 		background-color: var(--semantics-buttons-neutral-tinted-is-active-background-color);
 		--context-content-color: var(--semantics-buttons-neutral-tinted-is-active-content-color);
 		color: var(--semantics-buttons-neutral-tinted-is-active-content-color);
@@ -275,6 +287,7 @@ export const tabBarItemStyles = css`
 	:host([current]) .tab-bar__item {
 		--_tab-bar-item-highlight-border-color: var(--semantics-tabs-is-current-highlight-border-color);
 
+		--context-background-color: var(--semantics-tabs-is-current-background-color);
 		background-color: var(--semantics-tabs-is-current-background-color);
 		--context-content-color: var(--semantics-tabs-is-current-content-color);
 		color: var(--semantics-tabs-is-current-content-color);
@@ -284,6 +297,7 @@ export const tabBarItemStyles = css`
 		:host([current]) .tab-bar__item:hover {
 			--_tab-bar-item-highlight-border-color: var(--semantics-tabs-is-current-is-hovered-highlight-border-color);
 
+			--context-background-color: var(--semantics-tabs-is-current-is-hovered-background-color);
 			background-color: var(--semantics-tabs-is-current-is-hovered-background-color);
 			--context-content-color: var(--semantics-tabs-is-current-is-hovered-content-color);
 			color: var(--semantics-tabs-is-current-is-hovered-content-color);
@@ -293,6 +307,7 @@ export const tabBarItemStyles = css`
 	:host([current]) .tab-bar__item:active {
 		--_tab-bar-item-highlight-border-color: var(--semantics-tabs-is-current-is-active-highlight-border-color);
 
+		--context-background-color: var(--semantics-tabs-is-current-is-active-background-color);
 		background-color: var(--semantics-tabs-is-current-is-active-background-color);
 		--context-content-color: var(--semantics-tabs-is-current-is-active-content-color);
 		color: var(--semantics-tabs-is-current-is-active-content-color);
@@ -350,6 +365,49 @@ export const tabBarItemStyles = css`
 	}
 
 	:host([variant="icon"]) .tab-bar__item-text {
-		display: none;
+		${visuallyHidden}
+	}
+
+	.tab-bar__item-badge {
+		display: contents;
+	}
+
+	::slotted([slot="badge"]) {
+		position: relative;
+		z-index: var(--_tab-bar-item-content-z-index);
+		margin-left: var(--_tab-bar-item-badge-margin-left);
+		flex-shrink: 0;
+	}
+
+	:host([variant="icon"]) .tab-bar__item-icon,
+	:host([variant="icon-and-text"][size="lg"]) .tab-bar__item-icon {
+		grid-area: 1 / 1;
+	}
+
+	/* The box of the icon, for the badge to hang on. A longer count grows to the
+	   left, so the badge stays inside the narrowest tab. */
+	:host([variant="icon"]) .tab-bar__item-badge,
+	:host([variant="icon-and-text"][size="lg"]) .tab-bar__item-badge {
+		display: block;
+		position: relative;
+		z-index: var(--_tab-bar-item-content-z-index);
+		width: var(--_tab-bar-item-icon-size);
+		height: var(--_tab-bar-item-icon-size);
+		grid-area: 1 / 1;
+	}
+
+	:host([variant="icon"]) ::slotted([slot="badge"]),
+	:host([variant="icon-and-text"][size="lg"]) ::slotted([slot="badge"]) {
+		position: absolute;
+		top: var(--_tab-bar-item-badge-top);
+		right: var(--_tab-bar-item-badge-right);
+		translate: 0 -50%;
+	}
+
+	/* A dot is smaller, so it stands further in to touch the icon. */
+	:host([variant="icon"]) ::slotted([slot="badge"]:not([number], [text], [icon])),
+	:host([variant="icon-and-text"][size="lg"]) ::slotted([slot="badge"]:not([number], [text], [icon])) {
+		--_tab-bar-item-badge-top: var(--primitives-space-3);
+		--_tab-bar-item-badge-right: calc(-1 * var(--primitives-space-2));
 	}
 `;

@@ -95,6 +95,9 @@ export default {
 			control: 'text',
 			description: 'Gewone tekst, getekend als een `<p>`. Een `<p>` of `<span>` in het slot neemt de plaats in.',
 		},
+		hyphens: {
+			description: 'Breekt een woord van 6 letters of meer af per lettergreep, met een streepje. Daar is een `lang` op de pagina voor nodig; zonder breekt een te lang woord tussen twee letters. Een `display`-grootte breekt altijd af',
+		},
 	},
 };
 

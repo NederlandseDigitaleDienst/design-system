@@ -1357,6 +1357,7 @@
 	--semantics-buttons-sm-gap: var(--primitives-space-4);
 	--semantics-buttons-md-gap: var(--primitives-space-6);
 	--semantics-buttons-lg-gap: var(--primitives-space-6);
+	--semantics-buttons-lg-is-stacked-gap: var(--primitives-space-0);
 
 	--semantics-buttons-xs-icon-size: var(--primitives-space-16);
 	--semantics-buttons-sm-icon-size: var(--primitives-space-18);
@@ -1592,6 +1593,7 @@
 	--semantics-input-fields-placeholder-color: light-dark(var(--primitives-color-neutral-550), var(--primitives-color-neutral-650));
 	--semantics-input-fields-caret-color: var(--primitives-color-accent-700);
 	--semantics-input-fields-caret-width: var(--primitives-space-2);
+	--semantics-input-fields-inline-fade-size: var(--primitives-space-12);
 	--semantics-input-fields-is-valid-border-color: light-dark(var(--primitives-color-success-550), var(--primitives-color-success-650));
 	--semantics-input-fields-is-valid-icon-color: light-dark(var(--primitives-color-success-550), var(--primitives-color-success-650));
 	--semantics-input-fields-is-invalid-border-color: light-dark(var(--primitives-color-critical-550), var(--primitives-color-critical-650));
