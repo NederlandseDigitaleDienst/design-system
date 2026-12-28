@@ -21,7 +21,7 @@ import { OPT_IN_GROUPS } from '../../lint/rule-data.js';
 import { WCAG, compareCriteria } from '../../lint/wcag.js';
 import { WCAG_NL, WCAG_NL_URL } from './wcag.js';
 import { loadData } from '../../lint/linter.js';
-import { collectComponents, collectPatterns, parseStoryFile, repoRoot } from './sources.js';
+import { collectComponents, collectPatterns, countIcons, parseStoryFile, repoRoot } from './sources.js';
 import { codeViewer, escapeHtml, headingId, renderMarkdown } from './markdown.js';
 import { controlFor } from './attribute-values.js';
 import { readCanon, sortByCanon } from '../../scripts/check-control-order.js';
@@ -94,7 +94,8 @@ const THEMES = [
 
 /**
  * The landing page is written by hand in www/index.html and is shown as it is,
- * with its head replaced, so it loads from the same place as every other page.
+ * with its head replaced, so it loads from the same place as every other page,
+ * and the number of icons in place of `{icon-count}`.
  * It keeps a stylesheet and a script of its own, and a bar with only the logo
  * and the name: the page itself leads to the parts of the system, section by
  * section.
@@ -103,10 +104,9 @@ function homePage() {
 	const html = read('www/index.html');
 	const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? SITE_NAME;
 	const description = html.match(/<meta name="description" content="([^"]*)">/)?.[1] ?? '';
-	return html.replace(
-		/<head>[^]*?<\/head>/,
-		head({ title, description, entry: 'home.ts', stylesheet: 'home.css', theme: false }),
-	);
+	return html
+		.replace(/<head>[^]*?<\/head>/, head({ title, description, entry: 'home.ts', stylesheet: 'home.css', theme: false }))
+		.replaceAll('{icon-count}', String(countIcons()));
 }
 
 /**

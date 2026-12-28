@@ -257,20 +257,7 @@ export function collectPatterns() {
 		.sort((a, b) => order.indexOf(a.slug) - order.indexOf(b.slug));
 }
 
-/** Version, release date and counts, for the lines that prove the system is alive. */
-export function readFacts() {
-	const pkg = JSON.parse(readFileSync(resolve(repoRoot, 'package.json'), 'utf8'));
-	const changelog = readFileSync(resolve(repoRoot, 'CHANGELOG.md'), 'utf8');
-	const release = changelog.match(/^## \[([\d.]+)\]\([^)]*\) \((\d{4})-(\d{2})-(\d{2})\)/m);
-	const months = [
-		'januari', 'februari', 'maart', 'april', 'mei', 'juni',
-		'juli', 'augustus', 'september', 'oktober', 'november', 'december',
-	];
-	const icons = readdirSync(resolve(srcDir, 'components/content/icon/icons')).filter((f) => f.endsWith('.svg'));
-	return {
-		version: pkg.version,
-		releaseDate: release ? `${Number(release[4])} ${months[Number(release[3]) - 1]} ${release[2]}` : '',
-		iconCount: icons.length,
-		repository: 'https://github.com/NederlandseDigitaleDienst/design-system',
-	};
+/** How many icons the library has, for the landing page. */
+export function countIcons() {
+	return readdirSync(resolve(srcDir, 'components/content/icon/icons')).filter((file) => file.endsWith('.svg')).length;
 }

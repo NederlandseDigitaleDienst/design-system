@@ -8,7 +8,6 @@ import '../src/components/content/avatar-group/avatar-group.ts';
 import '../src/components/content/avatar/avatar.ts';
 import '../src/components/content/code-viewer/code-viewer.ts';
 import '../src/components/content/icon/icon.ts';
-import { iconRegistry } from '../src/components/content/icon/icon-registry.ts';
 import '../src/components/content/identity/identity.ts';
 import '../src/components/content/rich-text/rich-text.ts';
 import '../src/components/content/tag/tag.ts';
@@ -57,17 +56,6 @@ import '../src/components/status-and-feedback/progress-circle/progress-circle.ts
 import '../src/components/status-and-feedback/step-bar/step-bar.ts';
 import { chooseScheme, chooseTheme, chosenScheme, chosenTheme } from './client/theme.ts';
 
-
-/**
- * The icon count in the page comes from the registry, so it never falls behind.
- * The number in the HTML is what a reader without script gets.
- */
-for (const el of document.querySelectorAll<HTMLElement>('[data-icon-count]')) {
-	// The text is in the element in its slot: a heading of a title, a span of a text.
-	const text = el.dataset.iconCount!.replace('{n}', String(iconRegistry.size));
-	const holder = el.querySelector(':scope > :is(h1, h2, h3, h4, h5, h6, p, span)');
-	if (holder) holder.textContent = text;
-}
 
 /**
  * The swatch picker in "Eén overheid" sets the theme of the whole page, so
