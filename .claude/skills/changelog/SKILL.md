@@ -80,11 +80,24 @@ Highlights staat altijd bovenaan, ook als er iets breekt. Een belangrijke breaki
 
 | Kopje | Waarvoor |
 |-------|----------|
-| `### Highlights` | Korte prozasamenvatting van de belangrijkste punten van de release. Project-specifiek; staat altijd vooraan. **Nieuwe iconen horen hier altijd (ook) in** — alle nieuwe iconen samen in één Highlights-bullet ("2 new icons."), nooit een bullet per icoon, ook bij een verder kleine release (naast hun `### Added`-regel). **Toegankelijkheidsfixes ook**: zitten er in de batch, dan altijd één bullet met het aantal ("6 accessibility fixes."), met in één zin waar ze over gaan en een verwijzing naar de secties waar ze staan. Tel elke wijziging die iets oplost voor hulptechnologie, toetsenbord, zoom of contrast, ook als ze onder `### Changed` staat. |
+| `### Highlights` | Korte prozasamenvatting van de belangrijkste punten van de release. Project-specifiek; staat altijd vooraan. **Nieuwe iconen horen hier altijd (ook) in** — alle nieuwe iconen samen in één Highlights-bullet ("2 new icons."), nooit een bullet per icoon, ook bij een verder kleine release (naast hun `### Added`-regel). **Toegankelijkheidsfixes ook**: zitten er in de batch, dan altijd één bullet met het aantal ("6 accessibility fixes."), met in één zin waar ze over gaan en een verwijzing naar de secties waar ze staan. Tel elke wijziging die iets oplost voor hulptechnologie, toetsenbord, zoom of contrast, ook als ze onder `### Changed` staat. **Gesloten issues als laatste bullet**: het aantal met een link per issue ("20 issues closed: [#525](…), …"). Zie [Gesloten issues](#gesloten-issues). |
 | `### Added` | Nieuwe features, componenten, tokens, icons. |
 | `### Changed` | Wijzigingen in bestaand gedrag die **niet** breaking zijn. |
 | `### Breaking` | Breaking changes: renames, verwijderde/gewijzigde API, gewijzigde import-paden, en een bewuste verandering die de layout van bestaande pagina's verschuift (een andere hoogte, maat of spacing). Zo'n verandering kan een pagina breken, met overflow, afgekapte tekst of iets dat niet meer uitlijnt, en komt anders ongevraagd binnen via `^0.x`. Wat alleen het uiterlijk verandert (een hoekradius, een kleur) breekt niets en hoort onder `Changed`; een fix die iets herstelt dat er verkeerd uitzag onder `Fixed`. Direct onder Highlights, nooit erboven; is hij belangrijk, herhaal hem dan als bullet in Highlights. Onder 1.0 geeft hij een minor release (zie de hoofd-`CLAUDE.md`). |
 | `### Fixed` | Bugfixes. |
+
+### Gesloten issues
+
+Sluit de release issues, dan is de laatste bullet onder Highlights één regel met het aantal en de nummers, oplopend en elk met een link:
+
+```
+- **3 issues closed:** [#525](https://github.com/NederlandseDigitaleDienst/design-system/issues/525), [#549](…) and [#550](…).
+```
+
+- Tel alleen issues die in deze batch zijn opgelost. Een issue dat als niet gepland is gesloten (`NOT_PLANNED`) telt niet mee, een pull request ook niet.
+- Zoek ze op met `gh issue list --state closed --limit 60 --json number,title,closedAt,stateReason` en leg ze naast de commits sinds de laatste `v*`-tag.
+- Komt er in dezelfde batch een issue bij, werk dan het aantal en de lijst bij. Geen issues gesloten, dan geen regel.
+- Wat er veranderde, staat in de secties eronder. Noem hier geen titels en geen melder.
 
 ### Alleen wijzigingen t.o.v. de laatste release
 
