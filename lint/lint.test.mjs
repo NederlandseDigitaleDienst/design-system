@@ -2314,6 +2314,7 @@ describe('renamed events', () => {
 			'useEffect(() => {}, [el, type]);',
 			'if (saved.type === type) return;',
 			'if (type !== undefined && el) show();',
+			"// type is the event, and this } isn't code",
 		]) assert.equal(counts(use), true, use);
 		for (const use of [
 			'bus.emit(`list:${type}`);',
@@ -2330,6 +2331,11 @@ describe('renamed events', () => {
 			"el.addEventListener('click', type);",
 			'el.addEventListener(`x-${type}`, show);',
 			'return type;',
+			'// }\n  bus.emit(type);',
+			"/* it's } */ bus.emit(type);",
+			'const end = /}/; bus.emit(type);',
+			"const quote = /[/']/; bus.emit(type); // it's",
+			'bus.emit(`a//${type}`);',
 		]) assert.equal(counts(use), false, use);
 		assert.equal(counts('', 'el, type, label = type'), false, 'a default of another parameter');
 	});

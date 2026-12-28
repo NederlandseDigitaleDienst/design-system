@@ -24,6 +24,12 @@ const IDENTIFIER = '[A-Za-z_$][\\w$]*';
 /** `function useEvent(ref, type, handler) {`, `const useEvent = (ref, type) => {` and `= function (…) {`. */
 const DEFINITION = new RegExp(`(?:\\bfunction\\s+(${IDENTIFIER})\\s*(?:<[^>]*>)?\\s*\\(|\\b(?:const|let|var)\\s+(${IDENTIFIER})\\s*(?::[^=]+)?=\\s*(?:async\\s+)?(?:function\\b\\s*)?(?:<[^>]*>)?\\s*\\()`, 'g');
 
+/** What can hold a bracket or a quote that is no code: a string, a template, a comment, and a regex where a value can start. */
+const NO_CODE = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`|(?<!:)\/\/[^\n]*|\/\*[^]*?\*\/|(?<=(?:[(,=:[!&|?{};>]|\breturn)\s*)\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\//g;
+
+/** The source with its comments and regexes blanked out: a `}` in one would end a function early, and hide what comes after it. */
+const codeOf = (source) => source.replace(NO_CODE, (text) => (text[0] === '/' ? text.replace(/[^\n]/g, ' ') : text));
+
 /** Where the bracket at `open` closes, counting the other brackets and skipping strings. */
 function closing(text, open) {
 	let depth = 0;
@@ -116,8 +122,9 @@ const inDefault = (list, name) => list.some((part) => new RegExp(`=(?!>).*(?<![\
  */
 export function listenerFunctions(inputs) {
 	const found = new Map();
-	for (const { source } of inputs) {
-		if (!/(?:add|remove)EventListener\(/.test(source)) continue;
+	for (const { source: written } of inputs) {
+		if (!/(?:add|remove)EventListener\(/.test(written)) continue;
+		const source = codeOf(written);
 		for (const match of source.matchAll(DEFINITION)) {
 			const name = match[1] ?? match[2];
 			const open = match.index + match[0].length - 1;
