@@ -341,6 +341,7 @@ describe('nldd upgrade', () => {
 		assert.equal(causeIn(npm.replaceAll('npm error', 'npm ERR!')), 'ERESOLVE unable to resolve dependency tree');
 		assert.equal(causeIn(' ERR_PNPM_NO_MATCHING_VERSION  No matching version found for x@9\n\nThis error happened while installing\n'), 'ERR_PNPM_NO_MATCHING_VERSION  No matching version found for x@9');
 		assert.equal(causeIn('spawn pnpm ENOENT'), 'spawn pnpm ENOENT');
+		assert.equal(causeIn('npm warn deprecated x@1: throws an error on Node 24\nwarning y@2: no error handling\nnpm error No matching version found\n'), 'No matching version found');
 		assert.equal(causeIn('➤ YN0000: ┌ Resolution step\n➤ YN0016: │ @nldd/design-system@npm:0.35.1: All versions satisfying "0.35.1" are quarantined\n➤ YN0000: └ Completed\n➤ YN0000: · Failed with errors in 0s 19ms\n'), '@nldd/design-system@npm:0.35.1: All versions satisfying "0.35.1" are quarantined');
 	});
 

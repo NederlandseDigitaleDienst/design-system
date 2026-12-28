@@ -72,7 +72,7 @@ export function causeIn(output) {
 	const lines = output.split('\n').map((line) => line.replace(/^\s*npm (?:error|ERR!)\s?/, 'error ').trim()).filter((line) => line && line !== 'error' && !/complete log of this run|^error (?:code|errno|syscall|path) |_logs|npm-debug/i.test(line));
 	// Yarn gives each line a code, and YN0000 to what is no error, such as the count of them at the end.
 	const yarn = lines.map((line) => /^➤ YN(?!0000)\d+:[\s│]*(.+)/.exec(line)?.[1]).filter(Boolean).at(-1);
-	const cause = yarn ?? lines.find((line) => /\berror\b|\berr_/i.test(line)) ?? lines.at(-1) ?? '';
+	const cause = yarn ?? lines.find((line) => /\berror\b|\berr_/i.test(line) && !/^(?:npm )?warn/i.test(line)) ?? lines.at(-1) ?? '';
 	return cause.replace(/^error:?\s+/i, '').slice(0, 300);
 }
 
