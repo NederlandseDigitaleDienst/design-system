@@ -681,7 +681,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 
 	/** Reflect the active descendant onto the items, but only while the search
 	 *  input is focused (aria-activedescendant is its virtual focus). _activeId is
-	 *  remembered across blur so focus resumes at the same option; the template
+	 *  remembered across blur so focus resumes at the same option; updated()
 	 *  gates aria-activedescendant on _searchFocused the same way. */
 	private _syncHighlight() {
 		const active = this._searchFocused ? this._activeItem : null;

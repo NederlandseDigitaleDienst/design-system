@@ -18,11 +18,11 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { NLDDMenuItem } from './menu-item.js';
 import { MenuPointerController, menuElementFromPoint } from './menu.pointer.js';
 import { SubmenuLevel } from './menu.chain.js';
+import { MenuRanking, itemNamed, matchesQuery } from './menu.search.js';
 import { SafeTriangleController, rectContainsPoint, type Point } from './menu.safe-triangle.js';
 import { NLDDMenuGroup } from './menu-group.js';
 import { NLDDMenuDivider } from './menu-divider.js';
 import { nextTabbableAfter, tabbablesIn } from '../../../utilities/tab-order.js';
-import { foldText } from '../../../utilities/text-fold.js';
 import { setState } from '../../../utilities/element-state.js';
 import '../../../utilities/custom-element.js';
 
@@ -31,20 +31,6 @@ export { NLDDMenuGroup } from './menu-group.js';
 export { NLDDMenuDivider } from './menu-divider.js';
 
 // # nldd-menu
-
-const defaultFilterFn = (query: string, item: NLDDMenuItem): boolean => {
-	const q = foldText(query);
-	return [item.text, item.value, ...item.aliases.split(' ')].some((term) => foldText(term).includes(q));
-};
-
-/** How well an item answers a query: 0 when it is what was typed, 1 when its
- *  text starts with it, 2 for any other match. */
-function matchRank(query: string, item: NLDDMenuItem): number {
-	const q = foldText(query.trim());
-	const text = foldText(item.text);
-	if ([text, foldText(item.value), ...foldText(item.aliases).split(' ')].includes(q)) return 0;
-	return text.startsWith(q) ? 1 : 2;
-}
 
 /** The name of what a menu hangs off. A field that anchors its list to an
  *  element inside its own shadow root (nldd-token-field) has the name on its
@@ -204,7 +190,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * on text, value, and aliases attributes.
 	 */
 	@property({ attribute: false })
-	filterFn: (query: string, item: NLDDMenuItem) => boolean = defaultFilterFn;
+	filterFn: (query: string, item: NLDDMenuItem) => boolean = matchesQuery;
 
 	@state()
 	private _isEmpty = false;
@@ -1222,72 +1208,16 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const items = Array.from(
 			this.querySelectorAll('nldd-menu-item:not([hidden]):not([disabled])')
 		).filter(item => item.closest('nldd-menu') === this) as NLDDMenuItem[];
-		// The keys follow what is on screen.
-		return this._ranks.size > 0 ? items.sort((a, b) => Number(a.style.order) - Number(b.style.order)) : items;
+		return this._ranking.inOrder(items);
 	}
 
-	/** What filter() last searched for, while the menu sorts on it. */
-	private _rankedQuery = '';
-	/** How well each item answers that query. Empty while nothing is sorted. */
-	private _ranks = new Map<Element, number>();
+	/** The best matches first, while filter() has something to sort on. */
+	private _ranking = new MenuRanking(this);
 
-	/**
-	 * Puts the best matches first, within each group and between two dividers.
-	 * The elements belong to the page, which may render them again, so they stay
-	 * where they are and only CSS `order` changes. A screen reader counts in the
-	 * order of the document, so the place in the list is spelled out.
-	 */
-	private _rankItems(): void {
-		const query = this._rankedQuery;
-		if (!query && this._ranks.size === 0) return;
-		this._ranks.clear();
-		const parts = (Array.from(this.children) as HTMLElement[]).filter(el => !el.hasAttribute('slot'));
-		if (!query) {
-			for (const el of parts.flatMap(part => [part, ...(part.localName === 'nldd-menu-group' ? Array.from(part.children) as HTMLElement[] : [])])) {
-				el.style.removeProperty('order');
-				if (!el.getAttribute('style')) el.removeAttribute('style');
-				el.removeAttribute('aria-posinset');
-				el.removeAttribute('aria-setsize');
-			}
-			return;
-		}
-		let order = 0;
-		const shown: Element[] = [];
-		const place = (elements: HTMLElement[]): void => {
-			let section: HTMLElement[] = [];
-			const endSection = (): void => {
-				section.sort((a, b) => this._ranks.get(a)! - this._ranks.get(b)!);
-				for (const item of section) {
-					item.style.order = String(++order);
-					if (!item.hidden) shown.push(item);
-				}
-				section = [];
-			};
-			for (const el of elements) {
-				if (el.localName === 'nldd-menu-item') {
-					this._ranks.set(el, matchRank(query, el as NLDDMenuItem));
-					section.push(el);
-					continue;
-				}
-				endSection();
-				el.style.order = String(++order);
-				if (el.localName === 'nldd-menu-group') place(Array.from(el.children) as HTMLElement[]);
-			}
-			endSection();
-		};
-		place(parts);
-		if (this.variant !== 'listbox') return;
-		shown.forEach((item, index) => {
-			item.setAttribute('aria-posinset', String(index + 1));
-			item.setAttribute('aria-setsize', String(shown.length));
-		});
-	}
-
-	/** The item to start on: the best match, in whatever group it is, and
-	 *  otherwise the first. */
-	private _startItem(items = this._getVisibleItems()): NLDDMenuItem | null {
-		const rank = (item: NLDDMenuItem): number => this._ranks.get(item) ?? 0;
-		return items.reduce<NLDDMenuItem | null>((best, item) => (best && rank(best) <= rank(item) ? best : item), null);
+	/** @internal The option of this menu whose text was typed in full. */
+	_itemNamed(text: string, chosenValue?: string): NLDDMenuItem | null {
+		const own = Array.from(this.querySelectorAll<NLDDMenuItem>('nldd-menu-item')).filter(item => item.closest('nldd-menu') === this);
+		return itemNamed(own, text, chosenValue);
 	}
 
 	private _getFocusedIndex(items: NLDDMenuItem[]): number {
@@ -1308,7 +1238,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	private _setHighlight(target: NLDDMenuItem | null): void {
 		if (this._blinkTimer) return;
 		this._clearHighlight();
-		const resolved = target ?? this._startItem();
+		const resolved = target ?? this._ranking.best(this._getVisibleItems());
 		resolved?.setAttribute('highlighted', '');
 	}
 
@@ -1322,7 +1252,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			&& (type === 'childList' || (target as Element).localName === 'nldd-menu-item'));
 		if (own.length === 0) return;
 		if (own.some((record) => record.type === 'childList')) this._claimItems();
-		this._rankItems();
+		this._ranking.refresh();
 		this._updateGroupVisibility();
 		this._updateEmptyState();
 		this._updateDividerVisibility();
@@ -1469,8 +1399,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			item.query = (matches && query) ? query : '';
 		});
 		this._updateGroupVisibility({ showAll: true });
-		this._rankedQuery = hide ? query : '';
-		this._rankItems();
+		this._ranking.rankOn(hide ? query : '');
 		this._setHighlight(null);
 		this._updateEmptyState();
 		this._updateDividerVisibility();
@@ -1572,7 +1501,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		let next: number;
 
 		if (direction === 'next') {
-			next = current === -1 ? items.indexOf(this._startItem(items)!) : current < items.length - 1 ? current + 1 : 0;
+			next = current === -1 ? items.indexOf(this._ranking.best(items)!) : current < items.length - 1 ? current + 1 : 0;
 		} else {
 			next = current === -1 ? items.length - 1 : current > 0 ? current - 1 : items.length - 1;
 		}
@@ -1590,11 +1519,6 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	/** Returns the currently highlighted item, or null if none. */
 	public getHighlighted(): NLDDMenuItem | null {
 		return this.querySelector('nldd-menu-item[highlighted]') as NLDDMenuItem | null;
-	}
-
-	/** Returns the ID of the currently highlighted item, or empty string if none. */
-	public getHighlightedId(): string {
-		return this.getHighlighted()?.id ?? '';
 	}
 
 	/** Read a px-valued CSS custom property as a number. `parseFloat`

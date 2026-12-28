@@ -3298,6 +3298,217 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/actions/menu/menu.search.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "matchesQuery",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "query",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "item",
+              "type": {
+                "text": "NLDDMenuItem"
+              }
+            }
+          ],
+          "description": "The default `filterFn` of a menu: a substring of the text, the value or an\nalias, whatever its case or accents."
+        },
+        {
+          "kind": "function",
+          "name": "itemNamed",
+          "return": {
+            "type": {
+              "text": "NLDDMenuItem | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "NLDDMenuItem[]"
+              }
+            },
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "chosenValue",
+              "optional": true,
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The item whose text was typed in full, whatever its case or accents and the\nspaces around it. With more than one, the one with `chosenValue`, then the\none spelled that way. A disabled item cannot be chosen by typing it either."
+        },
+        {
+          "kind": "class",
+          "description": "Puts the best matches first, within each group and between two dividers.\nThe elements belong to the page, which may render them again, so they stay\nwhere they are and only CSS `order` changes. A screen reader counts in the\norder of the document, so the place in the list is spelled out.",
+          "name": "MenuRanking",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_query",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "_ranks",
+              "privacy": "private",
+              "default": "new Map<Element, number>()",
+              "description": "How well each item answers the query. Empty while nothing is sorted."
+            },
+            {
+              "kind": "method",
+              "name": "rankOn",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "query",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sorts on `query`. An empty one puts everything back."
+            },
+            {
+              "kind": "method",
+              "name": "refresh",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Sorts again on the same query, for items that came or went."
+            },
+            {
+              "kind": "method",
+              "name": "inOrder",
+              "return": {
+                "type": {
+                  "text": "NLDDMenuItem[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "items",
+                  "type": {
+                    "text": "NLDDMenuItem[]"
+                  }
+                }
+              ],
+              "description": "`items` as they are on screen, so the keys follow what is there."
+            },
+            {
+              "kind": "method",
+              "name": "best",
+              "return": {
+                "type": {
+                  "text": "NLDDMenuItem | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "items",
+                  "type": {
+                    "text": "NLDDMenuItem[]"
+                  }
+                }
+              ],
+              "description": "The item to start on: the best match, in whatever group it is, and\notherwise the first."
+            },
+            {
+              "kind": "method",
+              "name": "_sort",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "elements",
+                  "type": {
+                    "text": "HTMLElement[]"
+                  }
+                }
+              ],
+              "description": "Every element in the order it gets, each group followed by what is in it."
+            },
+            {
+              "kind": "method",
+              "name": "_reset",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "parts",
+                  "type": {
+                    "text": "HTMLElement[]"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "matchesQuery",
+          "declaration": {
+            "name": "matchesQuery",
+            "module": "src/components/actions/menu/menu.search.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "itemNamed",
+          "declaration": {
+            "name": "itemNamed",
+            "module": "src/components/actions/menu/menu.search.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MenuRanking",
+          "declaration": {
+            "name": "MenuRanking",
+            "module": "src/components/actions/menu/menu.search.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/actions/menu/menu.ts",
       "declarations": [
         {
@@ -3428,7 +3639,7 @@
               "type": {
                 "text": "(query: string, item: NLDDMenuItem) => boolean"
               },
-              "default": "defaultFilterFn",
+              "default": "matchesQuery",
               "description": "Custom filter function. Defaults to a substring match, whatever its case or accents,\non text, value, and aliases attributes."
             },
             {
@@ -3516,17 +3727,6 @@
                 }
               },
               "description": "Returns the currently highlighted item, or null if none."
-            },
-            {
-              "kind": "method",
-              "name": "getHighlightedId",
-              "privacy": "public",
-              "return": {
-                "type": {
-                  "text": "string"
-                }
-              },
-              "description": "Returns the ID of the currently highlighted item, or empty string if none."
             },
             {
               "kind": "method",

@@ -60,7 +60,6 @@ import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
-import { foldText } from '../../../utilities/text-fold.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 /** Trailing control rendered on each token. */
@@ -873,11 +872,8 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	 * Anything else typed is a custom value as it stands.
 	 */
 	private _valueForTypedText(text: string): string {
-		const typed = text.trim();
-		const options = Array.from(this._menu?.querySelectorAll<NLDDMenuItem>('nldd-menu-item') ?? [])
-			.filter((item) => item.closest('nldd-menu') === this._menu && foldText(item.text.trim()) === foldText(typed));
-		const option = options.find((item) => item.text.trim().toLowerCase() === typed.toLowerCase()) ?? options[0];
-		return option ? option.value || option.text : typed;
+		const option = this._menu?._itemNamed(text);
+		return option ? option.value || option.text : text.trim();
 	}
 
 	/**

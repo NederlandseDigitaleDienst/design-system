@@ -883,6 +883,15 @@ describe('nldd-token-field typed option labels', () => {
 		expect(el.values).toEqual(['be']);
 	});
 
+	it('does not take a disabled option', async () => {
+		const input = await setup();
+		el.querySelector<HTMLElement & { disabled: boolean }>('[value="be"]')!.disabled = true;
+		await type(input, 'België');
+		input.dispatchEvent(new FocusEvent('blur', { relatedTarget: null }));
+		await waitForUpdate(el);
+		expect(el.values).toEqual(['België']);
+	});
+
 	it('takes the option value for a part before a comma', async () => {
 		const input = await setup();
 		await type(input, 'België, Luxemburg,');

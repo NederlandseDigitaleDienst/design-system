@@ -94,7 +94,6 @@ import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
-import { foldText } from '../../../utilities/text-fold.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 export type ComboBoxSize = 'sm' | 'md';
@@ -655,16 +654,11 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		return this._typedText !== null && this.text === this._typedText && this.text !== '' && this.text !== this.value;
 	}
 
-	/** The option whose label was typed in full, whatever its case or accents.
-	 *  With more than one, the one already chosen, then the one spelled that way. */
+	/** The option whose label was typed in full. With more than one, the one
+	 *  already chosen goes first. */
 	private _typedOption(): NLDDMenuItem | null {
 		if (this._typedText === null || this.text !== this._typedText) return null;
-		const typed = this.text.trim();
-		if (!typed) return null;
-		const options = this._ownMenuItems().filter(item => !item.disabled && foldText(item.text.trim()) === foldText(typed));
-		return options.find(item => (item.value || item.text) === this.value)
-			?? options.find(item => item.text.trim().toLowerCase() === typed.toLowerCase())
-			?? options[0] ?? null;
+		return this._menu?._itemNamed(this.text, this.value) ?? null;
 	}
 
 	private _commitTypedText(): void {
