@@ -149,6 +149,7 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'person-badge-plus',
 		'person-circle',
 		'person-circle-badge-plus',
+		'person-rolling-in-wheelchair',
 		'person-text-rectangle',
 	],
 	'Favorieten en markeringen': [
