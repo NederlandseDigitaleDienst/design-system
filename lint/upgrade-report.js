@@ -122,7 +122,7 @@ function workaroundSection({ workarounds = [], to }) {
 /** The first sentence of an entry: its bold lead, or its first line. */
 const leadOf = (text) => text.split('\n')[0].replace(/^\*\*(.+?)\*\*.*$/, '$1').replace(/[.,:]$/, '');
 
-/** The breaking changes that name a component of the app, per version. A component the text names is not named again. */
+/** The breaking changes that can touch the app, per version. A component the text names is not named again. */
 function breakingBlock({ breaking, from, to }) {
 	const { total, touching } = breaking;
 	if (!from || touching.length === 0) return [];
@@ -135,7 +135,7 @@ function breakingBlock({ breaking, from, to }) {
 		const others = uses.filter((tag) => !lead.includes(`\`${tag}\``)).slice(0, 3);
 		lines.push(`- ${open ? '[ ] ' : ''}${lead}${others.length > 0 && !uses.some((tag) => lead.includes(`\`${tag}\``)) ? ` (${others.map((tag) => `\`${tag}\``).join(', ')})` : ''}`);
 	}
-	return folded(`Brekende wijzigingen die jullie componenten noemen (${touching.length})`, lines);
+	return folded(`Brekende wijzigingen die jullie kunnen raken (${touching.length})`, lines);
 }
 
 /** Where a binding or another file decides: no finding, and still a place the upgrade can break. */
@@ -220,7 +220,7 @@ function summaryLines(result) {
 	if (solved > 0) lines.push(`- **${plural(solved, 'workaround kan', 'workarounds kunnen')} weg:** het issue waar ${solved === 1 ? 'hij' : 'ze'} op wachtte${solved === 1 ? '' : 'n'}, is opgelost.`);
 	if (fixed.stillNamed.length > 0) lines.push(`- **${plural(fixed.stillNamed.length, 'plek noemt', 'plekken noemen')} nog een oude tag.** Ze staan onder "Nog te doen".`);
 	if (unread > 0) lines.push(`- **${plural(unread, 'brekende wijziging', 'brekende wijzigingen')} kan de linter niet vinden.** Zoek ${unread === 1 ? 'hem' : 'ze'} na, ook in scripts en stijlen. ${unread === 1 ? 'Hij staat' : 'Ze staan'} met een vakje onder "Achtergrond": vink ${unread === 1 ? 'hem' : 'ze'} daar af.`);
-	else if (breaking.touching.length > 0) lines.push(`- ${plural(breaking.touching.length, 'brekende wijziging noemt', 'brekende wijzigingen noemen')} een component dat jullie gebruiken. Ze staan onder "Achtergrond".`);
+	else if (breaking.touching.length > 0) lines.push(`- ${plural(breaking.touching.length, 'brekende wijziging kan', 'brekende wijzigingen kunnen')} jullie raken. ${breaking.touching.length === 1 ? 'Hij staat' : 'Ze staan'} onder "Achtergrond".`);
 	return lines;
 }
 

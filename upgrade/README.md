@@ -34,7 +34,7 @@ De volgende run gaat erop verder. Hij mergt de standaardbranch erin, doet de upg
 De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 
 - `from`: de versie waar het project vandaan kwam
-- `places`: de plekken die op de lijst stonden
+- `places`: de plekken op de lijst die een agent naliep
 - `to`: de versie waar de pull request heen gaat
 - `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`
 - `site`: hoe de site bouwt
@@ -42,7 +42,7 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 - `text`: een hash van wat de action schreef. Verandert er niets en zegt een run hetzelfde, dan blijft de tekst staan, met wat het team erin afvinkte
 - `pending`: de bevindingen die wachten, met hun tekst en met `seen`, de datum van de versie waarin ze het laatst gevonden zijn
 
-De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Startte hij niet of kwam hij niet klaar, dan onthoudt de stand zijn lijst niet als gezien, en probeert de volgende run het opnieuw, ook als er verder niets veranderde. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat.
+De agent draait bij een plek die nieuw is, en bij een brekende wijziging van na `read`. Startte hij niet, kwam hij niet klaar of staat hij uit, dan onthoudt de stand de lijst niet als gezien. De volgende run met een agent pakt haar dan op, ook als er verder niets veranderde en ook als een team de agent pas later aanzet. Bij een nieuwe pull request draait hij als de versie omhooggaat of er iets openstaat.
 
 Een vervolgrun vindt de versie opgehoogd en de fixes gedaan. Daarom doet `upgrade.sh` dezelfde upgrade ook op een kopie van het project van voor de pull request, en vertelt het verslag daarmee (`--done`) wat de hele pull request deed.
 

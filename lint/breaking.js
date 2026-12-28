@@ -24,9 +24,12 @@ const TAG = /nldd-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 export const tagsIn = (text) => text.match(TAG) ?? [];
 
 /**
- * The breaking changes after `from`, up to `target`, that name a component the project uses: what to
- * read, also where no rule can find the place. `uses` are those components; `open` says that someone
- * still has to look, because no rule finds the place and no one went through that version yet.
+ * The breaking changes after `from`, up to `target`, that can touch the project: what to read, also
+ * where no rule can find the place. That is one that names a component the project uses, and one that
+ * names no component and that no rule finds, such as a stylesheet that moved: nothing here can tell
+ * whether that one touches the project. `uses` are the components, empty for the second kind; `open`
+ * says that someone still has to look, because no rule finds the place and no one went through that
+ * version yet.
  * @param {Record<string, string[]>} breaking - entries per version, from breaking.generated.json
  * @param {object} options
  * @param {string} options.from
@@ -41,8 +44,10 @@ export function breakingFor(breaking, { from, target, used, names = new Set(), t
 	const versions = Object.keys(breaking).filter((version) => compareVersions(version, from) > 0 && compareVersions(version, target) <= 0);
 	const entries = versions.sort(compareVersions).flatMap((version) => breaking[version].map((text) => ({ version, text })));
 	const touching = entries.filter(({ text }) => typed || !/^\*\*[^*]*\bTypeScript\b/.test(text)).flatMap(({ version, text }) => {
-		const uses = [...new Set([...text.matchAll(/`([^`]+)`/g)].flatMap(([, quoted]) => tagsIn(quoted)))].filter((tag) => used.has(tag));
-		return uses.length > 0 ? [{ version, text, uses, byHand: saysNoRule(text) || !namesReported(text, names) }] : [];
+		const tags = [...new Set([...text.matchAll(/`([^`]+)`/g)].flatMap(([, quoted]) => tagsIn(quoted)))];
+		const uses = tags.filter((tag) => used.has(tag));
+		const byHand = saysNoRule(text) || !namesReported(text, names);
+		return uses.length > 0 || (tags.length === 0 && byHand) ? [{ version, text, uses, byHand }] : [];
 	});
 	return withRead({ total: entries.length, touching }, read);
 }

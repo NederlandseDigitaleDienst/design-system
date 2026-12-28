@@ -80,19 +80,19 @@ function botsSection(bots, duplicates) {
  * @param {{ base: string, merge: string, inFleet: boolean, duplicates: number[], added?: string[], held?: { file: string, line: number, text: string }[] }} given.run
  * @param {{ judged: object[], pending: object[] }} given.findings
  * @param {string} [given.read] - up to which version someone went through the breaking changes
- * @param {Record<string, number> | null} [given.worked] - the places the pull request remembered, when the agent of
- *   this run did not get through the list: only those count as seen
+ * @param {Record<string, number> | null} [given.seen] - the places the pull request remembered, when no agent got
+ *   through the list in this run: only those still count as seen
  * @param {string[]} [given.parts] - the parts of the report that go in a comment
  * @param {object[]} given.bots
  * @param {{ build: string, site: string } | null} given.site
  */
-export function bodyOf({ text: { title, ready, attention, background }, upgrade, run, findings, read, worked, parts = [], bots, site }) {
+export function bodyOf({ text: { title, ready, attention, background }, upgrade, run, findings, read, seen, parts = [], bots, site }) {
 	const held = run.held ?? [];
 	// One that waits for the design system, that holds a conflict or that leaves a workflow behind is not ready, whatever the linter says.
 	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge) && held.length === 0;
 	const first = isReady ? ready : heldLine(held);
 	const asks = first ? `${first}${attention.startsWith('- ') ? '\n' : '\n\n'}${attention}` : attention;
-	const places = worked ? placesBefore(placesOf(upgrade), worked) : placesOf(upgrade);
+	const places = seen ? placesBefore(placesOf(upgrade), seen) : placesOf(upgrade);
 	// What was done says these lines were raised.
 	const raised = held.map(({ file, line }) => `- \`${file}:${line}\`:`);
 	const done = background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n');
@@ -109,9 +109,9 @@ export function bodyOf({ text: { title, ready, attention, background }, upgrade,
 if (import.meta.main) {
 	const tools = process.argv[2];
 	const json = (name) => JSON.parse(readFileSync(join(tools, name), 'utf8'));
-	const worked = existsSync(join(tools, 'unworked')) ? (json('state.json').places ?? {}) : null;
+	const seen = existsSync(join(tools, 'worked')) ? null : (json('state.json').places ?? {});
 	const parts = Array.from({ length: 19 }, (_, index) => join(tools, 'report', `upgrade.${index + 2}.md`)).filter(existsSync).map((file) => readFileSync(file, 'utf8'));
-	const body = bodyOf({ worked, parts, text: json('report.json').text, read: readFileSync(join(tools, 'read'), 'utf8').trim(), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') });
+	const body = bodyOf({ seen, parts, text: json('report.json').text, read: readFileSync(join(tools, 'read'), 'utf8').trim(), upgrade: json('upgrade.json'), run: json('run.json'), findings: json('findings.json'), bots: json('bots.json'), site: json('site.json') });
 	if (process.argv[3] === 'same') console.log(readState(body).text === json('state.json').text);
 	else process.stdout.write(body);
 }

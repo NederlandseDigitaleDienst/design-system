@@ -11,8 +11,6 @@ source "${BASH_SOURCE[0]%/*}/lib.sh"
 # Caches of its own. Code of the project ran before this and could write in the others, and ~/.local/bin
 # is on the PATH: a command it left there would run next to the key.
 CACHES="$TOOLS/agent-home"
-# Until it is through the list, the pull request does not remember the list as seen: the next run tries again.
-touch "$TOOLS/unworked"
 
 if [ -z "${OAUTH_TOKEN:-}${API_KEY:-}" ]; then
 	echo "::warning::The agent was asked for, and there is no claude-code-oauth-token or anthropic-api-key. The pull request holds what the command did."
@@ -131,7 +129,8 @@ fi
 # It read the breaking changes, so the report does not ask the team to, and a later run asks only for newer ones.
 if [ "$works" = true ] && [ "$finished" = true ]; then
 	echo "$VERSION" > "$TOOLS/read"
-	rm "$TOOLS/unworked"
+	# Only now does the pull request remember the list as seen: until then the next run tries again.
+	touch "$TOOLS/worked"
 fi
 
 # The key in what it left would be in the pull request. This finds it as it is, not written in another way.

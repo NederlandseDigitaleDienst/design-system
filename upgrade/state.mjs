@@ -1,7 +1,7 @@
 /**
  * What a pull request of the action remembers between runs. It is a block at the end of its
- * text, hidden in a comment: the version the project came from and the one it goes to, the places that were on the
- * list, how the site builds, up to which version someone went through the breaking changes, the files
+ * text, hidden in a comment: the version the project came from and the one it goes to, the places an agent
+ * went through, how the site builds, up to which version someone went through the breaking changes, the files
  * an agent added, the findings that wait for the design system, with their text, and a hash of what the
  * action wrote, so a run that has nothing else to say leaves the text to the team.
  * A later release continues the pull request from there. Compressed, because the text of a pull
@@ -79,8 +79,8 @@ export function placesOf(result) {
 }
 
 /**
- * The places to remember after a run whose agent was called and did not get through them: only what was
- * there before, so the next run calls the agent for the rest.
+ * The places to remember after a run in which no agent got through them, because it did not finish, was not
+ * called or is not on: only what was there before, so an agent that comes later is called for the rest.
  */
 export const placesBefore = (counts, before = {}) => Object.fromEntries(Object.entries(counts).flatMap(([key, count]) => (before[key] > 0 ? [[key, Math.min(count, before[key])]] : [])));
 

@@ -26,7 +26,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.match(pr.body, new RegExp(`^# Designsysteem van 0\\.20\\.0 naar ${version.replaceAll('.', '\\.')}\\n\\n- \\*\\*1 plek vraagt om een keuze`));
 		const { text, ...remembered } = readState(pr.body);
 		assert.ok(text);
-		assert.deepEqual(remembered, { from: '0.20.0', to: version, places: { 'title-color-no-effect|page.html|nldd-title': 1 }, pending: [] });
+		assert.deepEqual(remembered, { from: '0.20.0', to: version, places: {}, pending: [] }, 'no agent went through a place');
 		assert.doesNotMatch(readFileSync(join(tools, 'git-config'), 'utf8'), /promisor|partialclone/i, 'the history is whole: a build that is confined cannot fetch it');
 		assert.match(show(BRANCH, 'page.html'), /size="display-2"/);
 		assert.match(show(BRANCH, 'package.json'), new RegExp(`"\\^${version}"`));
@@ -110,6 +110,21 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 			assert.match(show(BRANCH, 'notes.md'), /Nagelopen/);
 			assert.deepEqual(run({ drafts: {} }).agent, {}, 'and not once more');
 		}
+	});
+
+	it('works the list when the team turns the agent on after the first run, also after it ticked the breaking changes', () => {
+		const { run, state, editState } = world();
+		run();
+		const body = () => state().prs[0].body;
+		editState((now) => (now.prs[0].body = now.prs[0].body.replaceAll('- [ ]', '- [x]')));
+		run();
+		assert.equal(readState(body()).read, version);
+		const { upgrade, agent } = run({ drafts: {} });
+		assert.deepEqual([upgrade.changed, upgrade['new-places'], agent.ran], ['false', 'true', 'true']);
+		assert.deepEqual(readState(body()).places, { 'title-color-no-effect|page.html|nldd-title': 1 });
+		assert.deepEqual(run({ drafts: {} }).agent, {}, 'and not once more');
+		run();
+		assert.deepEqual(run({ drafts: {} }).agent, {}, 'nor after a run without it');
 	});
 
 	it('starts no agent for a project that is there already with nothing open', () => {

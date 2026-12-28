@@ -176,6 +176,14 @@ describe('the breaking changes on the way', () => {
 		assert.deepEqual(breakingFor(breaking, { from: '0.13.0', target: '0.15.0', used: new Set(['nldd-title-cell']) }).touching, []);
 	});
 
+	it('keeps one that names no component, unless a rule finds it', () => {
+		const names = reportedNames({ rules: [], removedTokens: { '--semantics-oud': {} } });
+		const entries = ['**`@nldd/design-system/styles/variables` is now `@nldd/design-system/styles/theme-base`.** No rule: an import', '`--semantics-oud` is gone', '`nldd-kanban` has a new slot. No rule: a script'];
+		const changes = breakingFor({ '0.14.0': entries }, { from: '0.13.0', target: '0.14.0', used: new Set(['nldd-title']), names });
+		assert.deepEqual(changes.touching.map(({ text, uses, open }) => [text, uses, open]), [[entries[0], [], true]]);
+		assert.deepEqual(withRead(changes, '0.14.0').touching.map(({ open }) => open), [false]);
+	});
+
 	it('leaves to a person what no rule finds, until someone went through that version', () => {
 		const names = reportedNames({ rules: [{ id: 'title-size-renamed', aliases: ['title-size'] }], removedTokens: { '--semantics-oud': {} } });
 		const entries = ['`nldd-title` has another size: `title-size-renamed`', '`nldd-title`, under the old name `title-size`', '`--semantics-oud` is gone from `nldd-title`', '`nldd-title` is taller', '`nldd-title`: `title-size-renamed` finds the attribute. No rule: a script that sets it'];
@@ -244,7 +252,7 @@ describe('nldd upgrade', () => {
 		assert.match(formatReport(result), /- \*\*1 brekende wijziging kan de linter niet vinden\.\*\*[^]*- \[ \] `toggleHighlight/);
 		assert.doesNotMatch(formatReport(result), /Klaar om te mergen/);
 		const { result: worked } = await upgrade(root, { target: '0.34.0', breaking, since: result, read: '0.34.0' });
-		assert.match(formatReport(worked), /Klaar om te mergen[^]*Brekende wijzigingen die jullie componenten noemen \(1\)/);
+		assert.match(formatReport(worked), /Klaar om te mergen[^]*Brekende wijzigingen die jullie kunnen raken \(1\)/);
 		// The next run starts from the renamed tag.
 		assert.equal((await upgrade(root, { target: '0.34.0', breaking, from: '0.32.0' })).result.breaking.touching.length, 0);
 		assert.equal((await upgrade(root, { target: '0.34.0', breaking, from: '0.32.0', before: project(old) })).result.breaking.touching.length, 1);
@@ -391,9 +399,14 @@ describe('nldd upgrade', () => {
 	it('says first what the reader has to do', async () => {
 		const root = project(files);
 		const { result } = await upgrade(root);
-		assert.match(formatReport(result), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*1 plek vraagt om een keuze\.\*\* Ze staan onder "Nog te doen"\.\n- 1 brekende wijziging noemt een component dat jullie gebruiken\. Ze staan onder "Achtergrond"\./);
+		assert.match(formatReport(result), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*1 plek vraagt om een keuze\.\*\* Ze staan onder "Nog te doen"\.\n- 1 brekende wijziging kan jullie raken\. Hij staat onder "Achtergrond"\./);
 		writeFileSync(join(root, 'page.html'), read(root, 'page.html').replace(' color="inherit"', ''));
 		const { result: after } = await upgrade(root, { since: result });
+		const moved = [{ version: '0.27.0', text: '**`styles/variables` is now `styles/theme-base`.** No rule: an import.', uses: [], byHand: true, open: true }];
+		const report = formatReport({ ...after, breaking: { total: 1, touching: moved } });
+		assert.match(report, /- \*\*1 brekende wijziging kan de linter niet vinden\.\*\*[^]*- \[ \] `styles\/variables` is now `styles\/theme-base`\n/);
+		assert.doesNotMatch(report, /Klaar om te mergen/);
+		assert.match(formatReport({ ...after, breaking: { total: 1, touching: moved.map((change) => ({ ...change, open: false })) } }), /Klaar om te mergen/);
 		assert.match(formatReport({ ...after, breaking: { total: 0, touching: [] } }), /^# Designsysteem van 0\.20\.0 naar 0\.27\.1\n\n- \*\*Klaar om te mergen\*\*/);
 	});
 

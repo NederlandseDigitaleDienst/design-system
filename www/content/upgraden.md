@@ -27,11 +27,11 @@ Met `--report` schrijft de opdracht het verslag naar een bestand. Dat is de teks
 npx @nldd/design-system@latest upgrade --install full --report upgrade.md
 ```
 
-Bovenaan staat of de pull request klaar is, of wat er nog moet. Een deel dat niets te zeggen heeft, staat er niet. Raakt een brekende wijziging je project en vindt geen lintregel de plek, dan staat ze er met een vakje bij, en is de pull request pas klaar als iemand haar naliep. Vink de vakjes aan als dat gebeurd is: staan ze allemaal aan, dan telt de volgende run van de action ze als nagelopen.
+Bovenaan staat of de pull request klaar is, of wat er nog moet. Een deel dat niets te zeggen heeft, staat er niet. Kan een brekende wijziging je project raken en vindt geen lintregel de plek, dan staat ze er met een vakje bij, en is de pull request pas klaar als iemand haar naliep. Vink de vakjes aan als dat gebeurd is: staan ze allemaal aan, dan telt de volgende run van de action ze als nagelopen.
 
 - **Nog te doen.** Plekken waar iemand moet kiezen. Een fout breekt iets, een waarschuwing hoort bij deze upgrade.
 - **Niet te beslissen in de bron.** De inhoud van een element komt uit een variabele. Lees de draaiende app met `--url` om te zien wat er staat.
-- **Achtergrond.** Ingeklapt: de brekende wijzigingen uit de changelog die een component noemen dat je gebruikt, wat de opdracht al deed, en waarschuwingen die je project al had.
+- **Achtergrond.** Ingeklapt: de brekende wijzigingen uit de changelog die je project kunnen raken (ze noemen een component dat je gebruikt, of ze gaan niet over een component en geen lintregel vindt ze, zoals een stylesheet die verhuisde), wat de opdracht al deed, en waarschuwingen die je project al had.
 
 Met `--install full` installeert hij ook de afhankelijkheden, zonder hun scripts. Dan leest de linter de typen van je project. In een React-app maakt dat veel plekken op de lijst zeker.
 
