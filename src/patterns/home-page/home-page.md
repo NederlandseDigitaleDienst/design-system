@@ -1,6 +1,8 @@
 # Home
 
-De home is het startpunt van een website. Het laat zien wat bezoekers er kunnen vinden en doen, en helpt ze de juiste richting te kiezen. Gebruik een [onderwerppagina](/patronen/topic-page/) als startpunt voor een onderwerp op een lager niveau.
+De home is het startpunt van een website. Hij laat zien wat bezoekers er kunnen vinden en doen, en helpt ze kiezen waar ze heen gaan. Voor een startpunt van één onderwerp binnen de site is er de [onderwerppagina](/patronen/topic-page/).
+
+De header en de footer staan bij de [paginaopbouw](/patronen/page-structure/).
 
 ## Compositie
 
@@ -34,22 +36,14 @@ nldd-shell                            de buitenste schil
 
 ## Waarom zo
 
-**De home is een pagina met secties, en is zelf het menu.** Samen introduceren de secties wat eronder ligt, geven ze de ingangen ernaartoe en scheppen ze de verwachting van wat je daar vindt. Wat de site te bieden heeft staat zo in de inhoud, als kaarten en lijsten, en niet als een rij woorden in de bovenbalk. Zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#navigatie-en-structuur).
+**Gebruik de home zelf als menu.** De secties laten zien wat de site te bieden heeft en geven er de ingang naartoe, met kaarten en lijsten. Daarmee vertellen ze meer dan een rij woorden in de header. Zie de [ontwerprichtlijnen](/handleidingen/richtlijnen/#navigatie-en-structuur).
 
-**De hero zegt waar de site voor is.** De [`nldd-hero`](/componenten/hero/) is de eerste sectie. Hij noemt het belangrijkste doel, trekt de aandacht en is het visuele welkom. Is er één logische volgende stap, dan staat die erin als knop, zodat wie weet waarvoor die komt meteen verder kan. Is die er niet, dan heeft de hero geen knop. Een afbeelding mag, als die het welkom sterker maakt; wat telt staat in het tekstvlak.
+**Zeg in de hero waar de site voor is.** De [`nldd-hero`](/componenten/hero/) is de eerste sectie en noemt het belangrijkste doel. Is er één logische volgende stap, zet die er dan in als knop. Wie weet waarvoor die komt, kan dan meteen verder. Zet wat telt in de tekst, niet in de afbeelding.
 
-**Elke sectie introduceert één onderdeel en geeft de ingang ernaartoe.** Kies de opzet van een sectie afhankelijk van wat bij de onderliggende informatie past.
+**Laat elke sectie één onderdeel introduceren.** Kies de indeling die past bij wat eronder ligt, en geef de sectie een link of knop daarnaartoe.
 
-**De koppen vertellen samen het verhaal.** Zet de secties in de volgorde waarin je de site aan iemand zou uitleggen. Wie alleen de koppen leest, weet dan wat de site te bieden heeft. Lees ze daarom onder elkaar terug. Lopen ze als een verhaal, dan klopt de volgorde; hapert het, dan staat er een sectie verkeerd of zegt een kop niet wat eronder staat. Zie de ontwerprichtlijnen over [volgorde](/handleidingen/richtlijnen/#navigatie-en-structuur) en over [koppen](/handleidingen/richtlijnen/#copywriting).
-
-Het geraamte van de pagina, met de header en de footer, staat bij de [paginaopbouw](/patronen/page-structure/).
+**Laat de koppen samen het verhaal vertellen.** Zet de secties in de volgorde waarin je de site aan iemand zou uitleggen. Lees de koppen daarna onder elkaar. Hapert het, dan staat er een sectie verkeerd of zegt een kop niet wat eronder staat. Zie de ontwerprichtlijnen over [volgorde](/handleidingen/richtlijnen/#navigatie-en-structuur) en over [koppen](/handleidingen/richtlijnen/#copywriting).
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: elke knop is een echte link met de actie als naam, en de kop van de hero houdt zijn contrast op de vulling.
-
-Wat jij nog moet doen: wat bij de [paginaopbouw](/patronen/page-structure/) staat, de kop van het juiste niveau in het slot van elke titel, en een knoptekst die zonder de kaart eromheen te begrijpen is, want wie met een schermlezer door de links springt, hoort alleen die.
-
-## Gezien in
-
-Deze compositie komt van de publieke pagina's op dit designsysteem, waar die naast de applicatieschermen van dezelfde producten staat. Hij reisde eerder als los voorbeeld met de skill mee, zonder live voorbeeld en zonder test. Tot deze versie heette hij de artikelpagina.
+Schrijf knopteksten die je zonder de kaart eromheen begrijpt. Wie met een schermlezer door de links springt, hoort alleen die tekst. Wat voor elke pagina geldt, staat bij de [paginaopbouw](/patronen/page-structure/).
