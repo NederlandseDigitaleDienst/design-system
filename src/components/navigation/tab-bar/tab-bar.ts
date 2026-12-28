@@ -457,7 +457,9 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		const button = this.shadowRoot?.querySelector<HTMLElement>('.tab-bar__overflow-button');
 		if (!row || !list || !button || items.length === 0) return null;
 
-		const available = row.clientWidth;
+		// Measured as the tabs are: a dialog that scales in shrinks both, and
+		// `clientWidth` would not see it.
+		const available = row.getBoundingClientRect().width;
 		const widths = items.map(item => item.getBoundingClientRect().width);
 		const gap = parseFloat(getComputedStyle(list).columnGap) || 0;
 		const buttonWidth = button.getBoundingClientRect().width;

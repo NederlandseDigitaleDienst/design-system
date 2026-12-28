@@ -1177,6 +1177,23 @@ describe('nldd-tab-bar – overloop', () => {
 		expect(Math.round(box.getBoundingClientRect().width)).toBe(420);
 	});
 
+	// nldd-modal-dialog grows from 95% while it opens, and nothing measures
+	// again once it is there.
+	it('keeps the same tabs in a container that is scaled down', async () => {
+		const { bar, items } = await make(1200);
+		const natural = bar.getBoundingClientRect().width;
+		for (const share of [0.96, 0.98]) {
+			host.style.width = `${natural * share}px`;
+			host.style.transform = '';
+			bar._updateOverflow();
+			const atRest = hidden(items);
+			expect(atRest.some(Boolean)).toBe(true);
+			host.style.transform = 'scale(0.95)';
+			bar._updateOverflow();
+			expect(hidden(items)).toEqual(atRest);
+		}
+	});
+
 	it('haalt tabs terug als er weer ruimte is', async () => {
 		const { bar, items } = await make(320);
 		expect(hidden(items).some(Boolean)).toBe(true);
