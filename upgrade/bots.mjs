@@ -28,7 +28,7 @@ const covers = (name) => typeof name === 'string' && (name === PACKAGE || (name.
 const ignoresAll = (entry) => covers(entry.get('dependency-name')) && !entry.has('update-types') && !entry.has('versions');
 
 /** The same for a rule of Renovate, which holds only where everything it matches on applies. */
-const turnsOff = (rule) => rule.enabled === false && (rule.matchPackageNames ?? []).some(covers) && Object.keys(rule).every((key) => !key.startsWith('match') || key === 'matchPackageNames');
+const turnsOff = (rule) => rule.enabled === false && (rule.matchPackageNames ?? []).some(covers) && Object.keys(rule).every((key) => !/^(match|exclude)/.test(key) || key === 'matchPackageNames');
 
 /** Dependabot: an `ignore` for the package in each update of npm, the ecosystem of npm, yarn and pnpm. */
 export function dependabotWithout(source, YAML) {

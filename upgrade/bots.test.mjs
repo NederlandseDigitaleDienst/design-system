@@ -45,6 +45,7 @@ updates:
 		const rule = { matchPackageNames: ['@nldd/*'], enabled: false };
 		assert.equal(renovateWithout({ packageRules: [rule] }), undefined);
 		assert.equal(renovateWithout({ packageRules: [{ ...rule, matchUpdateTypes: ['major'] }] }).packageRules.length, 2);
+		assert.equal(renovateWithout({ packageRules: [{ ...rule, excludePackageNames: ['@nldd/design-system'] }] }).packageRules.length, 2);
 	});
 
 	it('gives Renovate a rule at the end, where it wins, once', () => {
