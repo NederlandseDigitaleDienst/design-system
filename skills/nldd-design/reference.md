@@ -5139,6 +5139,7 @@ A toolbar for page and container headings with optional navigation and action bu
 | `heading-level` | `1\|2\|3\|4\|5\|6` | Heading level of the title: 1–6 (default: 1). Lower it where the bar is not the top of the page, such as a pane beside content that already has its h1. |
 | `back-text` | `string` | Text of the back button and its accessible name. Empty hides the back button (and the divider), except in the header of an nldd-page with `parent`: the bar then takes the title of that parent page. |
 | `back-href` | `string` | URL for the back button; renders a link and suppresses the `back` event. |
+| `back-in-pane` | `boolean` | The back button goes to an earlier page in the same pane of an nldd-navigation-split-view, such as from a person to the address book they came from. The split view then leaves the button in view. Without it, the button is taken to lead to the pane before this one, and is hidden while that pane is in view. |
 | `dismiss-text` | `string` | Text of the dismiss button. Empty hides that button. |
 | `collapse-anchor` | `string` | Id of the element whose top edge triggers the compact state on scroll. Without it the state is static (see above). |
 

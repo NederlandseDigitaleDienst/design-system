@@ -287,6 +287,32 @@ describe('nldd-navigation-split-view – panes slotted straight in', () => {
 		expect(getComputedStyle(probe).getPropertyValue('--context-back-button-display').trim()).toBe('flex');
 	});
 
+	it('keeps a back button with back-in-pane, while the pane before it is in view', async () => {
+		await import('../../../navigation/top-title-bar/top-title-bar.js');
+		const bars = (slot: string) => `
+			<div slot="${slot}">
+				<nldd-top-title-bar text="Team Uitvoering" back-text="Menu"></nldd-top-title-bar>
+				<nldd-top-title-bar text="Dossier D-318" back-text="Dossiers" back-in-pane></nldd-top-title-bar>
+			</div>
+		`;
+		el = await fixture<NLDDNavigationSplitView>(`
+			<nldd-navigation-split-view>
+				<div slot="primary-sidebar"></div>
+				${bars('secondary-sidebar')}
+				${bars('main')}
+			</nldd-navigation-split-view>
+		`);
+		const shown = (slot: string) => [...el.querySelectorAll(`[slot="${slot}"] nldd-top-title-bar`)]
+			.map((bar) => getComputedStyle(bar.shadowRoot!.querySelector('.top-title-bar__back-button')!).display !== 'none');
+
+		await setWidth(el, 1600);
+		expect(shown('secondary-sidebar')).toEqual([false, true]);
+		expect(shown('main')).toEqual([false, true]);
+
+		await setWidth(el, 320);
+		expect(shown('main')).toEqual([true, true]);
+	});
+
 	it('hides the back buttons of main and the secondary sidebar while the pane before them is in view', async () => {
 		el = await fixture<NLDDNavigationSplitView>(`
 			<nldd-navigation-split-view>

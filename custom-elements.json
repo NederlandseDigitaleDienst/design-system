@@ -58562,6 +58562,16 @@
             },
             {
               "kind": "field",
+              "name": "backInPane",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "back-in-pane",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "dismissText",
               "type": {
                 "text": "string"
@@ -58638,6 +58648,15 @@
               "default": "''",
               "fieldName": "backHref",
               "description": "URL for the back button; renders a link and suppresses the `back` event."
+            },
+            {
+              "name": "back-in-pane",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "backInPane",
+              "description": "The back button goes to an earlier page in the same pane of an nldd-navigation-split-view, such as from a person to the address book they came from. The split view then leaves the button in view. Without it, the button is taken to lead to the pane before this one, and is hidden while that pane is in view."
             },
             {
               "name": "dismiss-text",

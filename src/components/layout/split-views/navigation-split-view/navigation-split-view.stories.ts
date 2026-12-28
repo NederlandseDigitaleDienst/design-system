@@ -275,3 +275,47 @@ export const GenestdeSplitView = {
 `,
 	parameters: { controls: { disable: true } },
 };
+
+/**
+ * Ga je in een paneel een pagina dieper, dan leidt de terugknop naar de vorige
+ * pagina in datzelfde paneel. Zet dan `back-in-pane` op de titelbalk: de knop
+ * blijft staan, ook als het paneel ervoor in beeld is.
+ */
+export const TerugInHetzelfdePaneel = {
+	render: () => html`
+	<nldd-navigation-split-view style="height: 400px;">
+		<nldd-page
+			slot="primary-sidebar"
+			accessible-label="Navigatie"
+		>
+			<nldd-top-title-bar
+				heading-level="2"
+				slot="header"
+				text="Instellingen"
+			></nldd-top-title-bar>
+			<nldd-simple-section>
+				<nldd-rich-text>
+					<p>Teams, rollen en meldingen.</p>
+				</nldd-rich-text>
+			</nldd-simple-section>
+		</nldd-page>
+		<nldd-page
+			slot="main"
+			landmarks="page"
+		>
+			<nldd-top-title-bar
+				slot="header"
+				text="Team Uitvoering"
+				back-text="Teams"
+				back-in-pane
+			></nldd-top-title-bar>
+			<nldd-simple-section>
+				<nldd-rich-text>
+					<p>Dit team behandelt Dossier D-318.</p>
+				</nldd-rich-text>
+			</nldd-simple-section>
+		</nldd-page>
+	</nldd-navigation-split-view>
+`,
+	parameters: { controls: { disable: true } },
+};

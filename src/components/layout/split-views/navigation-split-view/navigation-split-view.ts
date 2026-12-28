@@ -17,7 +17,10 @@
  *
  * Slot the content of a pane straight into the view, usually an nldd-page.
  * The view gives it the room of its column and hides the back button of its
- * nldd-top-title-bar where the pane it leads back to is in view.
+ * nldd-top-title-bar while the pane before it is in view, as that is where the
+ * button leads. One that goes to an earlier page in the same pane stays, with
+ * `back-in-pane` on the bar, or with `parent` on an nldd-page whose previous
+ * page is in the DOM too.
  *
  * @attr {boolean} inspector-as-sheet - Always show the inspector as a sheet regardless of available space
  * @attr {boolean} primary-sidebar-as-sheet - Always show the primary sidebar as a sheet, keeping main visible at full width
@@ -144,8 +147,8 @@ export class NLDDNavigationSplitView extends LitElement {
 	}
 
 	/**
-	 * @internal Whether the pane the back button of this one leads to is in
-	 * view already, so the button would go nowhere. The primary sidebar has
+	 * @internal Whether the pane before this one is in view already, so a back
+	 * button to it would go nowhere. A bar with `back-in-pane` ignores this. The primary sidebar has
 	 * none: how deep its navigation goes is up to the consumer.
 	 */
 	_hidesBack(slot: 'secondary-sidebar' | 'main'): boolean {

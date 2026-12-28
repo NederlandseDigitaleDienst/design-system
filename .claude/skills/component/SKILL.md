@@ -449,7 +449,7 @@ lqip, decoding, fetchPriority, caption, credit,
 quote, attribution, cite, definition, source, sourceHref, keys, macKeys,
 windowsKeys, linuxKeys, language, diff, hyphens,
 logoTitle, logoSubtitle, logoSupportingText1, logoSupportingText2, logoHref,
-websiteTitle, websiteHref, sidebarLabel, backText, backHref, dismissText
+websiteTitle, websiteHref, sidebarLabel, backText, backHref, backInPane, dismissText
 
 [6. Key behavior]
 control, group, button, checkbox, radio, navigation, embedded, expandable,

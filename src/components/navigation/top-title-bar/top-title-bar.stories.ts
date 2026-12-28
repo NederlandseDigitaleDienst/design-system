@@ -46,6 +46,12 @@ export default {
 			name: 'back-href',
 			description: 'Wanneer ingesteld rendert de terugknop als ankerlink',
 		},
+		backInPane: {
+			control: 'boolean',
+			name: 'back-in-pane',
+			description: 'De terugknop gaat naar een vorige pagina in hetzelfde paneel van een `nldd-navigation-split-view`, en blijft daar altijd staan',
+			table: { defaultValue: { summary: 'false' } },
+		},
 		dismissText: {
 			control: 'text',
 			name: 'dismiss-text',
@@ -62,6 +68,7 @@ export default {
 		supportingText: '',
 		backText: '',
 		backHref: '',
+		backInPane: false,
 		dismissText: '',
 		collapseAnchor: '',
 	},
@@ -78,6 +85,7 @@ const Template = (args: Record<string, any>) => html`
 			supporting-text=${args.supportingText}
 			back-text=${args.backText}
 			back-href=${args.backHref}
+			?back-in-pane=${args.backInPane}
 			dismiss-text=${args.dismissText}
 			collapse-anchor=${args.collapseAnchor}
 			@back=${action('back')}
