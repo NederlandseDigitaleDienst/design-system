@@ -6,6 +6,7 @@ import { menuItemTemplate, type MenuVariant } from './menu.template.js';
 import type { QueryMarkMode } from '../../../utilities/query-mark.js';
 import type { NLDDMenu } from './menu.js';
 import { ownerForm } from '../../../utilities/form-owner.js';
+import { submitForm } from '../../../utilities/form-submit.js';
 import { setState } from '../../../utilities/element-state.js';
 import '../../../utilities/custom-element.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
@@ -40,7 +41,8 @@ export function syncListItemRole(host: HTMLElement, variant: MenuVariant | null)
  * @attr {string} aliases - Space-separated alternative search terms.
  * @attr {boolean} selected - Selected state for checkbox and radio types.
  * @attr {string} form - Id of the form a `submit` item submits, for an item that does not stand in it, which a menu usually does not. Takes an `nldd-form` as well as a plain `<form>`, looked up in the item's own root.
- * @attr {string} value - A value of the item's own, read off the item in a `select` handler. The default filter matches on it as well as on `text` and `aliases`. Not a form value: this component is not form-associated.
+ * @attr {string} name - Name a `submit` item adds to the form data, with `value`, when it submits, as on nldd-button.
+ * @attr {string} value - A value of the item's own, read off the item in a `select` handler. The default filter matches on it as well as on `text` and `aliases`. Only a `submit` item with a `name` sends it with a form.
  * @attr {'button'|'submit'|'checkbox'|'radio'} type - Item type: 'button' | 'submit' | 'checkbox' | 'radio'. Default: 'button'. A 'submit' item submits its form when chosen, always after `select`, so a logout or delete can be a POST without script: the form it stands in, or the one `form` names. Like a native button, it looks only in its own tree: a menu in a shadow root does not reach a form outside it. To stop it, cancel the form's `submit` event, which runs validation first. One checkbox or radio item gives every item in its menu the check-mark column, so the text of the whole menu starts at one line, as in a native menu. Submenus decide for themselves.
  * @attr {string} href - Optional link target. A plain button item with an href renders as an `<a>` so it is a real link (middle-click, open in new tab, copy link). Space chooses it like any other item, except in a `navigation` menu, where Space scrolls the page as on any link. Ignored for submenu openers, checkbox/radio items, and while disabled.
  * @attr {string} target - Where an item with an `href` opens (e.g. '_blank'); adjusts rel automatically. With '_blank' the item adds a visually hidden "opent in nieuw tabblad" for screen readers (WCAG 2.1 SC 3.2.2). An `href` to another origin than the page adds a visually hidden "andere website", in one sentence with the new-tab announcement when both apply.
@@ -97,6 +99,10 @@ export class NLDDMenuItem extends withTranslations(LitElement, nlddMenuItemTrans
 	/** Id of the form a `submit` item submits, when it does not stand in that form. */
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	form = '';
+
+	/** Sent with the form when a `submit` item submits it. */
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
+	name = '';
 
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	value = '';
@@ -335,7 +341,8 @@ export class NLDDMenuItem extends withTranslations(LitElement, nlddMenuItemTrans
 		}));
 		// The button is in this item's shadow root, so it has no form owner of
 		// its own: submit the form here, with validation and a cancelable event.
-		if (this.type === 'submit') ownerForm(this)?.requestSubmit();
+		const form = this.type === 'submit' ? ownerForm(this) : null;
+		if (form) submitForm(form, this);
 	}
 
 	/** Programmatically select this item. */

@@ -528,6 +528,28 @@
             },
             {
               "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Sent with the form when this button submits it.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value sent under `name`.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "type",
               "type": {
                 "text": "ButtonType"
@@ -908,6 +930,24 @@
               "default": "false",
               "description": "Loading state (default: false). Shows an activity indicator over the visually hidden content, sets aria-busy on the inner control and blocks activation, without dropping the button from the tab order (unlike disabled). The content stays laid out, so the button keeps its width. Meant for an action that has to wait for the server, such as sending an application. For most actions, show the result right away and confirm in the background, as the design guidelines describe.",
               "fieldName": "loading"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name this button adds to the form data when it is the one that submits, as on a native `<button>`: with two submit buttons the server sees which one was pressed. Only used with `type=\"submit\"`. In a `submit` handler, read it with `new FormData(form, event.submitter)` before the handler returns: `event.submitter` is a temporary native button with this name and value, not this element, and it is gone after the event. Enter in a field sends the name of the first submit button in the form.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value sent under `name`. Without a `name` nothing is sent.",
+              "fieldName": "value"
             },
             {
               "name": "type",
@@ -1341,6 +1381,28 @@
             },
             {
               "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Sent with the form when this button submits it.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value sent under `name`.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "type",
               "type": {
                 "text": "ButtonType"
@@ -1706,6 +1768,24 @@
               "default": "false",
               "description": "Loading state (default: false). Shows an activity indicator over the visually hidden icon, sets aria-busy on the inner control and blocks activation, without dropping the button from the tab order (unlike disabled). Meant for an action that has to wait for the server, such as sending an application. For most actions, show the result right away and confirm in the background, as the design guidelines describe.",
               "fieldName": "loading"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name this button adds to the form data when it is the one that submits, as on a native `<button>`: with two submit buttons the server sees which one was pressed. Only used with `type=\"submit\"`. In a `submit` handler, read it with `new FormData(form, event.submitter)` before the handler returns: `event.submitter` is a temporary native button with this name and value, not this element, and it is gone after the event. Enter in a field sends the name of the first submit button in the form.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value sent under `name`. Without a `name` nothing is sent.",
+              "fieldName": "value"
             },
             {
               "name": "type",
@@ -2150,6 +2230,17 @@
             },
             {
               "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Sent with the form when a `submit` item submits it.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "value",
               "type": {
                 "text": "string"
@@ -2390,7 +2481,16 @@
               "type": {
                 "text": "string"
               },
-              "description": "A value of the item's own, read off the item in a `select` handler. The default filter matches on it as well as on `text` and `aliases`. Not a form value: this component is not form-associated.",
+              "description": "Name a `submit` item adds to the form data, with `value`, when it submits, as on nldd-button.",
+              "name": "name",
+              "default": "''",
+              "fieldName": "name"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "A value of the item's own, read off the item in a `select` handler. The default filter matches on it as well as on `text` and `aliases`. Only a `submit` item with a `name` sends it with a form.",
               "name": "value",
               "default": "''",
               "fieldName": "value"
@@ -3780,6 +3880,28 @@
             },
             {
               "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Sent with the form when the main action submits it.",
+              "attribute": "name",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value sent under `name`.",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "type",
               "type": {
                 "text": "'button' | 'submit' | 'reset'"
@@ -3950,6 +4072,24 @@
               "default": "false",
               "description": "Loading state of the main action, as on nldd-button. The chevron stays available.",
               "fieldName": "loading"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name the main action adds to the form data when it submits, as on nldd-button. Only used with `type=\"submit\"`.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value sent under `name`. Without a `name` nothing is sent.",
+              "fieldName": "value"
             },
             {
               "name": "type",
@@ -66909,6 +67049,46 @@
           "declaration": {
             "name": "ownerForm",
             "module": "src/utilities/form-owner.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/form-submit.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "submitForm",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement"
+              }
+            },
+            {
+              "name": "{ name, value }",
+              "type": {
+                "text": "SubmitterData"
+              }
+            }
+          ],
+          "description": "Submits a form for a button, with validation and a cancelable `submit` event.\n\nWith a `name`, the button's name and value go along, as they do for a native\n`<button type=\"submit\" name=\"…\" value=\"…\">`. The browser only takes them from\na real submit button that belongs to the form: ours stands in a shadow root\nand the host is no submit button, so `requestSubmit()` refuses both. A real,\nhidden button therefore stands in the form for the length of this call, and\nis `event.submitter` in it. The browser collects the data and runs every\n`submit` handler before `requestSubmit()` returns, so it can go right after.\n\nWithout a `name` there is nothing to send and `event.submitter` stays null."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "submitForm",
+          "declaration": {
+            "name": "submitForm",
+            "module": "src/utilities/form-submit.ts"
           }
         }
       ]

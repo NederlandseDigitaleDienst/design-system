@@ -1015,3 +1015,45 @@ export const MetSneltoets = {
 		controls: { disable: true },
 	},
 };
+
+export const TweeVerzendknoppen = {
+	name: 'Twee verzendknoppen met name en value',
+	render: () => html`
+		<form
+			@submit=${(event: SubmitEvent) => {
+				event.preventDefault();
+				const form = event.currentTarget as HTMLFormElement;
+				const actie = new FormData(form, event.submitter).get('actie');
+				form.querySelector('nldd-text')!.setAttribute('text', `Verstuurd: actie=${actie}`);
+			}}
+		>
+			<nldd-button-group>
+				<nldd-button
+					appearance="primary"
+					text="Verstuur aanvraag"
+					name="actie"
+					value="verstuur"
+					type="submit"
+				></nldd-button>
+				<nldd-button
+					text="Bewaar als concept"
+					name="actie"
+					value="concept"
+					type="submit"
+				></nldd-button>
+			</nldd-button-group>
+			<nldd-spacer size="16"></nldd-spacer>
+			<div role="status">
+				<nldd-text text="Nog niets verstuurd"></nldd-text>
+			</div>
+		</form>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met <code>name</code> en <code>value</code> weet de server welke knop is ingedrukt. Enter in een veld verstuurt de eerste knop.',
+			},
+		},
+	},
+};

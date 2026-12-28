@@ -6,6 +6,7 @@ import '../components/inputs/number-field/number-field.js';
 import '../components/inputs/multi-line-text-field/multi-line-text-field.js';
 import '../components/inputs/search-field/search-field.js';
 import '../components/actions/button/button.js';
+import '../components/actions/menu/menu.js';
 import '../components/inputs/token-field/token-field.js';
 import '../components/inputs/combo-box/combo-box.js';
 
@@ -150,5 +151,42 @@ describe('Enter submits the form a field belongs to', () => {
 		const submit = onSubmit(el as HTMLFormElement);
 		pressEnter(el.querySelector('nldd-combo-box')!);
 		expect(submit).toHaveBeenCalledOnce();
+	});
+
+	describe('sends the button the browser would press', () => {
+		async function sentOnEnter(buttons: string): Promise<string> {
+			el = await fixture(`<form><nldd-text-field name="code" value="abc"></nldd-text-field>${buttons}</form>`);
+			await waitForUpdate(el);
+			const form = el as HTMLFormElement;
+			let sent = 'nothing';
+			form.addEventListener('submit', (event) => {
+				event.preventDefault();
+				sent = Array.from(new FormData(form, event.submitter).entries()).map((entry) => entry.join('=')).join('&');
+			});
+			pressEnter(el.querySelector('nldd-text-field')!);
+			return sent;
+		}
+
+		it('takes the first of two submit buttons', async () => {
+			expect(await sentOnEnter(`
+				<nldd-button type="submit" name="actie" value="verstuur" text="Verstuur"></nldd-button>
+				<nldd-button type="submit" name="actie" value="concept" text="Bewaar als concept"></nldd-button>
+			`)).toBe('code=abc&actie=verstuur');
+		});
+
+		it('takes a native button too', async () => {
+			expect(await sentOnEnter('<button name="actie" value="verstuur">Verstuur</button>')).toBe('code=abc&actie=verstuur');
+		});
+
+		it('sends no name of a disabled button', async () => {
+			expect(await sentOnEnter('<nldd-button type="submit" disabled name="actie" value="verstuur" text="Verstuur"></nldd-button>')).toBe('code=abc');
+		});
+
+		it('passes over a menu item, which nobody pressed', async () => {
+			expect(await sentOnEnter(`
+				<nldd-menu><nldd-menu-item type="submit" name="actie" value="verwijder" text="Verwijder"></nldd-menu-item></nldd-menu>
+				<nldd-button type="submit" name="actie" value="verstuur" text="Verstuur"></nldd-button>
+			`)).toBe('code=abc&actie=verstuur');
+		});
 	});
 });
