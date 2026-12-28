@@ -1103,6 +1103,30 @@ describe('nldd-toolbar – met een tab-bar', () => {
 		expect(state().overflowed).toBe(0);
 	});
 
+	it('measures again when a tab gets shorter while the tab bar is in the menu', async () => {
+		await mount(160);
+		expect(state().tabs.hidden).toBe(true);
+		el.querySelectorAll('nldd-tab-bar-item').forEach(item => item.setAttribute('text', 'A'));
+		await frames(14);
+		expect(state().tabs.hidden).toBe(false);
+	});
+
+	// An ordinary control does not narrow along: its own width tells. In the
+	// menu it has none, so there only the text can.
+	it('measures again when the text of a button changes, in the bar and in the menu', async () => {
+		const toolbar = await mount(900);
+		const { action } = state();
+		const button = action.querySelector('nldd-button')!;
+		const word = 'Zoeken in alle aanvragen en dossiers van alle teams en alle jaren van de dienst';
+		button.setAttribute('text', word.repeat(2));
+		await frames(14);
+		expect(action.hidden).toBe(true);
+		button.setAttribute('text', 'Zoeken');
+		await frames(14);
+		expect(action.hidden).toBe(false);
+		expect(toolbar.isConnected).toBe(true);
+	});
+
 	it('haalt alles terug als er weer ruimte is', async () => {
 		const toolbar = await mount(120);
 		toolbar.style.width = '900px';

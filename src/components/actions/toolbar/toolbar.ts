@@ -61,7 +61,9 @@ export { groupForOverflow } from './toolbar.layout.js';
 
 type ToolbarWidths = { preferred: number; minimum: number };
 
-/** A control with its own overflow, such as nldd-tab-bar. */
+/** A control with its own overflow, such as nldd-tab-bar. It narrows along with
+ *  the toolbar, so it says itself when it wants another width, with a
+ *  `toolbar-widths-change` event. */
 type ShrinkableControl = Element & {
 	_toolbarWidths: () => ToolbarWidths | null;
 	/** Puts the control in the state its widths are read in, so the reads of
@@ -239,10 +241,9 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 						// menu-item). The overflow menu holds a clone, so re-sync it —
 						// otherwise the clone freezes at its state when it was made.
 						needsMenuResync = true;
-					} else if ((m.attributeName === 'text' || tag === 'nldd-badge') && el.closest?.('nldd-toolbar-item')) {
-						// A longer text inside an item (a name, or the badge on a tab) needs more room,
-						// but the item shrinks along in its row, so its size does not
-						// change and the resize observer never hears of it.
+					} else if (m.attributeName === 'text' && el.closest?.('nldd-toolbar-item[hidden]')) {
+						// An item in the menu has no width for the size observer to
+						// report, and with a shorter text it may fit again.
 						needsRebuild = true;
 					}
 					// Otherwise a visible control changed (e.g. nldd-segmented-control-item)
@@ -259,6 +260,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 		// moved in the DOM or kept by a framework connects again without a first
 		// update, so it would no longer follow its width.
 		observeSize(this, this);
+		this.addEventListener('toolbar-widths-change', this._scheduleMeasure);
 		buildSoon(this);
 		if (!connectedToolbars.size) document.fonts?.addEventListener('loadingdone', onFontsLoaded);
 		connectedToolbars.add(this);
@@ -274,6 +276,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 		this._observer?.disconnect();
 		this._observer = null;
 		unobserveSize(this, this);
+		this.removeEventListener('toolbar-widths-change', this._scheduleMeasure);
 		this._lastWidth = null;
 		this._sizedChildren.forEach(el => unobserveSize(el, this));
 		this._sizedChildren.clear();
@@ -295,9 +298,9 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 	}
 
 	/** A measurement in the next pass, together with the other toolbars. */
-	private _scheduleMeasure(): void {
+	private _scheduleMeasure = (): void => {
 		measurePass.schedule(this, this.ownerDocument);
-	}
+	};
 
 	/**
 	 * Whether a size change reported by the shared observer calls for a
@@ -833,7 +836,7 @@ export class NLDDToolbar extends withTranslations(LitElement, nlddToolbarTransla
 		this._prioritizedItemsCache = null;
 		this._syncHosts();
 
-		const itemAttributeFilter = ['priority', 'min-width', 'max-width', 'width', 'text', 'disabled', 'selected', 'type', 'hidden', 'number', 'max'];
+		const itemAttributeFilter = ['priority', 'min-width', 'max-width', 'width', 'text', 'disabled', 'selected', 'type', 'hidden'];
 		this._observer?.observe(this, { childList: true, attributes: true, subtree: true, attributeFilter: itemAttributeFilter });
 		this._watchChildSizes();
 

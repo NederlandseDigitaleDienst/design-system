@@ -402,6 +402,10 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 	 *  the content. */
 	private _onlyCurrentChanged = true;
 
+	/** Whether a tab changed since the last pass, so the bar may want another
+	 *  width. Told to a toolbar after the pass, see `_decideOverflow`. */
+	private _contentChanged = false;
+
 	/** @internal At the next frame, with the other tab bars. */
 	_scheduleOverflow = (full = true): void => {
 		if (full) this._onlyCurrentChanged = false;
@@ -420,6 +424,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 	 *  the overflow menu lists it differently. */
 	_badgeChanged(): void {
 		this.requestUpdate();
+		this._contentChanged = true;
 		this._scheduleOverflow();
 	}
 
@@ -428,7 +433,9 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		if (records.some(record => record.attributeName === 'current')) this._syncItems();
 		if (records.some(record => record.attributeName === 'variant')) this._syncStacked();
 		if (records.some(record => (record.target as Element).localName === 'nldd-badge')) this.requestUpdate();
-		this._scheduleOverflow(records.some(record => record.attributeName !== 'current'));
+		const contentChanged = records.some(record => record.attributeName !== 'current');
+		this._contentChanged ||= contentChanged;
+		this._scheduleOverflow(contentChanged);
 	};
 
 	/** Widths as the content wants them, and the room there is for them. */
@@ -504,6 +511,11 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		const swapOnly = this._onlyCurrentChanged;
 		this._onlyCurrentChanged = true;
 		this._applyMeasurement(measured, swapOnly);
+		if (!this._contentChanged) return;
+		this._contentChanged = false;
+		// The bar narrows along with its toolbar, so its own size does not tell the
+		// toolbar that it wants another one. The other half of `_toolbarWidths`.
+		this.dispatchEvent(new Event('toolbar-widths-change', { bubbles: true }));
 	}
 
 	private _applyMeasurement(measured: TabBarMeasurement | null, swapOnly: boolean): void {
