@@ -329,6 +329,6 @@ export function piecesOf(result, part) {
 /** One line for the terminal, when the report goes to a file. */
 export function formatSummary(result) {
 	const { source, rendered } = choicesIn(result);
-	const version = result.pinned.length > 0 ? `${result.from} -> ${result.to} in ${plural(result.pinned.length, 'place', 'places')}` : { current: `already at ${result.to}`, newer: `at a newer version than ${result.to}` }[result.was] ?? `no version of ${result.package} found`;
+	const version = result.pinned.length > 0 ? `${result.from} -> ${result.to} in ${plural(result.pinned.length, 'place', 'places')}` : { current: `already at ${result.to}`, newer: `at a newer version than ${result.to}` }[result.was] ?? (result.from ? `stays at ${result.from}, not raised to ${result.to}` : `no version of ${result.package} found`);
 	return `${version}; fixed ${result.fixed.total} in ${plural(result.fixed.files, 'file', 'files')}; ${plural(source + rendered, 'place', 'places')} left to do.`;
 }

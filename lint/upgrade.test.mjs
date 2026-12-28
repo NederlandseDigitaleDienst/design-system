@@ -480,6 +480,7 @@ describe('nldd upgrade', () => {
 		assert.match(report, /1 versie is niet opgehoogd\.\*\* Dat moet met de hand, en voor het mergen: de aangepaste markup is voor 0\.27\.1/);
 		assert.match(report, /`size` on `nldd-title`/);
 		assert.doesNotMatch(report, /niet gevonden/);
+		assert.match(formatSummary(result), /^stays at 0\.20\.0, not raised to 0\.27\.1/);
 	});
 
 	it('does not take the word of the first run for a lockfile in conflict, or for a package that is gone', async () => {
