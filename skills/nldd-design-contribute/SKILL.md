@@ -40,7 +40,7 @@ Controleer eerst of het in de [changelog](../nldd-design/changelog.md) al langsk
 
 ## Wat een upgrade tegenhoudt
 
-Kan een upgrade niet goed doordat het designsysteem iets niet kan, zeg dat dan in het issue: wat er na de upgrade slechter is dan ervoor. De beheerders geven zo'n issue het label `blocking`, en het gaat voor. Issues die de agent van de upgrade zelf meldt, hebben ook `uit-upgrade`.
+Kan een upgrade niet goed doordat het designsysteem iets niet kan, zeg dat dan in het issue: wat er na de upgrade slechter is dan ervoor. De beheerders geven zo'n issue het label `blocking`. Ze proberen het snel op te pakken, maar kunnen niets beloven. Issues die de agent van de upgrade zelf meldt, hebben ook `uit-upgrade`.
 
 ## Een patroon voorstellen
 
