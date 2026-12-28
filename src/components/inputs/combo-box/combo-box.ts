@@ -4,6 +4,12 @@
  * A text input with autocomplete dropdown via nldd-menu.
  * Add a slotted nldd-menu with nldd-menu-item children to provide options.
  *
+ * Typing searches in the text, the `value` and the `aliases` of the options,
+ * whatever the case or accents: "belgie" finds "België". The best match comes
+ * first and is the one Enter picks: the text itself, then what starts with it,
+ * then the rest. Groups keep their place, and with `no-filter` so does every
+ * option.
+ *
  * After typing, a screen reader hears how many options are shown ("2 resultaten"),
  * or the empty text when none are, also for options that a server sends in
  * later. Only the number it lands on: it waits until the options settle.
@@ -32,7 +38,7 @@
  * @attr {number} minlength - Fewest characters the value may have.
  * @attr {number} maxlength - Most characters the value may have.
  * @attr {string} pattern - Regular expression the value has to match, as the native `pattern`.
- * @attr {boolean} allow-custom - Allow committing free-typed values that match no option (Enter/blur). Default false: only menu options are accepted. Typing an option's label in full picks that option, ignoring case and the spaces around it; with two such labels, the first one.
+ * @attr {boolean} allow-custom - Allow committing free-typed values that match no option (Enter/blur). Default false: only menu options are accepted. With or without it, typing an option's label in full picks that option on leaving the field, ignoring case, accents and the spaces around it; with two such labels, the one already chosen, or else the first one.
  * @attr {boolean} required - Required state
  * @attr {string} autocomplete - Browser autofill hint. Default 'off' to prevent the native autofill panel from competing with the menu dropdown. Set to a valid token (e.g. 'country', 'organization') when browser autofill is desired.
  * @attr {boolean} no-spellcheck - Disables browser spellchecking on the inner input
@@ -42,7 +48,7 @@
  *
  * @note Free-text values: only when `allow-custom` is set. Then a typed value that
  *       matches no menu option is emitted as-is via the `change` event on Enter or blur
- *       (consumers validate emitted values). Without it, such a value is discarded and
+ *       (consumers validate emitted values). Without it, such a value is discarded on blur and
  *       the input reverts to the current value. Only text the user typed is committed:
  *       the label of a chosen option stays a label, and typing an option's label in full
  *       picks that option and its value.
@@ -87,6 +93,7 @@ import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
+import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 export type ComboBoxSize = 'sm' | 'md';
@@ -197,9 +204,9 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	@state()
 	_isOpen = false;
 
-	/** ID of the currently highlighted menu item for aria-activedescendant. */
+	/** The highlighted option, which the input points at as its active descendant. */
 	@state()
-	_highlightedId = '';
+	_activeOption: NLDDMenuItem | null = null;
 
 	private static _idCounter = 0;
 	readonly _menuId = `nldd-combo-box-menu-${NLDDComboBox._idCounter++}`;
@@ -250,6 +257,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		if (changedProperties.has('value') || changedProperties.has('text')) {
 			this.commitFormValue();
 		}
+		if (changedProperties.has('text')) this._knownInput = this._input.value;
+		setActiveDescendant(this._input, this._activeOption);
 	}
 
 	override formValue(): FormValue {
@@ -393,7 +402,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._isOpen = (e as ToggleEvent).newState === 'open';
 		if (!this._isOpen) {
 			this._unfollowAnchor();
-			this._highlightedId = '';
+			this._activeOption = null;
 		} else {
 			this._followAnchor();
 			// However it opened, there is nothing left to open later.
@@ -403,7 +412,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			// something is already highlighted.
 			requestAnimationFrame(() => {
 				if (this._menu && !this._menu.getHighlighted()) this._menu.moveHighlight('next');
-				this._highlightedId = this._menu?.getHighlightedId() ?? '';
+				this._activeOption = this._menu?.getHighlighted() ?? null;
 			});
 		}
 	};
@@ -413,7 +422,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._typedText = null;
 		this.text = item.text;
 		this.value = item.value || item.text;
-		this._highlightedId = '';
+		this._activeOption = null;
 		this._closeMenu();
 		this._menu?.filter('');
 		this.emitFormEvent('change', { value: this.value });
@@ -438,7 +447,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	}
 
 	private _updateActiveDescendant(): void {
-		this._highlightedId = this._menu?.getHighlightedId() ?? '';
+		this._activeOption = this._menu?.getHighlighted() ?? null;
 	}
 
 	/**
@@ -546,10 +555,39 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._input?.focus();
 	};
 
+	/** What stood in the input the last time the field wrote or read it. */
+	private _knownInput = '';
+
+	/**
+	 * Speech input such as Dragon can write in the input without an `input`
+	 * event. What stands there then counts as typed.
+	 * @returns whether there was something to take over.
+	 */
+	private _readInput({ open }: { open: boolean }): boolean {
+		if (!this._input || this._input.value === this._knownInput) return false;
+		this._acceptTyped(this._input.value, { open });
+		return true;
+	}
+
+	/** Puts `text` in the input now. A change that ends where the last render
+	 *  was is no change to Lit, so it would leave what someone typed. */
+	private _writeInput(text: string): void {
+		this.text = text;
+		if (!this._input) return;
+		if (this._input.value !== text) this._input.value = text;
+		this._knownInput = this._input.value;
+	}
+
 	public _handleInput(e: Event): void {
-		const input = e.target as HTMLInputElement;
-		this.text = input.value;
-		this._typedText = input.value;
+		// The native `input` is composed; the field sends its own, with a value.
+		e.stopPropagation();
+		this._acceptTyped((e.target as HTMLInputElement).value);
+	}
+
+	private _acceptTyped(text: string, { open = true }: { open?: boolean } = {}): void {
+		this.text = text;
+		this._typedText = text;
+		this._knownInput = text;
 		this._menu?.filter(this.text, { hide: !this.noFilter });
 		this._updateActiveDescendant();
 		// The reverse of the allow-custom guard in _openMenu: typing until
@@ -558,8 +596,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		if (this.allowCustom && this._isOpen && !this._hasVisibleMenuItems()) {
 			this._closeMenu();
 		}
-		if (!this._isOpen) this._openMenu();
-		this._openPending = this.text !== '' && !this._menu?.matches(':popover-open');
+		if (open && !this._isOpen) this._openMenu();
+		this._openPending = open && this.text !== '' && !this._menu?.matches(':popover-open');
 		this._menu?._announceResults();
 		this.emitFormEvent('input', { value: this.text });
 	}
@@ -583,6 +621,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		// the text back from the value, and finds nothing.
 		this._openPending = false;
 		if (this.readonly) return;
+		this._readInput({ open: false });
 		const relatedTarget = e.relatedTarget as Node | null;
 		const focusMovedIntoMenu = !!relatedTarget && !!this._menu?.contains(relatedTarget);
 		if (!focusMovedIntoMenu) {
@@ -592,7 +631,14 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			// Don't revert while focus is moving into the menu (a click on a filtered
 			// option): that would reflow the filtered list back to full mid-click. The
 			// selection completes via _handleMenuSelect, which sets text/value itself.
-			if (!focusMovedIntoMenu) this._revertTextToValue();
+			if (focusMovedIntoMenu) return;
+			// Leaving the field after an option in full chooses that option.
+			if (this._typedOption()) {
+				this._commitTypedText();
+				this._menu?.filter('');
+			} else {
+				this._revertTextToValue();
+			}
 			return;
 		}
 		if (this._hasTypedCustomText()) this._commitTypedText();
@@ -608,12 +654,18 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		return this._typedText !== null && this.text === this._typedText && this.text !== '' && this.text !== this.value;
 	}
 
+	/** The option whose label was typed in full. With more than one, the one
+	 *  already chosen goes first. */
+	private _typedOption(): NLDDMenuItem | null {
+		if (this._typedText === null || this.text !== this._typedText) return null;
+		return this._menu?._itemNamed(this.text, this.value) ?? null;
+	}
+
 	private _commitTypedText(): void {
 		// Typing an option's label in full means that option: its value goes to
 		// the form, not the label.
-		const typed = this.text.trim().toLowerCase();
-		const option = this._ownMenuItems().find(item => item.text.trim().toLowerCase() === typed);
-		if (option) this.text = option.text;
+		const option = this._typedOption();
+		if (option) this._writeInput(option.text);
 		const value = option ? option.value || option.text : this.text;
 		this._typedText = null;
 		// The label of the option that was already chosen: nothing changed.
@@ -629,8 +681,10 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		// the matching option's label. When the value matches no option (removed, or
 		// not in the menu), the text stays empty rather than lingering as the
 		// discarded non-matching entry — matching how value-set derivation behaves.
+		this._typedText = null;
 		this.text = '';
 		this._deriveTextFromMenu();
+		this._writeInput(this.text);
 		this._menu?.filter('');
 	}
 
@@ -641,6 +695,17 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		// Enter still belongs to the form, the way it would from a read-only input.
 		if (this.readonly) {
 			if (e.key === 'Enter') submitOnEnter(this, e);
+			return;
+		}
+		if (e.key === 'Enter' && this._readInput({ open: true })) {
+			// The text only came in now, so the list was never filtered on it: choose
+			// what it says in full, and otherwise show what it matches.
+			e.preventDefault();
+			e.stopPropagation();
+			if (this._typedOption() || (this.allowCustom && this._hasTypedCustomText())) {
+				this._commitTypedText();
+				if (this._menu?.matches(':popover-open')) (this._menu as HTMLElement).hidePopover();
+			}
 			return;
 		}
 		if (!this._isOpen) {

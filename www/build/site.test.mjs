@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildPages } from './site.js';
-import { collectComponents, repoRoot, storyName } from './sources.js';
+import { collectComponents, countIcons, repoRoot, storyName } from './sources.js';
 import { COMPONENT_ORDER } from './component-order.js';
 import { controlFor } from './attribute-values.js';
 import { headingId, renderMarkdown } from './markdown.js';
@@ -36,6 +36,14 @@ test('every component has one place in the order of the list, in its own group',
 	assert.deepEqual(placed.toSorted(), components.toSorted());
 });
 
+test('the search finds a sub-element by its tag, on the page of the component it belongs to', () => {
+	const words = Object.fromEntries([...pages['componenten/index.html'].matchAll(/data-site-search="([^"]*)"\s+data-site-slug="([^"]*)"/g)].map(([, text, slug]) => [slug, text.split(' ')]));
+	for (const { slug, elements } of collectComponents()) {
+		for (const { tagName } of elements) assert.ok(words[slug]?.includes(tagName), `${slug}: ${tagName}`);
+	}
+	assert.ok(words['tab-bar'].includes('nldd-tab-bar-item'));
+});
+
 test('every pattern directory gets a page', () => {
 	const directories = readdirSync(resolve(repoRoot, 'src/patterns'), { withFileTypes: true }).filter((e) => e.isDirectory());
 	assert.equal(counts.patterns, directories.length);
@@ -64,11 +72,16 @@ test('the landing page is the one written by hand, with the head every page has'
 	const written = readFileSync(resolve(repoRoot, 'www/index.html'), 'utf8');
 	// Everything from the first section on is the file as it was written.
 	const content = (html) => html.slice(html.indexOf('</nldd-skip-link>'));
-	assert.equal(content(pages['index.html']), content(written));
+	assert.equal(content(pages['index.html']), content(written).replaceAll('{icon-count}', String(countIcons())));
 	assert.match(pages['index.html'], /<link rel="stylesheet" href="\/home\.css">/);
 	assert.match(pages['index.html'], /<script type="module" src="\/home\.ts"><\/script>/);
 	// The page leads to the parts of the system itself: the bar has no menus.
 	assert.doesNotMatch(pages['index.html'], /<nldd-menu-bar\b/);
+});
+
+test('the landing page says how many icons there are, also without script', () => {
+	assert.match(pages['index.html'], new RegExp(`<h2>${countIcons()} iconen in één stijl</h2>`));
+	assert.doesNotMatch(pages['index.html'], /\{icon-count\}/);
 });
 
 test('every page behind the landing page is an application: a toolbar around a split view, without the bar of the landing page', () => {
@@ -78,7 +91,7 @@ test('every page behind the landing page is an application: a toolbar around a s
 		assert.match(pages[path], /text="Documentatie"\s+heading-level="2"\s+back-text="Home"\s+back-href="\/"/, path);
 		assert.match(pages[path], /<nldd-toolbar-title\s+slot="start"\s+text="NLDD Designsysteem"\s+href="\/"\s+min-width="0"/, path);
 		assert.match(pages[path], /<nldd-page[^]*?slot="footer"[^]*?<nldd-link-group accessible-label="Over deze site" size="sm">/, path);
-		assert.doesNotMatch(pages[path], /nldd-top-navigation-bar|nldd-page-footer|nldd-breadcrumbs/, path);
+		assert.doesNotMatch(pages[path], /<nldd-(?:top-navigation-bar|page-footer|breadcrumbs)\b/, path);
 		for (const href of ['/componenten/', '/patronen/', '/handleidingen/themas/', '/handleidingen/toegankelijkheid/', '/changelog/']) {
 			assert.ok(pages[path].includes(`href="${href}"`), `${path} mist ${href}`);
 		}
@@ -97,12 +110,12 @@ test('a page marks its section in the first sidebar, itself in the second, and g
 	assert.match(button, /<nldd-list-item href="\/componenten\/" current>/);
 	assert.match(button, /<nldd-list-item\s+href="\/componenten\/button\/"\s+current\s/);
 	assert.match(button, /<nldd-search-field\s+data-site-filter\s+placeholder="Component zoeken"\s+shortcut="\/"/);
-	assert.match(button, /data-site-search="icon button icon-button acties icoonknop knop actions"/);
+	assert.match(button, /data-site-search="icon button icon-button acties nldd-icon-button icoonknop knop actions"/);
 	// Each row names the pages it relates to, which the search lists under its matches.
 	assert.match(button, /data-site-slug="sheet"\s+data-site-related="modal-dialog popover window"/);
 	assert.match(button, /<nldd-container\s+data-site-filter-related\s+hidden\s*>/);
 	// A keyword finds what its name does not: a toast is a notification.
-	assert.match(button, /data-site-search="notification notification status en feedback toast snackbar melding status &amp; feedback"/);
+	assert.match(button, /data-site-search="notification notification status en feedback nldd-notification toast snackbar melding status &amp; feedback"/);
 	assert.match(button, /slot="main"\s+landmarks="page"[^]*back-text="Componenten"\s+back-href="\/componenten\/"/);
 	// A page without a list of its own goes back to the sections.
 	assert.match(pages['iconen/index.html'], /slot="main"\s+landmarks="page"[^]*back-text="Documentatie"\s+back-href="\/documentatie\/"/);
@@ -232,7 +245,8 @@ test('the lint rules are a section of their own, with the groups as its list', (
 	// A guide that moved under /handleidingen/ sends the reader on, to the same heading.
 	assert.match(pages['richtlijnen/index.html'], /location\.replace\("\/handleidingen\/richtlijnen\/" \+ location\.hash\)/);
 	assert.match(pages['aan-de-slag/ai-assistent/index.html'], /url=\/handleidingen\/ai-assistent\/"/);
-	// So do a component and a rule that got another name.
+	// So do a pattern, a component and a rule that got another name.
+	assert.match(pages['patronen/content-page/index.html'], /url=\/patronen\/article-page\/"/);
 	for (const tab of ['', 'voorbeelden/', 'api/', 'lintregels/']) {
 		assert.ok(pages[`componenten/rich-text-editor/${tab}index.html`], tab);
 		assert.ok(pages[`componenten/text-editor/${tab}index.html`].includes(`url=/componenten/rich-text-editor/${tab}"`), tab);

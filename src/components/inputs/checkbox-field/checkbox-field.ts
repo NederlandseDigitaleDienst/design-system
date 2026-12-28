@@ -21,9 +21,9 @@
  *
  * @element nldd-checkbox-field
  * @keywords selectievakje, vinkje, toggle, toggles
- * @related nldd-switch-field
+ * @related nldd-radio-button-field, nldd-switch-field
  * @attr {'content'} color - 'content' draws the control and its label in the color of the text around it, for a field on a colored surface such as the content area of nldd-hero. Passed to the control inside.
- * @attr {string} label - Label text for the checkbox
+ * @attr {string} label - Label text for the checkbox. Supports **bold** markdown syntax, for the word that tells the options apart; the accessible name takes the text without the markers. Text only: a link or an nldd-term about the choice goes in the help text of the nldd-form-field around it.
  * @attr {boolean} checked - Checked state
  * @attr {boolean} indeterminate - Indeterminate state
  * @attr {boolean} invalid - Marks the control as invalid. Announced with aria-invalid; nothing is drawn for it.
@@ -46,6 +46,7 @@ import type { NLDDCheckbox } from '../checkbox/checkbox.js';
 import { ChoiceGroup } from '../../../utilities/choice-group.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 @customElement('nldd-checkbox-field')
@@ -215,14 +216,16 @@ export class NLDDCheckboxField extends DescribedBy(FormAssociated(LitElement)) {
 	}
 
 
-	public _handleLabelClick(e: Event): void {
-		if (this.disabled) return;
-		if ((e.target as HTMLElement).closest?.('nldd-checkbox')) return;
-		const checkbox = this.shadowRoot?.querySelector('nldd-checkbox') as NLDDCheckbox | null;
-		checkbox?.toggle();
+	/** Enter submits the form, as from a native one. The control inside is in this
+	 *  shadow root, out of reach of the form. */
+	public _handleKeyDown(e: KeyboardEvent): void {
+		submitOnEnter(this, e);
 	}
 
 	public _handleChange(e: Event): void {
+		// The checkbox inside fires a composed `input` and `change`; the field
+		// sends its own, once it has the new state.
+		e.stopPropagation();
 		let { checked } = (e as CustomEvent<{ checked: boolean }>).detail;
 		// Partial because of an option it cannot change: checking would do
 		// nothing, so the click clears what it can.
@@ -232,13 +235,12 @@ export class NLDDCheckboxField extends DescribedBy(FormAssociated(LitElement)) {
 		this._setChildren(checked);
 		// The box toggled itself; render even when this field ends where it was.
 		this.requestUpdate();
-		this.commitFormValue();
+		this.emitFormEvent('input');
 		this._dispatchChange();
 	}
 
 	/**
-	 * Delegates focus to the inner `<nldd-checkbox>`, which in turn focuses its
-	 * native input. Lets consumers call `checkboxFieldEl.focus()` without
+	 * Delegates focus to the inner `<nldd-checkbox>`. Lets consumers call `checkboxFieldEl.focus()` without
 	 * reaching into shadow DOM.
 	 */
 	override focus(options?: FocusOptions): void {

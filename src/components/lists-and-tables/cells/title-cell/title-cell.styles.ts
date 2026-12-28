@@ -1,6 +1,7 @@
 import { css } from 'lit';
 import { hyphenateBodyText, wrapBodyText } from '../../../../utilities/text-wrap.js';
 import { inheritedTextReset, slottedBlockReset, slottedText } from '../../../../utilities/shadow-resets.js';
+import { boldText } from '../../../../utilities/markdown-bold.js';
 
 export const titleCellStyles = css`
 	:host {
@@ -220,4 +221,14 @@ export const titleCellStyles = css`
 
 	/* An nldd-text in a slot takes the text style of the region. */
 	${slottedText('nldd-text')}
+
+
+	/* # Bold */
+
+	${boldText}
+
+	/* The title is bold itself, and a marked query has to stand out in it. */
+	.title-cell__title b {
+		font-weight: var(--primitives-font-weight-display-black);
+	}
 `;

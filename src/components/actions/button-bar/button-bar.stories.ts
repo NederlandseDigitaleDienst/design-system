@@ -30,7 +30,7 @@ export default {
 		},
 		disabled: {
 			control: 'boolean',
-			description: 'Disabled state',
+			description: 'Uitgeschakelde staat',
 			table: { defaultValue: { summary: 'false' } },
 		},
 	},

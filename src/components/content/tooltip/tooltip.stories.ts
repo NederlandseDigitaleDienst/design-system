@@ -62,6 +62,9 @@ export default {
 			description: 'Wanneer de tooltip verschijnt op hover. `instant`: direct zonder show-delay. `delay`: na de standaard show-delay (700ms). `never`: tooltip wordt nooit getoond, aria-describedby wordt onderdrukt.',
 			table: { defaultValue: { summary: 'delay' } },
 		},
+		open: {
+			description: 'Houdt de tooltip zichtbaar, los van hover en focus. Voor een melding vanuit code, zoals "Gekopieerd". Zet hem daarna weer uit',
+		},
 	},
 	args: {
 		placement: 'bottom',

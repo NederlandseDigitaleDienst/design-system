@@ -190,7 +190,7 @@ export const segmentedControlItemStyles = css`
 	:host(:state(variant-icon-and-text):state(size-lg)) {
 		--_segmented-control-item-block-padding: var(--primitives-space-8);
 		--_segmented-control-item-inline-padding: var(--primitives-space-8);
-		--_segmented-control-item-gap: var(--primitives-space-2);
+		--_segmented-control-item-gap: var(--semantics-buttons-lg-is-stacked-gap);
 		--_segmented-control-item-font: var(--primitives-font-body-xxs-medium-flat);
 		--_segmented-control-item-icon-size: var(--semantics-buttons-md-is-icon-only-icon-size);
 	}

@@ -65,6 +65,10 @@ export default {
 			description: 'Laat de opties staan tijdens het typen, voor een lijst die de server al filterde',
 			table: { defaultValue: { summary: false } },
 		},
+		tokenControl: {
+			name: 'token-control',
+			description: 'Knop aan het eind van elke token: `dismiss` verwijdert hem, `menu` opent een menu met acties',
+		},
 		valid: {
 			control: 'boolean',
 			description: 'Markeert het veld geldig (groene rand + valid-icoon rechts).',
@@ -74,6 +78,9 @@ export default {
 			control: 'boolean',
 			description: 'Markeert het veld ongeldig (rode rand + invalid-icoon rechts).',
 			table: { defaultValue: { summary: 'false' } },
+		},
+		name: {
+			description: 'Naam waaronder de waarde in het formulier wordt meegestuurd',
 		},
 		values: {
 			control: 'object',

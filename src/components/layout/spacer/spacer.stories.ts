@@ -76,7 +76,7 @@ export default {
 		size: {
 			control: { type: 'select' },
 			options: SIZE_OPTIONS,
-			description: 'Base spacer size, applied at every breakpoint without an override.',
+			description: 'Grootte van de ruimte, op elk breakpoint zonder eigen waarde',
 			table: {
 				defaultValue: { summary: '16' },
 			},
@@ -86,7 +86,7 @@ export default {
 			control: { type: 'select' },
 			options: ['(geen)', ...SIZE_OPTIONS],
 			mapping: { '(geen)': '' },
-			description: 'Override size at sm breakpoint (max-width: 640px).',
+			description: 'Grootte op sm (tot 640px)',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 		mdSize: {
@@ -94,7 +94,7 @@ export default {
 			control: { type: 'select' },
 			options: ['(geen)', ...SIZE_OPTIONS],
 			mapping: { '(geen)': '' },
-			description: 'Override size at md breakpoint (641px–1007px).',
+			description: 'Grootte op md (641 tot 1007px)',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 		lgSize: {
@@ -102,13 +102,13 @@ export default {
 			control: { type: 'select' },
 			options: ['(geen)', ...SIZE_OPTIONS],
 			mapping: { '(geen)': '' },
-			description: 'Override size at lg breakpoint (min-width: 1008px).',
+			description: 'Grootte op lg (vanaf 1008px)',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 		direction: {
 			control: 'select',
 			options: ['horizontal', 'vertical', 'both'],
-			description: 'Direction of spacing',
+			description: 'Richting van de ruimte',
 			table: {
 				defaultValue: { summary: 'both' },
 			},

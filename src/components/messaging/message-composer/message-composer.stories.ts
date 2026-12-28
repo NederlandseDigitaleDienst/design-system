@@ -37,6 +37,7 @@ export default {
 		errorText: '',
 		attachable: false,
 		accessibleLabel: 'Bericht',
+		sendKey: 'enter',
 		waiting: false,
 		invalid: false,
 		name: '',
@@ -63,6 +64,16 @@ export default {
 		accessibleLabel: {
 			name: 'accessible-label',
 			description: 'Naam van het veld, ook voor een `nldd-rich-text-editor` erin. Nodig: een berichtveld heeft zelden een zichtbaar label',
+		},
+		noCollapse: {
+			name: 'no-collapse',
+			description: 'Houdt met een `nldd-rich-text-editor` de werkbalk en de knoppen in beeld, ook als het veld leeg is en geen focus heeft. Voor een veld dat niet onderaan een `nldd-messenger` staat',
+		},
+		sendKey: {
+			name: 'send-key',
+			options: ['enter', 'mod-enter'],
+			table: { defaultValue: { summary: 'enter' } },
+			description: 'Welke toets verstuurt: `enter`, of `mod-enter` voor alleen Cmd/Ctrl+Enter, zodat Enter een nieuwe regel begint. Zet hem ook op je `nldd-message`. Op een touchscreen verstuurt altijd de knop',
 		},
 		waiting: {
 			description: 'Er komt een antwoord binnen: met een leeg veld wordt de verstuurknop een stopknop die `stop` vuurt. Wat je intussen schrijft, kun je versturen',
@@ -120,6 +131,7 @@ const Template = ({
 	errorText,
 	attachable,
 	accessibleLabel,
+	sendKey,
 	waiting,
 	invalid,
 	name,
@@ -134,6 +146,7 @@ const Template = ({
 		error-text=${errorText || nothing}
 		?attachable=${attachable}
 		accessible-label=${accessibleLabel || nothing}
+		send-key=${sendKey === 'enter' ? nothing : sendKey}
 		?waiting=${waiting}
 		?invalid=${invalid}
 		name=${name || nothing}
@@ -149,6 +162,26 @@ const Template = ({
 
 export const Standaard = {
 	render: Template,
+};
+
+export const MetSendKey = {
+	name: 'Met send-key',
+	render: () => html`
+		<nldd-message-composer
+			send-key="mod-enter"
+			placeholder="Schrijf een bericht"
+			accessible-label="Bericht"
+			@send=${log}
+		></nldd-message-composer>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `send-key="mod-enter"` verstuurt alleen Cmd+Enter of Ctrl+Enter, en begint Enter een nieuwe regel. Voor een app waarin mensen langere berichten schrijven, met alinea\'s en lijsten. Zet hem ook op je `nldd-message`, zodat bewerken met dezelfde toets gaat.',
+			},
+		},
+	},
 };
 
 export const MetAttachable = {

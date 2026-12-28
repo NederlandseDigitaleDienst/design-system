@@ -6,7 +6,7 @@
 
 # Patroon: formulier met step-bar
 
-Een formulier van 2 tot en met 7 stappen, met boven elke stap een balk die laat zien waar je bent en wat er nog komt, zoals een aanvraag met een deel over je woning, over het dak en over jezelf. De [samenvatting](form-summary.md) is de laatste stap. Welke vorm bij welk formulier hoort, staat bij [formulier](form.md).
+Een formulier van 2 tot en met 7 stappen. Boven elke stap laat een balk zien waar je bent en wat er nog komt. Wat voor elk formulier met stappen geldt, staat bij [formulier](form.md#formulieren-met-stappen).
 
 ## Compositie
 
@@ -134,20 +134,14 @@ nldd-shell
 
 ## Waarom zo
 
-**Elke stap is een eigen formulier.** De knop verstuurt alleen de vragen van deze stap, dus de validatie en de focus op het eerste veld dat niet klopt blijven bij deze stap. Wat er mis is, hoor je waar je het invulde, en niet pas op de samenvatting. Heeft een stap zelf delen, zet ze dan in secties, zoals in een [formulier met secties](form-with-sections.md).
+**Zet terug bovenin en verder onderin.** De terugknop staat in de balk bovenaan de pagina, de knop naar de volgende stap onder het laatste veld. Een "Vorige" naast die knop gooit je bij een misklik een stap terug.
 
-**Terug staat bovenin, verder onderin.** De terugknop zit in de balk bovenaan de pagina: een [`nldd-top-navigation-bar`](../../nldd-design/reference.md#nldd-top-navigation-bar) of een [`nldd-top-title-bar`](../../nldd-design/reference.md#nldd-top-title-bar), afhankelijk van waar het formulier staat. De knop naar de volgende stap staat onder het laatste veld. Een "Vorige" pal naast die knop gooit je bij een misklik een stap terug, zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#invoer-en-formulieren). De terugknop zegt waar je heen gaat: de naam van de vorige stap, hier "Je woning", en op de eerste stap de pagina waar het formulier vandaan kwam. Wat je op deze stap al had ingevuld, blijft bewaard als je teruggaat. De knop onderin zegt net zo waar hij heen gaat: "Verder naar persoonsgegevens", zie [formulier](form.md).
+**Noem in de terugknop de vorige stap.** Hier is dat "Je woning". Op de eerste stap is het de pagina waar het formulier begon. De terugknop blijft nodig naast de links in de step-bar, want op een smal scherm vouwt die op tot één regel.
 
-**De stappen die je gehad hebt, zijn links.** Met `href` op een [`nldd-step-bar-item`](../../nldd-design/reference.md#nldd-step-bar) spring je terug naar elke stap die af is. Een stap die nog komt is geen link: daar kom je als de stappen ervoor kloppen. De links vervangen de terugknop niet. Op een smal scherm vouwt de [`nldd-step-bar`](../../nldd-design/reference.md#nldd-step-bar) zich op tot één regel, en dan doen de links niet meer mee in de tabvolgorde.
+**Toon de stap en het formulier in de titelbalk als de kop uit beeld is.** Er staat dan "Het dak · Aanvraag dakisolatie". De step-bar is dan ook weggescrolld, en zonder die titel weet je niet meer waar je bent. De stap staat vooraan, want op een smal scherm valt het eind weg. Dit regel je met `collapse-anchor` op de [`nldd-top-title-bar`](../../nldd-design/reference.md#nldd-top-title-bar).
 
-**De titelbalk wijst terug, en neemt de kop over als die wegscrollt.** Staat de terugknop in een [`nldd-top-title-bar`](../../nldd-design/reference.md#nldd-top-title-bar), dan toont die bovenaan de pagina alleen de terugknop met de naam van de vorige stap. Met `collapse-anchor` naar de kop van de stap wordt hij compact zodra die kop uit beeld is, en dan staat er "Het dak · Aanvraag dakisolatie": eerst de stap, dan het formulier. De stap staat voorop omdat hij de kop is die wegscrollde, en op een smal scherm kort de balk het eind in. Het formulier staat erachter omdat de step-bar dan ook uit beeld is, en anders nergens meer staat waar je in zit. Zonder `collapse-anchor` is een balk met een titel meteen compact, en ziet niemand de naam van de vorige stap.
+**Verdeel een lange stap in secties.** Dat werkt hetzelfde als in een [formulier met secties](form-with-sections.md).
 
-**De kop noemt de stap.** "Het dak" is de kop van de pagina en verandert per stap. De step-bar noemt de stap ook, maar die is navigatie en geen kop: zonder de [`nldd-title`](../../nldd-design/reference.md#nldd-title) springt een schermlezer niet naar het begin van de vragen.
+## In een sheet
 
-**Elke stap heeft een eigen adres.** Een stap met een eigen URL blijft staan na verversen, en de terugknop van de browser doet wat je verwacht. Heeft een stap geen eigen adres, zoals in een sheet, zet dan elke stap in een eigen [`nldd-page`](../../nldd-design/reference.md#nldd-page) met `parent` naar de vorige stap, en maak de stappen in de balk knoppen met `button`. Hoe dat werkt, staat bij [bewerken in een sheet](edit-in-a-sheet.md), onder "Een stap verder".
-
-## Toegankelijkheid
-
-Wat je gratis krijgt: de step-bar is een navigatie met een naam, de huidige stap heeft `aria-current="step"`, en "afgerond" en "nog te doen" komen mee als verborgen tekst. Opgevouwen op een smal scherm hoort een schermlezer nog steeds elke stap.
-
-Wat jij nog moet doen: zet de stap in de `<title>` van het document, zoals "Het dak, Aanvraag dakisolatie", zodat iemand bij elke stap hoort waar die is. Dat is dezelfde volgorde als in de titelbalk. Laadt de volgende stap zonder dat de pagina herlaadt, zet de focus dan op de kop van de stap.
+In een sheet heeft een stap geen eigen adres. Zet elke stap dan in een eigen [`nldd-page`](../../nldd-design/reference.md#nldd-page) met `parent` naar de vorige, en maak de stappen in de balk knoppen in plaats van links. Zie [bewerken in een sheet](edit-in-a-sheet.md), onder "Een stap verder".

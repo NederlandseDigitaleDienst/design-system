@@ -6,7 +6,10 @@
 
 # Patroon: lijst
 
-Een lijst toont vergelijkbare items in een vorm die bezoekers snel kunnen scannen en openen. Gebruik dit patroon als bezoekers items willen bekijken, vergelijken of kiezen. Zijn er maar enkele duidelijke keuzes, dan kunnen kaarten geschikter zijn; moet iemand een grote lijst doorzoeken, combineer de lijst dan met zoeken of [filters](filtering.md).
+Een lijst toont vergelijkbare items die je snel kunt scannen en openen. Gebruik hem als mensen items willen bekijken, vergelijken of kiezen.
+
+- Zijn er maar een paar duidelijke keuzes, dan kunnen kaarten beter passen.
+- Is de lijst lang, combineer hem dan met zoeken of [filters](filtering.md).
 
 ## Compositie
 
@@ -124,19 +127,19 @@ nldd-list                      accessible-label, appearance, type
 
 ## Waarom zo
 
-**Alles in een rij staat in een cel.** Een cel als [`nldd-text-cell`](../../nldd-design/reference.md#nldd-text-cell) bepaalt lettertype, grootte, kleur en uitlijning, afgestemd op de rij. Kale tekst krijgt daar niets van mee, en de [`nldd-list-item`](../../nldd-design/reference.md#nldd-list-item) waarschuwt er in development voor. Opmaak stuur je via de attributen van de cel, zoals `color` en `**vet**` in `text`, niet met eigen CSS.
+**Zet links wat het item is en rechts hoe het ervoor staat.** Links staan een icoon, de naam en een korte toelichting. Rechts staan de status en wat je ermee kunt. Vermijd een derde kolom ertussen: je oog moet dan bij elke rij opnieuw zoeken, en op een smal scherm is er geen plek voor. Zet extra informatie liever onder de naam, of als [`nldd-tag`](../../nldd-design/reference.md#nldd-tag) erachter.
 
-**Een rij heeft een linkerkant en een rechterkant, geen derde kolom ertussen.** Links staat wat het item is: een icoon, de naam, en eronder wat die naam nodig heeft om te plaatsen. Rechts staat hoe het ervoor staat en wat je ermee kunt: de status, de chevron, het menu. Komt er informatie bij, kijk dan eerst of die als icoon vooraan past of bij de naam kan, in de ondersteunende tekst eronder of als [`nldd-tag`](../../nldd-design/reference.md#nldd-tag) direct erachter. Een eigen kolom in het midden dwingt het oog bij elke rij opnieuw te zoeken waar de grens ligt, en is op een smal scherm als eerste in de weg.
+**Laat aan het eind van de rij zien wat er gebeurt.** Een chevron zegt dat er een pagina achter zit. Een potlood zegt dat je iets gaat wijzigen, zoals in een [samenvatting](form-summary.md).
 
-**De ruimte tussen cellen zet je met een spacer cell.** Cellen zetten zelf geen marge, dus een [`nldd-spacer-cell`](../../nldd-design/reference.md#nldd-spacer-cell) bepaalt per naad hoeveel ruimte ernaast komt. Dat is dezelfde keuze als buiten een rij: een vaste gap past bij kinderen van één soort, en een rij draagt juist verschillende soorten naast elkaar.
+**Toon een status met een stip en een woord.** De kleur helpt bij het scannen, het woord zegt wat de status is. Op een smal scherm verhuist de status naar de naam, als [`nldd-badge`](../../nldd-design/reference.md#nldd-badge) met tekst.
 
-**Een rij die iets opent, eindigt met een chevron.** Een [`nldd-icon-cell`](../../nldd-design/reference.md#nldd-icon-cell) met `icon="chevron-right"` zegt dat er achter de rij nog iets zit, zonder dat je het woord "openen" ergens hoeft neer te zetten. Gaat de rij terug naar iets om het te wijzigen, zoals een antwoord in een [samenvatting](form-summary.md), dan eindigt hij met `icon="edit"`: je gaat niet dieper, je gaat het aanpassen.
+**Maak de hele rij klikbaar als er één actie is.** Dat is een groter doel dan een link of een knop in de rij.
 
-**Een status is een dot met het woord ernaast.** Een [`nldd-badge`](../../nldd-design/reference.md#nldd-badge) zonder tekst is een dot, en die zet je `decorative` naast een `nldd-text-cell` met het woord: de kleur helpt bij het scannen, het woord draagt de betekenis. Wordt de rij te smal voor een eigen kolom, dan verhuist de status naar de naam als badge mét tekst. Elke cel kent `hide-below` en `hide-above`, dus beide versies staan in dezelfde rij en alleen de passende is zichtbaar. Wat verborgen is, is `display: none`, dus een schermlezer hoort de rij één keer.
+**Zet alles in een cel.** Een cel als [`nldd-text-cell`](../../nldd-design/reference.md#nldd-text-cell) regelt het lettertype, de kleur en de uitlijning. Losse tekst in een rij krijgt die niet. De ruimte tussen cellen zet je met een [`nldd-spacer-cell`](../../nldd-design/reference.md#nldd-spacer-cell).
 
-**Eén actie maakt de rij zelf de control, meer acties krijgen een menu.** Met één actie is de hele rij één groot klikvlak: `href`, `button` of `checkbox` op de [`nldd-list-item`](../../nldd-design/reference.md#nldd-list-item). Komen er acties bij die niet op elke rij hetzelfde zijn, geef de rij dan een tweede segment met een ellipsis erin dat met `popovertarget` een [`nldd-menu`](../../nldd-design/reference.md#nldd-menu) opent. Het segment zet het menu naast zich neer, dus het menu heeft alleen een `id` nodig. Het menu staat buiten de lijst: in de rij zou een schermlezer het als deel van die rij voorlezen. Een segment en geen losse knop, want dan ziet de hover eruit als de rest van de rij in plaats van als een vlak dat erbovenop ligt. Zet `popup-type="menu"` op dat segment, of laat het menu dat zelf doen, dan krijgt de control `aria-haspopup` en een `aria-expanded` die er ook staat als er niets open is. Geef het segment een `accessible-label` dat de rij noemt, want "Meer" is in twintig rijen twintig keer hetzelfde.
+## Meer acties per rij
 
-**Een [`nldd-list-item-segment`](../../nldd-design/reference.md#nldd-list-item-segment) is voor een rij waar de chevron ergens anders heen gaat dan de rij zelf.** Dat is de boom hieronder: het label opent de pagina van het team, de chevron klapt alleen de tak open. Twee bestemmingen, dus twee controls, en de rij zelf krijgt dan geen `href` of `button`, want beide tegelijk nest een control in een control. Doet de rij maar één ding, klappen, maak de rij dan zelf de knop (`button` plus `expanded`) en zet `disclosure` op de `nldd-icon-cell` van de chevron: die draait dan mee, en je houdt één groot klikvlak en één tabstop. Let op dat `disclosure` op een segment alleen markeert welke control de tak opent; zonder `button` is het segment geen knop, en dan is er geen hover, geen focus en geen toetsenbord. Springt een niveau in met een `nldd-spacer-cell`, kies die dan zo dat het eerste wat je in een kindrij ziet, het icoon of de tekst, rechts van de naam van de ouder begint en er niet onder. Precies eronder leest als hetzelfde niveau, want je oog pakt in beide rijen dat eerste element. Doe dat met twee cellen: één zo breed als de chevronknop (44px) voor de inspringing, en een kleine met `divider-start` erachter. Die tweede begint dan precies waar de naam van de ouder begint, dus daar begint ook de lijn, en het icoon van het kind staat er net rechts van.
+Kun je met een rij meer dan één ding doen, dan staan de acties in een menu achteraan:
 
 ```html
 <nldd-list accessible-label="Aanvragen">
@@ -230,6 +233,12 @@ nldd-list                      accessible-label, appearance, type
 </nldd-menu>
 ```
 
+**Houd de belangrijkste actie op de rij zelf.** De rest staat achter de knop met de drie puntjes. Die knop is een eigen [`nldd-list-item-segment`](../../nldd-design/reference.md#nldd-list-item-segment), en opent met `popovertarget` een [`nldd-menu`](../../nldd-design/reference.md#nldd-menu). Zet het menu buiten de lijst, anders leest een schermlezer het voor als deel van de rij.
+
+## Een boom
+
+Horen rijen onder een andere rij, zoals dossiers onder een team, dan klapt de chevron ze open en dicht:
+
 ```html
 <nldd-list
   type="tree"
@@ -309,7 +318,13 @@ nldd-list                      accessible-label, appearance, type
 </nldd-list>
 ```
 
-**De lijst toont zelf zijn lege toestand.** Vul `slot="empty"` en `slot="no-results"` in plaats van een eigen "Geen resultaten" naast de [`nldd-list`](../../nldd-design/reference.md#nldd-list). Dat zijn twee verschillende zinnen: `empty` betekent dat er niets is, `no-results` dat je filter niets overlaat. Bij `no-results` blijven het zoekveld en de werkbalk staan, want dat is de weg terug. Verberg de lijst dus ook niet met `hidden` als er niets in staat, want dan verdwijnt de lege toestand mee. Het verschil valt vooral op bij `type="listbox"`: daar komen de rijen uit het zoekveld van de lijst zelf, dus dat veld blijft staan en wacht de melding tot er iets getypt is. In een gewone lijst lijken de twee meer op elkaar, en is het verschil vooral of je iets kunt aanpassen of dat er simpelweg nog niets is.
+**Maak twee knoppen als de rij twee dingen doet.** In dit voorbeeld opent de naam de pagina van het team en klapt de chevron alleen de dossiers open. Elk is een eigen segment. Klapt de rij alleen open en dicht, maak dan de hele rij de knop.
+
+**Laat een rij eronder rechts van de naam van de ouder beginnen.** Begint hij precies onder die naam, dan lijkt het hetzelfde niveau.
+
+## Een lege lijst
+
+Staat er niets in de lijst, dan zegt de lijst dat zelf:
 
 ```html
 <nldd-list accessible-label="Dossiers">
@@ -326,15 +341,17 @@ nldd-list                      accessible-label, appearance, type
 </nldd-list>
 ```
 
+**Maak verschil tussen niets en niets gevonden.** Vul `slot="empty"` als er nog niets is, en zeg wat iemand kan doen. Vul `slot="no-results"` als een filter of zoekopdracht niets overlaat. Laat het zoekveld en de filters dan staan, want daarmee kan iemand terug.
+
+**Verberg een lege lijst niet.** Dan verdwijnt die uitleg ook.
+
 ## Toegankelijkheid
 
-Wat je gratis krijgt: de rollen en de pijltjesnavigatie die bij het `type` van de lijst horen, één tabstop voor de hele lijst, en een waarschuwing in development bij kale tekst of een control in een control.
+Zorg zelf voor:
 
-Wat jij nog moet doen: een `accessible-label` op de lijst, het `type` dat past bij wat de rijen doen, en een `accessible-label` op een segment dat alleen een icoon bevat.
-
-## Gezien in
-
-De meest voorkomende compositie op dit designsysteem, in elk onderzocht product en in elk framework. De lege toestanden zijn de uitzondering: `slot="empty"` en `slot="no-results"` worden vrijwel nergens gebruikt, ook niet in apps die honderden rijen tonen. Ze doen precies wat je anders zelf nabouwt, en vrijwel niemand vindt ze.
+- een `accessible-label` op de lijst
+- het `type` dat past bij wat de rijen doen, zoals `navigation` of `tree`
+- een `accessible-label` op een segment met alleen een icoon, dat de rij noemt. "Meer" is in 20 rijen 20 keer hetzelfde
 
 ## Regels
 

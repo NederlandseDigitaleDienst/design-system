@@ -1,9 +1,9 @@
-import markup from './content-page.html?raw';
-import short from './content-page.short.html?raw';
+import markup from './article-page.html?raw';
+import short from './article-page.short.html?raw';
 import { patternStory } from '../pattern-story.js';
 
 export default {
-	title: "Patronen/Pagina's/Contentpagina",
+	title: "Patronen/Pagina's/Artikelpagina",
 };
 
 type Zijbalk = HTMLElement & { show(): void };

@@ -1,10 +1,10 @@
 severity: error
 context: 'nldd-switch'
-assert: '[accessible-label], :named-by-field'
-message: 'nldd-switch needs `accessible-label` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.'
+assert: '[accessible-label], :state(labeled), :named-by-label, :named-by-field'
+message: 'nldd-switch needs `accessible-label`, a `<label>` or a labeled nldd-form-field around it, or use nldd-switch-field. Without one it has no accessible name.'
 wcag: ['4.1.2']
 see: patronen/form
 examples:
-  passed: ['<nldd-switch accessible-label="Meldingen"></nldd-switch>', '<nldd-form-field label="Meldingen"><nldd-switch></nldd-switch></nldd-form-field>']
-  failed: ['<html><body><nldd-switch></nldd-switch></body></html>']
+  passed: ['<nldd-switch accessible-label="Meldingen"></nldd-switch>', '<nldd-form-field label="Meldingen"><nldd-switch></nldd-switch></nldd-form-field>', '<nldd-switch id="meldingen"></nldd-switch><label for="meldingen">Meldingen</label>', '<label>Meldingen <nldd-switch></nldd-switch></label>']
+  failed: ['<html><body><nldd-switch></nldd-switch></body></html>', '<html><body><nldd-switch id="a"></nldd-switch><label for="b">Meldingen</label></body></html>']
   cantTell: ['<nldd-switch></nldd-switch>']

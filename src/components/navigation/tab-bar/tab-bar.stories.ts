@@ -1,6 +1,7 @@
 import { html, nothing } from 'lit';
 import './tab-bar.js';
 import './../../content/icon/icon.js';
+import '../../status-and-feedback/badge/badge.js';
 import '../../layout/container/container.js';
 
 /**
@@ -163,6 +164,78 @@ export const Groot = {
 	parameters: { controls: { disable: true } },
 };
 
+const tabBarItemsMetBadge = html`
+	<nldd-tab-bar-item
+		current
+		text="Start"
+		icon="home"
+	>
+		<nldd-badge
+			slot="badge"
+			size="sm"
+			number="10"
+			accessible-label="10 taken"
+		></nldd-badge>
+	</nldd-tab-bar-item>
+	<nldd-tab-bar-item
+		text="Aanvragen"
+		icon="tray"
+	>
+		<nldd-badge
+			slot="badge"
+			size="sm"
+			number="3"
+			accessible-label="3 nieuw"
+		></nldd-badge>
+	</nldd-tab-bar-item>
+	<nldd-tab-bar-item
+		text="Dossiers"
+		icon="folder"
+	>
+		<nldd-badge
+			slot="badge"
+			size="sm"
+			accessible-label="gewijzigd"
+		></nldd-badge>
+	</nldd-tab-bar-item>
+`;
+
+/**
+ * Zet een `nldd-badge` in het slot `badge` voor een aantal, of voor een stip als
+ * er iets nieuws is. Hij hoort bij de naam van de tab: een schermlezer zegt
+ * "Start 10 taken".
+ */
+export const MetBadge = {
+	name: 'Met badge',
+	render: () => html`
+	<nldd-container
+		gap="24"
+		horizontal-alignment="left"
+	>
+		<nldd-tab-bar
+			variant="text"
+			accessible-label="Tekst"
+		>
+			${tabBarItemsMetBadge}
+		</nldd-tab-bar>
+		<nldd-tab-bar
+			variant="icon"
+			accessible-label="Icoon"
+		>
+			${tabBarItemsMetBadge}
+		</nldd-tab-bar>
+		<nldd-tab-bar
+			size="lg"
+			variant="icon-and-text"
+			accessible-label="Icoon en tekst"
+		>
+			${tabBarItemsMetBadge}
+		</nldd-tab-bar>
+	</nldd-container>
+`,
+	parameters: { controls: { disable: true } },
+};
+
 export const Gecentreerd = {
 	render: () => html`
 	<div style="container-type: inline-size; container-name: layout-container;">
@@ -210,12 +283,36 @@ export const Overloop = {
 				variant="text"
 				accessible-label="Aanvragen"
 			>
-				<nldd-tab-bar-item text="Alle aanvragen (144)"></nldd-tab-bar-item>
+				<nldd-tab-bar-item text="Alle aanvragen">
+					<nldd-badge
+						slot="badge"
+						size="sm"
+						color="neutral"
+						number="144"
+						max="999"
+					></nldd-badge>
+				</nldd-tab-bar-item>
 				<nldd-tab-bar-item
 					current
-					text="In behandeling (72)"
-				></nldd-tab-bar-item>
-				<nldd-tab-bar-item text="Afgerond (72)"></nldd-tab-bar-item>
+					text="In behandeling"
+				>
+					<nldd-badge
+						slot="badge"
+						size="sm"
+						color="neutral"
+						number="72"
+						accessible-label="72 aanvragen"
+					></nldd-badge>
+				</nldd-tab-bar-item>
+				<nldd-tab-bar-item text="Afgerond">
+					<nldd-badge
+						slot="badge"
+						size="sm"
+						color="neutral"
+						number="72"
+						accessible-label="72 aanvragen"
+					></nldd-badge>
+				</nldd-tab-bar-item>
 			</nldd-tab-bar>
 		</div>
 		<div style="resize: horizontal; overflow: hidden; width: 280px; min-width: 160px; max-width: 100%; padding: 8px;">

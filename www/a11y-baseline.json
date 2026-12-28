@@ -127,10 +127,10 @@
 		"aria-required-children": 2,
 		"label-content-name-mismatch": 4
 	},
-	"/voorbeeld/?file=src%2Fpatterns%2Fcontent-page%2Fcontent-page.stories.ts&story=Standaard": {
+	"/voorbeeld/?file=src%2Fpatterns%2Farticle-page%2Farticle-page.stories.ts&story=Standaard": {
 		"label-content-name-mismatch": 1
 	},
-	"/voorbeeld/?file=src%2Fpatterns%2Fcontent-page%2Fcontent-page.stories.ts&story=ZonderInhoudsopgave": {
+	"/voorbeeld/?file=src%2Fpatterns%2Farticle-page%2Farticle-page.stories.ts&story=ZonderInhoudsopgave": {
 		"label-content-name-mismatch": 1
 	},
 	"/voorbeeld/?file=src%2Fpatterns%2Fhome-page%2Fhome-page.stories.ts&story=Standaard": {

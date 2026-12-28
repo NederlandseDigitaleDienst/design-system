@@ -47,6 +47,7 @@ export const NEW_ICONS = new Set([
 	'brain',
 	'microphone-filled',
 	'mobile',
+	'person-rolling-in-wheelchair',
 	'phone-horn',
 ]);
 

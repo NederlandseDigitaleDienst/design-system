@@ -1,6 +1,6 @@
 # Formulier met step-list
 
-Een formulier van meer dan 7 stappen, met de stappen onder elkaar in een zijbalk, zoals een aanvraag waarin je ook het dak, het bedrijf, de kosten en de bijlagen doorloopt. De [samenvatting](/patronen/form-summary/) is de laatste stap. Naast elkaar passen zoveel stappen niet meer, en onder elkaar kan elke stap zijn naam houden. Welke vorm bij welk formulier hoort, staat bij [formulier](/patronen/form/).
+Een formulier van meer dan 7 stappen, met de stappen onder elkaar in een zijbalk. Naast elkaar passen zoveel stappen niet meer, en onder elkaar houdt elke stap zijn naam. Wat voor elk formulier met stappen geldt, staat bij [formulier](/patronen/form/#formulieren-met-stappen).
 
 ## Compositie
 
@@ -28,20 +28,14 @@ nldd-shell
 
 ## Waarom zo
 
-**De stappen staan in een lijst, zoals elke navigatie in een zijbalk.** Een [`nldd-list`](/componenten/list/) met `type="navigation"` is een navigatie met een naam, en elke rij is een link. De [`nldd-step-cell`](/componenten/step-cell/) tekent de voortgang: een vinkje voor wat af is, een nummer voor wat nog komt, en een spoor dat ze verbindt. Zet `size="md"` op elke cel, want een nummer past niet in de kleine stip, en zet `position` op de eerste en de laatste. Zonder dividers loopt het spoor door.
+**Laat in de zijbalk zien wat af is en wat nog komt.** Een vinkje staat voor een stap die af is, een nummer voor een stap die nog komt. Een schermlezer leest die status ook voor, dus schrijf er geen "Afgerond" onder. Hoe je dat tekent, staat bij [`nldd-step-cell`](/componenten/step-cell/).
 
-**Alleen de stappen die je gehad hebt, zijn links.** Een rij tot en met de huidige stap heeft een `href`; een stap die nog komt is een gewone rij, want daar kom je als de stappen ervoor kloppen. De huidige stap krijgt `current` met `current-type="step"`, zodat een schermlezer "huidige stap" hoort en niet "huidige pagina".
+**Zet geen "Vorige" bij de knop.** De stappen ervoor staan in de zijbalk, één klik verderop.
 
-**De stip zegt hoe ver je bent, ook zonder dat je hem ziet.** Een vinkje en een kleur zeggen niets tegen wie ze niet ziet, daarom zegt de [`nldd-step-cell`](/componenten/step-cell/) zijn `status` ook in verborgen tekst: "Afgerond", "Huidige stap" of "Nog te doen". Een zichtbaar "Afgerond" onder de naam herhaalt de stip en hoort er niet bij.
+**Gebruik op een smal scherm de lijst als weg terug.** Je ziet dan alleen de stap. De terugknop "Aanvraag dakisolatie" brengt je naar de lijst, waar je elke stap kiest die af is. Op een breed scherm verbergt de split view die knop.
 
-**Elke stap is een eigen formulier, met één knop.** "Verder naar het bedrijf" verstuurt alleen de vragen van deze stap en noemt de stap waar je heen gaat, net als bij een [formulier met step-bar](/patronen/form-with-step-bar/). Een "Vorige" naast de knop is ook hier niet nodig: de stappen ervoor staan in de zijbalk, één klik verderop.
-
-**Op een smal scherm is de lijst de weg terug.** De [`nldd-navigation-split-view`](/componenten/navigation-split-view/) toont dan één paneel tegelijk: de stap. De terugknop in de titelbalk noemt het formulier, "Aanvraag dakisolatie", en brengt je naar de lijst, waar je elke stap kiest die af is. Op een breed scherm staat de lijst ernaast, en verbergt de split view die terugknop zelf.
-
-**De zijbalk noemt het formulier, de kop de stap.** "Aanvraag dakisolatie" staat boven de lijst en blijft gelijk; "De isolatie" is de `h1` van de pagina en verandert per stap. Zo staat de stap bovenaan in de kopstructuur, waar een schermlezer begint.
+**Zet de naam van het formulier boven de lijst.** Die blijft gelijk, terwijl de kop van de pagina per stap verandert.
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: de lijst is een navigatie met een naam, de huidige stap draagt `aria-current="step"`, de step-cell zegt van elke stap of hij af is, en de titelbalk van de stap krijgt op een smal scherm vanzelf een terugknop naar de lijst.
-
-Wat jij nog moet doen: zet de stap in de `<title>` van het document, zoals "De isolatie, Aanvraag dakisolatie". Laadt de volgende stap zonder dat de pagina herlaadt, zet de focus dan op de kop van de stap.
+Zet `current-type="step"` op de rij van de huidige stap. Een schermlezer zegt dan "huidige stap" in plaats van "huidige pagina".

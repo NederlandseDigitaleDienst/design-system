@@ -878,6 +878,27 @@ describe('nldd-document-tab-bar – while the page loads', () => {
 		expect([...menu.children].map(item => item.getAttribute('text'))).toEqual(hidden.map(item => item.text));
 		menu.hidePopover();
 	});
+
+	it('closes the overflow menu when the bar gets another width, and lists what does not fit then', async () => {
+		el = await fixture(`<div style="width: 520px"><nldd-document-tab-bar accessible-label="Documenten">${tabs(9)}</nldd-document-tab-bar></div>`);
+		const bar = el.querySelector('nldd-document-tab-bar') as NLDDDocumentTabBar;
+		await expect.poll(() => bar._overflowCount).toBeGreaterThan(0);
+		const menu = bar.shadowRoot!.querySelector('nldd-menu') as HTMLElement;
+		const button = bar.shadowRoot!.querySelector<HTMLElement>('.document-tab-bar__overflow-button nldd-icon-button')!;
+		(button.shadowRoot!.querySelector('button') as HTMLElement).click();
+		await expect.poll(() => bar._menuOpen).toBe(true);
+		await new Promise(resolve => setTimeout(resolve, 100));
+		expect(menu.matches(':popover-open')).toBe(true);
+		const before = bar._overflowCount;
+
+		el.style.width = '700px';
+		await expect.poll(() => menu.matches(':popover-open')).toBe(false);
+		await expect.poll(() => bar._overflowCount).toBeLessThan(before);
+		await expect.poll(() => bar._menuOpen).toBe(false);
+		menu.showPopover();
+		expect(menu.children.length).toBe(bar._overflowCount);
+		menu.hidePopover();
+	});
 });
 
 describe('nldd-document-tab-bar – overflow after reconnecting', () => {

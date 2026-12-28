@@ -354,7 +354,7 @@ describe('nldd-popover', () => {
 			});
 		});
 
-		it('Tab op laatste focusable sluit de popover', async () => {
+		it('Tab op het laatste element gaat naar het eerste', async () => {
 			const wrapper = await fixture(`
 				<div>
 					<button id="trigger-tab-out">Trigger</button>
@@ -375,7 +375,7 @@ describe('nldd-popover', () => {
 			const last = wrapper.querySelector<HTMLButtonElement>('#popover-btn-2')!;
 			last.focus();
 
-			// Tab forward on the last focusable closes the popover. Dispatched on the
+			// Tab forward on the last focusable goes round. Dispatched on the
 			// focused element, so composedPath()[0] is the button (matching how a real
 			// browser delivers the event).
 			const tabEvent = new KeyboardEvent('keydown', {
@@ -387,10 +387,12 @@ describe('nldd-popover', () => {
 			last.dispatchEvent(tabEvent);
 			await waitForUpdate(popover);
 
-			expect(popover.open).toBe(false);
+			expect(tabEvent.defaultPrevented).toBe(true);
+			expect(popover.open).toBe(true);
+			expect(document.activeElement?.id).toBe('popover-btn-1');
 		});
 
-		it('Shift+Tab op eerste focusable sluit de popover', async () => {
+		it('Shift+Tab op het eerste element gaat naar het laatste', async () => {
 			const wrapper = await fixture(`
 				<div>
 					<button id="trigger-shift-tab">Trigger</button>
@@ -420,7 +422,9 @@ describe('nldd-popover', () => {
 			first.dispatchEvent(tabEvent);
 			await waitForUpdate(popover);
 
-			expect(popover.open).toBe(false);
+			expect(tabEvent.defaultPrevented).toBe(true);
+			expect(popover.open).toBe(true);
+			expect(document.activeElement?.id).toBe('popover-btn-second');
 		});
 
 		it('Shift+Tab vanuit shadow-DOM custom element sluit niet wanneer er een focusable vóór staat', async () => {
@@ -777,7 +781,7 @@ describe('nldd-popover', () => {
 			// Closed, the popover is display:none and the visibility check filters everything out.
 			(el as HTMLElement).showPopover();
 			await waitForUpdate(el);
-			const focusables = (el as unknown as { _getFocusables(): HTMLElement[] })._getFocusables();
+			const focusables = (el as unknown as { _getTabbables(): HTMLElement[] })._getTabbables();
 			expect(focusables.map((e) => e.id)).toEqual(['een', 'twee']);
 			(el as HTMLElement).hidePopover();
 		});
@@ -876,14 +880,89 @@ describe('nldd-popover verplaatst focus zelf met Tab', () => {
 		expect(popover.matches(':popover-open')).toBe(true);
 	});
 
-	it('sluit pas voorbij de laatste knop', async () => {
+	const tab = (init: KeyboardEventInit = {}) =>
+		new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, composed: true, cancelable: true, ...init });
+
+	// Option+Tab is how Safari reaches buttons and links.
+	it('gaat met Option+Tab rond, en laat Ctrl+Tab aan de browser', async () => {
 		const { wrapper, popover } = await metTweeKnoppen();
 		el = wrapper;
 		const twee = wrapper.querySelector('#twee') as HTMLElement;
 		twee.focus();
-		twee.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, composed: true, cancelable: true }));
+		const browser = tab({ ctrlKey: true });
+		twee.dispatchEvent(browser);
 		await waitForUpdate(popover);
-		expect(popover.matches(':popover-open')).toBe(false);
+		expect(browser.defaultPrevented).toBe(false);
+		expect(document.activeElement?.id).toBe('twee');
+		twee.dispatchEvent(tab({ altKey: true }));
+		await waitForUpdate(popover);
+		expect(document.activeElement?.id).toBe('een');
+	});
+
+	it('gaat met Shift+Tab vanaf de container naar de laatste knop', async () => {
+		const { wrapper, popover } = await metTweeKnoppen();
+		el = wrapper;
+		popover.dispatchEvent(tab({ shiftKey: true }));
+		await waitForUpdate(popover);
+		expect(popover.matches(':popover-open')).toBe(true);
+		expect(document.activeElement?.id).toBe('twee');
+	});
+
+	// Safari passes over buttons on Tab, and native radios are one stop, so the
+	// browser can leave from an element that is not the last in our list.
+	it('haalt de focus terug als de browser de laatste elementen overslaat', async () => {
+		const { wrapper, popover } = await metTweeKnoppen();
+		el = wrapper;
+		const een = wrapper.querySelector('#een') as HTMLElement;
+		een.focus();
+		een.dispatchEvent(tab());
+		(wrapper.querySelector('#trigger-tab') as HTMLElement).focus();
+		await new Promise((resolve) => setTimeout(resolve, 10));
+		expect(popover.matches(':popover-open')).toBe(true);
+		expect(document.activeElement?.id).toBe('een');
+	});
+
+	it('sluit met Tab als er niets te focussen is', async () => {
+		el = await fixture(`
+			<div>
+				<button id="trigger-leeg">Open</button>
+				<nldd-popover anchor="trigger-leeg" accessible-label="Test"><p>Tekst</p></nldd-popover>
+			</div>
+		`);
+		const popover = el.querySelector('nldd-popover') as NLDDPopover;
+		popover.show();
+		await waitForUpdate(popover);
+		popover.dispatchEvent(tab());
+		await waitForUpdate(popover);
+		expect(popover.open).toBe(false);
+	});
+
+	// A picker of a date field in the popover: its Tab bubbles through the outer one.
+	it('laat Tab in een open popover erbinnen aan die popover', async () => {
+		el = await fixture(`
+			<div>
+				<button id="trigger-buiten">Open</button>
+				<nldd-popover id="buiten" anchor="trigger-buiten" accessible-label="Buiten">
+					<button id="trigger-binnen">Kies</button>
+					<nldd-popover id="binnen" anchor="trigger-binnen" accessible-label="Binnen">
+						<button id="binnen-een">Een</button>
+						<button id="binnen-twee">Twee</button>
+					</nldd-popover>
+				</nldd-popover>
+			</div>
+		`);
+		const buiten = el.querySelector('#buiten') as NLDDPopover;
+		const binnen = el.querySelector('#binnen') as NLDDPopover;
+		buiten.show();
+		await waitForUpdate(buiten);
+		binnen.show();
+		await waitForUpdate(binnen);
+		const twee = el.querySelector('#binnen-twee') as HTMLElement;
+		twee.focus();
+		twee.dispatchEvent(tab());
+		await waitForUpdate(binnen);
+		expect(document.activeElement?.id).toBe('binnen-een');
+		expect(buiten.open && binnen.open).toBe(true);
 	});
 });
 

@@ -80,6 +80,25 @@ function fieldLabelCheck(isInput, allowMaybe) {
 	};
 }
 
+/** Whether a `<label>` names this element: one around it, or one that points at its `id`. */
+function htmlLabelCheck(allowMaybe) {
+	return (node) => {
+		const id = node.attrs.get('id');
+		const unknownId = id === BOUND || node.spread;
+		let root = node;
+		while (root.parent) {
+			root = root.parent;
+			if (root.name === 'label' || (allowMaybe && root.opaque)) return true;
+		}
+		if (!id && !unknownId) return false;
+		const points = (el) => {
+			if (allowMaybe && (el.opaque || (el.name === 'label' && (el.spread || el.attrs.get('for') === BOUND || unknownId)))) return true;
+			return (el.name === 'label' && !unknownId && el.attrs.get('for') === id) || el.children.some(points);
+		};
+		return points(root);
+	};
+}
+
 /**
  * Whether the nearest component around a plain element styles it, as nldd-dropdown
  * does its <select> and nldd-rich-text everything in it. Each component says so
@@ -160,6 +179,12 @@ const VOCABULARY = {
 	'named-by-field': {
 		source: ({ isInput }) => fieldLabelCheck(isInput, false),
 		favorable: ({ isInput }) => fieldLabelCheck(isInput, true),
+		browser: 'drop',
+	},
+	// On a running page the control says so itself, with `:state(labeled)`.
+	'named-by-label': {
+		source: () => htmlLabelCheck(false),
+		favorable: () => htmlLabelCheck(true),
 		browser: 'drop',
 	},
 	// Children of more than one kind; source only, so for hints.

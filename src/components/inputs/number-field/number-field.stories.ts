@@ -30,7 +30,7 @@ export default {
 		},
 		width: {
 			control: 'text',
-			description: 'Width mode: "full" (stretches to container) or any CSS length (e.g. "240px")',
+			description: 'Breedte: `full` vult de ruimte, of een CSS-lengte (bv. "240px")',
 		},
 		accessibleLabel: {
 			name: 'accessible-label',
@@ -80,6 +80,9 @@ export default {
 			control: 'boolean',
 			description: 'Er moet een waarde ingevuld zijn; leeg is dan ongeldig',
 			table: { defaultValue: { summary: false } },
+		},
+		readonly: {
+			description: 'Alleen-lezen: de waarde is zichtbaar en wordt meegestuurd, maar is niet te wijzigen. De knoppen + en - zijn verborgen',
 		},
 		disabled: {
 			control: 'boolean',

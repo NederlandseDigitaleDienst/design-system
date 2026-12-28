@@ -3,7 +3,8 @@ import type { NLDDMenuItem, NLDDMenu, NLDDMenuGroup } from './menu.js';
 import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { linkRel } from '../../../utilities/link-rel.js';
 import { linkHintKey } from '../../../utilities/link-hint.js';
-import { renderBold, renderQueryMark } from '../../../utilities/query-mark.js';
+import { renderBold } from '../../../utilities/markdown-bold.js';
+import { renderQueryMark } from '../../../utilities/query-mark.js';
 
 export type MenuVariant = 'menu' | 'listbox' | 'navigation' | 'popover';
 
@@ -135,6 +136,8 @@ export function menuItemTemplate(this: NLDDMenuItem, variant: MenuVariant | null
 	const asLink = !!safeHref && this.type === 'button' && !hasSubmenu && !this.disabled;
 	const hintKey = asLink ? linkHintKey(safeHref, this.target) : null;
 	const linkHint = hintKey ? this._t(`components.menu-item.${hintKey}`) : '';
+	// A label replaces the content, so it brings the hint of the link along.
+	const ariaLabel = this.accessibleLabel ? [this.accessibleLabel, linkHint].filter(Boolean).join(', ') : nothing;
 
 	// The slot is always there, so it can report what lands in it; an icon in
 	// it wins over `icon`, which is its fallback.
@@ -187,14 +190,18 @@ export function menuItemTemplate(this: NLDDMenuItem, variant: MenuVariant | null
 				target=${this.target || nothing}
 				rel=${linkRel(this.rel, this.target) || nothing}
 				role=${role}
+				aria-label=${ariaLabel}
 				aria-current=${this.selected ? 'page' : nothing}
 				@click=${this._handleClick}
 			>${content}${linkHint ? html`<span class="menu__link-hint">, ${linkHint}</span>` : nothing}</a>
+		` : this._isOption ? html`
+			<div class="menu__item">${content}</div>
 		` : html`
 			<button class="menu__item"
 				type="button"
 				role=${role}
 				?disabled=${this.disabled}
+				aria-label=${ariaLabel}
 				aria-checked=${hasCheckState ? String(this.selected) : nothing}
 				aria-selected=${variant === 'listbox' ? String(this.selected) : nothing}
 				aria-haspopup=${hasSubmenu && variant !== 'navigation' ? (this._submenuEl?.variant === 'popover' ? 'dialog' : 'menu') : nothing}

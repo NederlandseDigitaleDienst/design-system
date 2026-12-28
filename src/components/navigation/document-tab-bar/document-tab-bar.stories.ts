@@ -22,6 +22,9 @@ export default {
 		},
 	},
 	argTypes: {
+		navigation: {
+			description: 'Een navigatie met links in plaats van een rij tabs, voor items met een `href`',
+		},
 		accessibleLabel: {
 			control: 'text',
 			name: 'accessible-label',

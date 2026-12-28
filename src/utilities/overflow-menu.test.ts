@@ -4,6 +4,7 @@ import { OverflowMenu } from './overflow-menu.js';
 import '../components/navigation/menu-bar/menu-bar.js';
 import '../components/navigation/document-tab-bar/document-tab-bar.js';
 import '../components/actions/toolbar/toolbar.js';
+import '../components/messaging/message/message.js';
 import '../components/actions/button/button.js';
 import '../components/layout/sheet/sheet.js';
 import { deepActiveElement } from './focus-deep-active-element.js';
@@ -11,6 +12,11 @@ import { deepActiveElement } from './focus-deep-active-element.js';
 const frames = async (n = 3): Promise<void> => {
 	for (let i = 0; i < n; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
 };
+
+async function until<T>(find: () => T | null | undefined): Promise<T> {
+	await expect.poll(find).toBeTruthy();
+	return find()!;
+}
 
 class OverflowHost extends LitElement {
 	toggles: boolean[] = [];
@@ -71,6 +77,19 @@ describe('OverflowMenu', () => {
 		await frames();
 		expect(host.overflow.open).toBe(false);
 		expect(host.toggles).toEqual([true, false]);
+	});
+
+	it('closes when its host gets another width, and not for the same one or the first', async () => {
+		const host = await mountHost();
+		host.overflow.replace([Object.assign(document.createElement('nldd-menu-item'), { text: 'Dakisolatie' })]);
+		const open = () => host.overflow.menu!.matches(':popover-open');
+		host.overflow.menu!.showPopover();
+		await frames();
+		host.overflow.closeOnResize(400);
+		host.overflow.closeOnResize(400);
+		expect(open()).toBe(true);
+		host.overflow.closeOnResize(300);
+		expect(open()).toBe(false);
 	});
 
 	it('refills once it has closed, so a chosen entry keeps its blink', async () => {
@@ -142,9 +161,53 @@ describe('OverflowMenu', () => {
 		host.overflow.mirror([original]);
 		const copy = host.overflow.menu!.querySelector('nldd-menu-item')!;
 		expect(copy).not.toBe(original);
-		copy.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true, detail: { value: 'x' } }));
-		expect(onOriginal.map((event) => (event as CustomEvent).detail)).toEqual([{ value: 'x' }]);
+		(copy as unknown as { select(): void }).select();
+		expect(onOriginal.map((event) => event.target)).toEqual([original]);
 		expect(onHost).toEqual([]);
+	});
+
+	it('submits from the original, which finds the form the copy cannot', async () => {
+		const item = 'type="submit" text="Bewaar"';
+		const markup = {
+			'by id': `<form></form><nldd-toolbar><nldd-menu-item slot="overflow" form="f" ${item}></nldd-menu-item></nldd-toolbar>`,
+			'in the form': `<form><nldd-toolbar><nldd-menu-item slot="overflow" ${item}></nldd-menu-item></nldd-toolbar></form>`,
+			'in a submenu': `<form></form><nldd-toolbar><nldd-menu-item slot="overflow" text="Meer"><nldd-menu><nldd-menu-item form="f" ${item}></nldd-menu-item></nldd-menu></nldd-menu-item></nldd-toolbar>`,
+			'in a message': `<form></form><nldd-message author="Sanne" text="Hoi"><nldd-menu-item slot="menu" form="f" ${item}></nldd-menu-item></nldd-message>`,
+		};
+		for (const [where, html] of Object.entries(markup)) {
+			container?.remove();
+			container = document.createElement('div');
+			container.innerHTML = html;
+			const form = container.querySelector('form')!;
+			form.id = 'f';
+			const heard: string[] = [];
+			container.addEventListener('select', (event) => heard.push((event.target as Element).getAttribute('type')!));
+			container.addEventListener('submit', (event) => { event.preventDefault(); heard.push('form'); });
+			document.body.append(container);
+			await frames();
+			if (where === 'in a message') {
+				const more = await until(() => container.querySelector('nldd-message')!.shadowRoot!.querySelector<HTMLElement>('.message__more-button nldd-icon-button')?.shadowRoot?.querySelector('button'));
+				more.click();
+			}
+			const bar = container.querySelector('nldd-toolbar, nldd-message')!;
+			const copy = await until(() => bar.shadowRoot!.querySelector<HTMLElement & { select(): void }>('nldd-menu-item[text="Bewaar"]'));
+			copy.select();
+			expect(heard, where).toEqual(['submit', 'form']);
+			// It would look for the form in the bar's shadow root and report it missing.
+			expect(copy.matches(':state(no-form-target)'), where).toBe(false);
+		}
+	});
+
+	it('leaves an alternative free to do something else than the control in the bar', async () => {
+		container = document.createElement('div');
+		container.innerHTML = '<nldd-toolbar style="width: 60px"><nldd-toolbar-item slot="start"><nldd-button text="Zoek in dossiers"></nldd-button><nldd-menu-item slot="overflow" text="Zoeken"></nldd-menu-item></nldd-toolbar-item><nldd-toolbar-item slot="start"><nldd-button text="Nog een actie"></nldd-button><nldd-menu-item slot="overflow" text="Nog een actie"></nldd-menu-item></nldd-toolbar-item></nldd-toolbar>';
+		const heard: string[] = [];
+		container.querySelector('nldd-button')!.addEventListener('click', () => heard.push('button'));
+		container.querySelector('nldd-menu-item')!.addEventListener('select', () => heard.push('overlay'));
+		document.body.append(container);
+		const copy = await until(() => container.querySelector('nldd-toolbar')!.shadowRoot!.querySelector<HTMLElement & { select(): void }>('nldd-menu-item[text="Zoeken"]'));
+		copy.select();
+		expect(heard).toEqual(['overlay']);
 	});
 
 	it('gives focus back to the button of the menu when a sheet opened from it closes', async () => {

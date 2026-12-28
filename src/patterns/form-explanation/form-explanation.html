@@ -1,0 +1,74 @@
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-form
+        name="aanvraag"
+        method="post"
+      >
+        <nldd-form-field label="Hoe is je dak nu geïsoleerd?">
+          <nldd-radio-button-group name="isolatie">
+            <nldd-radio-button-field
+              value="gordingen"
+              label="Het dak is geïsoleerd tussen de gordingen"
+            ></nldd-radio-button-field>
+            <nldd-radio-button-field
+              value="dakbeschot"
+              label="Het dak is geïsoleerd boven op het dakbeschot"
+            ></nldd-radio-button-field>
+            <nldd-radio-button-field
+              value="geen"
+              label="Het dak is niet geïsoleerd"
+            ></nldd-radio-button-field>
+          </nldd-radio-button-group>
+          <nldd-text slot="help-text">
+            <p>Lees de <a href="#begrippen">uitleg van de begrippen</a>.</p>
+          </nldd-text>
+        </nldd-form-field>
+      </nldd-form>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>
+
+<nldd-sheet
+  id="begrippen"
+  placement="right"
+  width="480px"
+>
+  <nldd-page sticky-header>
+    <nldd-top-title-bar
+      slot="header"
+      text="Uitleg van de begrippen"
+      dismiss-text="Sluit"
+      collapse-anchor="begrippen-titel"
+    ></nldd-top-title-bar>
+
+    <nldd-simple-section>
+      <nldd-title
+        id="begrippen-titel"
+        slot="header"
+        size="display-2"
+        text="Uitleg van de begrippen"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-title
+        size="display-5"
+        text="Gordingen"
+        heading-level="2"
+      ></nldd-title>
+      <nldd-spacer size="4"></nldd-spacer>
+      <nldd-text>
+        <p>De horizontale balken die het dak dragen. Je ziet ze vaak op zolder, als het dak aan de binnenkant niet is afgewerkt.</p>
+      </nldd-text>
+      <nldd-spacer size="16"></nldd-spacer>
+      <nldd-title
+        size="display-5"
+        text="Dakbeschot"
+        heading-level="2"
+      ></nldd-title>
+      <nldd-spacer size="4"></nldd-spacer>
+      <nldd-text>
+        <p>De houten platen of planken die op de balken liggen, onder de dakpannen.</p>
+      </nldd-text>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-sheet>

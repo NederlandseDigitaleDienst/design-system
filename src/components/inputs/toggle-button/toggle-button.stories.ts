@@ -54,6 +54,9 @@ export default {
 				defaultValue: { summary: 'md' },
 			},
 		},
+		width: {
+			description: 'Breedte: `full` vult de ruimte, of een CSS-lengte (bv. "240px")',
+		},
 		text: {
 			control: 'text',
 			description: 'Tekst van de knop',
@@ -72,6 +75,9 @@ export default {
 			mapping: { '(geen)': '' },
 			description: 'Icoon in plaats van `icon` zolang de knop aan staat. Met een vlak vult het vlak; bij de transparante appearances draagt alleen het icoon de toestand.',
 			table: { defaultValue: { summary: '(geen)' } },
+		},
+		interestfor: {
+			description: 'Id van een `nldd-popover` elders op de pagina die deze knop beschrijft en opent bij interesse. Voor een popover die meer knoppen delen. Een popover in de slot `interest` gaat voor',
 		},
 		accessibleLabel: {
 			name: 'accessible-label',
@@ -107,6 +113,10 @@ export default {
 			control: 'text',
 			description: 'Sneltoets op Linux en ChromeOS, als die afwijkt van `shortcut`.',
 		},
+		noTab: {
+			name: 'no-tab',
+			description: 'Haalt de knop uit de tabvolgorde, voor een plek waar een ander element de focus regelt, zoals een rij van een `nldd-list` waarin je met de pijltjestoetsen loopt. Met de muis en vanuit code kan de focus er nog wel op',
+		},
 		selected: {
 			control: 'boolean',
 			description: 'Geselecteerde toestand',
@@ -118,6 +128,12 @@ export default {
 			control: 'boolean',
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
+		},
+		name: {
+			description: 'Naam waaronder de waarde in het formulier wordt meegestuurd, bij type checkbox of radio',
+		},
+		value: {
+			description: 'Waarde die wordt meegestuurd als de knop aan staat, bij type checkbox of radio',
 		},
 		type: {
 			control: 'select',

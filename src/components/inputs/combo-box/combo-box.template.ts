@@ -44,7 +44,6 @@ export function comboBoxTemplate(component: NLDDComboBox): TemplateResult {
 				aria-controls=${component.readonly ? nothing : component._menuId}
 				aria-autocomplete=${component.readonly ? nothing : 'list'}
 				aria-haspopup=${component.readonly ? nothing : 'listbox'}
-				aria-activedescendant=${component._highlightedId || nothing}
 				aria-invalid=${component.invalid ? 'true' : nothing}
 				.value=${component.text}
 				placeholder=${component.placeholder || nothing}

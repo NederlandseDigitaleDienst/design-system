@@ -81,6 +81,9 @@ export default {
 			control: 'text',
 			description: 'Afbeeldingsbron; valt bij een laadfout terug op initialen/icoon',
 		},
+		srcset: {
+			description: 'Versies van de afbeelding per breedte, waaruit de browser kiest. De avatar zet `sizes` zelf',
+		},
 		button: {
 			control: 'boolean',
 			description: 'Maakt de avatar een knop; genegeerd zodra href is gezet',
@@ -95,6 +98,10 @@ export default {
 			control: 'boolean',
 			description: 'Verbergt de avatar voor hulpsoftware',
 			table: { defaultValue: { summary: 'false' } },
+		},
+		noTab: {
+			name: 'no-tab',
+			description: 'Haalt de avatar uit de tabvolgorde, voor een plek waar een ander element de focus regelt, zoals een rij van een `nldd-list` waarin je met de pijltjestoetsen loopt. Met de muis en vanuit code kan de focus er nog wel op. Alleen voor een avatar die een link of knop is',
 		},
 		tooltipTiming: {
 			name: 'tooltip-timing',
@@ -115,6 +122,9 @@ export default {
 			mapping: { '(geen)': '' },
 			description: 'Link target (alleen gebruikt als href is gezet)',
 			table: { defaultValue: { summary: '(geen)' } },
+		},
+		rel: {
+			description: 'Waarde van `rel` op de link, alleen met `href`. Met `target="_blank"` komen `noopener noreferrer` er altijd bij',
 		},
 	},
 };

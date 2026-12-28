@@ -5,7 +5,9 @@
  * detection. Items that do not fit are hidden behind an overflow button with a
  * popover menu. The `current` item always stays in the bar: if it would fall
  * in the part that does not fit, the items before it go to the menu instead,
- * all of them if the current item alone is wider than the bar.
+ * all of them if the current item alone is wider than the bar. When an item in
+ * the menu becomes current, it swaps with the last item in the bar, as in
+ * nldd-tab-bar; one that is in the bar changes nothing about what is shown.
  *
  * @element nldd-menu-bar
  * @keywords menubalk
@@ -28,13 +30,15 @@ import { nlddMenuBarTranslations } from './menu-bar.i18n.js';
 import '../menu-bar-item/menu-bar-item.js';
 import { NLDDMenuBarItem } from '../menu-bar-item/menu-bar-item.js';
 import { OverflowMenu } from '../../../utilities/overflow-menu.js';
+import { itemsThatStay, rowFits, rowWidth, shownIndexes } from '../../../utilities/overflow-fit.js';
 import '../../actions/menu/menu.js';
 import { OverlayInvoker, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 import { setState } from '../../../utilities/element-state.js';
 import { markListItems } from '../../../utilities/list-items.js';
 import { sharedResizeObserver, FramePass } from '../../../utilities/layout-pass.js';
 
-/** What a menu bar measures of itself, with every item shown. */
+/** What a menu bar measures of itself, with every item shown. The width of the
+ *  button is 0 as long as the bar does not show it. */
 interface MenuBarMeasurement {
 	items: HTMLElement[];
 	containerWidth: number;
@@ -46,17 +50,39 @@ interface MenuBarMeasurement {
  * Every menu bar that lays out its overflow at the next frame, in one pass:
  * all of them shown in full, then all of them measured, then all of them cut.
  * A pass per bar reads a layout the bar before it has just changed.
+ *
+ * Measured without an overflow button first: two bars can share a row, as in
+ * nldd-top-navigation-bar, and the button of one that needs none took room from
+ * the other. A bar whose items do not fit gets its button, and then all are
+ * measured again, until no bar needs one anymore. Bars in rows of their own
+ * all get it in the first round.
  */
 const overflowFrame = new FramePass<NLDDMenuBar>(bars => updateOverflows(bars.filter(bar => bar.isConnected)));
 
 function updateOverflows(bars: NLDDMenuBar[]): void {
 	const shown = bars.filter(bar => bar._showAllItems());
-	const measured = shown.map(bar => bar._measureItems());
-	shown.forEach((bar, i) => bar._cutOverflow(measured[i]));
+	const overflowing = new Set<NLDDMenuBar>();
+	let measured: MenuBarMeasurement[];
+	// Ends: every round adds a bar to `overflowing`, or stops.
+	for (;;) {
+		measured = shown.map(bar => bar._measureItems());
+		const more = shown.filter((bar, i) => !overflowing.has(bar) && !rowFits(rowWidth(measured[i].itemWidths), measured[i].containerWidth));
+		if (!more.length) break;
+		more.forEach(bar => {
+			overflowing.add(bar);
+			bar._showOverflowButton();
+		});
+	}
+	shown.forEach((bar, i) => {
+		if (overflowing.has(bar)) bar._cutOverflow(measured[i]);
+	});
 }
 
 /** One ResizeObserver for every menu bar: one callback, one frame pass. */
-const sizeObserver = sharedResizeObserver<NLDDMenuBar>(bars => bars.forEach(bar => bar._scheduleOverflowUpdate()));
+const sizeObserver = sharedResizeObserver<NLDDMenuBar>(bars => {
+	const widths = bars.map(bar => bar.clientWidth);
+	bars.forEach((bar, i) => bar._resized(widths[i]));
+});
 
 @customElement('nldd-menu-bar')
 export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTranslations) {
@@ -88,7 +114,7 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 			// Flush any overflow recalc that was deferred while open.
 			if (!open && this._overflowUpdatePending) {
 				this._overflowUpdatePending = false;
-				this._scheduleOverflowUpdate();
+				overflowFrame.schedule(this);
 			}
 		},
 	});
@@ -99,6 +125,14 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 	}
 
 	private _overflowUpdatePending = false;
+
+	/** Whether the next pass may only swap the current item in, rather than
+	 *  choose the whole set again. Cleared by anything that changes the room or
+	 *  the content. */
+	private _onlyCurrentChanged = true;
+
+	/** The items in the bar before the pass showed all of them. */
+	private _previous = new Set<number>();
 
 	private _setupRAF: number | null = null;
 
@@ -144,6 +178,12 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 	/** Request a recalculation of overflow state. Call from parent when layout changes. */
 	requestOverflowUpdate(): void {
 		this._scheduleOverflowUpdate();
+	}
+
+	/** @internal Another item became current: it stays in the bar, and what was
+	 *  there stays as far as it can. */
+	_currentChanged(): void {
+		overflowFrame.schedule(this);
 	}
 
 	private _onSlotChange = (): void => {
@@ -204,8 +244,15 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 		}
 	}
 
+	/** @internal */
+	_resized(width: number): void {
+		this._overflowMenu.closeOnResize(width);
+		this._scheduleOverflowUpdate();
+	}
+
 	/** @internal At the next frame, with the other menu bars. */
 	_scheduleOverflowUpdate = (): void => {
+		this._onlyCurrentChanged = false;
 		overflowFrame.schedule(this);
 	};
 
@@ -217,12 +264,12 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 	 * absorbs whatever the arithmetic leaves over and always looks right.
 	 */
 	private _updateOverflow(): void {
-		if (this._showAllItems()) this._cutOverflow(this._measureItems());
+		updateOverflows([this]);
 	}
 
 	/**
 	 * @internal The first step of the overflow pass, which writes only: every
-	 * item shown, and the overflow button. False when there is nothing to
+	 * item shown, without the overflow button. False when there is nothing to
 	 * measure.
 	 */
 	_showAllItems(): boolean {
@@ -236,7 +283,7 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 		// overflow trigger inside .menu-bar__overflow-button and would
 		// reposition the open menu against that mid-reflow / 0-rect anchor
 		// → the menu jumps off-screen. Defer the recalc until the popover
-		// closes (a genuine window resize closes nldd-menu itself first).
+		// closes (a bar that gets another width closes it first, see _resized).
 		if (this._menuOpen) {
 			this._overflowUpdatePending = true;
 			return false;
@@ -249,14 +296,21 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 			return false;
 		}
 
+		this._previous = shownIndexes(items);
+
 		// Reset all items to visible
 		items.forEach(item => {
 			item.style.display = '';
 			item.removeAttribute('data-overflow');
 		});
 
-		overflowButton.style.display = 'inline-block';
+		overflowButton.style.display = 'none';
 		return true;
+	}
+
+	/** @internal For a bar whose items do not fit. */
+	_showOverflowButton(): void {
+		this._overflowButton.style.display = 'inline-block';
 	}
 
 	private _overflowCandidates(): HTMLElement[] {
@@ -264,64 +318,33 @@ export class NLDDMenuBar extends withTranslations(LitElement, nlddMenuBarTransla
 		return slottedElements.filter(el => el.tagName === 'NLDD-MENU-BAR-ITEM') as HTMLElement[];
 	}
 
-	/** @internal The second step, which reads only. */
+	/** @internal The second step, which reads only. In fractions of a pixel: the
+	 *  rounding of `offsetWidth` adds up over the items. */
 	_measureItems(): MenuBarMeasurement {
 		const items = this._overflowCandidates();
 		return {
 			items,
-			containerWidth: this.clientWidth,
-			itemWidths: items.map(item => item.offsetWidth),
-			overflowButtonWidth: this._overflowButton.offsetWidth,
+			containerWidth: this.getBoundingClientRect().width,
+			itemWidths: items.map(item => item.getBoundingClientRect().width),
+			overflowButtonWidth: this._overflowButton.getBoundingClientRect().width,
 		};
 	}
 
-	/** @internal The last step, which writes only: what does not fit is hidden. */
+	/** @internal The last step, which writes only: what does not fit beside the
+	 *  button is hidden. Only for a bar that shows its button. */
 	_cutOverflow({ items, containerWidth, itemWidths, overflowButtonWidth }: MenuBarMeasurement): void {
-		const overflowButton = this._overflowButton;
-		const totalItemsWidth = itemWidths.reduce((sum, width) => sum + width, 0);
-
-		// All items fit on their own — no overflow button needed, no items hidden.
-		if (totalItemsWidth <= containerWidth) {
-			overflowButton.style.display = 'none';
-			return;
-		}
-
-		// Items don't fit; reserve overflow-button space and find the cutoff.
-		const availableWidth = containerWidth - overflowButtonWidth;
-		let usedWidth = 0;
-		let overflowStartIndex = -1;
-
-		for (let i = 0; i < items.length; i++) {
-			const itemWidth = itemWidths[i];
-			if (usedWidth + itemWidth > availableWidth) {
-				overflowStartIndex = i;
-				break;
-			}
-			usedWidth += itemWidth;
-		}
-
-		if (overflowStartIndex < 0) {
-			overflowButton.style.display = 'none';
-			return;
-		}
-
-		// The current item stays in the bar, as in nldd-tab-bar: when it falls
-		// past the cutoff, the items before it go to the menu until it fits.
-		const current = items.findIndex(item => (item as NLDDMenuBarItem).current);
-		const keep = current >= overflowStartIndex ? current : -1;
-		if (keep >= 0) {
-			usedWidth += itemWidths[keep];
-			while (overflowStartIndex > 0 && usedWidth > availableWidth) {
-				overflowStartIndex--;
-				usedWidth -= itemWidths[overflowStartIndex];
-			}
-		}
-
-		for (let i = overflowStartIndex; i < items.length; i++) {
-			if (i === keep) continue;
-			items[i].style.display = 'none';
-			items[i].setAttribute('data-overflow', 'true');
-		}
+		const stay = itemsThatStay({
+			widths: itemWidths,
+			budget: containerWidth - overflowButtonWidth,
+			current: items.findIndex(item => (item as NLDDMenuBarItem).current),
+			previous: this._onlyCurrentChanged ? this._previous : undefined,
+		});
+		this._onlyCurrentChanged = true;
+		items.forEach((item, i) => {
+			if (stay.has(i)) return;
+			item.style.display = 'none';
+			item.setAttribute('data-overflow', 'true');
+		});
 	}
 
 	// ## Overflow popover menu

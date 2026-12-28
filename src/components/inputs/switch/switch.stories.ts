@@ -44,6 +44,10 @@ export default {
 			control: false,
 			description: "Id's van elementen elders op de pagina die dit element beschrijven, zoals `aria-describedby`, maar doorgegeven aan de control binnenin. Gaat voor `accessible-description`.",
 		},
+		noTab: {
+			name: 'no-tab',
+			description: 'Haalt de switch uit de tabvolgorde, voor een plek waar een ander element de focus regelt, zoals een rij van een `nldd-list` waarin je met de pijltjestoetsen loopt. Met de muis en vanuit code kan de focus er nog wel op',
+		},
 		checked: {
 			control: 'boolean',
 			description: 'Aangevinkte toestand',
@@ -53,6 +57,12 @@ export default {
 			control: 'boolean',
 			description: 'Ongeldige staat. Wordt aangekondigd met aria-invalid; er wordt niets voor getekend.',
 			table: { defaultValue: { summary: false } },
+		},
+		name: {
+			description: 'Naam waaronder de waarde in het formulier wordt meegestuurd. Staat de switch uit, dan gaat er niets mee',
+		},
+		value: {
+			description: 'Waarde die wordt meegestuurd als de switch aan staat',
 		},
 		required: {
 			control: 'boolean',

@@ -6,7 +6,7 @@
 
 # Patroon: paginaopbouw
 
-De paginaopbouw beschrijft de vaste basis van een websitepagina: de shell, de header, de inhoudssecties en de footer. De [home](home-page.md), de [onderwerppagina](topic-page.md), de [navigatiepagina](navigation-page.md) en de [contentpagina](content-page.md) gebruiken die basis elk op hun eigen manier. Wisselen bezoekers tijdens een taak vaak tussen views, dan kan een [applicatie](application.md) meerdere van die pagina’s vervangen door één omgeving met verschillende views.
+Elke pagina van een website heeft dezelfde basis: een header, de inhoud in secties en een footer. De [home](home-page.md), de [onderwerppagina](topic-page.md), de [navigatiepagina](navigation-page.md) en de [artikelpagina](article-page.md) vullen die basis elk op hun eigen manier in. Wisselen bezoekers tijdens een taak vaak tussen views, kies dan een [applicatie](application.md).
 
 ## Compositie
 
@@ -153,21 +153,24 @@ nldd-shell                            de buitenste schil
 
 ## Waarom zo
 
-**De shell staat altijd om alles heen.** De [`nldd-shell`](../../nldd-design/reference.md#nldd-shell) zet de achtergrond en bepaalt wie er scrollt: het document, of elk paneel apart. Het documentfont komt uit de stylesheet van het pakket, zodra er een shell op de pagina staat. Bij een website staat daarin één [`nldd-page`](../../nldd-design/reference.md#nldd-page), met de header en de footer in hun eigen slot en de secties ertussen. Bij een [applicatie](application.md) staan er split views in, met een pagina per paneel.
+**Geef elk onderwerp een eigen sectie.** Een sectie regelt zelf de breedte, de witruimte en de afstand tussen titel en inhoud. Zo staat elke pagina van de site in hetzelfde ritme.
 
-**Eén sectie per inhoudsblok, en kies de sectie met de indeling die je nodig hebt.** Een [`nldd-simple-section`](../../nldd-design/reference.md#nldd-simple-section) regelt zelf de breedte en de witruimte, en geeft de titel in zijn `header`-slot de juiste afstand tot de inhoud. Moet een blok anders liggen, dan verwissel je de sectie in plaats van er zelf kolommen in te bouwen: [`nldd-two-thirds-one-third-section`](../../nldd-design/reference.md#nldd-two-thirds-one-third-section) en [`nldd-one-half-one-half-section`](../../nldd-design/reference.md#nldd-one-half-one-half-section) verdelen de breedte, [`nldd-sidebar-section`](../../nldd-design/reference.md#nldd-sidebar-section) zet een vast paneel naast de inhoud, en [`nldd-full-bleed-section`](../../nldd-design/reference.md#nldd-full-bleed-section) laat een vlak tot de rand lopen. Ze delen dezelfde marges en dezelfde `background`, dus afwisselen geeft ritme zonder dat de pagina uit het lood raakt.
+**Kies de sectie met de indeling die je nodig hebt.** Bouw zelf geen kolommen in een sectie:
 
-**Een container mag ook, als je de ruimte zelf wilt bepalen.** Een [`nldd-container`](../../nldd-design/reference.md#nldd-container) rechtstreeks in de pagina heeft geen leesbreedte, geen marges die meegroeien en geen vlak: je geeft hem zelf zijn padding. Dat past bij een paneel van een applicatie, een sheet of een popover, waar de inhoud moet uitlijnen met de balk erboven. Voor de inhoud van een website is een sectie bijna altijd wat je zoekt.
+- [`nldd-simple-section`](../../nldd-design/reference.md#nldd-simple-section): één kolom
+- [`nldd-two-thirds-one-third-section`](../../nldd-design/reference.md#nldd-two-thirds-one-third-section) en [`nldd-one-half-one-half-section`](../../nldd-design/reference.md#nldd-one-half-one-half-section): twee kolommen
+- [`nldd-sidebar-section`](../../nldd-design/reference.md#nldd-sidebar-section): een vast paneel naast de inhoud
+- [`nldd-full-bleed-section`](../../nldd-design/reference.md#nldd-full-bleed-section): een vlak tot de rand
 
-**Een vlak maak je met `background`, niet met eigen CSS.** Elke sectie kent het, en het cascadeert het oppervlak naar alles wat erin staat: een `nldd-card` in een getinte sectie kiest zelf een andere vulling.
+**Maak een vlak met `background`.** De componenten in de sectie passen hun kleuren daarop aan. Met eigen CSS gebeurt dat niet.
 
-**Eén `h1` per pagina, en geen niveau overslaan.** De kop in het slot van een [`nldd-title`](../../nldd-design/reference.md#nldd-title) is wat die is, en daarmee ook hoe groot die standaard is. Moet een kop kleiner, geef de titel dan een `size` en geen lager niveau. Dat maakt een herbruikbaar blok eenvoudig: geef het een kopniveau als parameter, zodat het onder een sectiekop een `h3` kan zijn en direct onder de paginatitel een `h2`, en zet een vaste `size` als het blok overal even groot moet zijn. De koppen in een rich text tellen gewoon mee.
+**Gebruik één `h1` en sla geen kopniveau over.** Wie met een schermlezer leest, gebruikt de koppen als inhoudsopgave. Moet een kop kleiner, geef de [`nldd-title`](../../nldd-design/reference.md#nldd-title) dan een `size` en geen lager niveau.
 
-**De kop staat in de HTML.** Een kop in het slot staat in wat de server verstuurt. Een titel met `text` en `heading-level` tekent het component pas in de browser, en dan ziet wie geen script draait hem niet: een zoekmachine die de pagina niet rendert, een linkpreview, de leesmodus. Zet de kop op een pagina van een website daarom in het slot. In een applicatie achter een login draait het script altijd, en is `text` met `heading-level` genoeg.
+**Zet de kop in het slot van de titel.** Hij staat dan in de HTML die de server verstuurt. Zoekmachines, linkpreviews en de leesmodus lezen hem dan ook zonder JavaScript.
 
 ## De header
 
-De header identificeert de website en biedt toegang tot zoeken en taal. Op pagina’s onder de home geeft de terugknop bezoekers een weg naar het bovenliggende niveau.
+De header zegt op welke website je bent en geeft toegang tot zoeken en taal. Onder de home staat er ook een terugknop in.
 
 Op een onderliggende pagina:
 
@@ -303,11 +306,17 @@ Op de home, zonder terugknop:
 </nldd-shell>
 ```
 
-**Alleen wat op elke pagina nodig is.** Houd de header beperkt tot functies die bezoekers op elke pagina nodig hebben. De pagina’s vormen samen de navigatie, dus er staat geen rij met menu-items in de [`nldd-top-navigation-bar`](../../nldd-design/reference.md#nldd-top-navigation-bar). Laat de header op een website met de pagina wegscrollen: een [`nldd-page`](../../nldd-design/reference.md#nldd-page) kan hem vastzetten met `sticky-header`, maar een vaste header neemt ruimte in van de inhoud. Zie de ontwerprichtlijnen over [navigatie](../../nldd-design/design-guidelines.md#navigatie-en-structuur) en over [de sticky header](../../nldd-design/design-guidelines.md#visueel-en-layout).
+**Zet er alleen in wat op elke pagina nodig is.** De pagina's vormen samen de navigatie, dus de header heeft geen rij met menu-items. Laat hem met de pagina wegscrollen, zodat hij geen ruimte van de inhoud inneemt. Zie de ontwerprichtlijnen over [navigatie](../../nldd-design/design-guidelines.md#navigatie-en-structuur) en over [de sticky header](../../nldd-design/design-guidelines.md#visueel-en-layout).
 
-**Zoeken en taal.** Ze staan rechts en blijven op elke breedte zichtbaar. Zet ze in het `utility`-slot, als een [`nldd-menu-bar`](../../nldd-design/reference.md#nldd-menu-bar). Taal is een uitklapbaar item met de afkorting van de huidige taal als tekst ("NL"), en een `nldd-menu` met een radio-item per taal, daar met de volledige naam. Met `content-priority="text"` blijven op smalle schermen de teksten "Zoeken" en "NL" staan en vallen de iconen weg, zodat de functies herkenbaar blijven.
+**Houd zoeken en taal op elke breedte in beeld.** Ze staan rechts, in het `utility`-slot. Laat op een smal scherm de teksten "Zoeken" en "NL" staan en de iconen wegvallen, met `content-priority="text"`. De tekst is duidelijker dan het icoon.
 
-**Inloggen.** Heeft de site een persoonlijk deel, zoals een dossier, dan komt er een derde item bij, helemaal rechts. Voor wie niet is ingelogd is dat een link "Inloggen": het hele werkwoord, want het item leidt naar het inlogscherm en logt zelf niet in. Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#copywriting).
+**Noem in de terugknop waar hij heen gaat.** Hij gaat naar de pagina erboven, niet naar waar iemand vandaan kwam. Schrijf dus "Aanvragen" en niet alleen "Terug".
+
+**Zet een skip link om de header.** Met een toetsenbord ga je dan direct naar de inhoud.
+
+### Inloggen en account
+
+Heeft de site een persoonlijk deel, dan staat er helemaal rechts een derde item. Voor wie niet is ingelogd, is dat een link naar het inlogscherm:
 
 ```html
 <nldd-shell>
@@ -382,11 +391,7 @@ Op de home, zonder terugknop:
 </nldd-shell>
 ```
 
-**Account.** Is iemand ingelogd, dan wordt het item een menu, en laat het zien dat je bent ingelogd en als wie. In de balk staat een korte, vaste tekst ("Mijn account"), met in het `icon`-slot van het item een [`nldd-avatar`](../../nldd-design/reference.md#nldd-avatar) met de initialen. Zet daar `icon-aligned` en `color="content"` op, dan lijnt hij uit met de iconen ernaast en heeft hij hun kleur. Met `content-priority="icon"` blijft op een smal scherm alleen de avatar over, en is de tekst de toegankelijke naam.
-
-De naam staat voluit in het menu, in een [`nldd-identity`](../../nldd-design/reference.md#nldd-identity) in het `header`-slot, zodat een lange naam de balk niet vult. Het e-mailadres eronder zegt met welk account, voor wie er meer dan één heeft. Dezelfde avatar staat daar naast de naam; hij toont de initialen uit `name`, dus er is geen foto voor nodig. Zet op beide avatars `decorative`: de naam en de tekst van het item staan er al.
-
-In het menu staat bovenaan de link naar het persoonlijke deel, want daar logt iemand voor in, en daaronder het profiel. "Log uit" staat onder een scheidingslijn, los van de links. Uitloggen gebeurt meteen, dus dat staat in de gebiedende wijs, en het is een knop en geen link.
+Na het inloggen wordt het een menu:
 
 ```html
 <nldd-shell>
@@ -500,11 +505,13 @@ In het menu staat bovenaan de link naar het persoonlijke deel, want daar logt ie
 </nldd-shell>
 ```
 
-**Terug naar het bovenliggende niveau.** De terugknop gaat naar de pagina erboven en niet naar waar iemand vandaan kwam, en dat moet je kunnen zien. Noem daarom de bestemming, bijvoorbeeld "Aanvragen", in plaats van alleen "Terug". Zet daarvoor `back-text` en `back-href` op de balk.
+**Laat zien als wie je bent ingelogd.** In de balk staan een [`nldd-avatar`](../../nldd-design/reference.md#nldd-avatar) met initialen en de vaste tekst "Mijn account". De volledige naam en het e-mailadres staan in het menu. Zo vult een lange naam de balk niet, en ziet iemand met meer accounts welk account het is.
 
-**De skip link.** Iemand met een toetsenbord moet de header kunnen overslaan en direct naar de inhoud kunnen gaan. Plaats daarvoor een [`nldd-skip-link`](../../nldd-design/reference.md#nldd-skip-link) om de header heen, in het `header`-slot.
+**Zet het persoonlijke deel bovenaan in het menu.** Daar logt iemand voor in. "Log uit" staat onderaan, los van de links, want het is een actie die meteen gebeurt.
 
-**Statusmeldingen.** Is er iets dat elke bezoeker moet weten, zoals een storing of gepland onderhoud, dan staat dat boven de balk en nooit eronder: het gaat over de hele dienst en niet over deze pagina. Zet een [`nldd-status-bar`](../../nldd-design/reference.md#nldd-status-bar) in het `header`-slot, als eerste, boven de skip link en de balk. In een [applicatie](application.md) staat hij als eerste in de `nldd-bar-split-view`.
+### Een statusmelding
+
+Moet elke bezoeker iets weten, zoals een storing of gepland onderhoud, zet dan een [`nldd-status-bar`](../../nldd-design/reference.md#nldd-status-bar) boven de header:
 
 ```html
 <nldd-shell>
@@ -578,9 +585,11 @@ In het menu staat bovenaan de link naar het persoonlijke deel, want daar logt ie
 </nldd-shell>
 ```
 
+Hij staat erboven omdat hij over de hele dienst gaat, niet over deze pagina.
+
 ## De footer
 
-De footer sluit de pagina af. Hij bevat het kruimelpad, een hoofdinhoud en de juridische links. De structuur van de footer blijft op alle pagina’s hetzelfde. Het kruimelpad verschilt per pagina, en de hoofdinhoud kan per website verschillen. De home heeft geen kruimelpad.
+De footer bevat het kruimelpad, een hoofdinhoud en de juridische links. De opbouw is op elke pagina hetzelfde.
 
 Op een onderliggende pagina:
 
@@ -834,19 +843,19 @@ Op de home, zonder kruimelpad:
 </nldd-shell>
 ```
 
-**Het kruimelpad.** Het staat in zijn eigen rij, boven de overige footerinhoud: een [`nldd-breadcrumbs`](../../nldd-design/reference.md#nldd-breadcrumbs) in het `breadcrumbs`-slot van de [`nldd-page-footer`](../../nldd-design/reference.md#nldd-page-footer). Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#navigatie-en-structuur).
+**Zet het kruimelpad in de footer.** Het helpt je oriënteren, maar is niet de hoofdnavigatie. Zie de [ontwerprichtlijnen](../../nldd-design/design-guidelines.md#navigatie-en-structuur).
 
-**De hoofdinhoud.** Wat er tussen het kruimelpad en de juridische links staat, is vrij in te vullen per website. De paginapatronen laten dat deel weg om hun voorbeeld kort te houden.
+**Vul de hoofdinhoud per website in.** De voorbeelden van de andere paginapatronen laten dit deel weg om kort te blijven.
 
-**De juridische links.** Zet Contact, Toegankelijkheid en Privacy als directe links in de juridische rij. Andere informatie over de website, zoals copyright en archivering, kan bij elkaar op een pagina "Over deze website" staan, die zelf een [navigatiepagina](navigation-page.md) is. De privacyverklaring hoort daar ook bij, maar niet alleen daar: de Europese privacytoezichthouders vragen om een directe link op elke pagina, onder een gangbare term als "Privacy" ([WP260, paragraaf 11](https://ec.europa.eu/newsroom/article29/items/622227)). Noem die pagina "Over deze website" en niet "Over", want "Over" kan net zo goed over de organisatie gaan.
-
-**Niet in een sectie.** De footer heeft een eigen slot en regelt zelf de breedte, de witruimte en de scheiding tussen de rijen. Plaats hem daarom niet in een inhoudssectie.
+**Geef Contact, Toegankelijkheid en Privacy een directe link.** De Europese privacytoezichthouders vragen om een link naar de privacyverklaring op elke pagina, onder een gangbare term als "Privacy" ([WP260, paragraaf 11](https://ec.europa.eu/newsroom/article29/items/622227)). Andere informatie, zoals copyright en archivering, kan bij elkaar op een [navigatiepagina](navigation-page.md) "Over deze website". Noem die niet "Over", want dat kan ook over de organisatie gaan.
 
 ## Toegankelijkheid
 
-De componenten regelen de breedte, de witruimte, de vlakken en de koppen die de titels renderen. Ze geven de terugknop, de zoekfunctie, de taalkeuze, de skip link, het kruimelpad en de juridische links ook de juiste semantiek.
+Zorg zelf voor:
 
-Zet zelf in elke titel de kop van het juiste niveau en zorg voor één `h1` per pagina. Dat geldt ook voor de titels in de hoofdinhoud van de footer, zodat ze aansluiten op de koppen van de pagina. Geef het taalitem een `accessible-label` die de taal voluit noemt en de afkorting erin houdt, zoals "Taal: Nederlands (NL)": een schermlezer spelt "NL" anders als losse letters, en wie het item met spraak bedient moet het nog bij zijn zichtbare naam kunnen noemen. Geef taalnamen in andere talen een `lang`, zodat een schermlezer "English" Engels uitspreekt.
+- de kop van het juiste niveau in elke titel, ook in de hoofdinhoud van de footer
+- een `accessible-label` op het taalitem dat de taal voluit noemt en de afkorting erin houdt, zoals "Taal: Nederlands (NL)". Een schermlezer spelt "NL", en wie met spraak bedient, zegt wat er in beeld staat
+- een `lang` op taalnamen in een andere taal, zodat een schermlezer "English" in het Engels uitspreekt
 
 ## Regels
 

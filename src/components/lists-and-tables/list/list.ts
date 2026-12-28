@@ -15,6 +15,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { ListRoving } from './list.roving.js';
+import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 
 export type ListDividers = 'always' | 'on-touch' | 'never';
@@ -400,8 +401,9 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		this.addEventListener('click', this._onListClick);
 		if (this.hasUpdated) {
 			this._watchItems();
-			// Rows that came or went while the list was out of the document.
-			this._refreshItems(true);
+			// Rows that came or went while the list was out of the document. The
+			// browser upgrades the new ones right after this callback.
+			queueMicrotask(() => this._refreshItems(true));
 		}
 	}
 
@@ -437,6 +439,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 				this._getItems().forEach(item => { item._highlighted = false; });
 			}
 		}
+		setActiveDescendant(this._searchInput, this._searchFocused ? this._activeItem : null);
 		if (changed.has('height')) {
 			// Mirror the width/height inline-style pattern: validate, then feed a
 			// local var the CSS reads as max-height on the scroll region.
@@ -502,10 +505,14 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 
 	// — Items ————————————————————————————————————————————————————————————————
 
+	/** The rows the list can talk to. A row that came out of a `<template>` while
+	 *  the list was out of the document is still a plain element: it answers
+	 *  nothing, and a value set on it would hide the row's own accessor for good.
+	 *  It counts once it is upgraded, see `connectedCallback`. */
 	private _getItems(): NLDDListItem[] {
 		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
 		return (slot?.assignedElements() ?? []).filter(
-			(el) => el.tagName.toLowerCase() === 'nldd-list-item' && !el.hasAttribute('data-nldd-placeholder'),
+			(el) => el.matches('nldd-list-item:defined:not([data-nldd-placeholder])'),
 		) as NLDDListItem[];
 	}
 
@@ -594,13 +601,10 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 	}
 
 	private _updateEmpty() {
-		// The rows are read off the slot, and a slot has nothing assigned until it
-		// has rendered. Before that they are read from the children, where they
-		// already are: judging on the slot called every list empty for one render,
-		// which hid the controls that belong to the rows.
-		const items = this.hasUpdated
-			? this._getItems()
-			: Array.from(this.querySelectorAll<NLDDListItem>(':scope > nldd-list-item'));
+		// Read from the children and not with `_getItems`: a slot has nothing
+		// assigned until it has rendered, and a row that is not upgraded yet is a
+		// row all the same. Either would call a list with rows empty.
+		const items = Array.from(this.querySelectorAll(':scope > nldd-list-item:is(:not([slot]), [slot=""]):not([data-nldd-placeholder])'));
 		this._isEmpty = items.length === 0 || items.every(item => item.hasAttribute('hidden'));
 		// Nothing in it and nothing said about that is not a thing on the page.
 		// Drawing the surface anyway makes "nothing" look different per appearance:
@@ -677,7 +681,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 
 	/** Reflect the active descendant onto the items, but only while the search
 	 *  input is focused (aria-activedescendant is its virtual focus). _activeId is
-	 *  remembered across blur so focus resumes at the same option; the template
+	 *  remembered across blur so focus resumes at the same option; updated()
 	 *  gates aria-activedescendant on _searchFocused the same way. */
 	private _syncHighlight() {
 		const active = this._searchFocused ? this._activeItem : null;
@@ -1369,7 +1373,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 			listbox: {
 				listboxId: this._listboxId,
 				searchValue: this._searchValue,
-				activeId: this._searchFocused ? this._activeId : '',
 				searchPlaceholder: this._t('components.list.search-placeholder-label'),
 				searchAccessibleLabel: this.accessibleLabel || this._t('components.list.search-placeholder-label'),
 				searchClearLabel: this._t('components.list.clear-search-action'),

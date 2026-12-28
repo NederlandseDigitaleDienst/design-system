@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import { internalsOf } from '../../../utilities/element-state.js';
@@ -6,6 +6,7 @@ import './form-field-row.js';
 import '../form-field/form-field.js';
 import '../form/form.js';
 import '../validation-list/validation-list.js';
+import '../../inputs/dropdown/dropdown.js';
 import '../../inputs/text-field/text-field.js';
 import '../../content/text/text.js';
 
@@ -184,6 +185,62 @@ describe('nldd-form-field-row', () => {
 		await waitForUpdate(el);
 		expect(describedBy(el.querySelector('#postcode')!)).toEqual([]);
 		expect(describedBy(el)).toEqual([help]);
+	});
+
+	describe('with an nldd-dropdown', () => {
+		let unloadTokens: () => void;
+		let wrapper: HTMLElement | undefined;
+
+		beforeEach(() => { unloadTokens = loadTokens(); });
+		afterEach(() => {
+			if (wrapper) cleanup(wrapper);
+			wrapper = undefined;
+			unloadTokens();
+		});
+
+		const widthOf = async (options: string[], attributes = '', rowWidth = 600): Promise<number> => {
+			if (wrapper) cleanup(wrapper);
+			wrapper = await fixture<HTMLElement>(`
+				<div style="width: ${rowWidth}px">
+					<nldd-form-field-row>
+						<nldd-form-field label="Duur">
+							<nldd-dropdown ${attributes}><select>${options.map((option) => `<option>${option}</option>`).join('')}</select></nldd-dropdown>
+						</nldd-form-field>
+					</nldd-form-field-row>
+				</div>
+			`);
+			const dropdown = wrapper.querySelector<HTMLElement>('nldd-dropdown')!;
+			await waitForUpdate(dropdown);
+			return dropdown.getBoundingClientRect().width;
+		};
+
+		/** The width of a text in the font of the select. */
+		const textWidth = (text: string): number => {
+			const context = document.createElement('canvas').getContext('2d')!;
+			context.font = getComputedStyle(wrapper!.querySelector('select')!).font;
+			return context.measureText(text).width;
+		};
+
+		it('is as wide as its longest option, whichever is chosen', async () => {
+			const short = await widthOf(['1 uur']);
+			const long = await widthOf(['1 uur', '30 minuten']);
+			expect(long).toBeGreaterThan(short);
+			expect(long).toBeGreaterThan(textWidth('30 minuten'));
+		});
+
+		it('leaves room for the validation icon', async () => {
+			expect(await widthOf(['30 minuten'], 'invalid')).toBeGreaterThan(await widthOf(['30 minuten']));
+		});
+
+		it('gets no wider than the row, with a long option or a width of its own', async () => {
+			const option = 'Gemeentelijke belastingen en heffingen voor bedrijven';
+			expect(await widthOf([option], '', 200)).toBe(200);
+			expect(await widthOf(['1 uur'], 'width="400px"', 200)).toBe(200);
+		});
+
+		it('takes its width attribute', async () => {
+			expect(await widthOf(['30 minuten'], 'width="240px"')).toBe(240);
+		});
 	});
 
 	it('takes the label alignment of a form, and keeps the labels of its fields on top', async () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
+import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDSwitch } from './switch.js';
 import './switch.js';
 
@@ -17,10 +17,11 @@ describe('nldd-switch', () => {
 		expect(el.shadowRoot).not.toBeNull();
 	});
 
-	it('renders a native checkbox input', async () => {
+	it('is itself the switch, and holds no other control', async () => {
 		el = await fixture('<nldd-switch accessible-label="Test"></nldd-switch>');
 		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('input[type="checkbox"]')).not.toBeNull();
+		expect(el.getAttribute('role')).toBe('switch');
+		expect(el.shadowRoot!.querySelector('input:not([hidden])')).toBeNull();
 	});
 });
 
@@ -37,39 +38,10 @@ describe('nldd-switch – state', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('is unchecked by default', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test"></nldd-switch>');
+	it.each([['', 'false'], ['checked', 'true']])('announces "%s" as %s', async (attrs, state) => {
+		el = await fixture<NLDDSwitch>(`<nldd-switch accessible-label="Test" ${attrs}></nldd-switch>`);
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.checked).toBe(false);
-	});
-
-	it('is checked when checked attribute is set', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test" checked></nldd-switch>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.checked).toBe(true);
-	});
-
-	it('is disabled when disabled attribute is set', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test" disabled></nldd-switch>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.disabled).toBe(true);
-	});
-
-	it('has role="switch" on the native input', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test"></nldd-switch>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.getAttribute('role')).toBe('switch');
-	});
-
-	it('forwards accessible-label as aria-label on the native input', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Meldingen aan"></nldd-switch>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		expect(input.getAttribute('aria-label')).toBe('Meldingen aan');
+		expect(el.getAttribute('aria-checked')).toBe(state);
 	});
 });
 
@@ -83,44 +55,16 @@ describe('nldd-switch – change event', () => {
 
 	afterEach(() => {
 		if (el) cleanup(el);
-		vi.restoreAllMocks();
 	});
 
-	it('updates checked property when native input changes', async () => {
+	it('fires input and change once for a click, with the new state', async () => {
 		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test"></nldd-switch>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.checked = true;
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-		await waitForUpdate(el);
-		expect(el.checked).toBe(true);
-	});
-
-	it('dispatches a change event with checked detail', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test"></nldd-switch>');
-		await waitForUpdate(el);
-
-		let detail: any;
-		el.addEventListener('change', ((e: CustomEvent) => {
-			detail = e.detail;
-		}) as EventListener);
-
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.checked = true;
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-
-		expect(detail).toBeDefined();
-		expect(detail.checked).toBe(true);
-		expect(detail.value).toBe('on');
-	});
-
-	it('does not toggle when disabled', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test" disabled></nldd-switch>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.dispatchEvent(new Event('change', { bubbles: true }));
-		await waitForUpdate(el);
-		expect(el.checked).toBe(false);
+		const heard: unknown[] = [];
+		el.addEventListener('input', () => heard.push(['input', el.checked]));
+		el.addEventListener('change', (e) => heard.push(['change', (e as CustomEvent).detail]));
+		el.click();
+		expect(heard).toEqual([['input', true], ['change', { checked: true, value: 'on' }]]);
 	});
 });
 
@@ -190,10 +134,9 @@ describe('nldd-switch – swipe gesture', () => {
 	it('swipe right turns on when unchecked and dispatches change', async () => {
 		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test"></nldd-switch>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
 		let detail: any;
 		el.addEventListener('change', ((e: CustomEvent) => { detail = e.detail; }) as EventListener);
-		swipe(input, 0, 20);
+		swipe(el, 0, 20);
 		expect(el.checked).toBe(true);
 		expect(detail?.checked).toBe(true);
 	});
@@ -201,10 +144,9 @@ describe('nldd-switch – swipe gesture', () => {
 	it('swipe left turns off when checked and dispatches change', async () => {
 		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test" checked></nldd-switch>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
 		let detail: any;
 		el.addEventListener('change', ((e: CustomEvent) => { detail = e.detail; }) as EventListener);
-		swipe(input, 20, 0);
+		swipe(el, 20, 0);
 		expect(el.checked).toBe(false);
 		expect(detail?.checked).toBe(false);
 	});
@@ -212,10 +154,9 @@ describe('nldd-switch – swipe gesture', () => {
 	it('swipe right does nothing when already checked', async () => {
 		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test" checked></nldd-switch>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
 		let changeFired = false;
 		el.addEventListener('change', () => { changeFired = true; });
-		swipe(input, 0, 20);
+		swipe(el, 0, 20);
 		expect(el.checked).toBe(true);
 		expect(changeFired).toBe(false);
 	});
@@ -223,16 +164,25 @@ describe('nldd-switch – swipe gesture', () => {
 	it('small movement does not trigger swipe', async () => {
 		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test"></nldd-switch>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		swipe(input, 0, 5);
+		swipe(el, 0, 5);
 		expect(el.checked).toBe(false);
 	});
 
 	it('swipe does nothing when disabled', async () => {
 		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test" disabled></nldd-switch>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		swipe(input, 0, 20);
+		swipe(el, 0, 20);
+		expect(el.checked).toBe(false);
+	});
+
+	it('the click that ends a swipe does not switch it back, and the next click counts', async () => {
+		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test"></nldd-switch>');
+		await waitForUpdate(el);
+		swipe(el, 0, 20);
+		el.click();
+		expect(el.checked).toBe(true);
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		el.click();
 		expect(el.checked).toBe(false);
 	});
 
@@ -242,32 +192,8 @@ describe('nldd-switch – swipe gesture', () => {
 		el = await fixture<NLDDSwitch>('<div dir="rtl"><nldd-switch accessible-label="Test"></nldd-switch></div>' as any);
 		el = el.querySelector('nldd-switch') as NLDDSwitch;
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		swipe(input, 20, 0);
+		swipe(el, 20, 0);
 		expect(el.checked).toBe(true);
-	});
-});
-
-
-/* ============================================================
-   Keyboard interaction
-   ============================================================ */
-
-describe('nldd-switch – disabled keyboard guard', () => {
-	let el: NLDDSwitch;
-
-	afterEach(() => {
-		if (el) cleanup(el);
-		vi.restoreAllMocks();
-	});
-
-	it('does not toggle when disabled and Space is pressed', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test" disabled></nldd-switch>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
-		await waitForUpdate(el);
-		expect(el.checked).toBe(false);
 	});
 });
 
@@ -282,14 +208,6 @@ describe('nldd-switch – accessibility', () => {
 	afterEach(() => {
 		if (el) cleanup(el);
 		vi.restoreAllMocks();
-	});
-
-	it('focus lands on the native input', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Test"></nldd-switch>');
-		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('input')!;
-		input.focus();
-		expect(input.matches(':focus')).toBe(true);
 	});
 
 	it('participates in FormData when checked', async () => {
@@ -317,34 +235,6 @@ describe('nldd-switch – accessibility', () => {
 		await waitForUpdate(sw);
 		form.reset();
 		expect(sw.checked).toBe(true);
-	});
-
-	it('focus() delegates to the inner input', async () => {
-		const el = await fixture<NLDDSwitch>('<nldd-switch accessible-label="Aan/uit"></nldd-switch>');
-		await waitForUpdate(el);
-		el.focus();
-		expect(deepActiveElement()).toBe(el.shadowRoot!.querySelector('.switch__input'));
-		cleanup(el);
-	});
-});
-
-describe('nldd-switch no-tab', () => {
-	let el: HTMLElement;
-
-	afterEach(() => {
-		if (el) cleanup(el);
-	});
-
-	it('takes the input out of the tab order', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch label="X" no-tab></nldd-switch>');
-		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.switch__input')!.getAttribute('tabindex')).toBe('-1');
-	});
-
-	it('is in the tab order by default (no tabindex attribute)', async () => {
-		el = await fixture<NLDDSwitch>('<nldd-switch label="X"></nldd-switch>');
-		await waitForUpdate(el);
-		expect(el.shadowRoot!.querySelector('.switch__input')!.hasAttribute('tabindex')).toBe(false);
 	});
 });
 

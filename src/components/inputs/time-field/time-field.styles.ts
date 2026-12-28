@@ -168,7 +168,7 @@ export const timeFieldStyles = css`
 		border-radius: 0 calc(var(--_time-field-corner-radius) - var(--semantics-input-fields-border-width)) calc(var(--_time-field-corner-radius) - var(--semantics-input-fields-border-width)) 0;
 		background: linear-gradient(90deg, color-mix(in oklch, var(--_time-field-background-color) 0%, transparent) 0%, var(--_time-field-background-color) 100%);
 		pointer-events: none;
-		width: var(--primitives-space-8);
+		width: var(--semantics-input-fields-inline-fade-size);
 	}
 
 	.time-field__validation-icon-area {

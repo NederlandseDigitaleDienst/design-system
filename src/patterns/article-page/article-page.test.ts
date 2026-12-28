@@ -1,13 +1,13 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { waitForUpdate } from '../../test-utils.js';
 import { loadTokens } from '../../test-tokens.js';
-import markup from './content-page.html?raw';
-import short from './content-page.short.html?raw';
-import { Standaard } from './content-page.stories.js';
+import markup from './article-page.html?raw';
+import short from './article-page.short.html?raw';
+import { Standaard } from './article-page.stories.js';
 import { expectBreadcrumbsInFooter, expectLegalBar, expectNamedLinkCards, expectSoundHeadings, expectTopBar } from '../page-checks.js';
 import '../../components/index.js';
 
-describe('patroon: contentpagina', () => {
+describe('patroon: artikelpagina', () => {
 	let root: HTMLElement;
 
 	beforeEach(async () => {

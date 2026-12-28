@@ -34,7 +34,6 @@ function renderInput(component: NLDDTokenField): TemplateResult {
 			aria-autocomplete=${component._hasMenu ? 'list' : nothing}
 			aria-controls=${component._hasMenu ? component._menuId : nothing}
 			aria-expanded=${component._hasMenu ? (component._isOpen ? 'true' : 'false') : nothing}
-			aria-activedescendant=${component._highlightedId || nothing}
 			aria-invalid=${component.invalid ? 'true' : nothing}
 			.value=${component._text}
 			placeholder=${component.placeholder || nothing}

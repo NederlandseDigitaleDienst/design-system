@@ -56,23 +56,17 @@ function click(el: HTMLElement): void {
 	el.click();
 }
 
-function check(el: HTMLElement): void {
-	const input = innerInput(el);
-	input.checked = true;
-	input.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
 const cases: Case[] = [
 	{
 		name: 'nldd-checkbox',
 		html: '<nldd-checkbox name="field" value="on"></nldd-checkbox>',
-		act: check,
+		act: click,
 		expected: 'on',
 	},
 	{
 		name: 'nldd-switch',
 		html: '<nldd-switch name="field" value="on"></nldd-switch>',
-		act: check,
+		act: click,
 		expected: 'on',
 	},
 	{
@@ -84,7 +78,11 @@ const cases: Case[] = [
 	{
 		name: 'nldd-toggle-button',
 		html: '<nldd-toggle-button type="checkbox" name="field" value="on" text="Aan"></nldd-toggle-button>',
-		act: check,
+		act: el => {
+			const input = innerInput(el);
+			input.checked = true;
+			input.dispatchEvent(new Event('change', { bubbles: true }));
+		},
 		expected: 'on',
 	},
 	{

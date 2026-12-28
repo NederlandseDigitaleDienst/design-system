@@ -6,7 +6,7 @@
 
 # Patroon: bericht sturen
 
-Een bericht sturen gebruik je als iemand op een pagina iets kort moet kunnen zeggen tegen een ander: een reactie aan de behandelaar van een aanvraag, een vraag over een dossier, een opmerking bij een stuk. De berichten staan op de pagina van waar ze over gaan, met het veld eronder. Gaat het gesprek snel heen en weer, gebruik dan een [chat](chat.md), die ook als blok op een pagina past.
+Met dit patroon stuurt iemand een kort bericht op de pagina waar het over gaat: een vraag over een dossier, of een reactie aan de behandelaar van een aanvraag. Gaat het gesprek snel heen en weer, gebruik dan een [chat](chat.md).
 
 ## Compositie
 
@@ -71,21 +71,23 @@ nldd-shell
 
 ## Waarom zo
 
-**Begin een gesprek op de pagina waar het over gaat.** Een vraag over een aanvraag stel je op de pagina van die aanvraag. Op een algemene contactpagina denkt iemand aan algemene vragen. Na het versturen staat het bericht in de lijst, zonder pagina "Gelukt" ertussen: wie zijn bericht niet terugziet, stuurt het nog een keer. Zeg erbij wanneer er antwoord komt, in een tekst boven de berichten of in een eerste bericht van de organisatie.
+**Zet de berichten op de pagina waar ze over gaan.** Een vraag over een aanvraag stel je bij die aanvraag. Op een algemene contactpagina denkt iemand eerder aan algemene vragen.
 
-**Een eenvoudig veld, tenzij opmaak echt nodig is.** De [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer) heeft een eigen tekstvak dat meegroeit. Dat is genoeg voor de meeste berichten.
+**Laat het bericht na het versturen in de lijst zien.** Een aparte pagina "Gelukt" is niet nodig. Wie zijn bericht niet terugziet, stuurt het nog een keer.
 
-**De berichten zijn `plain`, in een lijst die niet zelf scrolt.** Op een pagina die over iets anders gaat, horen de berichten bij de rest van de inhoud: alle aan de beginkant, onder elkaar in de sectie. Een [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) buiten een messenger groeit met zijn berichten en laat het scrollen aan de pagina, maar groepeert ze wel: twee berichten van dezelfde persoon kort na elkaar lezen als één. Met `variant="plain"` op de lijst hoeft het niet op elk bericht. Gebruik hier geen [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger): daarin scrollen de berichten in een eigen vlak, en hier lees en scrol je ze mee met de pagina.
+**Zeg wanneer er antwoord komt.** Zet het boven de berichten, of in een eerste bericht van de organisatie.
 
-**De tekst van een bericht is een [`nldd-rich-text`](../../nldd-design/reference.md#nldd-rich-text).** Zo blijven de regeleinden staan die iemand typt. Bij [chat](chat.md) staat hoe je getypte tekst veilig omzet, ook als het Markdown is.
+**Zet het veld onder de berichten.** Je leest eerst wat er gezegd is en schrijft daarna.
 
-**Het veld staat onder de berichten.** Zo lees je eerst wat er gezegd is, en schrijf je daarna. Het nieuwste bericht staat het dichtst bij het veld. Komt een bericht binnen, dan zet de app het achteraan in de lijst.
+**Laat de berichten meescrollen met de pagina.** Ze horen bij de rest van de inhoud. Gebruik daarom een [`nldd-message-list`](../../nldd-design/reference.md#nldd-message-list) met `variant="plain"` en geen [`nldd-messenger`](../../nldd-design/reference.md#nldd-messenger), die een eigen scrollvlak heeft.
 
-**Een bestand gaat mee als het bij het bericht hoort.** Vraagt de ander om iets dat je laat zien, zoals een foto van het dak, zet dan `attachable` op de composer: wat iemand kiest, sleept of plakt, staat boven de tekst en gaat met het bericht mee. Gaat het gesprek alleen over tekst, laat het dan weg. Hoe je uploadt en een foto een `alt` geeft, staat bij [chat](chat.md#bestanden-en-fotos).
+**Zeg in het veld aan wie het bericht gaat.** "Bericht aan team Uitvoering" zegt wie het leest, "Typ hier" zegt niets.
 
-**Een label dat zegt aan wie.** "Bericht aan team Uitvoering" in `accessible-label` en als placeholder zegt wie het leest. Een placeholder als "Typ hier" zegt niets wat het veld niet al zegt.
+**Sta bijlagen alleen toe als ze bij het bericht horen.** Bijvoorbeeld als de behandelaar om een foto van het dak vraagt. Zet dan `attachable` op de [`nldd-message-composer`](../../nldd-design/reference.md#nldd-message-composer). Hoe je met bestanden en foto's omgaat, staat bij [chat](chat.md#bestanden-en-fotos).
 
 ## Met opmaak
+
+Een gewoon tekstvak is genoeg voor de meeste berichten. Heeft een bericht een lijst, een link of nadruk nodig, voeg dan een editor met een werkbalk toe:
 
 ```html
 <nldd-shell>
@@ -213,13 +215,20 @@ nldd-shell
 </nldd-shell>
 ```
 
-Moet een bericht een lijst, een link of nadruk kunnen bevatten, zet dan een [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) in de composer, en de werkbalk met de opmaak in `slot="formatting-toolbar"` van de composer. De waarde van de composer is dan Markdown, met `==tekst==` voor gemarkeerde tekst: leest je renderer dat niet, zet dan `no-text-highlight` op de editor. Houd de werkbalk kort: de opmaak die een bericht nodig heeft, niet alles wat de editor kan. Zet `no-collapse` op de composer: hier staat hij niet onderaan een messenger, dus een composer die bij focus openklapt, groeit naar beneden en duwt weg wat eronder staat.
+**Houd de werkbalk kort.** Toon alleen de opmaak die een bericht nodig heeft, niet alles wat de [`nldd-rich-text-editor`](../../nldd-design/reference.md#nldd-rich-text-editor) kan.
+
+**Houd het veld even hoog.** Zet `no-collapse` op de composer. Anders groeit hij als iemand erin klikt, en schuift alles eronder weg.
+
+## Gedrag dat je zelf schrijft
+
+Zet getypte tekst veilig om voor je hem toont, ook als het Markdown is. Hoe dat werkt, staat bij [chat](chat.md#gedrag-dat-je-zelf-schrijft).
 
 ## Toegankelijkheid
 
-Wat je gratis krijgt: het label en de placeholder op het tekstvak of de editor, de sneltoets in de tooltip van de verstuurknop, en een nieuw bericht van een ander dat een schermlezer één keer hoort.
+Zorg zelf voor:
 
-Wat jij nog moet doen: een `accessible-label` op de composer die zegt aan wie het bericht gaat, een kop boven de berichten zodat iemand er met een schermlezer naartoe kan springen, en `describable` op een foto die iemand toevoegt en de `alt` die hij schrijft op de foto in het bericht.
+- een `accessible-label` op de composer dat zegt aan wie het bericht gaat
+- een kop boven de berichten, zodat iemand er met een schermlezer naartoe kan springen
 
 ## Regels
 

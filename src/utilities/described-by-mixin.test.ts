@@ -109,8 +109,7 @@ describe('accessible-described-by and accessible-description', () => {
 		await waitForUpdate(field);
 		const checkbox = field.shadowRoot!.querySelector('nldd-checkbox')!;
 		await waitForUpdate(checkbox);
-		const input = checkbox.shadowRoot!.querySelector('input') as unknown as Described;
-		expect(textOf(input.ariaDescribedByElements)).toEqual(['Je kunt dit later wijzigen']);
+		expect(textOf((checkbox as unknown as Described).ariaDescribedByElements)).toEqual(['Je kunt dit later wijzigen']);
 	});
 
 	it('says the text itself on a control that is the element, which cannot point into its shadow root', async () => {

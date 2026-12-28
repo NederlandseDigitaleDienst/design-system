@@ -98,6 +98,9 @@ export default {
 			description: 'Markeert de slider als ongeldig',
 			table: { defaultValue: { summary: false } },
 		},
+		name: {
+			description: 'Naam waaronder de waarde in het formulier wordt meegestuurd',
+		},
 		value: {
 			control: 'number',
 			description: 'De waarde (zonder `range`)',

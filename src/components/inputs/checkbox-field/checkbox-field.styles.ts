@@ -1,6 +1,7 @@
 import { css } from 'lit';
 import { wrapUiText } from '../../../utilities/text-wrap.js';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { boldText } from '../../../utilities/markdown-bold.js';
 
 export const checkboxFieldStyles = css`
 	:host {
@@ -70,4 +71,9 @@ export const checkboxFieldStyles = css`
 	.checkbox-field__children {
 		padding-inline-start: var(--_checkbox-field-children-padding-inline-start);
 	}
+
+
+	/* # Bold */
+
+	${boldText}
 `;

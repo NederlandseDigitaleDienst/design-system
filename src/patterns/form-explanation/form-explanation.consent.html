@@ -1,0 +1,67 @@
+<nldd-shell>
+  <nldd-page>
+    <nldd-simple-section>
+      <nldd-form
+        name="aanvraag"
+        method="post"
+      >
+        <nldd-form-field>
+          <nldd-text>
+            <p>Lees eerst de <a href="#voorwaarden">voorwaarden voor dakisolatie</a>.</p>
+          </nldd-text>
+          <nldd-spacer size="8"></nldd-spacer>
+          <nldd-checkbox-field
+            name="akkoord"
+            value="ja"
+            label="Ik ga akkoord met de voorwaarden"
+            required
+          ></nldd-checkbox-field>
+        </nldd-form-field>
+      </nldd-form>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-shell>
+
+<nldd-sheet
+  id="voorwaarden"
+  placement="right"
+  width="480px"
+>
+  <nldd-page sticky-header>
+    <nldd-top-title-bar
+      slot="header"
+      text="Voorwaarden voor dakisolatie"
+      dismiss-text="Sluit"
+      collapse-anchor="voorwaarden-titel"
+    ></nldd-top-title-bar>
+
+    <nldd-simple-section>
+      <nldd-title
+        id="voorwaarden-titel"
+        slot="header"
+        size="display-2"
+        text="Voorwaarden voor dakisolatie"
+        heading-level="1"
+      ></nldd-title>
+      <nldd-title
+        size="display-5"
+        text="De woning"
+        heading-level="2"
+      ></nldd-title>
+      <nldd-spacer size="4"></nldd-spacer>
+      <nldd-text>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+      </nldd-text>
+      <nldd-spacer size="16"></nldd-spacer>
+      <nldd-title
+        size="display-5"
+        text="De isolatie"
+        heading-level="2"
+      ></nldd-title>
+      <nldd-spacer size="4"></nldd-spacer>
+      <nldd-text>
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+      </nldd-text>
+    </nldd-simple-section>
+  </nldd-page>
+</nldd-sheet>

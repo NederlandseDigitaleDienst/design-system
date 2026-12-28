@@ -210,6 +210,28 @@ export default {
 			description: 'Verticale uitlijning',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
+		order: {
+			description: 'Plek van een kind in de container; de laagste komt eerst',
+		},
+		smOrder: {
+			name: 'sm-order',
+			description: 'Plek van een kind op sm; de laagste komt eerst',
+		},
+		mdOrder: {
+			name: 'md-order',
+			description: 'Plek van een kind op md; de laagste komt eerst',
+		},
+		lgOrder: {
+			name: 'lg-order',
+			description: 'Plek van een kind op lg; de laagste komt eerst',
+		},
+		hideOn: {
+			name: 'hide-on',
+			description: 'Verbergt de container op een apparaat met alleen touch (`touch`), of met een muis of trackpad (`pointer`). Voor iets dat maar met één van de twee werkt, zoals een instelling over hover. Niet voor inhoud',
+		},
+		list: {
+			description: 'Maakt van de kinderen een lijst voor een schermlezer, die dan zegt hoeveel het er zijn. Voor een reeks gelijksoortige dingen, zoals tags of cards. Je ziet geen verschil',
+		},
 	},
 };
 

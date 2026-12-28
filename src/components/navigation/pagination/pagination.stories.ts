@@ -32,8 +32,12 @@ export default {
 	argTypes: {
 		centered: {
 			control: 'boolean',
-			description: 'Centers the pagination in the container (host fills the row, items group in the middle)',
+			description: 'Centreert de paginering in de breedte van de container',
 			table: { defaultValue: { summary: false } },
+		},
+		hrefPattern: {
+			name: 'href-pattern',
+			description: 'URL met `{page}` op de plek van het paginanummer. De knoppen worden dan links',
 		},
 		current: {
 			control: { type: 'number', min: 1 },

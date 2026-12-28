@@ -14,6 +14,7 @@ import '../../layout/container/container.ts';
 import '../../layout/sheet/sheet.ts';
 import '../messenger/messenger.ts';
 import { _resetInputModalityForTesting } from '../../../utilities/input-modality.ts';
+import { EmbeddedEditorController } from '../../../utilities/embedded-editor.js';
 import type { NLDDMessageComposer } from './message-composer.ts';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.ts';
 import type { EditorView } from '@codemirror/view';
@@ -103,6 +104,51 @@ describe('nldd-message-composer', () => {
 		const enter = pressEnter(textarea(el), { shiftKey: true });
 		expect(sent).not.toHaveBeenCalled();
 		expect(enter.defaultPrevented).toBe(false);
+	});
+
+	describe('with send-key="mod-enter"', () => {
+		const sendButton = () => el.shadowRoot!.querySelector('.message-composer__primary-button nldd-icon-button')!;
+
+		it('sends on Cmd/Ctrl+Enter alone, and says so at the button', async () => {
+			el = await fixture('<nldd-message-composer send-key="mod-enter"></nldd-message-composer>');
+			const sent = vi.fn();
+			el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+			type(el, 'Hallo');
+			await el.updateComplete;
+			expect(pressEnter(textarea(el)).defaultPrevented).toBe(false);
+			expect(sent).not.toHaveBeenCalled();
+			expect([sendButton().getAttribute('shortcut'), sendButton().getAttribute('shortcut-mac')]).toEqual(['Ctrl+Enter', 'Cmd+Enter']);
+			expect(textarea(el).hasAttribute('enterkeyhint')).toBe(false);
+			expect(pressEnter(textarea(el), { ctrlKey: true }).defaultPrevented).toBe(true);
+			expect(sent.mock.calls).toEqual([['Hallo']]);
+		});
+
+		it('does the same in an editor, also when it changes, and leaves the editor as it was when it goes', async () => {
+			el = await fixture('<nldd-message-composer send-key="mod-enter"><nldd-rich-text-editor></nldd-rich-text-editor></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = el.querySelector('nldd-rich-text-editor') as NLDDRichTextEditor & { view: EditorView };
+			const mod = { metaKey: navigator.platform.includes('Mac'), ctrlKey: !navigator.platform.includes('Mac') };
+			const sent = vi.fn();
+			el.addEventListener('send', (event) => sent((event as CustomEvent).detail.value));
+			const write = () => editor.view.dispatch({ changes: { from: 0, to: editor.view.state.doc.length, insert: '- Een' }, selection: { anchor: 5 }, userEvent: 'input.type' });
+			write();
+			pressEnter(editor.view.contentDOM);
+			expect(sent).not.toHaveBeenCalled();
+			expect(editor.view.state.doc.toString()).toBe('- Een\n- ');
+			write();
+			pressEnter(editor.view.contentDOM, mod);
+			expect(sent.mock.calls).toEqual([['- Een']]);
+			el.sendKey = 'enter';
+			await waitForUpdate(el);
+			write();
+			pressEnter(editor.view.contentDOM);
+			expect(sent).toHaveBeenCalledTimes(2);
+			el.sendKey = 'mod-enter';
+			await waitForUpdate(el);
+			editor.remove();
+			await waitForUpdate(el);
+			expect(editor._sendKey).toBe('enter');
+		});
 	});
 
 	it('says the field is empty with input after a send, so a binding of value does not bring the text back', async () => {
@@ -847,6 +893,52 @@ describe('nldd-message-composer', () => {
 			expect(stacked()).toBe(true);
 		});
 
+		it('keeps the text beside the controls with 20rem for the text, until it would scroll', async () => {
+			for (const inner of ['', '<nldd-rich-text-editor></nldd-rich-text-editor>']) {
+				const pane = await fixture<HTMLElement>(`<div style="width: 700px; --context-messenger-text-max-height: 120px"><nldd-message-composer attachable>${inner}<nldd-icon-button slot="end" icon="microphone" text="Dicteren"></nldd-icon-button></nldd-message-composer></div>`);
+				el = pane.querySelector('nldd-message-composer')!;
+				const write = async (text: string) => {
+					el.value = text;
+					for (let i = 0; i < 5; i++) await settle();
+				};
+				await write('Hallo '.repeat(30));
+				expect(stacked()).toBe(false);
+				expect(part('input-area').height).toBeGreaterThan(part('end').height);
+				expect(part('end').bottom).toBeCloseTo(part('input-area').bottom, 0);
+				await write('Hallo '.repeat(300));
+				expect(stacked()).toBe(true);
+				expect(part('input-area').width).toBeCloseTo(part('main').width, 0);
+				await write('Hallo '.repeat(30));
+				expect(stacked()).toBe(false);
+				cleanup(pane);
+			}
+			el = undefined as unknown as NLDDMessageComposer;
+		});
+
+		it('draws the line at 20rem for the text, whatever width came before', async () => {
+			await make(700);
+			el.value = 'Hallo '.repeat(30);
+			const settled = async (width: number) => {
+				el.parentElement!.style.width = `${width}px`;
+				for (let i = 0; i < 5; i++) await settle();
+				return stacked();
+			};
+			await settled(700);
+			const { paddingInlineStart, paddingInlineEnd } = getComputedStyle(textarea(el));
+			const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+			const around = 700 - part('input-area').width + parseFloat(paddingInlineStart) + parseFloat(paddingInlineEnd);
+			const edge = 20 * rem + around;
+			expect(await settled(edge - 3)).toBe(true);
+			expect(await settled(edge + 3)).toBe(false);
+			expect(await settled(edge - 3)).toBe(true);
+			// Scrolling in the narrow one, the text is measured once there is room.
+			el.value = 'Hallo '.repeat(400);
+			expect(await settled(edge - 3)).toBe(true);
+			expect(await settled(edge + 3)).toBe(true);
+			el.value = 'Hallo '.repeat(30);
+			expect(await settled(edge + 3)).toBe(false);
+		});
+
 		it('follows the width it gets', async () => {
 			await make(600);
 			type(el, 'Hallo '.repeat(8));
@@ -1384,6 +1476,26 @@ describe('nldd-message-composer', () => {
 			expect(textarea(el)).toBeNull();
 			editor.value = 'Concept';
 			await vi.waitFor(() => expect(el.value).toBe('Concept'));
+		});
+
+		it('does not go on looking for an editor that never gets its class', async () => {
+			el = await fixture('<nldd-message-composer></nldd-message-composer>');
+			await waitForUpdate(el);
+			const editor = document.implementation.createHTMLDocument().createElement('nldd-rich-text-editor') as NLDDRichTextEditor;
+			const find = vi.spyOn(EmbeddedEditorController, 'find').mockReturnValue(editor);
+			const whenDefined = customElements.whenDefined.bind(customElements);
+			let waits = 0;
+			// Capped: without an end it would hang the page.
+			const waiting = vi.spyOn(customElements, 'whenDefined').mockImplementation((tag) => (++waits > 20 ? new Promise(() => {}) : whenDefined(tag)));
+			try {
+				el._takeEditor();
+				await new Promise((resolve) => setTimeout(resolve, 20));
+				expect(waits).toBe(1);
+				expect([el._editor, textarea(el) !== null]).toEqual([null, true]);
+			} finally {
+				find.mockRestore();
+				waiting.mockRestore();
+			}
 		});
 
 		it('takes a focus() from before the first render, with and without an editor', async () => {

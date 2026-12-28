@@ -48,6 +48,10 @@ export default {
 			description: 'Tekent het vakje zonder input: geen focus, geen naam/waarde, niets aangekondigd. Voor een control die zijn staat elders heeft, zoals een lijstrij die zelf de checkbox is.',
 			table: { defaultValue: { summary: false } },
 		},
+		noTab: {
+			name: 'no-tab',
+			description: 'Haalt de checkbox uit de tabvolgorde, voor een plek waar een ander element de focus regelt, zoals een rij van een `nldd-list` waarin je met de pijltjestoetsen loopt. Met de muis en vanuit code kan de focus er nog wel op',
+		},
 		checked: {
 			control: 'boolean',
 			description: 'Aangevinkte toestand',

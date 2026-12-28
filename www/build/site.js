@@ -21,7 +21,7 @@ import { OPT_IN_GROUPS } from '../../lint/rule-data.js';
 import { WCAG, compareCriteria } from '../../lint/wcag.js';
 import { WCAG_NL, WCAG_NL_URL } from './wcag.js';
 import { loadData } from '../../lint/linter.js';
-import { collectComponents, collectPatterns, parseStoryFile, repoRoot } from './sources.js';
+import { collectComponents, collectPatterns, countIcons, parseStoryFile, repoRoot } from './sources.js';
 import { codeViewer, escapeHtml, headingId, renderMarkdown } from './markdown.js';
 import { controlFor } from './attribute-values.js';
 import { readCanon, sortByCanon } from '../../scripts/check-control-order.js';
@@ -94,7 +94,8 @@ const THEMES = [
 
 /**
  * The landing page is written by hand in www/index.html and is shown as it is,
- * with its head replaced, so it loads from the same place as every other page.
+ * with its head replaced, so it loads from the same place as every other page,
+ * and the number of icons in place of `{icon-count}`.
  * It keeps a stylesheet and a script of its own, and a bar with only the logo
  * and the name: the page itself leads to the parts of the system, section by
  * section.
@@ -103,10 +104,9 @@ function homePage() {
 	const html = read('www/index.html');
 	const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? SITE_NAME;
 	const description = html.match(/<meta name="description" content="([^"]*)">/)?.[1] ?? '';
-	return html.replace(
-		/<head>[^]*?<\/head>/,
-		head({ title, description, entry: 'home.ts', stylesheet: 'home.css', theme: false }),
-	);
+	return html
+		.replace(/<head>[^]*?<\/head>/, head({ title, description, entry: 'home.ts', stylesheet: 'home.css', theme: false }))
+		.replaceAll('{icon-count}', String(countIcons()));
 }
 
 /**
@@ -157,7 +157,7 @@ const DOCS = 'Documentatie';
 const DOCS_PATH = '/documentatie/';
 
 /** Where the guides were before they moved under /handleidingen/, and a
- *  component before it got another name. */
+ *  component or a pattern before it got another name. */
 const MOVED = {
 	'/aan-de-slag/': '/handleidingen/aan-de-slag/',
 	'/aan-de-slag/ai-assistent/': '/handleidingen/ai-assistent/',
@@ -168,6 +168,7 @@ const MOVED = {
 	'/vertalingen/': '/handleidingen/vertalingen/',
 	'/toegankelijkheid/': '/handleidingen/toegankelijkheid/',
 	'/handleidingen/': DOCS_PATH,
+	'/patronen/content-page/': '/patronen/article-page/',
 	'/componenten/text-editor/': '/componenten/rich-text-editor/',
 	'/componenten/text-editor/voorbeelden/': '/componenten/rich-text-editor/voorbeelden/',
 	'/componenten/text-editor/api/': '/componenten/rich-text-editor/api/',
@@ -574,7 +575,7 @@ function pageTitle(text, { overline = '', end = '' } = {}) {
 }
 
 /**
- * A page of prose, as the content page pattern has it: the text in the main
+ * A page of prose, as the article page pattern has it: the text in the main
  * column and, when the page has more than one heading, a table of contents
  * beside it, so every page of prose has the same columns. A page with a great
  * many headings (the changelog) gets none: a list that long is no shorter than

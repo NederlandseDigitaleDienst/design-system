@@ -1,6 +1,6 @@
 import { html, nothing, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
-import { renderBold } from '../../../utilities/query-mark.js';
+import { renderBold } from '../../../utilities/markdown-bold.js';
 import type { NLDDFormFieldRow } from './form-field-row.js';
 
 /* ============================================================

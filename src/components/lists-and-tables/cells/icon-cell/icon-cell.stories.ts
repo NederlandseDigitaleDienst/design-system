@@ -57,6 +57,13 @@ export default {
 			options: ICONS,
 			description: 'Te tonen icoon',
 		},
+		disclosure: {
+			description: 'Maakt dit icoon de chevron van een rij of segment dat open- en dichtklapt: het draait mee met `expanded`',
+		},
+		reorderHandle: {
+			name: 'reorder-handle',
+			description: 'Maakt deze cel de greep waaraan je de rij versleept in een `nldd-list` met `reorderable`. De cel staat er alleen als je de rij kunt verslepen',
+		},
 	},
 };
 

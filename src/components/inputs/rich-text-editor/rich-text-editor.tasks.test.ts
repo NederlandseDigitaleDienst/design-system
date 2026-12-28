@@ -21,10 +21,11 @@ async function editor(markdown: string, attrs = ''): Promise<Editor> {
 
 const boxes = (el: Editor) => [...el.shadowRoot!.querySelectorAll<HTMLElement>('.cm-md-task-box')];
 
-const modEnter = (el: Editor) => el.view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', {
+const modShiftEnter = (el: Editor) => el.view.contentDOM.dispatchEvent(new KeyboardEvent('keydown', {
 	key: 'Enter',
 	metaKey: navigator.platform.includes('Mac'),
 	ctrlKey: !navigator.platform.includes('Mac'),
+	shiftKey: true,
 	bubbles: true,
 	cancelable: true,
 }));
@@ -95,18 +96,18 @@ describe('nldd-rich-text-editor – taken', () => {
 		expect(parseFloat(area.height)).toBeGreaterThan(0);
 	});
 
-	it('wisselt met Mod-Enter de taken op de regels van de selectie, ook met zichtbare opmaak', async () => {
+	it('wisselt met Mod-Shift-Enter de taken op de regels van de selectie, ook met zichtbare opmaak', async () => {
 		el = await editor('- [ ] Een\n- [x] Twee\n- [ ] Drie');
 		el.view.focus();
 		const { doc } = el.view.state;
 		el.view.dispatch({ selection: { anchor: doc.line(1).from + 7, head: doc.line(2).from + 7 } });
-		modEnter(el);
+		modShiftEnter(el);
 		expect(el.value).toBe('- [x] Een\n- [x] Twee\n- [ ] Drie');
-		modEnter(el);
+		modShiftEnter(el);
 		expect(el.value).toBe('- [ ] Een\n- [ ] Twee\n- [ ] Drie');
 	});
 
-	it('laat Mod-Enter door aan andere bindingen als er op de geselecteerde regels geen taak staat', async () => {
+	it('laat Mod-Shift-Enter door aan andere bindingen als er op de geselecteerde regels geen taak staat', async () => {
 		el = await editor('Gewone tekst\n- Geen taak');
 		el.view.focus();
 		el.view.dispatch({ selection: { anchor: 0, head: el.view.state.doc.length } });

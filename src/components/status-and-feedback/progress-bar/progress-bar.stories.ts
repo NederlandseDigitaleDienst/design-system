@@ -86,7 +86,7 @@ export default {
 		},
 		value: {
 			control: { type: 'number', min: 0 },
-			description: 'Single-segment shorthand',
+			description: 'Waarde, voor een balk met één segment',
 		},
 		max: {
 			control: { type: 'number', min: 1 },

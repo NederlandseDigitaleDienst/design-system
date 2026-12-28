@@ -5,9 +5,10 @@ import type { NLDDBadge } from './badge.js';
 export function template(component: NLDDBadge) {
 	const modifiers = { 'badge--dot': component._isDot, 'badge--icon-only': component._isIconOnly };
 	// A badge without text or an icon-only badge has nothing to read, so it carries
-	// its own label. Unless it is decorative: then the words beside it already say
-	// what the color says, and announcing it again is noise.
-	const needsAriaImg = !component.decorative && (component._isDot || component._isIconOnly);
+	// its own label, and an accessible-label replaces what the badge shows. Unless
+	// it is decorative: then the words beside it already say what the color says,
+	// and announcing it again is noise.
+	const needsAriaImg = !component.decorative && (component._isDot || component._isIconOnly || Boolean(component.accessibleLabel));
 
 	return html`
 		<span class="badge ${classMap(modifiers)}"
