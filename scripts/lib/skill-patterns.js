@@ -30,7 +30,7 @@ export const PATTERNS = {
 	"Patronen/Pagina's/Home": 'home-page',
 	"Patronen/Pagina's/Onderwerppagina": 'topic-page',
 	"Patronen/Pagina's/Navigatiepagina": 'navigation-page',
-	"Patronen/Pagina's/Contentpagina": 'content-page',
+	"Patronen/Pagina's/Artikelpagina": 'article-page',
 	'Patronen/Applicaties/Applicatie': 'application',
 	'Patronen/Applicaties/Werkbalk met acties': 'toolbar-with-actions',
 	'Patronen/Applicaties/Chat': 'chat',

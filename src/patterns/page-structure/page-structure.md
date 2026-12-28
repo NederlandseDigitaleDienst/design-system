@@ -1,6 +1,6 @@
 # Paginaopbouw
 
-De paginaopbouw beschrijft de vaste basis van een websitepagina: de shell, de header, de inhoudssecties en de footer. De [home](/patronen/home-page/), de [onderwerppagina](/patronen/topic-page/), de [navigatiepagina](/patronen/navigation-page/) en de [contentpagina](/patronen/content-page/) gebruiken die basis elk op hun eigen manier. Wisselen bezoekers tijdens een taak vaak tussen views, dan kan een [applicatie](/patronen/application/) meerdere van die pagina’s vervangen door één omgeving met verschillende views.
+De paginaopbouw beschrijft de vaste basis van een websitepagina: de shell, de header, de inhoudssecties en de footer. De [home](/patronen/home-page/), de [onderwerppagina](/patronen/topic-page/), de [navigatiepagina](/patronen/navigation-page/) en de [artikelpagina](/patronen/article-page/) gebruiken die basis elk op hun eigen manier. Wisselen bezoekers tijdens een taak vaak tussen views, dan kan een [applicatie](/patronen/application/) meerdere van die pagina’s vervangen door één omgeving met verschillende views.
 
 ## Compositie
 

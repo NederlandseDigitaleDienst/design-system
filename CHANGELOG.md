@@ -27,6 +27,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **The pattern "Contentpagina" is now "Artikelpagina"**, because it is about a page to read, and almost every page has content. On the website `/patronen/content-page/` sends you on to `/patronen/article-page/`, and in the skill `patterns/content-page.md` is `patterns/article-page.md`.
 - **`nldd-combo-box` and `nldd-token-field` put the best match first while you type**, and Enter picks it: the option itself, then the ones that start with the text, then the rest. "guinee" and Enter chose "Equatoriaal-Guinee" when that came before "Guinee". Groups and dividers keep their place, and with `no-filter` the order is still yours. The same goes for `filter()` on an `nldd-menu`.
 - **An option typed in full in `nldd-combo-box` is chosen when you leave the field**, also without `allow-custom`. The field used to clear the text, unless you pressed Enter.
 - **An `nldd-menu-item` in a listbox, such as in `nldd-combo-box`, has `role="option"` on the element itself**, and no `<button>` inside. A test that looks for that button finds the element with `getByRole('option', { name })`.

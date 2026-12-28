@@ -1,6 +1,6 @@
 # Applicatie
 
-Een applicatie gebruik je als bezoekers tijdens een taak vaak tussen verschillende views moeten wisselen, bijvoorbeeld om gegevens te bekijken, vergelijken of bewerken. De applicatieopzet brengt die views samen in één omgeving. Daarmee kan ze verschillende soorten pagina’s vervangen; een [contentpagina](/patronen/content-page/) toont juist de details op het laagste niveau van een website.
+Een applicatie gebruik je als bezoekers tijdens een taak vaak tussen verschillende views moeten wisselen, bijvoorbeeld om gegevens te bekijken, vergelijken of bewerken. De applicatieopzet brengt die views samen in één omgeving. Daarmee kan ze verschillende soorten pagina’s vervangen; een [artikelpagina](/patronen/article-page/) toont juist de details op het laagste niveau van een website.
 
 ## Compositie
 

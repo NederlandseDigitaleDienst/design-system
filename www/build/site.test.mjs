@@ -232,7 +232,8 @@ test('the lint rules are a section of their own, with the groups as its list', (
 	// A guide that moved under /handleidingen/ sends the reader on, to the same heading.
 	assert.match(pages['richtlijnen/index.html'], /location\.replace\("\/handleidingen\/richtlijnen\/" \+ location\.hash\)/);
 	assert.match(pages['aan-de-slag/ai-assistent/index.html'], /url=\/handleidingen\/ai-assistent\/"/);
-	// So do a component and a rule that got another name.
+	// So do a pattern, a component and a rule that got another name.
+	assert.match(pages['patronen/content-page/index.html'], /url=\/patronen\/article-page\/"/);
 	for (const tab of ['', 'voorbeelden/', 'api/', 'lintregels/']) {
 		assert.ok(pages[`componenten/rich-text-editor/${tab}index.html`], tab);
 		assert.ok(pages[`componenten/text-editor/${tab}index.html`].includes(`url=/componenten/rich-text-editor/${tab}"`), tab);

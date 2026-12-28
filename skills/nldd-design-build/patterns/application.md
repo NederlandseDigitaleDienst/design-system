@@ -6,7 +6,7 @@
 
 # Patroon: applicatie
 
-Een applicatie gebruik je als bezoekers tijdens een taak vaak tussen verschillende views moeten wisselen, bijvoorbeeld om gegevens te bekijken, vergelijken of bewerken. De applicatieopzet brengt die views samen in één omgeving. Daarmee kan ze verschillende soorten pagina’s vervangen; een [contentpagina](content-page.md) toont juist de details op het laagste niveau van een website.
+Een applicatie gebruik je als bezoekers tijdens een taak vaak tussen verschillende views moeten wisselen, bijvoorbeeld om gegevens te bekijken, vergelijken of bewerken. De applicatieopzet brengt die views samen in één omgeving. Daarmee kan ze verschillende soorten pagina’s vervangen; een [artikelpagina](article-page.md) toont juist de details op het laagste niveau van een website.
 
 ## Compositie
 
