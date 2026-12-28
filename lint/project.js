@@ -134,6 +134,9 @@ export function partialExcludes(paths, root, exclude = [], extensions = DEFAULT_
 /** The average line length above which a script counts as minified. */
 const MINIFIED_LINE_LENGTH = 500;
 
+/** A script a build made small. The way it is written says so, wherever it stands. */
+export const isMinified = (filename, source) => /\.[cm]?js$/.test(filename) && (/\.min\.[cm]?js$/.test(filename) || source.length / source.split('\n').length > MINIFIED_LINE_LENGTH);
+
 /** In a directory a build writes to, such as `dist`: output, not the app's own source. */
 export const inBuildDirectory = (filename, root) => relative(root, filename).split(sep).some((part) => IGNORED_DIRECTORIES.has(part));
 
@@ -146,8 +149,7 @@ export const inBuildDirectory = (filename, root) => relative(root, filename).spl
  * answered from what it reads: `isComponentCode` in linter.js.
  */
 export function isBuiltScript(filename, source, root) {
-	if (!/\.[cm]?js$/.test(filename)) return false;
-	return inBuildDirectory(filename, root) || /\.min\.[cm]?js$/.test(filename) || source.length / source.split('\n').length > MINIFIED_LINE_LENGTH;
+	return /\.[cm]?js$/.test(filename) && (inBuildDirectory(filename, root) || isMinified(filename, source));
 }
 
 const isStylesheet = (filename) => STYLESHEET_EXTENSIONS.includes(extname(filename));

@@ -18,8 +18,8 @@ import { lockfileCommand, runQuietly } from './lockfiles.js';
 import { NOT_A_PIN, PACKAGE, PIN_EXTENSIONS, compareVersions, raisePins } from './pins.js';
 import { countPlaces, placesPerRule } from './places.js';
 import { BUILT_IN_RULES } from './rule-data.js';
-import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, SCRIPT_EXTENSIONS, STRING_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS, applyBaseline, isBuiltScript, openProject, readBaseline, relativePath } from './project.js';
-import { lintProject } from './session.js';
+import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, SCRIPT_EXTENSIONS, STRING_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS, applyBaseline, inBuildDirectory, isBuiltScript, openProject, readBaseline, relativePath } from './project.js';
+import { isUtf8, lintProject } from './session.js';
 import { createTypes } from './types.js';
 import { WORKAROUND_EXTENSIONS, issueOnGitHub, judgeWorkarounds, workaroundsIn } from './workarounds.js';
 
@@ -176,8 +176,15 @@ function raiseVersion(project, { root, target, run }) {
 		if (NOT_A_PIN.test(basename(filename)) || lstatSync(filename).isSymbolicLink()) continue;
 		const source = project.read(filename);
 		const change = raisePins(filename, source, target, dist);
-		if (change.source !== source) project.write(filename, change.source);
 		const file = relativePath(root, filename);
+		// What a build wrote gets the version from that build, also where it is committed.
+		const isBuilt = basename(filename) !== 'package.json' && (inBuildDirectory(filename, root) || isBuiltScript(filename, source, root));
+		const reason = change.source === source ? undefined : isBuilt ? 'built' : isUtf8(filename) ? undefined : 'not-utf8';
+		if (reason) {
+			for (const { from, line } of change.raised) notRaised.push({ file, line, text: from, reason });
+			continue;
+		}
+		if (change.source !== source) project.write(filename, change.source);
 		for (const pin of change.raised) pinned.push({ file, ...pin });
 		for (const place of change.left) notRaised.push({ file, ...place });
 		if (change.raised.some(({ kind }) => kind === 'manifest')) directories.add(dirname(filename));
@@ -193,8 +200,11 @@ function rewriteLockfiles(directories, { root, install, run }) {
 		if (lock) locks.set(lock.directory, lock);
 	}
 	return [...locks.values()].map(({ directory, lockfile, command: [command, args] }) => {
-		const { ok, error } = install === 'none' ? { ok: false } : run(command, args, directory);
-		return { file: relativePath(root, join(directory, lockfile)), command: [command, ...args].join(' '), ok, error, skipped: install === 'none' };
+		// The lockfile of a workspace this project is one package of: not of this project to write, and stale all the same.
+		const above = relativePath(root, directory).startsWith('..');
+		const skipped = above || install === 'none';
+		const { ok, error } = skipped ? { ok: false } : run(command, args, directory);
+		return { file: relativePath(root, join(directory, lockfile)), command: [...(above ? ['cd', relativePath(root, directory), '&&'] : []), command, ...args].join(' '), ok, error, skipped };
 	});
 }
 

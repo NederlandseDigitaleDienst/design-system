@@ -38,7 +38,7 @@ function keyedPins(source, isManifest) {
 	const left = [];
 	for (const match of source.matchAll(new RegExp(`(${escapeRegExp(JSON.stringify(PACKAGE))}\\s*:\\s*")([^"\\n]*)"`, 'g'))) {
 		const simple = SIMPLE_RANGE.exec(match[2]);
-		if (simple) edits.push({ kind: isManifest ? 'manifest' : 'record', at: match.index + match[1].length, length: match[2].length, from: simple[2], write: (target) => simple[1] + target });
+		if (simple) edits.push({ kind: isManifest ? 'manifest' : 'record', at: match.index + match[1].length, length: match[2].length, from: simple[2], write: (target) => simple[1] + target, ...(!isManifest && { near: hashesNear(source, match.index) }) });
 		// `workspace:*`, a tag, a git address, `>=0.13`: the project chose something else than a version.
 		// `catalog:` chose the version of the workspace, and that is raised where it stands.
 		else if (isManifest && !match[2].startsWith('catalog:')) left.push({ line: lineOf(source, match.index), text: match[2], reason: 'range' });
@@ -60,7 +60,10 @@ function catalogPins(source) {
 }
 
 /** A hash as a registry and a lockfile write it: `sha512-…`, or hex digits from a SHA-1 up. Taken wide: one that is missed would stay behind with a version it does not belong to. */
-const HASH = /^(sha\d+-\S+|[0-9a-f]{40,128})$/;
+const HASH = /^(sha\d+[-:]\S+|[0-9a-f]{40,128})$/i;
+
+/** Every hash an object holds, also deeper: a record can list one per file. */
+const hashesIn = (value) => (typeof value === 'string' ? (HASH.test(value) ? [value] : []) : value && typeof value === 'object' ? Object.values(value).flatMap(hashesIn) : []);
 
 /**
  * A record of the package in a JSON file of the project's own: an object with a
@@ -79,7 +82,7 @@ function recordPins(source) {
 		if (value === null || typeof value !== 'object') return;
 		const about = key === PACKAGE || value.name === PACKAGE || value.package === PACKAGE;
 		if (about && !Array.isArray(value) && typeof value.version === 'string' && VERSION.test(value.version)) {
-			records.push({ version: value.version, hashes: Object.values(value).filter((held) => typeof held === 'string' && HASH.test(held)) });
+			records.push({ version: value.version, hashes: hashesIn(value) });
 		}
 		for (const [name, held] of Object.entries(value)) walk(held, name);
 	})(parsed);
@@ -98,11 +101,73 @@ function recordPins(source) {
 	return { edits, left };
 }
 
-/** The tag a place stands in, when it stands in one: from its `<` to its `>`. */
+/** The tag a place stands in, as `[from, to]`, when it stands in the value of an attribute of one. */
 function tagAround(source, at) {
 	const open = source.lastIndexOf('<', at);
 	const close = source.indexOf('>', at);
-	return open >= 0 && close >= 0 && source.lastIndexOf('>', at) < open ? source.slice(open, close + 1) : '';
+	return open >= 0 && close >= 0 && /^<[a-zA-Z][\w.:-]*\s[^>]*=/.test(source.slice(open, at)) && source.lastIndexOf('>', at) < open ? [open, close + 1] : undefined;
+}
+
+const CLOSES = { '{': '}', '(': ')' };
+
+/** The nearest `{…}` or `(…)` a place stands in, as `[from, to]`. A list says nothing: each of its items is about something else. */
+function bracketsAround(source, at) {
+	const open = [0, 0];
+	for (let from = at - 1; from >= 0; from--) {
+		const kind = '{('.indexOf(source[from]);
+		if (kind < 0) {
+			const closed = '})'.indexOf(source[from]);
+			if (closed >= 0) open[closed] += 1;
+		} else if (open[kind] > 0) open[kind] -= 1;
+		else {
+			let depth = 0;
+			for (let to = from; to < source.length; to++) {
+				if (source[to] === source[from]) depth += 1;
+				else if (source[to] === CLOSES[source[from]] && --depth === 0) return [from, to + 1];
+			}
+			return [from, source.length];
+		}
+	}
+	return undefined;
+}
+
+/** The lines around a place up to an empty one: what stands together in a file without brackets, such as YAML. */
+function paragraphAround(source, at) {
+	const from = Math.max(0, ...[...source.slice(0, at).matchAll(/\n[ \t\r]*\n/g)].map((match) => match.index + match[0].length));
+	const end = source.slice(at).search(/\n[ \t\r]*\n/);
+	return [from, end < 0 ? source.length : at + end];
+}
+
+/**
+ * A hash in a text: `sha384-…`, `sha256:…`, hex digits under a name that says so, or as many as a SHA-256 has.
+ * What follows an `@` is the digest of an image or the commit of an action, and that is of something else.
+ */
+const HASH_IN_TEXT = /(?<![@\w-])sha\d+[-:=][\w+/=]+|(?<=\b(?:integrity|checksum|digest|hash|sha\d*(?:sum)?)["']?\s*[:=]\s*["'`]?)[0-9a-f]{32,128}(?!\w)|(?<![@\w])[0-9a-f]{64,128}(?!\w)/gi;
+
+/** The key `integrity`, also where what it holds is a variable or a list. */
+const INTEGRITY_KEY = /(?<![\w-])integrity["']?\s*[:=]\s*["'`{]*\s*/gi;
+
+/** Where a hash stands in this part of a text. */
+function hashPlaces(source, [from, to]) {
+	const text = source.slice(from, to).replace(/@(?:sha\d+:)?[0-9a-f]{40,128}/g, (digest) => ' '.repeat(digest.length));
+	const hashes = [...text.matchAll(HASH_IN_TEXT)].map(({ index }) => from + index);
+	const keys = [...text.matchAll(INTEGRITY_KEY)].map((match) => from + match.index + match[0].length).filter((at) => !hashes.includes(at));
+	return [...hashes, ...keys];
+}
+
+/**
+ * Where a hash stands next to the version at `at`: in the same tag, or else in the same object or call. An import
+ * map holds its hashes next to its addresses, under `integrity`, so the object around it counts for that key.
+ */
+function hashesNear(source, at) {
+	const tag = tagAround(source, at);
+	if (tag) return hashPlaces(source, tag);
+	const inner = bracketsAround(source, at);
+	if (!inner) return hashPlaces(source, paragraphAround(source, at));
+	const near = hashPlaces(source, inner);
+	const outer = bracketsAround(source, inner[0]);
+	const beside = outer && source.slice(outer[0], inner[0]) + ' '.repeat(inner[1] - inner[0]) + source.slice(inner[1], outer[1]);
+	return beside && /["']integrity["']\s*:\s*\{/.test(beside) ? [...near, outer[0]] : near;
 }
 
 /**
@@ -118,8 +183,8 @@ function referencePins(source) {
 		length: match[1].length,
 		from: match[1],
 		write: (target) => target,
-		// A tag with `integrity` holds the hash of the one file it loads, and that is not ours to recompute.
-		guarded: /\sintegrity\s*=/.test(tagAround(source, match.index)),
+		// The hash next to an address is of the one file it loads, and that is not ours to recompute. After a `#` it is in the address itself.
+		near: /^[^\s"'`]*#[0-9a-f]{40}/i.test(source.slice(match.index)) ? [match.index] : hashesNear(source, match.index),
 	}));
 }
 
@@ -150,7 +215,7 @@ export function pinsIn(filename, source) {
  * record is raised only when each hash in it is the one the registry gives for
  * the old version, and then it gets the one for the new.
  * @param {(version: string) => { integrity?: string, shasum?: string } | undefined} [dist] - what the registry says about a version
- * @returns {{ source: string, raised: { kind: string, from: string, line: number }[], left: { line: number, text: string }[] }}
+ * @returns {{ source: string, raised: { kind: string, from: string, line: number }[], left: { line: number, text: string, reason: string }[] }}
  */
 export function raisePins(filename, source, target, dist = () => undefined) {
 	const { edits, left } = pinsIn(filename, source);
@@ -159,16 +224,18 @@ export function raisePins(filename, source, target, dist = () => undefined) {
 	// A record that stays keeps its address too: a tarball URL of the new version next to the old
 	// version and hash would make the file contradict itself. So the records go first.
 	const ordered = [...edits.filter(({ kind }) => kind !== 'reference'), ...edits.filter(({ kind }) => kind === 'reference')];
+	// The hashes that went along with a record: they are no longer of the old version.
+	const swapped = new Set();
 	const recordStays = () => left.some(({ reason }) => reason === 'ambiguous' || reason === 'other-hash');
 	for (const edit of ordered) {
 		if (compareVersions(edit.from, target) >= 0) continue;
 		const line = lineOf(source, edit.at);
-		if (edit.guarded) {
-			left.push({ line, text: `${PACKAGE}@${edit.from}`, reason: 'file-hash' });
-			continue;
-		}
 		if (edit.kind === 'reference' && recordStays()) {
 			left.push({ line, text: `${PACKAGE}@${edit.from}`, reason: 'record-stays' });
+			continue;
+		}
+		if (edit.near?.some((at) => !swapped.has(at))) {
+			left.push({ line, text: `${PACKAGE}@${edit.from}`, reason: 'file-hash' });
 			continue;
 		}
 		const swaps = [];
@@ -183,6 +250,7 @@ export function raisePins(filename, source, target, dist = () => undefined) {
 				continue;
 			}
 		}
+		for (const { at } of swaps) swapped.add(at);
 		changes.push({ at: edit.at, length: edit.length, text: edit.write(target) }, ...swaps);
 		raised.push({ kind: edit.kind, from: edit.from, line });
 	}

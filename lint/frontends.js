@@ -941,11 +941,14 @@ function readLiterals(source, literals) {
 			unread ??= markup.unread;
 			continue;
 		}
+		const quote = source[literal.start - 1];
+		const delimiter = source.slice(0, literal.start).endsWith(quote.repeat(3)) ? quote.repeat(3) : quote;
 		const root = createRoot();
 		readHtmlChildren(parseMarkup(markup.text, { selfClosing: false, at: literal.start }).children, root, { lit: true });
 		const settle = (node) => {
 			// An edit would have to write the backslashes back.
 			node.readOnly = markup.escaped;
+			node.literal = delimiter;
 			for (const [name, value] of node.attrs) {
 				if (typeof value === 'string' && (value.includes(HOLE) || PERCENT_FORMAT.test(value))) node.attrs.set(name, BOUND);
 			}

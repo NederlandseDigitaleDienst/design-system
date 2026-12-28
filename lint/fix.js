@@ -293,8 +293,16 @@ function yielded(source, startTag, yields = {}) {
 	return lost;
 }
 
-/** An edit is `{ from, to, text }` in the source. What is not certain makes none. */
+/** The edits of a finding. In a string literal, one that writes the quote around it, or a new line where the literal takes none, would end that literal: then there are none. */
 function editsOf(source, finding) {
+	const edits = wantedEdits(source, finding);
+	const { literal } = finding;
+	const ends = ({ text }) => text.includes(literal) || (literal.length === 1 && literal !== '`' && text.includes('\n'));
+	return literal && edits.some(ends) ? [] : edits;
+}
+
+/** An edit is `{ from, to, text }` in the source. What is not certain makes none. */
+function wantedEdits(source, finding) {
 	const { fix, offset, tag, mention, startTag } = finding;
 	if (finding.readOnly) return [];
 	const lost = yielded(source, startTag, fix.yields);

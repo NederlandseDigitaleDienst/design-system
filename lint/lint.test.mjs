@@ -724,6 +724,7 @@ describe('--fix', () => {
 		writeFileSync(join(root, 'app.min.js'), 'const a = html`<nldd-button foo="b"></nldd-button>`;\n');
 		const { stdout } = run(root, 'lint', '.');
 		assert.match(stdout, /0 errors, 0 warnings in 0 files/);
+		assert.match(run(root, 'lint', 'app.min.js', 'index-a1b2c3d4.js').stdout, /0 errors, 0 warnings in 0 files/, 'also when a hook on a commit names it');
 	});
 
 	it('reads a script of the app with one long line, such as an inline SVG', () => {
@@ -2135,6 +2136,22 @@ describe('markup the linter cannot read', () => {
 		assert.deepEqual(await rulesIn("expect(html).toMatch('<nldd-buton[^>]*>');", 'e.js'), []);
 	});
 
+	it('gives what no release before reported as a warning, unless the project set the level itself', async () => {
+		const real = loadData();
+		const levels = async (source, name, severities) => (await createLinter(real, { severities }).lintSource(source, name)).findings.filter(({ rule }) => rule === 'unknown-element' || rule === 'class-no-own').map(({ severity }) => severity);
+		const wrong = '<nldd-buton></nldd-buton>';
+		assert.deepEqual(await levels(`export const A = () => <div>{items?.map((item) => ${wrong})}{(show && ${wrong}) as Node}{${wrong}}</div>;`, 'a.tsx'), ['warn', 'warn', 'error']);
+		assert.deepEqual(await levels(`export const A = () => <div>{items.map((item) => ${wrong})}</div>;`, 'a.tsx'), ['error']);
+		assert.deepEqual(await levels(`a = '${wrong}'\n`, 'a.py'), ['warn']);
+		const own = resolveSeverities(real, { 'unknown-element': 'error' });
+		assert.deepEqual(await levels(`export const A = () => <div>{items?.map((item) => ${wrong})}</div>;`, 'a.tsx', own), ['error']);
+		assert.deepEqual(await levels(`a = '${wrong}'\n`, 'a.py', own), ['error']);
+		const styled = '<nldd-button text="a" class="mt-4"></nldd-button>';
+		assert.deepEqual(await levels(`a = '${styled}'\n`, 'a.py', resolveSeverities(real, {}, { optIn: ['pure'] })), ['warn']);
+		assert.deepEqual(await levels(styled, 'a.html', resolveSeverities(real, {}, { optIn: ['pure'] })), ['error']);
+		assert.deepEqual(await levels(`a = '${styled}'\n`, 'a.py', resolveSeverities(real, { pure: 'error' })), ['error']);
+	});
+
 	it('reads a quote behind a backslash in a string as the quote it is', async () => {
 		assert.deepEqual(await rulesIn('const a = "<nldd-button text=\\"a\\" foo=\\"b\\"></nldd-button>";', 'a.js'), ['unknown-attribute']);
 		assert.deepEqual(await rulesIn('const a = "<nldd-button text=\\"a\\" size=\\"md\\"></nldd-button>";', 'a.js'), []);
@@ -2362,10 +2379,12 @@ describe('renamed events', () => {
 			+ 'export function useArrayEvent(name: string) {\n  window.addEventListener(name, log);\n  bus.emit([name, 1]);\n}\n';
 		writeFileSync(join(root, 'src/events.ts'), hook);
 		writeFileSync(join(root, 'src/bus.ts'), bus);
+		writeFileSync(join(root, 'src/method.tsx'), "bus.useNlddEvent(scope, 'tabchange', show);\nthis.bus?.useNlddEvent(scope, 'tabchange', show);\n");
 		writeFileSync(join(root, 'src/Tabs.tsx'), "export const Tabs = () => {\n  useNlddEvent(ref, 'tabchange', show);\n  useBusEvent('tabchange', 1);\n  useObjectEvent('tabchange');\n  useArrayEvent('tabchange');\n  return <nldd-tab-bar ref={ref} />;\n};\n");
 		spawnSync(process.execPath, [fileURLToPath(new URL('./cli.js', import.meta.url)), 'lint', '--fix', 'src'], { cwd: root, encoding: 'utf8' });
 		const fixed = readFileSync(join(root, 'src/Tabs.tsx'), 'utf8');
 		assert.match(fixed, /useNlddEvent\(ref, 'tab-change', show\)/);
+		assert.doesNotMatch(readFileSync(join(root, 'src/method.tsx'), 'utf8'), /tab-change/, 'a method of something else is not that hook');
 		assert.match(fixed, /useBusEvent\('tabchange', 1\)/, 'a function that also tracks the name keeps it');
 		assert.match(fixed, /useObjectEvent\('tabchange'\);\n\s*useArrayEvent\('tabchange'\)/, 'also when it passes the name on in an object or an array');
 	});
@@ -2454,6 +2473,7 @@ describe('a color that content of the design system no longer takes', () => {
 	it('is found where an element of the app sets `color` around an icon or a text', async () => {
 		assert.deepEqual(await rulesIn(view('<div style={{ color: "white", background: "black" }}><nldd-icon icon="info" /></div>'), 'a.tsx'), ['style-color-needs-context']);
 		assert.deepEqual(await rulesIn('<div style="color: white"><span><nldd-container><nldd-text text="Dakisolatie"></nldd-text></nldd-container></span></div>', 'a.html'), ['style-color-needs-context']);
+		assert.deepEqual(await rulesIn('<div style="color: inherit !important"><nldd-icon icon="info"></nldd-icon></div>', 'a.html'), []);
 	});
 
 	it('is none where the context is set too, or nothing inside reads it', async () => {
@@ -2463,6 +2483,8 @@ describe('a color that content of the design system no longer takes', () => {
 			'<div style={{ color: "red" }}><nldd-icon icon="info" color="critical" /></div>',
 			'<div style={{ color: "red" }}><nldd-card><nldd-text text="Dakisolatie" /></nldd-card></div>',
 			'<div style={{ backgroundColor: "red" }}><nldd-icon icon="info" /></div>',
+			'<div style={{ color: "inherit" }}><nldd-icon icon="info" /></div>',
+			'<div style={{ color: "currentColor" }}><nldd-icon icon="info" /></div>',
 		]) assert.deepEqual(await rulesIn(view(inner), 'a.tsx'), [], inner);
 	});
 
@@ -2483,6 +2505,7 @@ describe('a link token set on an element', () => {
 
 	it('is fine on the root, and is left alone on a class, which may be a theme there', async () => {
 		assert.deepEqual(await lines(':root { --semantics-links-color: #154273; }\n.theme-oranje { --semantics-links-color: #e17000; }\nhtml[data-theme] nldd-link { --semantics-links-color: red; }\n', 'a.css'), []);
+		assert.deepEqual(await lines('<html lang="nl" style="--semantics-links-color: #154273"><body style="--semantics-links-color: red"></body></html>\n', 'a.html'), [1], 'only the one on the body');
 	});
 });
 

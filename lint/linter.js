@@ -9,8 +9,9 @@ import { declarationsIn, designSystemTester, enclosingBlock, TOKEN_PREFIX, token
 import { createEngine } from './engine.js';
 import { canFix, stuckTags } from './fix.js';
 import { applyWrappers, parseSource, parseStylesheet, readerOf } from './frontends.js';
-import { BUILT_IN_RULES, createCanonical, loadData, OPT_IN_GROUPS } from './rule-data.js';
-import { BOUND, walk } from './tree.js';
+import { BUILT_IN_RULES, createCanonical, DEFAULT_LEVELS, loadData, OPT_IN_GROUPS } from './rule-data.js';
+import { STRING_EXTENSIONS } from './project.js';
+import { BOUND, TAKES_COLOR_OVER, walk } from './tree.js';
 
 export { BUILT_IN_RULES, createCanonical, loadData };
 
@@ -157,12 +158,13 @@ function checkSlot(node, tags, report) {
 /** What takes its color from `--context-content-color`, unless it names a color of its own. */
 const READS_CONTENT_COLOR = new Set(['nldd-icon', 'nldd-text', 'nldd-title', 'nldd-rich-text', 'nldd-text-cell', 'nldd-title-cell', 'nldd-description-cell', 'nldd-spinner']);
 
-/** The properties the `style` of an element sets, where that can be read: a string in markup, an object in JSX. */
+/** The properties the `style` of an element sets, where that can be read: a string in markup, an object in JSX. A `color` taken over from around it is not set here. */
 function styleSets(node) {
 	if (node.styleSets) return node.styleSets;
 	const style = node.attrs.get('style');
 	if (typeof style !== 'string' || /\{\{|\{%|\$\{|<%/.test(style)) return undefined;
-	return new Set(style.split(';').map((declaration) => declaration.split(':')[0].trim().toLowerCase()).filter(Boolean));
+	const declared = style.split(';').map((declaration) => [declaration.split(':')[0].trim().toLowerCase(), declaration.slice(declaration.indexOf(':') + 1)]);
+	return new Set(declared.filter(([name, value]) => name && !(name === 'color' && TAKES_COLOR_OVER.test(value))).map(([name]) => name));
 }
 
 /**
@@ -453,8 +455,10 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 				const group = match.length - 1;
 				const name = match[group];
 				const [offset, endOffset] = match.indices[group];
+				// `bus.onEvent(…)` is a method of something else, whatever function of that name the project has.
+				const isMethod = callee && /\.\s*$/.test(plain.slice(0, match.index).slice(-20));
 				// The argument the name is: the commas between the call's parenthesis and the name.
-				const listens = callee && listeners.get(match[callee]) === (match[0].slice(match[callee].length, offset - match.index).match(/,/g) ?? []).length;
+				const listens = callee && !isMethod && listeners.get(match[callee]) === (match[0].slice(match[callee].length, offset - match.index).match(/,/g) ?? []).length;
 				const { last, use } = removedEvents[name];
 				const message = use
 					? `\`${name}\` was renamed to \`${use}\` after ${last}, so a listener on the old name is never called.`
@@ -515,7 +519,7 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 				// `start` is right behind the brace that opens the block: the selector stands before that brace.
 				const selector = plain.slice(Math.max(plain.lastIndexOf('}', start - 2), plain.lastIndexOf('{', start - 2), plain.lastIndexOf(';', start - 2)) + 1, start - 1);
 				if (!/nldd-[a-z]/.test(selector) || /:root|\bhtml\b/.test(selector)) continue;
-			}
+			} else if (/^<html\s[^>]*$/i.test(plain.slice(plain.lastIndexOf('<', declaration.offset), declaration.offset))) continue;
 			const context = declaration.name.replace('--semantics-links-', '--context-link-');
 			report('link-color-no-effect', `\`${declaration.name}\` set here colors no link: a link reads \`${context}\`. Set the three \`--context-link-\` colors instead.`, declaration);
 		}
@@ -625,6 +629,20 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 		return false;
 	}
 
+	/**
+	 * Which errors in a file no release before reported: every one in a string, and in JSX what is found only by
+	 * looking through a `?.` or a cast. They come as a warning, because a release that is no breaking one may not
+	 * turn the build of a project red. The next breaking release takes this out.
+	 */
+	async function isFirstSeen(parsed, source, filename, isPlainHtml) {
+		if (parsed.kind === 'strings') return () => true;
+		if (!parsed.looksThrough) return () => false;
+		const key = ({ rule, message, attribute, node }) => [rule, node.offset, attribute, message].join('\n');
+		const before = await parseSource(source, filename, { types, asBefore: true });
+		const known = new Set(lintRoots(readPropertyNames(applyWrappers(before.roots, wrappers), data.tags, isPlainHtml), isPlainHtml).findings.map(key));
+		return (finding) => !known.has(key(finding));
+	}
+
 	/** @returns {Promise<{ findings: object[], counts: object }>} */
 	async function lintSource(source, filename, { only, rendered } = {}) {
 		if (only === 'events') return lintEvents(source, filename);
@@ -633,6 +651,8 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 		const roots = readPropertyNames(applyWrappers(parsed.roots, wrappers), data.tags, isPlainHtml);
 		readLinkedStylesheets(roots, filename);
 		const { findings, counts, open } = lintRoots(roots, isPlainHtml);
+		const firstSeen = await isFirstSeen(parsed, source, filename, isPlainHtml);
+		for (const finding of findings) if (finding.severity === 'error' && firstSeen(finding)) finding.softened = true;
 		const { suppressed, missingReason } = readSuppressions(source, canonical);
 		const position = createPositions(source);
 		const aboutSuppression = (rule, line, detail = BUILT_IN_RULES[rule].description) => ({
@@ -657,6 +677,8 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 				writes: parsed.writes,
 				inLine: standsInLine(node),
 				readOnly: Boolean(node.readOnly),
+				// The quote of the string the markup stands in: a fix may not write it.
+				literal: node.literal,
 				// What takes the place of a wrapper that is gone: its one child.
 				...(finding.fix?.unwrap && node.children.length === 1 && !node.text && !node.opaque
 					? { inner: { tag: node.children[0].name, offset: node.children[0].offset, endOffset: node.children[0].endOffset, startTag: node.children[0].startTag } }
@@ -667,7 +689,8 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 			.concat(
 				[...cssFindings(source, filename, roots), ...eventFindings(source, filename), ...unreadMarkup(source, filename, parsed)]
 					.filter(({ rule }) => ranInSource(rule))
-					.map((finding) => ({ ...finding, ...position(finding.offset) })),
+					// No release before read a file whose markup is only in strings, such as Python.
+					.map((finding) => ({ ...finding, softened: STRING_EXTENSIONS.some((extension) => filename.endsWith(extension)), ...position(finding.offset) })),
 			);
 		const stuck = stuckTags(source, all, jsx);
 		for (const finding of all) {
@@ -689,9 +712,12 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 			.filter((finding) => !suppressed.get(finding.line)?.has(finding.rule))
 			.concat(missingReason.map((line) => aboutSuppression('suppression-needs-reason', line)), unneeded)
 			.concat(parsed.syntaxError ? [syntaxError(parsed.syntaxError, position)] : [])
-			// Strings were not read before, so what stands in them comes as a warning, unless the project set a
-			// level itself: a release that is no breaking one may not turn the build of a project red.
-			.map((finding) => ({ ...finding, severity: severities[finding.rule] ?? (parsed.kind === 'strings' && finding.severity === 'error' ? 'warn' : finding.severity) }))
+			// A level the project set itself counts everywhere.
+			.map(({ softened, ...finding }) => {
+				const level = severities[finding.rule] ?? finding.severity;
+				const isOwn = severities[finding.rule] !== undefined && !configured[DEFAULT_LEVELS]?.has(finding.rule);
+				return { ...finding, severity: softened && level === 'error' && !isOwn ? 'warn' : level };
+			})
 			.filter((finding) => finding.severity !== 'off');
 		located.sort((a, b) => a.line - b.line || a.column - b.column);
 		const stillOpen = open

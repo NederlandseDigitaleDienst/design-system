@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -115,6 +116,45 @@ describe('the version, wherever a project names it', () => {
 		assert.deepEqual(result.left.map(({ line }) => line), [1]);
 	});
 
+	it('leaves an address with a hash next to it, in whatever way that is written', () => {
+		const url = 'https://cdn.jsdelivr.net/npm/@nldd/design-system@0.13.2/dist/index.js';
+		const hash = `sha384-${'Ab3/'.repeat(16)}`;
+		const guarded = {
+			'object.ts': `useHead({ script: [{ src: '${url}', integrity: '${hash}' }] });`,
+			'deeper.ts': `useHead({ script: { src: '${url}', attrs: { integrity: hashes.main } } });`,
+			'call.js': `load('${url}', '${hash}');`,
+			'call.py': `asset(url="${url}", sha256="${'a1'.repeat(32)}")`,
+			'map.json': JSON.stringify({ imports: { nldd: url }, integrity: { [url]: hash } }, null, 2),
+			'map.html': `<script type="importmap">\n${JSON.stringify({ imports: { nldd: url }, integrity: { [url]: hash } })}\n</script>`,
+			'bound.vue': `<template><component :is="'script'" src="${url}" :integrity="hash"></component></template>`,
+			'a.jsx': `<script src="${url}" integrity={hash} />`,
+			'a.yml': `cdn: ${url}\nchecksum: sha256:${'a1'.repeat(32)}\n`,
+			'versions.json': JSON.stringify({ '@nldd/design-system': '0.13.2', integrity: hash }),
+			'requirements.txt': `${url}#${'a1'.repeat(20)}`,
+		};
+		for (const [file, source] of Object.entries(guarded)) {
+			const result = raisePins(file, source, '0.27.1');
+			assert.equal(result.source, source, file);
+			assert.ok(result.left.length > 0 && result.left.every(({ reason }) => reason === 'file-hash'), file);
+		}
+	});
+
+	it('raises an address where the hash belongs to something else', () => {
+		const url = 'https://cdn.jsdelivr.net/npm/@nldd/design-system@0.13.2/dist/index.js';
+		const free = {
+			'list.ts': `const links = [{ href: '${url}' }, { href: 'https://example.org/a.js', integrity: 'sha384-abc' }];`,
+			'ci.yml': `steps:\n  - uses: actions/checkout@${'a1'.repeat(20)}\n  - run: npx @nldd/design-system@0.13.2 lint\n    image: node@sha256:${'b2'.repeat(32)}\n`,
+			'two.html': `<link href="${url}">\n<script src="https://example.org/a.js" integrity="sha384-abc"></script>`,
+			'compare.js': `if (a < b) load('${url}'); if (c > d) stop();`,
+			'parts.sh': `curl ${url}\n\necho "${'b2'.repeat(32)}  other.tgz" | sha256sum --check\n`,
+		};
+		for (const [file, source] of Object.entries(free)) {
+			const result = raisePins(file, source, '0.27.1');
+			assert.equal(result.source, source.replace('0.13.2', '0.27.1'), file);
+			assert.deepEqual(result.left, [], file);
+		}
+	});
+
 	it('raises the address of the tarball', () => {
 		const source = 'curl -O https://registry.npmjs.org/@nldd/design-system/-/design-system-0.13.2.tgz\n';
 		assert.equal(raisePins('fetch.sh', source, '0.27.1').source, source.replace('0.13.2', '0.27.1'));
@@ -138,6 +178,20 @@ describe('the version, wherever a project names it', () => {
 			assert.equal(result.left.length, 1);
 		});
 
+		it('takes the address next to it along when its hash went along', () => {
+			const record = (version, { integrity }) => JSON.stringify({ '@nldd/design-system': { version, resolved: `https://registry.npmjs.org/@nldd/design-system/-/design-system-${version}.tgz`, integrity } }, null, 2);
+			assert.equal(raisePins('pinned.json', record('0.16.0', registry['0.16.0']), '0.27.1', dist).source, record('0.27.1', registry['0.27.1']));
+		});
+
+		it('stays as it is with a hash deeper in it, or one with a colon', () => {
+			for (const held of [{ files: { 'dist/index.js': 'sha384-of-one-file' } }, { checksum: 'sha256:abcdef' }]) {
+				const source = JSON.stringify({ name: '@nldd/design-system', version: '0.16.0', ...held }, null, 2);
+				const result = raisePins('pinned.json', source, '0.27.1', dist);
+				assert.equal(result.source, source);
+				assert.deepEqual(result.left.map(({ reason }) => reason), ['other-hash']);
+			}
+		});
+
 		it('stays as it is when the registry does not answer', () => {
 			const source = JSON.stringify({ name: '@nldd/design-system', version: '0.16.0', integrity: 'sha512-AAAA' }, null, 2);
 			assert.equal(raisePins('pinned.json', source, '0.27.1').source, source);
@@ -155,6 +209,19 @@ describe('the version, wherever a project names it', () => {
 		assert.equal(lock.directory, root);
 		assert.deepEqual(lock.command, ['npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']]);
 		assert.equal(lockfileCommand(join(project({ 'package.json': '{}' })), '/'), undefined);
+	});
+
+	it('finds a shrinkwrap, and the lockfile of the workspace above the project', () => {
+		const shrunk = project({ 'npm-shrinkwrap.json': '{}', 'package-lock.json': '{}' });
+		assert.equal(lockfileCommand(shrunk, shrunk).lockfile, 'npm-shrinkwrap.json');
+		const lock = JSON.stringify({ packages: { 'node_modules/@nldd/design-system': { version: '0.13.2' } } });
+		const root = project({ '.git/HEAD': '', 'package-lock.json': lock, 'packages/app/package.json': '{}' });
+		const app = join(root, 'packages/app');
+		assert.equal(lockfileCommand(app, app).directory, root);
+		writeFileSync(join(root, 'package-lock.json'), '{}');
+		assert.equal(lockfileCommand(app, app), undefined, 'a lockfile without the package is of something else');
+		const loose = project({ 'package-lock.json': lock, 'app/package.json': '{}' });
+		assert.equal(lockfileCommand(join(loose, 'app'), join(loose, 'app')), undefined, 'outside a repository nothing says they belong together');
 	});
 });
 
@@ -232,6 +299,31 @@ describe('nldd upgrade', () => {
 		assert.match(read(root, 'render.py'), /size="display-6" heading-level="\{level\}"/);
 		assert.equal(result.fixed.total, 3);
 		assert.deepEqual(result.fixed.byRule, { 'title-size-renamed': 3 });
+	});
+
+	it('leaves a file that is not UTF-8, and one a build wrote, and says so', async () => {
+		const root = project({ ...files, 'dist/index.html': '<script src="https://cdn.example/@nldd/design-system@0.20.0/a.js"></script>\n' });
+		const latin = Buffer.from('<p>Café</p><script src="https://cdn.example/@nldd/design-system@0.20.0/a.js"></script>\n', 'latin1');
+		writeFileSync(join(root, 'oud.html'), latin);
+		// A scan without git leaves `dist` out; one that is committed is read.
+		execFileSync('git', ['init', '--quiet'], { cwd: root });
+		const { result } = await upgrade(root);
+		assert.deepEqual(readFileSync(join(root, 'oud.html')), latin);
+		assert.match(read(root, 'dist/index.html'), /@0\.20\.0/);
+		assert.deepEqual(result.notRaised.map(({ file, reason }) => [file, reason]).sort(), [['dist/index.html', 'built'], ['oud.html', 'not-utf8']]);
+		const report = formatReport(result);
+		assert.match(report, /`oud\.html:1`: `0\.20\.0` is niet aangepast, want het bestand is geen UTF-8/);
+		assert.match(report, /`dist\/index\.html:1`: `0\.20\.0` is niet aangepast, want dit bestand komt uit een build/);
+	});
+
+	it('names the lockfile of the workspace above, and leaves it', async () => {
+		const top = project({ '.git/HEAD': '', 'package-lock.json': '{ "node_modules/@nldd/design-system": {} }', 'packages/app/package.json': files['package.json'] });
+		const { result, ran } = await upgrade(join(top, 'packages/app'));
+		assert.deepEqual(ran, []);
+		assert.deepEqual(result.lockfiles.map(({ file, ok }) => [file, ok]), [['../../package-lock.json', false]]);
+		const report = formatReport(result);
+		assert.match(report, /`\.\.\/\.\.\/package-lock\.json`: \*\*niet bijgewerkt\*\*\. Draai `cd \.\.\/\.\. && npm install/);
+		assert.doesNotMatch(report, /Klaar om te mergen/);
 	});
 
 	it('lists what is left with its place, and changes nothing there', async () => {

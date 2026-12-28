@@ -3,8 +3,9 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { PACKAGE } from './pins.js';
 
 const isBerry = (directory) => existsSync(join(directory, '.yarnrc.yml'));
 
@@ -13,8 +14,11 @@ const isBerry = (directory) => existsSync(join(directory, '.yarnrc.yml'));
  * runs to rewrite only that, or to install what it lists as well. Neither runs a
  * script of a dependency.
  */
+const NPM = { lockfile: ['npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']], full: ['npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund']] };
 const LOCKFILES = [
-	['package-lock.json', () => ({ lockfile: ['npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']], full: ['npm', ['install', '--ignore-scripts', '--no-audit', '--no-fund']] })],
+	// The same file under a name that is published along: npm reads and writes it before the other.
+	['npm-shrinkwrap.json', () => NPM],
+	['package-lock.json', () => NPM],
 	['pnpm-lock.yaml', () => ({ lockfile: ['pnpm', ['install', '--lockfile-only', '--ignore-scripts']], full: ['pnpm', ['install', '--ignore-scripts']] })],
 	['yarn.lock', (directory) => (isBerry(directory) ? { lockfile: ['yarn', ['install', '--mode', 'update-lockfile']], full: ['yarn', ['install', '--mode', 'skip-build']] } : { lockfile: ['yarn', ['install', '--ignore-scripts']], full: ['yarn', ['install', '--ignore-scripts']] })],
 	['bun.lock', () => ({ lockfile: ['bun', ['install', '--lockfile-only']], full: ['bun', ['install', '--ignore-scripts']] })],
@@ -24,13 +28,28 @@ const LOCKFILES = [
 /** What an upgrade may do with the package manager: nothing, rewrite the lockfile, or install what it lists too. */
 export const INSTALL_MODES = ['none', 'lockfile', 'full'];
 
-/** @param {'lockfile' | 'full'} [mode] */
+/** The directory of the repository a project stands in, or nothing. */
+function repositoryOf(directory) {
+	for (let at = directory; ; at = dirname(at)) {
+		if (existsSync(join(at, '.git'))) return at;
+		if (dirname(at) === at) return undefined;
+	}
+}
+
+/**
+ * The lockfile stands in the project, or above it where the project is one package of a workspace: up to the
+ * root of the repository, and there only one that holds the package.
+ * @param {'lockfile' | 'full'} [mode]
+ */
 export function lockfileCommand(directory, root, mode = 'lockfile') {
+	const top = repositoryOf(root) ?? root;
+	let above = false;
 	for (let at = directory; ; at = dirname(at)) {
 		for (const [name, commands] of LOCKFILES) {
-			if (existsSync(join(at, name))) return { directory: at, lockfile: name, command: commands(at)[mode] };
+			if (existsSync(join(at, name)) && (!above || readFileSync(join(at, name)).includes(PACKAGE))) return { directory: at, lockfile: name, command: commands(at)[mode] };
 		}
-		if (at === root || dirname(at) === at) return undefined;
+		if (at === root) above = true;
+		if ((above && at === top) || dirname(at) === at) return undefined;
 	}
 }
 

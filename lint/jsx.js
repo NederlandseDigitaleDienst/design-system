@@ -7,7 +7,7 @@
  * the types of the project say an expression renders, where someone asked.
  */
 
-import { BOUND, TRANSPARENT, appendChild, appendUnknown, createNode, createRoot, isOpaqueTag, walk } from './tree.js';
+import { BOUND, TAKES_COLOR_OVER, TRANSPARENT, appendChild, appendUnknown, createNode, createRoot, isOpaqueTag, walk } from './tree.js';
 
 function jsxName(node) {
 	if (node.type === 'JSXIdentifier') return node.name;
@@ -159,6 +159,7 @@ function jsxStyleNames(value) {
 	for (const property of expression.properties) {
 		if (property.type !== 'Property' || property.computed) return undefined;
 		const key = property.key.type === 'Identifier' ? property.key.name : String(property.key.value);
+		if (key === 'color' && property.value.type === 'Literal' && TAKES_COLOR_OVER.test(property.value.value)) continue;
 		names.add(key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`));
 	}
 	return names;
@@ -222,14 +223,16 @@ function readJsxExpression(expression, parent, flags, reading) {
 			readJsxExpression(expression.alternate, parent, conditional, reading);
 			break;
 		case 'ParenthesizedExpression':
+			readJsxExpression(expression.expression, parent, flags, reading);
+			break;
 		case 'TSAsExpression':
 		case 'TSSatisfiesExpression':
 		case 'TSNonNullExpression':
-			readJsxExpression(expression.expression, parent, flags, reading);
-			break;
 		case 'ChainExpression':
+			reading.looksThrough = true;
+			if (reading.asBefore) appendUnknown(parent, expression.start);
 			// `items?.map(...)`: what it renders is there only when `items` is.
-			readJsxExpression(expression.expression, parent, conditional, reading);
+			else readJsxExpression(expression.expression, parent, expression.type === 'ChainExpression' ? conditional : flags, reading);
 			break;
 		case 'CallExpression': {
 			const found = [];
@@ -328,11 +331,12 @@ function whenAsked(open) {
 }
 
 /**
- * @param {{ types?: (filename: string, source: string) => Function | undefined }} [options]
- *   `types` answers what an expression renders, from the types of the project
- * @returns {Promise<{ roots: object[], kind: 'jsx', syntaxError?: { message: string, offset: number } }>}
+ * @param {{ types?: (filename: string, source: string) => Function | undefined, asBefore?: boolean }} [options]
+ *   `types` answers what an expression renders, from the types of the project. `asBefore` takes what stands
+ *   behind a `?.` or a cast for unknown, as releases up to 0.35 did
+ * @returns {Promise<{ roots: object[], kind: 'jsx', looksThrough: boolean, syntaxError?: { message: string, offset: number } }>}
  */
-export async function parseJsx(source, filename, { types } = {}) {
+export async function parseJsx(source, filename, { types, asBefore = false } = {}) {
 	await loadOxc(filename);
 	// A .js file takes JSX only when asked: React apps write it there too.
 	const options = /\.[cm]?js$/.test(filename) ? { lang: 'jsx' } : {};
@@ -340,7 +344,7 @@ export async function parseJsx(source, filename, { types } = {}) {
 	const found = [];
 	collectJsx(program, found, {}, exportedNamesOf(program));
 	const bindings = bindingCounts(program);
-	const reading = { roots: [], rendersAs: types && whenAsked(() => types(filename, source)) };
+	const reading = { roots: [], asBefore, looksThrough: false, rendersAs: types && whenAsked(() => types(filename, source)) };
 	const owners = new Map();
 	for (const { node, detached, owner } of found) {
 		const root = jsxTree(node, reading, detached);
@@ -351,7 +355,7 @@ export async function parseJsx(source, filename, { types } = {}) {
 	}
 	placeDetachedRoots(reading.roots, owners);
 	const syntaxError = errors?.length ? { message: errors[0].message, offset: errors[0].labels?.[0]?.start ?? 0 } : undefined;
-	return { roots: reading.roots, kind: 'jsx', syntaxError };
+	return { roots: reading.roots, kind: 'jsx', looksThrough: reading.looksThrough, syntaxError };
 }
 
 /**

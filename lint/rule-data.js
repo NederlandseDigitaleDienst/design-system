@@ -11,11 +11,15 @@ export const GROUPS = ['api', 'a11y', 'copy', 'structure', 'pattern', 'pure'];
  */
 export const OPT_IN_GROUPS = ['pure'];
 
+/** On the levels per rule: those that only have the level the rule came with, because the command line turned them on. */
+export const DEFAULT_LEVELS = Symbol('default levels');
+
 /**
  * Turns config keys and --select and --ignore into a level per rule. A key is a
  * group or a rule, and a rule beats its group whatever the order.
  */
 export function resolveSeverities(data, levels = {}, { select, ignore, optIn = [] } = {}) {
+	const defaults = new Set();
 	const levelOf = new Map(data.rules.map((rule) => [rule.id, rule.severity]));
 	const groupOf = new Map([
 		...Object.keys(BUILT_IN_RULES).map((id) => [id, 'api']),
@@ -36,12 +40,13 @@ export function resolveSeverities(data, levels = {}, { select, ignore, optIn = [
 			if (optIn.includes(group) && !namedInConfig && severities[id] === 'off') delete severities[id];
 			const chosen = severities[id] || optIn.includes(group) || (select?.length && matches(id, select));
 			// The linter runs a rule of such a group only with a level written out.
+			if (chosen && !severities[id]) defaults.add(id);
 			severities[id] = chosen ? (severities[id] ?? levelOf.get(id)) : 'off';
 		}
 		if (select?.length && !matches(id, select)) severities[id] = 'off';
 		if (ignore?.length && matches(id, ignore)) severities[id] = 'off';
 	}
-	return severities;
+	return { ...severities, [DEFAULT_LEVELS]: defaults };
 }
 
 export function loadData() {

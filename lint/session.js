@@ -11,7 +11,7 @@ import { extname, relative, resolve } from 'node:path';
 import { applyFixes, attributesOf, linesNaming, renameReferences } from './fix.js';
 import { listenerFunctions } from './listeners.js';
 import { BUILT_IN_RULES, GROUPS, OPT_IN_GROUPS } from './rule-data.js';
-import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, STRING_EXTENSIONS, partialExcludes, inBuildDirectory, isBuiltScript, isRelevant, openProject, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
+import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, STRING_EXTENSIONS, partialExcludes, inBuildDirectory, isBuiltScript, isMinified, isRelevant, openProject, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
 
 /** Every name `--select`, `--ignore` and .nldd-lint.json may use: rule ids, aliases and groups. */
 export function knownKeys(data) {
@@ -109,13 +109,13 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 	const inStrings = (filename) => STRING_EXTENSIONS.includes(extname(filename));
 	// Markdown a scan found is read for what it renders. One that is named is read in full, examples too.
 	const scannedMarkdown = (filename) => MARKDOWN_EXTENSIONS.includes(extname(filename)) && !named.has(resolve(filename));
-	// A script named on the command line is read, also in `dist`: only a scan skips it.
+	// A script named on the command line is read, also in `dist`: only a scan skips it. A minified one never is: a hook on a commit names every file in it.
 	const named = new Set(paths.map((path) => resolve(root, path)).filter((path) => statSync(path, { throwIfNoEntry: false })?.isFile()));
 	const inputs = input
 		? [{ filename: resolve(root, input.filename), source: input.source }]
 		: project.files(scanned, paths)
 				.map((filename) => ({ filename, source: project.read(filename) }))
-				.filter(({ filename, source }) => named.has(resolve(filename)) || !isBuiltScript(filename, source, root))
+				.filter(({ filename, source }) => !(named.has(resolve(filename)) ? isMinified(filename, source) : isBuiltScript(filename, source, root)))
 				// A template the linter cannot read matters only with our markup; the rest is let go.
 				.filter(({ filename, source }) => !(isUnread(filename) || inStrings(filename)) || hasOurMarkup(source));
 

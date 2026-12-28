@@ -39,6 +39,8 @@ export const TRANSPARENT = new Set([
  * @property {boolean} toggled In the DOM, but maybe not visible (`v-show`).
  * @property {boolean} wrapped A framework wrapper standing in for this tag.
  * @property {boolean} templated A template language writes into the tag itself.
+ * @property {boolean} [readOnly] No fix may write in it.
+ * @property {string} [literal] The quote of the string literal it stands in: a fix may not write that.
  * @property {boolean} text Holds text of its own, not only elements.
  * @property {boolean} [detached] On a root: markup this file builds to place elsewhere, not what it renders itself.
  * @property {StartTag} [startTag] Where the start tag and its attributes stand in the source, as the parser read them.
@@ -196,3 +198,6 @@ export const adapter = {
 		return null;
 	},
 };
+
+/** A `color` that takes over what is around it, so it differs from nothing. */
+export const TAKES_COLOR_OVER = /^\s*(?:inherit|unset|currentcolor)\s*(?:!\s*important\s*)?$/i;
