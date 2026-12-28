@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.35.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.0...v0.35.1) (2026-12-28)
+
 ### Highlights
 
 - **8 accessibility improvements:** a screen reader hears the active option in `nldd-combo-box`, `nldd-token-field` and a listbox, the `accessible-label` of an `nldd-badge` with a number, and the right role for the rows of a list that moved. A `<label>` switches and names an `nldd-checkbox` and an `nldd-switch`. Tab goes round in an open `nldd-popover` instead of closing it, and focus goes where it should when an overlay opens, also with a calendar or time picker of your own. See Changed and Fixed.
