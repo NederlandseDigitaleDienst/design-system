@@ -12,17 +12,19 @@
  * PLAYWRIGHT_EXECUTABLE points at another Chromium than the one Playwright
  * installed.
  */
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { withPalette } from './lib/png-palette.js';
+import { themeColors } from './lib/themes.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FAVICON_DIR = join(ROOT, 'src/assets/favicon');
 const ICONS = [
 	{ name: 'app-icon-192', size: 192 },
 	{ name: 'app-icon-512', size: 512 },
-	{ name: 'app-icon-maskable-512', size: 512, maskable: true },
+	{ name: 'app-icon-maskable-512', size: 512, draw: maskable },
 ];
 const VIEW_BOX = 'viewBox="0 0 1024 1024"';
 /** The field behind the ribbon, which fills the canvas of the favicon and no more. */
@@ -34,19 +36,18 @@ function maskable(svg) {
 	return svg.replace(VIEW_BOX, 'viewBox="-128 -128 1280 1280"').replace(FIELD, 'd="M-128-128h1280v1280H-128z"');
 }
 
-const themes = readdirSync(FAVICON_DIR, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
-const directories = [FAVICON_DIR, ...themes.map((theme) => join(FAVICON_DIR, theme))];
+const references = JSON.parse(readFileSync(join(ROOT, 'scripts/reference-colors.json'), 'utf8'));
+const directories = [FAVICON_DIR, ...themeColors(references).map(({ name }) => join(FAVICON_DIR, name))];
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_EXECUTABLE || undefined });
 try {
 	const page = await browser.newPage();
-	for (const icon of ICONS) {
-		const { name, size } = icon;
+	for (const { name, size, draw } of ICONS) {
 		await page.setViewportSize({ width: size, height: size });
 		for (const directory of directories) {
 			const svg = readFileSync(join(directory, 'favicon.svg'), 'utf8');
-			await page.setContent(`<style>body{margin:0}svg{display:block;width:100vw;height:100vh}</style>${icon.maskable ? maskable(svg) : svg}`);
-			writeFileSync(join(directory, `${name}.png`), await page.screenshot());
+			await page.setContent(`<style>body{margin:0}svg{display:block;width:100vw;height:100vh}</style>${draw ? draw(svg) : svg}`);
+			writeFileSync(join(directory, `${name}.png`), withPalette(await page.screenshot()));
 		}
 	}
 } finally {

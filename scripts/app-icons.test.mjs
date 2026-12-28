@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { themeColors } from './lib/themes.js';
 
 const directory = join(import.meta.dirname, '../src/assets/favicon');
-const themes = readdirSync(directory, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+const themes = themeColors(JSON.parse(readFileSync(join(import.meta.dirname, 'reference-colors.json'), 'utf8'))).map(({ name }) => name);
 
 /** Width and height, from the header every PNG starts with. */
 function dimensions(file) {

@@ -37,17 +37,17 @@ const ENTRIES = {
 		.join(''),
 };
 
-// The script that sets the chosen theme before the first paint. Not a module,
-// so Vite does not bundle it: it is copied as it is, in development and in
-// the build.
-const themeScript = resolve(repoRoot, 'www/client/theme-first-paint.js');
 const faviconDir = resolve(repoRoot, 'src/assets/favicon');
-/** The manifest and the icons it names. They keep their names, side by side at the root. */
-const HOME_SCREEN = {
-	'manifest.json': resolve(repoRoot, 'www/manifest.json'),
-	'app-icon-192.png': join(faviconDir, 'app-icon-192.png'),
-	'app-icon-512.png': join(faviconDir, 'app-icon-512.png'),
-	'app-icon-maskable-512.png': join(faviconDir, 'app-icon-maskable-512.png'),
+const manifestFile = resolve(repoRoot, 'www/manifest.json');
+/**
+ * Files that Vite leaves alone, copied to the root under their own name in
+ * development and in the build: the script that sets the chosen theme before
+ * the first paint, which is no module, and the manifest with the icons it names.
+ */
+const AS_IS = {
+	'theme.js': resolve(repoRoot, 'www/client/theme-first-paint.js'),
+	'manifest.json': manifestFile,
+	...Object.fromEntries(JSON.parse(readFileSync(manifestFile, 'utf8')).icons.map(({ src }) => [src, join(faviconDir, src)])),
 };
 
 const WATCHED = [/\.stories\.ts$/, /\.md$/, /custom-elements\.json$/, /www\/index\.html$/, /www\/build\//, /lint\/data\.generated\.json$/];
@@ -113,8 +113,7 @@ export function generate({ base = '/' } = {}) {
 		if (!(relative(generatedDir, file) in pages)) rmSync(file);
 	}
 	for (const name of ['favicon.svg', 'touch-icon.png']) copyFileSync(join(faviconDir, name), join(generatedDir, name));
-	for (const [name, file] of Object.entries(HOME_SCREEN)) copyFileSync(file, join(generatedDir, name));
-	copyFileSync(themeScript, join(generatedDir, 'theme.js'));
+	for (const [name, file] of Object.entries(AS_IS)) copyFileSync(file, join(generatedDir, name));
 	return { inputs: Object.keys(pages).map((path) => join(generatedDir, path)), counts };
 }
 
@@ -133,8 +132,7 @@ export function sitePages() {
 			return `export default {\n${entries.join('\n')}\n};\n`;
 		},
 		generateBundle() {
-			this.emitFile({ type: 'asset', fileName: 'theme.js', source: readFileSync(themeScript, 'utf8') });
-			for (const [fileName, file] of Object.entries(HOME_SCREEN)) this.emitFile({ type: 'asset', fileName, source: readFileSync(file) });
+			for (const [fileName, file] of Object.entries(AS_IS)) this.emitFile({ type: 'asset', fileName, source: readFileSync(file) });
 		},
 		config(config) {
 			base = config.base ?? '/';
