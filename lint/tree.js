@@ -200,4 +200,4 @@ export const adapter = {
 };
 
 /** A `color` that takes over what is around it, so it differs from nothing. */
-export const TAKES_COLOR_OVER = /^\s*(?:inherit|unset|currentcolor)\s*(?:!\s*important\s*)?$/i;
+export const TAKES_COLOR_OVER = /^\s*(?:inherit|unset|currentcolor|var\(\s*--context-content-color\s*(?:,[^;]*)?\))\s*(?:!\s*important\s*)?$/i;

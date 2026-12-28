@@ -7,6 +7,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { cssRules, isDesignSystemCss } from './css.js';
 import { createEngine } from './engine.js';
+import { applyFixes } from './fix.js';
 import { parseAstro, parseHtml, parseMarkdown, parseStylesheet, parseVue, readerOf } from './frontends.js';
 import { parseJsx } from './jsx.js';
 import { createCanonical, createLinter, loadData } from './linter.js';
@@ -2136,6 +2137,22 @@ describe('markup the linter cannot read', () => {
 		assert.deepEqual(await rulesIn("expect(html).toMatch('<nldd-buton[^>]*>');", 'e.js'), []);
 	});
 
+	it('knows a regular expression from a string, so a quote or a backtick in one opens nothing', async () => {
+		const title = (size) => `<nldd-title size="${size}" heading-level="2" text="Dossier D-318"></nldd-title>`;
+		const real = createLinter(loadData());
+		for (const before of ['const a = s.replace(/`/g, "");', "if (x) /[/'\"]/.test(a);", 'const half = a / b; // `', 'return /`/;']) {
+			// Written with double quotes around it, a fix that took code for a string would break the file.
+			const source = (size) => `${before}\nconst c = '${title(size)}';\nconst d = \`${title(size)}\`;\n`;
+			const { findings } = await real.lintSource(source('2'), 'a.js');
+			assert.equal(applyFixes(source('2'), findings).source, source('display-2'), before);
+		}
+	});
+
+	it('says it did not read a script with JSX that does not parse', async () => {
+		assert.deepEqual(await rulesIn('export const A = () => <nldd-card><b></nldd-card>;', 'a.js'), ['file-not-read']);
+		assert.deepEqual(await rulesIn('// <nldd-card>\nconst r = /<nldd-card>/;\nconst n = 1;', 'a.js'), []);
+	});
+
 	it('gives what no release before reported as a warning, unless the project set the level itself', async () => {
 		const real = loadData();
 		const levels = async (source, name, severities) => (await createLinter(real, { severities }).lintSource(source, name)).findings.filter(({ rule }) => rule === 'unknown-element' || rule === 'class-no-own').map(({ severity }) => severity);
@@ -2484,6 +2501,7 @@ describe('a color that content of the design system no longer takes', () => {
 			'<div style={{ color: "red" }}><nldd-card><nldd-text text="Dakisolatie" /></nldd-card></div>',
 			'<div style={{ backgroundColor: "red" }}><nldd-icon icon="info" /></div>',
 			'<div style={{ color: "inherit" }}><nldd-icon icon="info" /></div>',
+			'<div style={{ color: "var(--context-content-color)" }}><nldd-icon icon="info" /></div>',
 			'<div style={{ color: "currentColor" }}><nldd-icon icon="info" /></div>',
 		]) assert.deepEqual(await rulesIn(view(inner), 'a.tsx'), [], inner);
 	});
@@ -2501,6 +2519,11 @@ describe('a link token set on an element', () => {
 	it('colors no link, in a style and in a rule on a component', async () => {
 		assert.deepEqual(await lines('export const A = ({ color }) => <nldd-link href="/x" text="Dossier D-318" style={{ "--semantics-links-color": color }} />;', 'a.tsx'), [1]);
 		assert.deepEqual(await lines('.matrix nldd-link { --semantics-links-is-hovered-color: green; }\n', 'a.css'), [1]);
+	});
+
+	it('says nothing about a script that sets it: that can be on the root', async () => {
+		assert.deepEqual(await lines("document.documentElement.style.setProperty('--semantics-links-color', '#154273');", 'a.js'), []);
+		assert.deepEqual(await lines('export const A = () => <button onClick={() => root.style.setProperty("--semantics-links-color", "#154273")}>Thema</button>;', 'a.tsx'), []);
 	});
 
 	it('is fine on the root, and is left alone on a class, which may be a theme there', async () => {

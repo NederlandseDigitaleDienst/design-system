@@ -12,8 +12,11 @@
  * order, with how deep it sits and where it is on the page.
  */
 
-/** How far a color channel may differ before two pixels count as different: font smoothing moves it a little. */
-export const TOLERANCE = 24;
+/**
+ * How far a color channel may differ before two pixels count as different. The surfaces of the design system
+ * differ by little more: white and the background of a tinted one are 5 to 13 apart.
+ */
+export const TOLERANCE = 4;
 
 /** How many rows up or down a row of pixels may find its match. */
 export const ROW_SHIFTS = [0, 1, -1, 2, -2, 3, -3, 4, -4];

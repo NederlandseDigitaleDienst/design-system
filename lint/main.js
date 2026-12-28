@@ -1,6 +1,6 @@
 /** The `nldd` command, started from cli.js: arguments in, formatted findings out. What it checks is lint/session.js. */
 
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { formatGithub, formatJson, formatStatistics, formatText } from './format.js';
@@ -132,16 +132,34 @@ function noteOtherVersion(root) {
 	}
 }
 
+/** Before anything is opened, and for an upgrade before anything is changed. */
+function checkPageOptions(options, root) {
+	for (const flag of ['fix', 'stdin', 'update-baseline', 'tighten-baseline']) {
+		if (options[flag]) throw new Error(`--url reads a running page, so it takes no --${flag}.`);
+	}
+	if (options.pure || options.select?.split(',').some((key) => key.trim() === 'pure')) {
+		throw new Error('The group pure is about the markup you write, and on a running page the components have written theirs. Check it on the source or on the built HTML, without --url.');
+	}
+	if (!/^https?:\/\//.test(options.url) || !URL.canParse(options.url)) throw new Error('--url takes an address that starts with http:// or https://.');
+	if (options.max !== undefined && !/^[1-9]\d*$/.test(options.max)) throw new Error('--max takes a whole number above 0.');
+	checkStorageState(options, root);
+}
+
+function checkStorageState(options, root) {
+	if (options['storage-state'] && !existsSync(resolve(root, options['storage-state']))) throw new Error(`--storage-state: there is no ${options['storage-state']}.`);
+}
+
+/** A report that cannot be written is found out before the work, and not after it. */
+function checkReport(options, root) {
+	if (options.report && !statSync(dirname(resolve(root, options.report)), { throwIfNoEntry: false })?.isDirectory()) throw new Error(`--report: there is no directory ${dirname(options.report)}.`);
+}
+
 /**
  * A running page instead of files. Nothing is written and nothing is accepted:
  * what the browser shows is not a file to fix, and a baseline holds files.
  */
 async function lintPages(data, paths, options, { root, config, severities }) {
-	for (const flag of ['fix', 'stdin', 'update-baseline', 'tighten-baseline']) {
-		if (options[flag]) throw new Error(`--url reads a running page, so it takes no --${flag}.`);
-	}
-	if (!/^https?:\/\//.test(options.url)) throw new Error('--url takes an address that starts with http:// or https://.');
-	if (options.max !== undefined && !/^[1-9]\d*$/.test(options.max)) throw new Error('--max takes a whole number above 0.');
+	checkPageOptions(options, root);
 	const { lintRendered } = await import('./rendered.js');
 	const session = await lintRendered(data, {
 		root,
@@ -154,15 +172,18 @@ async function lintPages(data, paths, options, { root, config, severities }) {
 		config,
 		severities,
 	});
-	for (const { url, error } of session.failed) console.error(`Could not open ${url}: ${error}`);
+	for (const { url, error } of session.failed) console.error(`Not read, or not completely: ${url}: ${error}`);
+	for (const { url, end } of session.landed) console.error(`${url} led to ${end}, and that is the page that was read.`);
 	if (session.left > 0) console.error(`${session.left} more pages were found and not opened. Raise --max to open them.`);
 	return session;
 }
 
-/** Two versions of a site, side by side. A report to look at, so it never fails a run. */
+/** Two versions of a site, side by side. A report to look at, so a difference never fails a run. Nothing to look at does. */
 async function runCompare([before, after, ...paths], options) {
 	if (!before || !after) throw new Error('nldd compare takes two versions: a directory with a built site, or an address, for each.');
 	if (!options.out) throw new Error('nldd compare writes images, so it takes --out <directory>.');
+	checkReport(options, process.cwd());
+	checkStorageState(options, process.cwd());
 	const { compareSites, formatComparison } = await import('./compare.js');
 	const results = await compareSites({
 		root: process.cwd(),
@@ -176,11 +197,14 @@ async function runCompare([before, after, ...paths], options) {
 		onPage: (line) => console.log(line),
 	});
 	const failed = results.filter((result) => result.error).length;
+	const only = results.filter((result) => result.only).length;
+	const compared = results.length - failed - only;
 	const identical = results.filter((result) => result.identical).length;
 	const images = results.filter((result) => result.file).length;
 	if (options.report) writeFileSync(resolve(process.cwd(), options.report), formatComparison(results));
-	console.log(`\n${results.length} comparisons, ${identical} identical, ${images} with an image in ${options.out}${failed ? `, ${failed} that could not be made` : ''}`);
-	return 0;
+	const unsure = results.filter(({ missing, cut }) => missing || cut).length;
+	console.log(`\n${compared} comparisons, ${identical} without a difference, ${images} with an image in ${options.out}${unsure ? `, ${unsure} not of the whole page` : ''}${failed ? `, ${failed} that could not be made` : ''}${only ? `, and ${only} pages that only one version has` : ''}`);
+	return compared > 0 ? 0 : 1;
 }
 
 /**
@@ -205,6 +229,13 @@ async function runUpgrade(data, paths, options) {
 	if (options.from !== undefined && !/^\d+\.\d+\.\d+$/.test(options.from)) throw new Error('--from takes a version, such as 0.16.0.');
 	if (options.read !== undefined && !/^\d+\.\d+\.\d+$/.test(options.read)) throw new Error('--read takes a version, such as 0.16.0.');
 	if (options.install !== undefined && !INSTALL_MODES.includes(options.install)) throw new Error(`--install takes ${INSTALL_MODES.join(', ')}.`);
+	checkReport(options, root);
+	if (options.url) {
+		checkPageOptions(options, root);
+		// Without a browser there is nothing to read the app with, and by then the project would be changed.
+		const { launchBrowser } = await import('./browser.js');
+		await (await launchBrowser({ root, module: options.playwright })).close();
+	}
 	const config = readConfig(root, knownKeys(data));
 	const severities = resolveSeverities(data, config.rules, {});
 	const upgraded = await upgradeProject(data, {
@@ -326,7 +357,9 @@ async function runLint(data, paths, options) {
 		unread: session.unread,
 		ms: Math.round(performance.now() - started),
 		skipped,
-		loose: looseInBaseline(results, baseline, root, ran),
+		// A page that runs is not a file in the baseline, so nothing there is gone.
+		loose: options.url ? 0 : looseInBaseline(results, baseline, root, ran),
+		failed: session.failed ?? [],
 		explainRule: (id) => findRule(data, id),
 	};
 	const format = options.statistics ? formatStatistics : chosen;
@@ -338,7 +371,8 @@ async function runLint(data, paths, options) {
 	const warnings = all.filter((finding) => finding.severity === 'warn').length;
 	const tooManyWarnings =
 		options['max-warnings'] !== undefined && warnings > Number(options['max-warnings']);
-	return errors > 0 || tooManyWarnings ? 1 : 0;
+	// A page that was not read has not passed.
+	return errors > 0 || tooManyWarnings || context.failed.length > 0 ? 1 : 0;
 }
 
 async function main() {

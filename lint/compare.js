@@ -11,14 +11,20 @@
  * A version is a directory with a built site, or the address of a running
  * one: two dev servers of an app with a backend compare the same way as two
  * builds of a static site.
+ *
+ * A page counts as the same only when both versions were there to look at: what
+ * did not load, or was not photographed to the end, is named with the result.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { isUrl, launchBrowser, openSettled, pagesOf, serveDirectory } from './browser.js';
+import { isUrl, launchBrowser, openSettled, pagesOf, reasonOf, serveDirectory } from './browser.js';
 
 /** Wide enough for the layout of a desk, and the width of a phone. */
 export const VIEWPORTS = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } };
+
+/** The most a photograph shows, from the top. Chromium draws nothing below 16384 pixels. */
+const MAX_HEIGHT = 15000;
 
 /** compare-core.js as the page gets it: the same text, without the exports. */
 const coreForPage = () => readFileSync(new URL('./compare-core.js', import.meta.url), 'utf8').replace(/^export /gm, '');
@@ -102,16 +108,50 @@ async function drawInPage({ before, after, labels }) {
 /** What a kind of mark is called in the image. The people who look at it read Dutch. */
 const KINDS = { size: 'andere maat', look: 'ziet er anders uit', gone: 'niet meer getekend', new: 'nieuw getekend', pixels: 'andere pixels, buiten een element' };
 
-async function capture(context, url) {
-	const page = await openSettled(context, url);
-	const messages = [];
-	page.on('console', (message) => {
-		if (['error', 'warning'].includes(message.type())) messages.push(`${message.type()}: ${message.text().slice(0, 200)}`);
-	});
-	const png = (await page.screenshot({ fullPage: true })).toString('base64');
-	const boxes = await page.evaluate(boxesInPage);
-	await page.close();
-	return { png, boxes, messages };
+/** Runs in the page: whether it has design system elements, and none of them came to life. */
+function runsNothingInPage() {
+	const ours = [...document.querySelectorAll('*')].filter((element) => element.localName.startsWith('nldd-'));
+	return ours.length > 0 && !ours.some((element) => element.matches(':defined'));
+}
+
+/**
+ * Runs in the page that is photographed: how much taller the window has to be to show it all. A photograph of a
+ * whole page follows the document, and an app in an `nldd-page` scrolls inside that, so there the rest would be
+ * out of sight. An image that waits for the reader to scroll to it is loaded now.
+ */
+function hiddenInPage() {
+	for (const image of document.querySelectorAll('img[loading="lazy"]')) image.loading = 'eager';
+	let hidden = 0;
+	const look = (root) => {
+		for (const element of root.querySelectorAll('*')) {
+			if (element.shadowRoot) look(element.shadowRoot);
+			// A list or a text field with a scrollbar of its own is not what the page scrolls in.
+			if (element === document.scrollingElement || element.clientHeight < innerHeight * 0.4) continue;
+			const more = element.scrollHeight - element.clientHeight;
+			if (more > hidden && ['auto', 'scroll'].includes(getComputedStyle(element).overflowY)) hidden = more;
+		}
+	};
+	look(document);
+	return hidden;
+}
+
+/** Gives both pages the height at which neither has anything out of sight: the same one, so that alone makes no difference. */
+async function showAll(pages, { width, height }) {
+	for (let round = 0; round < 5; round++) {
+		const hidden = Math.max(...await Promise.all(pages.map((page) => page.evaluate(hiddenInPage))));
+		if (hidden === 0 || height >= MAX_HEIGHT) break;
+		height = Math.min(height + hidden, MAX_HEIGHT);
+		await Promise.all(pages.map((page) => page.setViewportSize({ width, height })));
+		await Promise.all(pages.map((page) => page.waitForTimeout(400)));
+	}
+}
+
+async function capture(page) {
+	const rest = await page.evaluate(hiddenInPage);
+	const height = await page.evaluate(() => document.documentElement.scrollHeight);
+	const clip = height > MAX_HEIGHT ? { clip: { x: 0, y: 0, width: page.viewportSize().width, height: MAX_HEIGHT } } : {};
+	const png = (await page.screenshot({ fullPage: true, ...clip })).toString('base64');
+	return { png, boxes: await page.evaluate(boxesInPage), cut: rest > 0 || height > MAX_HEIGHT };
 }
 
 /** `/over/ons/` on a phone as a file name: `over_ons-mobile.png`. */
@@ -130,17 +170,31 @@ const byMarks = (a, b) => b.marks - a.marks || Number(b.viewport === 'desktop') 
  */
 export function formatComparison(results, max = 3) {
 	const plural = (count, one, more) => `${count} ${count === 1 ? one : more}`;
+	const widthOf = ({ viewport }) => (viewport === 'desktop' ? 'bureau' : 'telefoon');
 	const failed = results.filter((result) => result.error);
-	const differing = results.filter((result) => result.file).sort(byMarks);
-	const identical = results.filter((result) => result.identical).length;
-	const lines = ['## In beeld', '', `${plural(new Set(results.map(({ path }) => path)).size, 'pagina', "pagina's")} voor en na de upgrade, op de breedte van een bureau en van een telefoon. ${identical === results.length ? 'Alles is pixel voor pixel gelijk.' : `${differing.length} van de ${plural(results.length, 'beeld verschilt', 'beelden verschillen')}${differing.length > max ? '; hier staan de pagina\'s waar het meeste verschilt' : ''}.`}`];
+	const compared = results.filter((result) => result.viewport && !result.error);
+	const differing = compared.filter((result) => result.file).sort(byMarks);
+	const pages = new Set(compared.map(({ path }) => path)).size;
+	const isWhole = compared.length === results.length && !compared.some(({ missing, cut, landed }) => missing || cut || landed);
+	const outcome = differing.length === 0
+		? `Geen verschil gevonden${isWhole ? '' : ' op wat vergeleken is'}.`
+		: `${differing.length} van de ${plural(compared.length, 'beeld verschilt', 'beelden verschillen')}${differing.length > max ? '; hier staan de pagina\'s waar het meeste verschilt' : ''}.`;
+	const lines = ['## In beeld', '', compared.length === 0
+		? '**Er is geen enkele pagina vergeleken.** Of er iets anders uitziet, is dus niet bekend.'
+		: `${plural(pages, 'pagina', "pagina's")} voor en na de upgrade, op de breedte van een bureau en van een telefoon. ${outcome}`];
 	// One image per page: the viewport that shows most. The other one is in the list below.
 	const shown = [];
 	for (const result of differing) if (shown.length < max && !shown.some(({ path }) => path === result.path)) shown.push(result);
-	for (const { path, viewport, file, marks } of shown) lines.push('', `### \`${path}\` (${viewport === 'desktop' ? 'bureau' : 'telefoon'}, ${plural(marks, 'verschil', 'verschillen')})`, '', `![${path}, voor en na](./${file})`);
+	for (const { path, viewport, file, marks } of shown) lines.push('', `### \`${path}\` (${widthOf({ viewport })}, ${plural(marks, 'verschil', 'verschillen')})`, '', `![${path}, voor en na](./${file})`);
 	const rest = differing.filter((result) => !shown.includes(result));
-	if (rest.length > 0) lines.push('', '<details>', `<summary>Verschilt ook (${rest.length})</summary>`, '', ...rest.map(({ path, viewport, marks }) => `- \`${path}\` (${viewport === 'desktop' ? 'bureau' : 'telefoon'}): ${plural(marks, 'verschil', 'verschillen')}`), '', '</details>');
-	if (failed.length > 0) lines.push('', 'Niet vergeleken:', '', ...failed.map(({ path, viewport, error }) => `- \`${path}\` (${viewport === 'desktop' ? 'bureau' : 'telefoon'}): ${error}`));
+	if (rest.length > 0) lines.push('', '<details>', `<summary>Verschilt ook (${rest.length})</summary>`, '', ...rest.map(({ path, viewport, marks }) => `- \`${path}\` (${widthOf({ viewport })}): ${plural(marks, 'verschil', 'verschillen')}`), '', '</details>');
+	const list = (title, found, line) => found.length > 0 && lines.push('', title, '', ...found.map((result) => `- \`${result.path}\`${result.viewport ? ` (${widthOf(result)})` : ''}${line(result)}`));
+	list('Niet helemaal geladen, dus hier kan een verschil gemist zijn:', compared.filter(({ missing }) => missing), ({ missing }) => `, zonder ${missing.map((file) => `\`${file}\``).join(', ')}`);
+	list('Leidde naar een andere pagina, en die is vergeleken:', compared.filter(({ landed }) => landed), ({ landed }) => `: ${landed.map((path) => `\`${path}\``).join(' en ')}`);
+	list('Langer dan een beeld kan zijn, dus het onderste deel is niet vergeleken:', compared.filter(({ cut }) => cut), () => '');
+	list('Alleen in de versie van voor de upgrade:', results.filter(({ only }) => only === 'before'), () => '');
+	list('Alleen in de versie van na de upgrade:', results.filter(({ only }) => only === 'after'), () => '');
+	if (failed.length > 0) lines.push('', 'Niet vergeleken:', '', ...failed.map(({ path, viewport, error }) => `- \`${path}\` (${widthOf({ viewport })}): ${error}`));
 	return `${lines.join('\n')}\n`;
 }
 
@@ -149,50 +203,73 @@ export function formatComparison(results, max = 3) {
  * @param {string} options.root - the project
  * @param {string} options.before - a directory with a built site, or the address of a running one
  * @param {string} options.after - the same, for the new version
- * @param {string[]} [options.paths] - the pages; every page of the new build without, or `/` for a running site
+ * @param {string[]} [options.paths] - the pages, below the address of each version. Without: every page the two
+ *   builds have, or for two running sites the two addresses themselves
  * @param {string} options.out - where the images and results.json go
  * @param {{ before: string, after: string }} [options.labels] - the titles above the two halves
  * @param {string} [options.storageState] - a Playwright storage state, for a site behind a login
  * @param {string} [options.playwright] - a playwright module, instead of the project's
  * @param {(line: string) => void} [options.onPage] - called with one line per page as it is done
- * @returns {Promise<object[]>} one entry per page and viewport
+ * @returns {Promise<object[]>} one entry per page and viewport, and one per page that only one build has, with `only`
  */
 export async function compareSites({ root, before, after, paths = [], out, labels = { before: 'Voor', after: 'Na' }, storageState, playwright, onPage = () => {} }) {
+	const places = { before, after };
+	const built = {};
+	for (const [version, place] of Object.entries(places)) {
+		if (isUrl(place)) continue;
+		built[version] = pagesOf(resolve(root, place));
+		if (built[version].length === 0) throw new Error(`There is no page in ${place}: it takes the directory with a built site, with an .html file in it.`);
+	}
+	const isIn = (version, path) => paths.length > 0 || !built[version] || built[version].includes(path);
+	const known = [...new Set([...(built.after ?? []), ...(built.before ?? [])])];
+	// `undefined` is the page at the two addresses.
+	const pages = paths.length > 0 ? paths : known.length > 0 ? known : [undefined];
 	const outDir = resolve(root, out);
 	mkdirSync(outDir, { recursive: true });
 	const servers = [];
-	const originOf = async (place) => {
-		if (isUrl(place)) return new URL(place).origin;
+	/** Where a page of this version is: below the path of its address, as two versions can run next to each other on one host. */
+	const addressIn = async (place) => {
+		if (isUrl(place)) {
+			const { origin, pathname } = new URL(place);
+			return (path) => (path === undefined ? place : `${origin}${pathname.replace(/\/[^/]*\.html?$|\/$/, '')}/${path.replace(/^\//, '')}`);
+		}
 		const server = await serveDirectory(resolve(root, place));
 		servers.push(server);
-		return server.origin;
+		return (path) => server.origin + path;
 	};
-	const pages = paths.length > 0 ? paths : isUrl(after) ? [new URL(after).pathname] : pagesOf(resolve(root, after));
 	const browser = await launchBrowser({ root, module: playwright });
 	const results = [];
 	try {
-		const origins = { before: await originOf(before), after: await originOf(after) };
+		const address = { before: await addressIn(before), after: await addressIn(after) };
 		const composer = await (await browser.newContext()).newPage();
 		await composer.addScriptTag({ content: coreForPage() });
-		for (const path of pages) {
+		for (const page of pages) {
+			const path = page ?? (new URL(after).pathname + new URL(after).search);
+			const only = !isIn('after', path) ? 'before' : !isIn('before', path) ? 'after' : undefined;
+			if (only) {
+				results.push({ path, only });
+				onPage(`${path}: only in ${places[only]}, so not compared`);
+				continue;
+			}
 			for (const [viewport, size] of Object.entries(VIEWPORTS)) {
 				// A context per side: two servers on one host would share their cookies.
-				const photograph = async (origin) => {
-					const context = await browser.newContext({
-						viewport: size,
-						reducedMotion: 'reduce',
-						colorScheme: 'light',
-						...(storageState ? { storageState: resolve(root, storageState) } : {}),
-					});
-					try {
-						return await capture(context, origin + path);
-					} finally {
-						await context.close();
-					}
-				};
+				const contexts = await Promise.all(['before', 'after'].map(() => browser.newContext({
+					viewport: size,
+					reducedMotion: 'reduce',
+					colorScheme: 'light',
+					...(storageState ? { storageState: resolve(root, storageState) } : {}),
+				})));
 				let result;
 				try {
-					const [old, current] = await Promise.all([photograph(origins.before), photograph(origins.after)]);
+					const opened = await Promise.all(['before', 'after'].map((version, index) => openSettled(contexts[index], address[version](page)).catch((error) => {
+						throw new Error(`${reasonOf(error)} (${version === 'before' ? labels.before : labels.after})`);
+					})));
+					// Two pages on which the design system did not run look the same, whatever the upgrade changed.
+					if ((await Promise.all(opened.map((one) => one.page.evaluate(runsNothingInPage)))).every(Boolean)) throw new Error('the design system did not run here: no nldd element is registered');
+					await showAll(opened.map((one) => one.page), size);
+					const [old, current] = await Promise.all(opened.map((one) => capture(one.page)));
+					const missing = [...new Set(opened.flatMap((one) => one.missing))];
+					const landed = [...new Set(opened.filter((one) => one.landed).map((one) => new URL(one.landed).pathname))];
 					const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
 					const file = drawn.identical ? null : imageName(path, viewport);
 					if (file) writeFileSync(join(outDir, file), Buffer.from(drawn.png, 'base64'));
@@ -201,11 +278,13 @@ export async function compareSites({ root, before, after, paths = [], out, label
 						const key = kind === 'pixels' ? 'pixels' : `${tag} ${kind}`;
 						counts[key] = (counts[key] ?? 0) + 1;
 					}
-					result = { path, viewport, identical: drawn.identical, file, marks: drawn.marks.length, counts, replaced: drawn.replaced, heightBefore: drawn.heightBefore, heightAfter: drawn.heightAfter, consoleBefore: old.messages, consoleAfter: current.messages };
-					onPage(`${path} ${viewport}: ${drawn.identical ? 'identical' : `${drawn.marks.length} marked`}, height ${drawn.heightBefore} -> ${drawn.heightAfter}${drawn.marks.length > 0 ? ` ${JSON.stringify(counts)}` : ''}`);
+					result = { path, viewport, identical: drawn.identical, file, marks: drawn.marks.length, counts, replaced: drawn.replaced, heightBefore: drawn.heightBefore, heightAfter: drawn.heightAfter, consoleBefore: opened[0].messages, consoleAfter: opened[1].messages, ...(missing.length > 0 && { missing }), ...(landed.length > 0 && { landed }), ...((old.cut || current.cut) && { cut: true }) };
+					onPage(`${path} ${viewport}: ${drawn.identical ? 'identical' : `${drawn.marks.length} marked`}, height ${drawn.heightBefore} -> ${drawn.heightAfter}${drawn.marks.length > 0 ? ` ${JSON.stringify(counts)}` : ''}${missing.length > 0 ? `, did not load completely, without ${missing.join(', ')}` : ''}${landed.length > 0 ? `, led to ${landed.join(', ')}` : ''}${result.cut ? ', only the top was compared' : ''}`);
 				} catch (error) {
-					result = { path, viewport, error: String(error).split('\n')[0] };
+					result = { path, viewport, error: reasonOf(error) };
 					onPage(`${path} ${viewport}: could not be compared: ${result.error}`);
+				} finally {
+					await Promise.all(contexts.map((context) => context.close()));
 				}
 				results.push(result);
 			}

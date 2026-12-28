@@ -10,7 +10,7 @@
 import { DomHandler, Parser } from 'htmlparser2';
 import { cssBlocks } from './css.js';
 import { REACT_ONLY, loadOxc, parseJsx } from './jsx.js';
-import { HOLE, PERCENT_FORMAT, blank, boundFiller, endOfString, markupIn, pythonStrings, scriptLiterals } from './literals.js';
+import { HOLE, PERCENT_FORMAT, BEFORE_VALUE, blank, boundFiller, endOfRegex, endOfString, markupIn, pythonStrings, scanScript, scriptLiterals } from './literals.js';
 import {
 	BOUND,
 	TRANSPARENT,
@@ -548,9 +548,6 @@ function rendersMore(script) {
 	return false;
 }
 
-/** After these a `<` starts an element; after any other word it compares. */
-const BEFORE_ELEMENT = new Set(['return', 'yield', 'await', 'case', 'default', 'else', 'do', 'typeof', 'void', 'in', 'of']);
-
 /**
  * Astro as HTML of the same length. The frontmatter goes. An expression in a value
  * reads as bound, a spread or a shorthand as a spread. An expression between the
@@ -587,21 +584,9 @@ function astroAsHtml(source) {
 		if (!/[a-zA-Z>]/.test(source[at + 1] ?? '')) return false;
 		const before = source.slice(Math.max(0, last - 20), last + 1);
 		const word = /(?<![\w$.])[a-z]+$/.exec(before)?.[0];
-		if (word) return BEFORE_ELEMENT.has(word);
+		if (word) return BEFORE_VALUE.has(word);
 		// After a value, a `<` compares: a name, a call, an index or a string.
 		return !/[\w$)\]'"`.]$/.test(before);
-	}
-
-	/** From the `/` of a regex to the one that closes it, on the same line; else nowhere. */
-	function endOfRegex(start) {
-		let inClass = false;
-		for (let at = start + 1; at < length && source[at] !== '\n'; at += 1) {
-			if (source[at] === '\\') at += 1;
-			else if (source[at] === '[') inClass = true;
-			else if (source[at] === ']') inClass = false;
-			else if (source[at] === '/' && !inClass) return at;
-		}
-		return start;
 	}
 
 	/** From a backtick to the one that closes it, past every `${…}`. */
@@ -631,7 +616,7 @@ function astroAsHtml(source) {
 			else if (char === '`') at = endOfTemplate(at);
 			else if (isComment) at = source[at + 1] === '*' ? find('*/', at + 2) + 1 : find('\n', at);
 			// After a value a `/` divides; anywhere else it opens a regex, which may hold a quote.
-			else if (char === '/' && !/[\w$)\]'"`]/.test(source[last] ?? '')) at = endOfRegex(at);
+			else if (char === '/' && !/[\w$)\]'"`]/.test(source[last] ?? '')) at = endOfRegex(source, at);
 			else if (char === '{') depth += 1;
 			else if (char === '}' && --depth === 0) return at;
 			else if (char === '<' && elements && opensElement(at, last)) {
@@ -987,7 +972,11 @@ export async function parseScript(source, filename, options) {
 	} catch {
 		// Not JSX: its strings are still there to read.
 	}
-	return readLiterals(source, scriptLiterals(source).filter(({ html }) => !html));
+	const { literals, rest } = scanScript(source);
+	const reading = readLiterals(source, literals.filter(({ html }) => !html));
+	// Markup outside every string is JSX that did not parse.
+	const unread = rest.search(/<nldd-[a-z]/);
+	return unread < 0 ? reading : { ...reading, unread };
 }
 
 /** Names a framework wrapper by the tag it renders, with kebab-case props. */

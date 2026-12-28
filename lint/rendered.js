@@ -13,8 +13,9 @@
  */
 
 import { resolve } from 'node:path';
-import { launchBrowser, openSettled, walkPages } from './browser.js';
+import { launchBrowser, NoPage, openSettled, reasonOf, walkPages } from './browser.js';
 import { compileForBrowser } from './rule-compiler.js';
+import { OPT_IN_GROUPS } from './rule-data.js';
 import { lintProject } from './session.js';
 
 /**
@@ -175,26 +176,33 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 	const browser = await launchBrowser({ root, module: playwright });
 	const results = [];
 	const failed = [];
+	const landed = [];
+	// Those are about the markup an app writes. Here the `style`, the classes and the plain elements that
+	// components write stand between them, and nothing tells the two apart.
+	const optIn = Object.fromEntries(data.rules.filter(({ group }) => OPT_IN_GROUPS.includes(group)).map(({ id }) => [id, 'off']));
 	let pages = 0;
 	try {
 		const context = await browser.newContext({
 			viewport: { width: 1280, height: 900 },
 			...(storageState ? { storageState: resolve(root, storageState) } : {}),
 		});
-		const { left } = await walkPages({ origin, paths: paths.length > 0 ? paths : [pathname + search], crawl, max }, async (address) => {
+		const { left } = await walkPages({ origin, paths: paths.length > 0 ? paths : [pathname + search], crawl, max }, async (address, linked) => {
 			let snapshot;
 			try {
-				const page = await openSettled(context, address);
+				const { page, missing, landed: end } = await openSettled(context, address);
+				if (end) landed.push({ url: address, end });
+				if (missing.length > 0) failed.push({ url: address, error: `did not load completely, without ${missing.join(', ')}` });
 				snapshot = await page.evaluate(snapshotInPage, { properties });
 				await page.close();
 				pages++;
 			} catch (error) {
-				failed.push({ url: address, error: String(error).split('\n')[0] });
+				// A link to a document is no page that was left out.
+				if (!linked || !(error instanceof NoPage)) failed.push({ url: address, error: reasonOf(error) });
 				return [];
 			}
 			for (const { name, html, owners } of snapshot.documents) {
 				const filename = resolve(root, 'rendered', `${slugOf(address)}${name ? `~${name}` : ''}.html`);
-				const session = await lintProject(data, { root, config, severities, input: { filename, source: html } });
+				const session = await lintProject(data, { root, config, severities: { ...severities, ...optIn }, input: { filename, source: html } });
 				for (const result of session.results) {
 					results.push({
 						...result,
@@ -213,7 +221,7 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 			}
 			return snapshot.links;
 		});
-		return { results, pages, files: pages, unread: 0, fixed: 0, fixedFiles: 0, notUtf8: [], symlinks: [], unstable: [], partialExcludes: [], failed, left };
+		return { results, pages, files: pages, unread: 0, fixed: 0, fixedFiles: 0, notUtf8: [], symlinks: [], unstable: [], partialExcludes: [], failed, landed, left };
 	} finally {
 		await browser.close();
 	}

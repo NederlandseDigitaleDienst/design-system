@@ -11,10 +11,10 @@
  * `npx @nldd/design-system@<version> upgrade` upgrades to that version.
  */
 
-import { lstatSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { breakingFor, reportedNames, tagsIn, withRead } from './breaking.js';
-import { lockfileCommand, runQuietly } from './lockfiles.js';
+import { lockedVersions, lockfileCommand, runQuietly } from './lockfiles.js';
 import { NOT_A_PIN, PACKAGE, PIN_EXTENSIONS, compareVersions, raisePins } from './pins.js';
 import { countPlaces, placesPerRule } from './places.js';
 import { BUILT_IN_RULES } from './rule-data.js';
@@ -89,15 +89,10 @@ function allDone({ pinned, lockfiles, fixed }, done, { root, target }) {
 	const byRule = most(done.fixed.byRule, fixed.byRule);
 	const inFiles = byFile([...done.fixed.inFiles, ...fixed.inFiles]);
 	const has = (list, { file }) => list.some((entry) => entry.file === file);
-	// The lockfile was written by an earlier run, or by the team: it says itself which version it has. As npm,
-	// pnpm, yarn and bun write the entry of a package, and not the range a manifest asks for.
-	const entry = new RegExp(`${PACKAGE}(?:"\\s*:\\s*\\{\\s*"version"\\s*:\\s*"|[@/]|[^\\n]*:\\r?\\n\\s+version:? "?)${target.replaceAll('.', '\\.')}(?![\\w.-])`);
+	// The lockfile was written by an earlier run, or by the team: it says itself which version it has.
 	const isRaised = ({ file, ok }) => {
-		try {
-			return file.endsWith('.lockb') ? ok : entry.test(readFileSync(join(root, file), 'utf8'));
-		} catch {
-			return ok;
-		}
+		const versions = lockedVersions(join(root, file));
+		return versions === undefined || versions.length === 0 ? ok : versions.includes(target);
 	};
 	return {
 		pinned: [...done.pinned, ...pinned.filter((pin) => !has(done.pinned, pin))],
@@ -144,7 +139,7 @@ function sortFindings(data, from) {
 export function withRendered(data, result, session, root) {
 	const sorted = sortFindings(data, result.from ?? result.to);
 	for (const { filename, findings } of session.results) for (const finding of findings) sorted.add(finding, relativePath(root, filename));
-	return { ...result, rendered: { pages: session.pages, failed: session.failed, ...sorted.lists() } };
+	return { ...result, rendered: { pages: session.pages, failed: session.failed, landed: session.landed, left: session.left, ...sorted.lists() } };
 }
 
 const parsed = (outcome) => {
@@ -164,12 +159,16 @@ function createDist(run, root) {
 	};
 }
 
-/** Raises the version wherever the project names it. */
-function raiseVersion(project, { root, target, run }) {
+/**
+ * Raises the version wherever the project names it, and says what stays. With `write` off it only reads:
+ * what it would raise then stays too.
+ */
+function raiseVersion(project, { root, target, run, write = true }) {
 	const pinned = [];
 	const notRaised = [];
-	// Where a package manager has something to install: a manifest, or the catalog of a workspace.
-	const directories = new Set();
+	const there = [];
+	// Where a package manager has something to install: a manifest, or the catalog of a workspace. True where this run raised it.
+	const directories = new Map();
 	const dist = createDist(run, root);
 	for (const filename of project.files(PIN_EXTENSIONS)) {
 		// A link is left alone, as --fix does: what it points at is raised where it stands, or is not of this project.
@@ -177,44 +176,103 @@ function raiseVersion(project, { root, target, run }) {
 		const source = project.read(filename);
 		const change = raisePins(filename, source, target, dist);
 		const file = relativePath(root, filename);
+		for (const pin of change.there) there.push(pin);
+		const installs = (isRaised) => directories.set(dirname(filename), isRaised || Boolean(directories.get(dirname(filename))));
+		if (change.there.some(({ kind, version }) => kind === 'manifest' && version === target) || change.left.some(({ reason, text }) => reason === 'range' && !text.startsWith('workspace:'))) installs(false);
 		// What a build wrote gets the version from that build, also where it is committed.
 		const isBuilt = basename(filename) !== 'package.json' && (inBuildDirectory(filename, root) || isBuiltScript(filename, source, root));
-		const reason = change.source === source ? undefined : isBuilt ? 'built' : isUtf8(filename) ? undefined : 'not-utf8';
+		const reason = change.source === source ? undefined : isBuilt ? 'built' : !isUtf8(filename) ? 'not-utf8' : write ? undefined : 'later';
+		for (const place of change.left) notRaised.push({ file, ...place });
 		if (reason) {
 			for (const { from, line } of change.raised) notRaised.push({ file, line, text: from, reason });
 			continue;
 		}
 		if (change.source !== source) project.write(filename, change.source);
 		for (const pin of change.raised) pinned.push({ file, ...pin });
-		for (const place of change.left) notRaised.push({ file, ...place });
-		if (change.raised.some(({ kind }) => kind === 'manifest')) directories.add(dirname(filename));
+		if (change.raised.some(({ kind }) => kind === 'manifest')) installs(true);
 	}
-	return { pinned, notRaised, directories };
+	return { pinned, notRaised, there, directories };
 }
 
-/** Rewrites the lockfile of each directory once, or says which command does. */
-function rewriteLockfiles(directories, { root, install, run }) {
+/** The lockfile of each directory once, with the versions of the package it holds. */
+function lockfilesOf(directories, { root, install, target }) {
 	const locks = new Map();
-	for (const directory of directories) {
+	for (const [directory, isRaised] of directories) {
 		const lock = lockfileCommand(directory, root, install === 'full' ? 'full' : 'lockfile');
-		if (lock) locks.set(lock.directory, lock);
-	}
-	return [...locks.values()].map(({ directory, lockfile, command: [command, args] }) => {
+		if (!lock) continue;
+		const path = join(lock.directory, lock.lockfile);
+		const versions = lockedVersions(path);
 		// The lockfile of a workspace this project is one package of: not of this project to write, and stale all the same.
-		const above = relativePath(root, directory).startsWith('..');
-		const skipped = above || install === 'none';
-		const { ok, error } = skipped ? { ok: false } : run(command, args, directory);
-		return { file: relativePath(root, join(directory, lockfile)), command: [...(above ? ['cd', relativePath(root, directory), '&&'] : []), command, ...args].join(' '), ok, error, skipped };
+		const above = relativePath(root, lock.directory).startsWith('..');
+		const written = ([command, args]) => [...(above ? ['cd', relativePath(root, lock.directory), '&&'] : []), command, ...args].join(' ');
+		locks.set(path, {
+			...lock,
+			path,
+			file: relativePath(root, path),
+			above,
+			written,
+			versions,
+			isRaised: isRaised || Boolean(locks.get(path)?.isRaised),
+			isDone: Boolean(versions?.length) && versions.every((version) => version === target),
+		});
+	}
+	return [...locks.values()];
+}
+
+/** That a lockfile holds other versions and not this one, which a range that allows both leaves so. */
+const isBehind = (versions, target) => Boolean(versions?.length) && !versions.includes(target);
+
+/**
+ * Rewrites every lockfile that does not hold the new version yet, also where an earlier run or the team
+ * raised the manifest, or says which command does. With `full` each one is installed, because the types
+ * of the project are read from what that puts there.
+ */
+function rewriteLockfiles(locks, { install, run, target }) {
+	return locks.flatMap(({ path, directory, file, command: [command, args], update, above, written, versions, isRaised, isDone }) => {
+		const entry = { file, command: written([command, args]) };
+		if (above || install === 'none') return isDone || (!isRaised && versions?.length === 0) ? [] : [{ ...entry, ok: false, skipped: true }];
+		if (isDone && install !== 'full') return [];
+		const before = readFileSync(path);
+		const { ok, error } = run(command, args, directory);
+		// A lockfile that was right already says nothing about an install that failed.
+		if (!ok) return [{ ...entry, ok, error, skipped: false, ...(isDone && { notInstalled: true }) }];
+		const now = lockedVersions(path);
+		if (isBehind(now, target)) return [{ file, command: written(update), ok: false, skipped: false, locked: now }];
+		return isRaised || !before.equals(readFileSync(path)) ? [{ ...entry, ok, error, skipped: false }] : [];
 	});
 }
 
-/**
- * Where the project came from is what it installs: a manifest, or a record of the version. A
- * mention in a document is raised too, but an old one there says nothing about the app.
- */
-function versionBefore(pinned) {
-	const installed = pinned.filter(({ kind }) => kind === 'manifest' || kind === 'record');
-	return (installed.length > 0 ? installed : pinned).map(({ from }) => from).sort(compareVersions)[0];
+/** How the lockfiles of an earlier run stand now: someone can have written one since, or raised a manifest and not its lockfile. */
+function lockfilesNow(earlier, locks, { root, target }) {
+	const known = earlier.filter(({ file }) => existsSync(join(root, file))).map((entry) => {
+		const versions = lockedVersions(join(root, entry.file));
+		if (entry.ok) return isBehind(versions, target) ? { ...entry, ok: false, skipped: true } : entry;
+		if (entry.notInstalled || !versions?.length || !versions.every((version) => version === target)) return entry;
+		const { error: _error, locked: _locked, ...rest } = entry;
+		return { ...rest, ok: true, skipped: false };
+	});
+	const others = locks.filter(({ file, versions }) => isBehind(versions, target) && !known.some((entry) => entry.file === file));
+	return [...known, ...others.map(({ file, command, written }) => ({ file, command: written(command), ok: false, skipped: true }))];
+}
+
+/** What the project installs says where it stands: a manifest, or a record of the version. A mention in a document says nothing about the app. */
+const installed = (pins) => {
+	const real = pins.filter(({ kind }) => kind === 'manifest' || kind === 'record');
+	return real.length > 0 ? real : pins;
+};
+
+/** Where the project came from: the oldest version it installs. A range has a lowest one, and a lockfile that is behind says what `latest` was. */
+function versionBefore({ pinned, notRaised }, locks, target) {
+	const ranges = notRaised.flatMap(({ reason, from }) => (reason === 'old-range' && from ? [{ kind: 'manifest', from }] : []));
+	const named = installed([...pinned, ...ranges]).map(({ from }) => from).sort(compareVersions)[0];
+	return named ?? locks.flatMap(({ versions = [] }) => versions).filter((version) => compareVersions(version, target) < 0).sort(compareVersions)[0];
+}
+
+/** What the project had when nothing had to be raised: this version, a newer one, or none that was found. */
+function standingBefore({ there }, locks, target) {
+	const versions = installed(there).map(({ version }) => version);
+	if (versions.includes(target) || locks.some(({ isDone }) => isDone)) return 'current';
+	return versions.length > 0 ? 'newer' : 'unknown';
 }
 
 /**
@@ -258,10 +316,13 @@ export async function upgradeProject(data, { root, target, breaking, config, sev
 	// Before anything is fixed: the changelog names a component as it was called then.
 	const used = since ? undefined : new Set([...componentsOf(project, root), ...(before ? componentsOf(openProject(before, config.exclude), before) : [])]);
 
-	// 1. The version and the lockfiles. A second reading takes what the first run did there.
-	const { directories, ...version } = since ? { pinned: since.pinned, notRaised: since.notRaised } : raiseVersion(project, { root, target, run });
-	const lockfiles = since ? since.lockfiles : rewriteLockfiles(directories, { root, install, run });
-	const from = since ? since.from : (cameFrom ?? versionBefore(version.pinned));
+	// 1. The version and the lockfiles. A second reading takes what the first run did there, and looks what still stays.
+	const { directories, there, ...version } = raiseVersion(project, { root, target, run, write: !since });
+	if (since) version.pinned = since.pinned;
+	const locks = lockfilesOf(directories, { root, install, target });
+	const from = since ? since.from : (cameFrom ?? versionBefore(version, locks, target));
+	const was = since ? since.was : standingBefore({ there }, locks, target);
+	const lockfiles = since ? lockfilesNow(since.lockfiles, locks, { root, target }) : rewriteLockfiles(locks, { install, run, target });
 
 	// 2. Every fix that is certain. Where the syntax leaves an expression open, the project's types
 	// may settle it. What stays open is listed for the rules that can fail a build: there the upgrade
@@ -282,7 +343,7 @@ export async function upgradeProject(data, { root, target, breaking, config, sev
 		for (const { rule, line, tag } of open) undecided.add({ ...rules.get(rule), rule }, { file, line, tag });
 		for (const finding of applyBaseline(filename, findings, baseline, root)) {
 			if (finding.severity === 'hint') continue;
-			if (finding.rule === 'file-not-read') unread.push(file);
+			if (['file-not-read', 'syntax-error'].includes(finding.rule)) unread.push(file);
 			else sorted.add(finding, file);
 		}
 	}
@@ -296,6 +357,7 @@ export async function upgradeProject(data, { root, target, breaking, config, sev
 		package: PACKAGE,
 		from,
 		to: target,
+		was,
 		...version,
 		...all,
 		...(earlier && { earlier }),

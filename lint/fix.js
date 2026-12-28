@@ -179,7 +179,7 @@ const INLINE = new Set(['a', 'abbr', 'b', 'br', 'cite', 'code', 'del', 'em', 'i'
 function wrapEdits(source, finding, wrapper) {
 	// Measured: in a host that is a block, a `<p>` takes the box a `<span>` takes. In one the app
 	// made inline it starts a line of its own, so there the choice is the app's.
-	if (/\sstyle\s*=[^>]*display\s*:\s*(inline|contents)/.test(source.slice(finding.offset, (finding.startTag?.end ?? finding.offset) + 1))) return [];
+	if (/\sstyle\s*=[^>]*display['"]?\s*:\s*['"`]?(inline|contents)/.test(source.slice(finding.offset, (finding.startTag?.end ?? finding.offset) + 1))) return [];
 	const content = contentOf(source, finding);
 	const inner = content?.text.trim();
 	// A blank line ends raw HTML in Markdown, and indenting it leaves trailing space.
@@ -192,7 +192,8 @@ function wrapEdits(source, finding, wrapper) {
 	const trailing = /\s*$/.exec(content.text)[0];
 	const base = leading.includes('\n') ? leading.slice(leading.lastIndexOf('\n') + 1) : undefined;
 	let wrapped = `<${wrapper}>${inner}</${wrapper}>`;
-	if (base !== undefined && inner.includes('\n')) {
+	// In a template literal a line break and its indent are text, so there the lines stay as they are.
+	if (base !== undefined && inner.includes('\n') && !inner.includes('`')) {
 		const unit = base.includes('\t') || !base ? '\t' : '  ';
 		const eol = leading.includes('\r\n') ? '\r\n' : '\n';
 		wrapped = `<${wrapper}>${eol}${base}${unit}${inner.replace(/\n/g, `\n${unit}`)}${eol}${base}</${wrapper}>`;

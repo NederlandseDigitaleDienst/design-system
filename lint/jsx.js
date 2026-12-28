@@ -151,18 +151,21 @@ function staticJsxObject(value) {
  * spread or a computed key in it, nobody can say here what it sets.
  * @returns {Set<string> | undefined}
  */
-function jsxStyleNames(value) {
+function readJsxStyle(value) {
 	let expression = value?.type === 'JSXExpressionContainer' ? value.expression : undefined;
 	while (expression?.type === 'TSAsExpression' || expression?.type === 'TSSatisfiesExpression' || expression?.type === 'ParenthesizedExpression') expression = expression.expression;
 	if (expression?.type !== 'ObjectExpression') return undefined;
 	const names = new Set();
+	const literals = [];
 	for (const property of expression.properties) {
 		if (property.type !== 'Property' || property.computed) return undefined;
 		const key = property.key.type === 'Identifier' ? property.key.name : String(property.key.value);
 		if (key === 'color' && property.value.type === 'Literal' && TAKES_COLOR_OVER.test(property.value.value)) continue;
-		names.add(key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`));
+		const name = key.startsWith('--') ? key : key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+		names.add(name);
+		if (property.value.type === 'Literal') literals.push(`${name}: ${property.value.value}`);
 	}
-	return names;
+	return { names, text: literals.join('; ') };
 }
 
 /** Props React keeps to itself: they never reach the element. */
@@ -178,7 +181,11 @@ function readJsxAttributes(element, attributes, reading) {
 		const isHandler = /^on[A-Z]/.test(name) || REACT_ONLY.has(name);
 		const value = name === 'translations' ? staticJsxObject(attribute.value) : staticJsxValue(attribute.value);
 		if (!isHandler && value !== undefined) element.attrs.set(name === 'className' ? 'class' : name, value);
-		if (name === 'style') element.styleSets = jsxStyleNames(attribute.value);
+		if (name === 'style') {
+			const style = readJsxStyle(attribute.value);
+			element.styleSets = style?.names;
+			element.styleText = style?.text;
+		}
 		// An element passed as a prop renders elsewhere, so it is a tree of its own.
 		const nested = [];
 		collectJsx(attribute.value, nested);

@@ -49,7 +49,10 @@ function hintSummary(results, root, explainRule) {
 /** `in 2 files`, and how many with our markup the linter could not read besides. */
 const inFiles = (files, unread) => `in ${plural(files, 'file')}${unread ? ` (${unread} not read)` : ''}`;
 
-export function formatText(results, { root, files, unread, ms, skipped, loose, explainRule }) {
+/** Which pages of a running site are not in the counts, or not in full. */
+const notRead = (failed) => (failed.length > 0 ? `, and ${plural(failed.length, 'page')} not read, or not completely` : '');
+
+export function formatText(results, { root, files, unread, ms, skipped, loose, failed = [], explainRule }) {
 	const lines = [];
 	for (const { filename, source, findings } of results) {
 		const sourceLines = source.split('\n');
@@ -75,12 +78,12 @@ export function formatText(results, { root, files, unread, ms, skipped, loose, e
 	const summary = `${plural(errors, 'error')}, ${plural(warnings, 'warning')}${hints} ${inFiles(files, unread)} (${ms} ms)`;
 	const fixable = all.filter(({ fix }) => fix).length;
 	const canFix = fixable ? `, ${fixable} fixable with --fix` : '';
-	lines.push(`${errors + warnings ? red('✖') : '✔'} ${summary}${known}${canFix}`);
+	lines.push(`${errors + warnings + failed.length ? red('✖') : '✔'} ${summary}${known}${canFix}${notRead(failed)}`);
 	return lines.join('\n');
 }
 
 /** A count per rule, most first: where to start when a project has hundreds. */
-export function formatStatistics(results, { files, unread, ms, skipped }) {
+export function formatStatistics(results, { files, unread, ms, skipped, failed = [] }) {
 	const counts = new Map();
 	for (const { rule, severity, fix } of results.flatMap(({ findings }) => findings)) {
 		const entry = counts.get(rule) ?? { rule, severity, count: 0 };
@@ -94,12 +97,12 @@ export function formatStatistics(results, { files, unread, ms, skipped }) {
 	return [
 		...rows.map(({ count, severity, rule, fixable }) => `${String(count).padStart(width)}  ${severity.padEnd(5)}  ${rule}${fixable ? '  [--fix]' : ''}`),
 		...(rows.length > 0 ? [''] : []),
-		`${plural(total, 'finding')} ${inFiles(files, unread)} (${ms} ms)${skipped ? ` (${skipped} in baseline)` : ''}`,
+		`${plural(total, 'finding')} ${inFiles(files, unread)} (${ms} ms)${skipped ? ` (${skipped} in baseline)` : ''}${notRead(failed)}`,
 	].join('\n');
 }
 
 /** Everything an agent needs to fix a finding without opening the docs. */
-export function formatJson(results, { root, explainRule, skipped = 0, loose = 0 }) {
+export function formatJson(results, { root, explainRule, skipped = 0, loose = 0, failed = [] }) {
 	const findings = results.flatMap(({ filename, findings: list }) =>
 		list.map((finding) => {
 			const detail = explainRule(finding.rule);
@@ -118,7 +121,7 @@ export function formatJson(results, { root, explainRule, skipped = 0, loose = 0 
 			};
 		}),
 	);
-	return JSON.stringify({ findings, baseline: { accepted: skipped, noLongerFound: loose } }, null, 2);
+	return JSON.stringify({ findings, baseline: { accepted: skipped, noLongerFound: loose }, ...(failed.length > 0 && { notRead: failed }) }, null, 2);
 }
 
 function escapeGithub(text) {
@@ -127,8 +130,9 @@ function escapeGithub(text) {
 
 const escapeProperty = (text) => escapeGithub(text).replace(/:/g, '%3A').replace(/,/g, '%2C');
 
-export function formatGithub(results, { root, loose = 0 }) {
+export function formatGithub(results, { root, loose = 0, failed = [] }) {
 	const lines = [];
+	for (const { url, error } of failed) lines.push(`::error title=not read::${escapeGithub(`${url}: ${error}`)}`);
 	if (loose) lines.push(`::notice title=baseline::${loose} accepted findings are no longer found: run nldd lint --tighten-baseline.`);
 	for (const { filename, findings } of results) {
 		for (const { severity, line, column, rule, message } of findings) {

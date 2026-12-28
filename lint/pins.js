@@ -10,6 +10,7 @@
  */
 
 import { basename, extname } from 'node:path';
+import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, SCRIPT_EXTENSIONS, STRING_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
 
 export const PACKAGE = '@nldd/design-system';
 
@@ -23,6 +24,49 @@ export function compareVersions(a, b) {
 
 /** `^0.13.2`, `~0.13.2` or `0.13.2`: a range this can raise and keep its meaning. */
 const SIMPLE_RANGE = /^([\^~]?)(\d+\.\d+\.\d+)$/;
+
+/** The versions a comparator allows, as the first one and the first one past them. */
+function boundsOf(operator, parts) {
+	const known = parts.findIndex((part) => !/^\d+$/.test(part ?? ''));
+	const count = known < 0 ? 3 : known;
+	const [major, minor, patch] = parts.map((part, index) => (index < count ? Number(part) : 0));
+	const first = [major, minor, patch];
+	const past = [[Infinity, 0, 0], [major + 1, 0, 0], [major, minor + 1, 0], [major, minor, patch + 1]][count];
+	if (count === 0) return [[0, 0, 0], past];
+	switch (operator) {
+		case '^': return [first, major > 0 || count === 1 ? [major + 1, 0, 0] : minor > 0 || count === 2 ? [0, minor + 1, 0] : [0, 0, patch + 1]];
+		case '~': return [first, count === 1 ? past : [major, minor + 1, 0]];
+		case '>=': return [first, [Infinity, 0, 0]];
+		case '>': return [past, [Infinity, 0, 0]];
+		case '<': return [[0, 0, 0], first];
+		case '<=': return [[0, 0, 0], past];
+		default: return [first, past];
+	}
+}
+
+const compareParts = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+
+const COMPARATOR = /^([\^~]|[<>]?=?)v?(\d+|[xX*])(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?$/;
+
+/**
+ * What a range in a manifest says about a version: whether it allows it, and the lowest version it allows.
+ * What this cannot read, such as a git address or a tag other than `latest`, allows nothing as far as it knows.
+ * @returns {{ allows: boolean, lowest?: string }}
+ */
+export function rangeAllows(range, version) {
+	const text = range.trim();
+	// What stands in the workspace is what the project gets, and `latest` is whatever is newest.
+	if (/^(workspace|link|portal):/.test(text) || text === '' || text === 'latest') return { allows: true };
+	const wanted = version.split('.').map(Number);
+	const sets = text.split('||').map((set) =>
+		set.trim().replace(/^(\S+)\s+-\s+(\S+)$/, '>=$1 <=$2').replace(/([<>=^~])\s+/g, '$1').split(/\s+/).map((one) => {
+			const match = COMPARATOR.exec(one);
+			return match && boundsOf(match[1], match.slice(2));
+		}));
+	if (sets.flat().some((bounds) => !bounds)) return { allows: false };
+	const lowest = sets.map((set) => set.map(([first]) => first).sort(compareParts).at(-1)).sort(compareParts)[0];
+	return { allows: sets.some((set) => set.every(([first, past]) => compareParts(first, wanted) <= 0 && compareParts(wanted, past) < 0)), ...(lowest.some((part) => part > 0) && { lowest: lowest.join('.') }) };
+}
 
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -215,11 +259,18 @@ export function pinsIn(filename, source) {
  * record is raised only when each hash in it is the one the registry gives for
  * the old version, and then it gets the one for the new.
  * @param {(version: string) => { integrity?: string, shasum?: string } | undefined} [dist] - what the registry says about a version
- * @returns {{ source: string, raised: { kind: string, from: string, line: number }[], left: { line: number, text: string, reason: string }[] }}
+ * @returns {{ source: string, raised: { kind: string, from: string, line: number }[], left: { line: number, text: string, reason: string, from?: string }[], there: { kind: string, version: string }[] }}
+ *   `there` is what stood at the target already, or past it
  */
 export function raisePins(filename, source, target, dist = () => undefined) {
-	const { edits, left } = pinsIn(filename, source);
+	const { edits, left: found } = pinsIn(filename, source);
+	const left = found.map((place) => {
+		if (place.reason !== 'range') return place;
+		const { allows, lowest } = rangeAllows(place.text, target);
+		return allows ? place : { ...place, reason: 'old-range', ...(lowest && compareVersions(lowest, target) < 0 && { from: lowest }) };
+	});
 	const raised = [];
+	const there = [];
 	const changes = [];
 	// A record that stays keeps its address too: a tarball URL of the new version next to the old
 	// version and hash would make the file contradict itself. So the records go first.
@@ -228,7 +279,10 @@ export function raisePins(filename, source, target, dist = () => undefined) {
 	const swapped = new Set();
 	const recordStays = () => left.some(({ reason }) => reason === 'ambiguous' || reason === 'other-hash');
 	for (const edit of ordered) {
-		if (compareVersions(edit.from, target) >= 0) continue;
+		if (compareVersions(edit.from, target) >= 0) {
+			there.push({ kind: edit.kind, version: edit.from });
+			continue;
+		}
 		const line = lineOf(source, edit.at);
 		if (edit.kind === 'reference' && recordStays()) {
 			left.push({ line, text: `${PACKAGE}@${edit.from}`, reason: 'record-stays' });
@@ -256,11 +310,11 @@ export function raisePins(filename, source, target, dist = () => undefined) {
 	}
 	let result = source;
 	for (const { at, length, text } of changes.sort((a, b) => b.at - a.at)) result = result.slice(0, at) + text + result.slice(at + length);
-	return { source: result, raised, left };
+	return { source: result, raised, left, there };
 }
 
-/** Where a project can name the version, besides its manifests. */
-export const PIN_EXTENSIONS = ['.json', '.yml', '.yaml', '.toml', '.html', '.htm', '.md', '.mdx', '.py', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.vue', '.astro', '.j2', '.jinja', '.jinja2', '.sh', '.txt'];
+/** Where a project can name the version, besides its manifests: also in a template or a stylesheet with the address of a CDN. */
+export const PIN_EXTENSIONS = [...new Set([...DEFAULT_EXTENSIONS, ...UNREAD_EXTENSIONS, ...STYLESHEET_EXTENSIONS, ...MARKDOWN_EXTENSIONS, ...SCRIPT_EXTENSIONS, ...STRING_EXTENSIONS, '.json', '.yml', '.yaml', '.toml', '.sh', '.txt'])];
 
 /** Written by a package manager or a release, not by hand: the first follows the manifest, the second is history. */
 export const NOT_A_PIN = /^(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lock|changelog.*)$/i;

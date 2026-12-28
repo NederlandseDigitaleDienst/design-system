@@ -21,7 +21,9 @@ const KINDS = { manifest: 'afhankelijkheid', record: 'vastgelegde versie', refer
 
 /** Why a pin stayed as it was. */
 const WHY_LEFT = {
-	range: 'want dit is geen enkele versie',
+	range: 'want dit laat de nieuwe versie al toe',
+	'old-range': 'want dit is geen versie die zeker de nieuwe toelaat. Zet hier zelf de nieuwe versie neer',
+	later: 'want hij kwam hier na de upgrade bij, of iemand zette hem terug. Draai `nldd upgrade` nog een keer',
 	ambiguous: 'want het bestand noemt meer dan één versie of hash, en welke bij het pakket hoort is gokken',
 	'record-stays': 'want de vastgelegde versie in hetzelfde bestand blijft staan, en een adres van de nieuwe versie ernaast zou daarmee in tegenspraak zijn',
 	'file-hash': 'want ernaast staat een hash van wat er geladen wordt. Zet de versie en die hash samen om',
@@ -37,7 +39,10 @@ function versionSection({ notRaised, lockfiles }) {
 	return [
 		'## De versie',
 		'',
-		...stale.map(({ file, command, error, skipped }) => `- \`${file}\`: **niet bijgewerkt**. Draai \`${command}\`${error && !skipped ? `. De fout: \`${error.replaceAll('`', '')}\`` : ''}`),
+		...stale.map(({ file, command, error, skipped, locked, notInstalled }) => {
+			const what = notInstalled ? '**kon niet geïnstalleerd worden**' : locked ? `**staat nog op ${locked.join(' en ')}**, want de afhankelijkheid laat die ook toe` : '**niet bijgewerkt**';
+			return `- \`${file}\`: ${what}. Draai \`${command}\`${error && !skipped ? `. De fout: \`${error.replaceAll('`', '')}\`` : ''}`;
+		}),
 		...notRaised.map(({ file, line, text, reason }) => `- \`${file}:${line}\`: \`${text}\` is niet aangepast, ${WHY_LEFT[reason]}`),
 	];
 }
@@ -176,8 +181,10 @@ function byComponent(places) {
 function renderedSection({ rendered }) {
 	if (!rendered) return [];
 	const lines = ['## Op de draaiende pagina', '', `${plural(rendered.pages, 'pagina', "pagina's")} gelezen zoals de browser ze bouwt. Hier staat ook wat een expressie of een variabele invult, en dat laat de bron niet zien.`];
-	for (const { url } of rendered.failed) lines.push('', `Niet geopend: ${url}`);
-	if (rendered.work.length === 0) lines.push('', 'Niets wat om een keuze vraagt.');
+	for (const { url, error } of rendered.failed) lines.push('', `Niet of niet helemaal gelezen: ${url}${error ? ` (${error})` : ''}`);
+	for (const { url, end } of rendered.landed ?? []) lines.push('', `${url} leidde naar ${end}, en die pagina is gelezen.`);
+	if (rendered.left > 0) lines.push('', `Nog ${plural(rendered.left, 'pagina is', "pagina's zijn")} gevonden en niet geopend. Met \`--max\` opent de opdracht er meer.`);
+	if (rendered.work.length === 0 && rendered.pages > 0) lines.push('', rendered.failed.length > 0 ? 'Op wat wel gelezen is, vraagt niets om een keuze.' : 'Niets wat om een keuze vraagt.');
 	for (const { rule, severity, message, places } of rendered.work) {
 		lines.push('', `### \`${rule}\` (${places.length}${severity === 'error' ? ', fout' : ''})`, '', ...(message ? [message, ''] : []));
 		const components = byComponent(places);
@@ -188,19 +195,29 @@ function renderedSection({ rendered }) {
 	return lines;
 }
 
-const staleOf = ({ lockfiles }) => lockfiles.filter(({ ok }) => !ok).length;
+const staleOf = ({ lockfiles }) => lockfiles.filter(({ ok, notInstalled }) => !ok && !notInstalled).length;
 
-/** The versions someone still has to raise. A range such as `workspace:*` is what the project chose, so that one is done. */
+/** The installs that failed where the lockfile was right already: the types of the project were not read. */
+const notInstalledOf = ({ lockfiles }) => lockfiles.filter(({ notInstalled }) => notInstalled).length;
+
+/** The pages of the running app no one read. */
+const notOpened = ({ rendered }) => (rendered ? rendered.failed.length + (rendered.left ?? 0) : 0);
+
+/** The versions someone still has to raise. A range that allows the new version, such as `workspace:*`, is done. */
 const heldBack = ({ notRaised }) => notRaised.filter(({ reason }) => reason !== 'range').length;
 
 /** The breaking changes no rule finds and no one went through yet. */
 const unreadChanges = ({ breaking }) => breaking.touching.filter(({ open }) => open).length;
 
-/** That this can be merged as it is, or nothing. Without the version it came from, no one knows which breaking changes it passed. */
+/**
+ * That this can be merged as it is, or nothing. Only where everything was read: without the version the
+ * project came from, no one knows which breaking changes it passed, and without one it has now, whether it is there.
+ */
 function readyLine(result) {
 	const { source, rendered } = choicesIn(result);
-	const left = source + rendered + countPlaces(result.undecided) + staleOf(result) + heldBack(result) + result.fixed.stillNamed.length + unreadChanges(result);
-	return left === 0 && result.from ? `- **Klaar om te mergen** als jullie checks slagen. De linter van ${result.to} vindt niets meer dat bij deze upgrade hoort.` : undefined;
+	const left = source + rendered + countPlaces(result.undecided) + staleOf(result) + notInstalledOf(result) + notOpened(result) + heldBack(result) + result.fixed.stillNamed.length + unreadChanges(result);
+	const isThere = result.pinned.length > 0 || result.was !== 'unknown';
+	return left === 0 && result.from && isThere ? `- **Klaar om te mergen** als jullie checks slagen. De linter van ${result.to} vindt niets meer dat bij deze upgrade hoort.` : undefined;
 }
 
 /**
@@ -216,12 +233,18 @@ function summaryLines(result) {
 	const unread = unreadChanges(result);
 	const ready = readyLine(result);
 	if (ready) lines.push(ready);
-	if (!result.from) lines.push(`- **Het project stond al op ${result.to}.** Welke brekende wijzigingen het onderweg tegenkwam, staat hier dus niet. Met \`--from <oude versie>\` staan ze er wel.`);
+	const unknown = 'Welke brekende wijzigingen het onderweg tegenkwam, staat hier dus niet. Met `--from <oude versie>` staan ze er wel.';
+	if (!result.from && result.was === 'current') lines.push(`- **Het project stond al op ${result.to}.** ${unknown}`);
+	else if (!result.from && result.was === 'newer') lines.push(`- **Het project staat op een nieuwere versie dan ${result.to}.** Draai de opdracht van die versie.`);
+	else if (result.was === 'unknown' && result.pinned.length === 0 && (!result.from || stale + heldBack(result) === 0)) lines.push(`- **Welke versie het project heeft, is niet gevonden.** Kijk zelf na of het ${result.to} is.${result.from ? '' : ` ${unknown}`}`);
 	if (stale > 0) lines.push(`- **${plural(stale, 'lockfile is', 'lockfiles zijn')} niet bijgewerkt.** Zie "De versie".`);
+	if (notInstalledOf(result) > 0) lines.push('- **De afhankelijkheden konden niet geïnstalleerd worden.** De linter las de typen van het project dus niet, en kan een plek missen. Zie "De versie".');
 	const held = heldBack(result);
 	if (held > 0) lines.push(`- **${plural(held, 'versie is', 'versies zijn')} niet opgehoogd.** Dat moet met de hand. Zie "De versie".`);
 	if (choices.source > 0) lines.push(`- **${plural(choices.source, 'plek vraagt', 'plekken vragen')} om een keuze.** Ze staan onder "Nog te doen".`);
 	if (choices.rendered > 0) lines.push(`- **${plural(choices.rendered, 'plek vraagt', 'plekken vragen')} om een keuze in de draaiende app.** Ze staan onder "Op de draaiende pagina".`);
+	const closed = notOpened(result);
+	if (closed > 0) lines.push(`- **${plural(closed, 'pagina is', "pagina's zijn")} niet gelezen in de draaiende app.** Zie "Op de draaiende pagina".`);
 	if (open > 0) lines.push(`- **${plural(open, 'plek', 'plekken')} kan de linter niet beslissen in de bron.** Kijk dat na in de draaiende app.`);
 	const solved = workarounds.filter(({ status }) => status === 'solved').length;
 	if (solved > 0) lines.push(`- **${plural(solved, 'workaround kan', 'workarounds kunnen')} weg:** het issue waar ${solved === 1 ? 'hij' : 'ze'} op wachtte${solved === 1 ? '' : 'n'}, is opgelost.`);
@@ -302,6 +325,6 @@ export function piecesOf(result, part) {
 /** One line for the terminal, when the report goes to a file. */
 export function formatSummary(result) {
 	const { source, rendered } = choicesIn(result);
-	const version = result.pinned.length > 0 ? `${result.from} -> ${result.to} in ${plural(result.pinned.length, 'place', 'places')}` : `already at ${result.to}`;
+	const version = result.pinned.length > 0 ? `${result.from} -> ${result.to} in ${plural(result.pinned.length, 'place', 'places')}` : { current: `already at ${result.to}`, newer: `at a newer version than ${result.to}` }[result.was] ?? `no version of ${result.package} found`;
 	return `${version}; fixed ${result.fixed.total} in ${plural(result.fixed.files, 'file', 'files')}; ${plural(source + rendered, 'place', 'places')} left to do.`;
 }

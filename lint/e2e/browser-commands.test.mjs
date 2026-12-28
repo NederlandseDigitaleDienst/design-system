@@ -5,10 +5,13 @@
  */
 
 import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
 import { mkdirSync, mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { serveDirectory } from '../browser.js';
 import { compareSites } from '../compare.js';
@@ -19,13 +22,16 @@ const root = fileURLToPath(new URL('../..', import.meta.url));
 const data = loadData();
 const severities = resolveSeverities(data);
 
+/** Brings the elements of a page to life, as the bundle of the design system does. */
+const REGISTER = "<script>for (const { localName } of document.querySelectorAll('*')) if (localName.includes('-') && !customElements.get(localName)) customElements.define(localName, class extends HTMLElement {});</script>";
+
 /** A site in a temporary directory: a path and its HTML per page. */
-function site(pages) {
+function site(pages, { register = REGISTER } = {}) {
 	const directory = mkdtempSync(join(tmpdir(), 'nldd-site-'));
 	for (const [path, html] of Object.entries(pages)) {
 		const target = join(directory, path);
 		mkdirSync(target, { recursive: true });
-		writeFileSync(join(target, 'index.html'), `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Test</title></head><body>${html}</body></html>`);
+		writeFileSync(join(target, 'index.html'), `<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Test</title></head><body>${html}${register}</body></html>`);
 	}
 	return directory;
 }
@@ -112,6 +118,52 @@ describe('nldd lint --url', () => {
 		}
 	});
 
+	/** A server whose answers a test writes: `[status, body, type]` for a path. */
+	const serve = (answer) => new Promise((done) => {
+		const server = createServer((request, response) => {
+			const [status, body, type = 'text/html'] = answer(request.url);
+			response.writeHead(status, { 'content-type': type, ...(status === 302 && { location: body }) });
+			response.end(body);
+		});
+		server.listen(0, '127.0.0.1', () => done({ origin: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }));
+	});
+
+	it('takes a page that is not there, or did not load, for one that was not read', async () => {
+		const own = await serve((path) => ({
+			'/': [200, '<a href="/weg/">Weg</a><a href="http://">Kapot</a><a href="/brief.pdf">Brief</a><a href="/half/">Half</a><a href="/door/">Door</a>'],
+			'/brief.pdf': [200, '%PDF-1.4', 'application/pdf'],
+			'/half/': [200, '<script type="module" src="/app.js"></script>'],
+			// A server of a single page app sends the page for what it does not have.
+			'/app.js': [200, '<!doctype html>'],
+			'/door/': [302, '/inloggen'],
+			'/inloggen': [200, '<p>Inloggen</p>'],
+		})[path] ?? [404, 'Niet gevonden']);
+		try {
+			const session = await lint({ url: own.origin, crawl: true });
+			assert.deepEqual(session.failed.map(({ url, error }) => [new URL(url).pathname, error]), [['/weg/', 'HTTP 404'], ['/half/', 'did not load completely, without /app.js']]);
+			assert.deepEqual(session.landed.map(({ url, end }) => [new URL(url).pathname, new URL(end).pathname]), [['/door/', '/inloggen']]);
+			assert.equal(session.pages, 3);
+		} finally {
+			own.close();
+		}
+	});
+
+	it('fails a run in which a page was not read, in every format', async () => {
+		const nldd = (...args) => promisify(execFile)(process.execPath, [join(root, 'lint/cli.js'), 'lint', '--url', 'http://127.0.0.1:9/', ...args], { cwd: root }).then(() => assert.fail('exit 0'), (error) => error);
+		const [text, count, json, github, pure] = await Promise.all([nldd(), nldd('--statistics'), nldd('--format', 'json'), nldd('--format', 'github'), nldd('--pure')]);
+		assert.deepEqual([text, count, json, github, pure].map(({ code }) => code), [1, 1, 1, 1, 2]);
+		assert.match(text.stdout, /✖.*1 page not read/);
+		assert.match(count.stdout, /1 page not read/);
+		assert.equal(JSON.parse(json.stdout).notRead.length, 1);
+		assert.match(github.stdout, /::error title=not read::/);
+		assert.match(pure.stderr, /The group pure is about the markup you write/);
+	});
+
+	it('leaves the group pure out: a class or a style on a running page may be of a component', async () => {
+		const strict = resolveSeverities(data, { pure: 'error' });
+		assert.deepEqual(rulesOf(await lint({ severities: strict })), ['text-needs-element']);
+	});
+
 	it('says which page it could not open', async () => {
 		const session = await lintRendered(data, { root, url: 'http://127.0.0.1:9/', config: {}, severities });
 		assert.equal(session.failed.length, 1);
@@ -122,6 +174,67 @@ describe('nldd lint --url', () => {
 describe('nldd compare', () => {
 	const out = mkdtempSync(join(tmpdir(), 'nldd-compare-'));
 	const compare = (beforeSite, afterSite, name) => compareSites({ root, before: beforeSite, after: afterSite, out: join(out, name) });
+
+	/** An app that scrolls inside the page, as one in an nldd-shell does. */
+	const scroller = (inside) => `<app-shell></app-shell><script>
+		document.body.style.margin = 0;
+		document.querySelector('app-shell').attachShadow({ mode: 'open' }).innerHTML = \`<div style="height:100vh;overflow-y:auto">${inside}</div>\`;
+	</script>`;
+
+	it('sees what is below the fold of a page that scrolls inside itself', async () => {
+		const page = (color) => scroller(`<div style="height:3000px"></div>${block('nldd-button', color)}`);
+		const [desktop] = await compare(site({ '': page('#154273') }), site({ '': page('#b4b4b4') }), 'scroller');
+		assert.equal(desktop.identical, false);
+		assert.ok(desktop.heightBefore > 3000 && desktop.heightBefore === desktop.heightAfter);
+		assert.equal(desktop.cut, undefined);
+	});
+
+	it('says so when a page is longer than a photograph can be', async () => {
+		const pages = { '': scroller('<div style="height:40000px"></div>'), lang: '<div style="height:40000px"></div>' };
+		const results = await compare(site(pages), site(pages), 'long');
+		assert.deepEqual(results.map(({ identical, cut, heightAfter }) => [identical, cut, heightAfter]), Array(4).fill([true, true, 15000]));
+	});
+
+	it('sees a surface of the design system that lost its color', async () => {
+		const [desktop] = await compare(site({ '': block('nldd-box', '#f3f6f9') }), site({ '': block('nldd-box', '#ffffff') }), 'surface');
+		assert.deepEqual(desktop.counts, { 'nldd-box look': 1 });
+	});
+
+	it('does not call a page the same that was not there to look at', async () => {
+		const broken = { '': `${block('nldd-box', '#154273')}<script src="/basis/app.js"></script>` };
+		const [missing] = await compare(site(broken), site(broken), 'broken');
+		assert.deepEqual(missing.missing, ['/basis/app.js']);
+		const dead = { '': block('nldd-box', '#154273') };
+		const [unregistered] = await compare(site(dead, { register: '' }), site(dead, { register: '' }), 'dead');
+		assert.match(unregistered.error, /did not run/);
+		const empty = await serveDirectory(site({ over: '' }));
+		try {
+			const results = await compareSites({ root, before: empty.origin, after: empty.origin, out: join(out, '404') });
+			assert.equal(results.length, 2);
+			for (const { error } of results) assert.match(error, /^HTTP 404 \((Voor|Na)\)$/);
+		} finally {
+			empty.close();
+		}
+	});
+
+	it('takes the pages of both builds, and names the ones only one of them has', async () => {
+		const page = block('nldd-box', '#154273');
+		const results = await compare(site({ '': page, oud: page }), site({ '': page, nieuw: page }), 'union');
+		assert.deepEqual(results.filter(({ only }) => only), [{ path: '/nieuw/', only: 'after' }, { path: '/oud/', only: 'before' }]);
+		await assert.rejects(compare(mkdtempSync(join(tmpdir(), 'nldd-leeg-')), site({ '': page }), 'none'), /There is no page in/);
+	});
+
+	it('compares two versions next to each other on one host', async () => {
+		const own = await serveDirectory(site({ oud: block('nldd-box', '#154273'), nieuw: block('nldd-box', '#b4b4b4'), 'oud/over': block('nldd-box', '#154273'), 'nieuw/over': block('nldd-box', '#b4b4b4') }));
+		try {
+			const between = (paths, name) => compareSites({ root, before: `${own.origin}/oud/`, after: `${own.origin}/nieuw/`, paths, out: join(out, name) });
+			const [root1] = await between([], 'host');
+			const [over] = await between(['/over/'], 'host-over');
+			assert.deepEqual([root1.path, root1.counts, over.path, over.counts], ['/nieuw/', { 'nldd-box look': 1 }, '/over/', { 'nldd-box look': 1 }]);
+		} finally {
+			own.close();
+		}
+	});
 
 	it('writes no image for a page that is the same', async () => {
 		const pages = { '': block('nldd-box', '#154273') };

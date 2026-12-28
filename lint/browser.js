@@ -38,17 +38,55 @@ export async function launchBrowser({ root, module }) {
 	}
 }
 
+/** An address to compare: `/over` and `/over/` are one page. */
+const withoutSlash = (url) => url.replace(/#.*$/, '').replace(/\/$/, '');
+
 /**
  * Opens a page and waits until it has stopped loading and rendering: the
  * network is quiet, the fonts are in, and a framework has had its turn.
+ *
+ * A page that is not there throws, as an address where nothing runs does: an
+ * error page has nothing wrong with it, and would count as a page that is fine.
+ * @returns {Promise<{ page: import('playwright').Page, missing: string[], messages: string[], landed?: string }>}
+ *   `missing` holds the scripts and stylesheets of the site that did not load, so what is on the page is not what
+ *   the site shows; `landed` the page this one led to, such as that of a login
  */
 export async function openSettled(context, url) {
 	const page = await context.newPage();
-	await page.goto(url, { waitUntil: 'networkidle' });
-	await page.evaluate(() => document.fonts.ready);
-	await page.waitForTimeout(400);
-	return page;
+	const { origin } = new URL(url);
+	const missing = new Set();
+	const messages = [];
+	const miss = (request) => {
+		const address = new URL(request.url());
+		if (['script', 'stylesheet'].includes(request.resourceType()) && address.origin === origin) missing.add(address.pathname);
+	};
+	// A request that a script called off is not one that failed.
+	page.on('requestfailed', (request) => request.failure()?.errorText !== 'net::ERR_ABORTED' && miss(request));
+	// A server of a single page app answers a file it does not have with the page itself.
+	page.on('response', (response) => (response.status() >= 400 || /^text\/html/.test(response.headers()['content-type'] ?? '')) && miss(response.request()));
+	page.on('console', (message) => {
+		if (['error', 'warning'].includes(message.type())) messages.push(`${message.type()}: ${message.text().slice(0, 200)}`);
+	});
+	try {
+		const response = await page.goto(url, { waitUntil: 'networkidle' });
+		if (response && response.status() >= 400) throw new Error(`HTTP ${response.status()}`);
+		if (!/html/.test(response?.headers()['content-type'] ?? 'text/html')) throw new NoPage('not an HTML page');
+		await page.evaluate(() => document.fonts.ready);
+		await page.waitForTimeout(400);
+		const landed = page.url();
+		if (new URL(landed).origin !== origin) throw new Error(`leads to another site, ${new URL(landed).origin}`);
+		return { page, missing: [...missing], messages, ...(withoutSlash(landed) !== withoutSlash(url) && { landed }) };
+	} catch (error) {
+		await page.close();
+		throw /Download is starting/.test(String(error)) ? new NoPage('a download, not a page') : error;
+	}
 }
+
+/** What a link leads to that is no page: a document, an image, data. */
+export class NoPage extends Error {}
+
+/** An error in one line, without the word in front that every error has. */
+export const reasonOf = (error) => String(error?.message ?? error).split('\n')[0].replace(/^page\.goto: /, '');
 
 const TYPES = {
 	'.html': 'text/html; charset=utf-8',
@@ -103,12 +141,12 @@ export function serveDirectory(directory) {
 	});
 }
 
-/** Every directory with an index.html, as the path a browser asks for. */
+/** Every page of a built site, as the path a browser asks for: `/over/` for the index.html of a directory, and `/over.html`. */
 export function pagesOf(directory, at = resolve(directory), found = []) {
 	for (const name of readdirSync(at).sort()) {
 		const path = join(at, name);
 		if (statSync(path).isDirectory()) pagesOf(directory, path, found);
-		else if (name === 'index.html') found.push(`${at.slice(resolve(directory).length).split(sep).join('/')}/`);
+		else if (extname(name) === '.html') found.push(`${at.slice(resolve(directory).length).split(sep).join('/')}/${name === 'index.html' ? '' : name}`);
 	}
 	return found;
 }
@@ -119,19 +157,23 @@ export const isUrl = (value) => /^https?:\/\//.test(value);
 /**
  * The pages a command opens: the paths that were named, and with `crawl` every
  * page of the same origin they link to, up to a maximum.
- * @param {(url: string) => Promise<string[]>} visit - opens one page, returns the links on it
+ * @param {(url: string, linked: boolean) => Promise<string[]>} visit - opens one page, returns the links on it.
+ *   `linked` for a page that was not named and only linked to
  * @returns {Promise<{ visited: string[], left: number }>}
  */
 export async function walkPages({ origin, paths, crawl = false, max = 40 }, visit) {
 	const queue = (paths.length > 0 ? paths : ['/']).map((path) => new URL(path, origin).href);
+	const named = new Set(queue);
 	const visited = [];
 	while (queue.length > 0 && visited.length < max) {
 		const url = queue.shift();
 		if (visited.includes(url)) continue;
 		visited.push(url);
-		const links = await visit(url);
+		const links = await visit(url, !named.has(url));
 		if (!crawl) continue;
 		for (const link of links) {
+			// An href that is no address, such as `http://`, leads nowhere.
+			if (!URL.canParse(link, url)) continue;
 			const target = new URL(link, url);
 			target.hash = '';
 			if (target.origin === origin && !visited.includes(target.href) && !queue.includes(target.href)) queue.push(target.href);

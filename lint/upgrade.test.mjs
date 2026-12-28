@@ -10,7 +10,7 @@ import { createLinter } from './linter.js';
 import { loadData, resolveSeverities } from './rule-data.js';
 import { lintProject } from './session.js';
 import { causeIn, lockfileCommand } from './lockfiles.js';
-import { compareVersions, raisePins } from './pins.js';
+import { compareVersions, raisePins, rangeAllows } from './pins.js';
 import { breakingFor, reportedNames, withRead } from './breaking.js';
 import { upgradeProject, withRendered } from './upgrade.js';
 import { formatReport, formatSummary, piecesOf, splitReport } from './upgrade-report.js';
@@ -52,7 +52,7 @@ describe('the version, wherever a project names it', () => {
 
 	it('leaves a committed copy of the package alone: its version is that of the files next to it', () => {
 		const copy = JSON.stringify({ name: '@nldd/design-system', version: '0.20.0', main: 'dist/nldd.js' }, null, 2);
-		assert.deepEqual(raisePins('package.json', copy, '0.28.0'), { source: copy, raised: [], left: [] });
+		assert.deepEqual(raisePins('package.json', copy, '0.28.0'), { source: copy, raised: [], left: [], there: [] });
 	});
 
 	it('keeps the address of a tarball where the record next to it stays', () => {
@@ -69,6 +69,14 @@ describe('the version, wherever a project names it', () => {
 			const { source, raised } = raisePins('package.json', manifest(from), '0.27.1');
 			assert.equal(source, manifest(to));
 			assert.deepEqual(raised, [{ kind: 'manifest', from: '0.13.2', line: 3 }]);
+		}
+	});
+
+	it('knows which ranges allow the new version, and which is the oldest a range can mean', () => {
+		const target = '0.35.0';
+		for (const range of ['latest', '*', '', 'workspace:*', '>=0.20.0', '0.x', '0', '^0.35', '~0.35.0', '0.35.x', '>=0.20 <1', '0.20.0 - 0.40.0', '^0.12 || ^0.35']) assert.equal(rangeAllows(range, target).allows, true, range);
+		for (const [range, lowest] of [['^0.12', '0.12.0'], ['0.12.x', '0.12.0'], ['~0.12', '0.12.0'], ['>=0.20.0 <0.30.0', '0.20.0'], ['<0.35.0', undefined], ['>0.35.0', '0.35.1'], ['next', undefined], ['github:team/fork', undefined]]) {
+			assert.deepEqual(rangeAllows(range, target), { allows: false, ...(lowest && { lowest }) }, range);
 		}
 	});
 
@@ -333,6 +341,102 @@ describe('nldd upgrade', () => {
 		assert.equal(causeIn(npm.replaceAll('npm error', 'npm ERR!')), 'ERESOLVE unable to resolve dependency tree');
 		assert.equal(causeIn(' ERR_PNPM_NO_MATCHING_VERSION  No matching version found for x@9\n\nThis error happened while installing\n'), 'ERR_PNPM_NO_MATCHING_VERSION  No matching version found for x@9');
 		assert.equal(causeIn('spawn pnpm ENOENT'), 'spawn pnpm ENOENT');
+		assert.equal(causeIn('➤ YN0000: ┌ Resolution step\n➤ YN0016: │ @nldd/design-system@npm:0.35.1: All versions satisfying "0.35.1" are quarantined\n➤ YN0000: └ Completed\n➤ YN0000: · Failed with errors in 0s 19ms\n'), '@nldd/design-system@npm:0.35.1: All versions satisfying "0.35.1" are quarantined');
+	});
+
+	/** A project on a range, with a lockfile that holds a version, and a package manager that writes `writes` in it. */
+	const locked = (version) => JSON.stringify({ packages: { 'node_modules/@nldd/design-system': { version } } }, null, 2);
+	const onRange = (range, version, more = {}) => project({ 'package.json': JSON.stringify({ dependencies: { '@nldd/design-system': range } }), ...(version && { 'package-lock.json': locked(version) }), ...more });
+	const writing = (writes) => (command, args, directory) => {
+		if (command !== 'npm' || args[0] !== 'install') return { ok: true, output: '' };
+		if (writes instanceof Error) return { ok: false, error: writes.message };
+		if (writes) writeFileSync(join(directory, 'package-lock.json'), locked(writes));
+		return { ok: true, output: '' };
+	};
+
+	it('does not say a project is there already where no version of it says so', async () => {
+		for (const range of ['^0.20', '0.20.x']) {
+			const { result } = await upgrade(onRange(range, '0.20.4', { 'page.html': files['page.html'] }), { run: writing() });
+			const report = formatReport(result);
+			assert.equal(result.from, '0.20.0', range);
+			assert.match(report, /1 versie is niet opgehoogd/, range);
+			assert.match(report, /`size` on `nldd-title` takes/, 'with the breaking changes on the way');
+			assert.doesNotMatch(report, /stond al op|niet gevonden|Klaar om te mergen/, range);
+			assert.doesNotMatch(formatSummary(result), /already/, range);
+		}
+		const { result: latest } = await upgrade(onRange('latest', '0.20.4'), { run: writing() });
+		assert.equal(latest.from, '0.20.4', 'the lockfile says what latest was');
+		assert.match(formatReport(latest), /\*\*staat nog op 0\.20\.4\*\*, want de afhankelijkheid laat die ook toe\. Draai `npm update @nldd\/design-system`/);
+		assert.doesNotMatch(formatReport(latest), /stond al op|Klaar om te mergen/);
+		const { result: unknown } = await upgrade(onRange('latest'));
+		assert.match(formatReport(unknown), /Welke versie het project heeft, is niet gevonden/);
+		assert.match(formatSummary(unknown), /no version of @nldd\/design-system found/);
+		const { result: there } = await upgrade(onRange('^0.27.1', '0.27.1'));
+		assert.match(formatReport(there), /Het project stond al op 0\.27\.1/);
+		const { result: newer } = await upgrade(onRange('^0.30.0', '0.30.0'));
+		assert.match(formatReport(newer), /op een nieuwere versie dan 0\.27\.1/);
+	});
+
+	it('is not ready while one package of a workspace stays on a range that does not allow the version', async () => {
+		const { result } = await upgrade(onRange('^0.20.0', undefined, { 'packages/b/package.json': JSON.stringify({ dependencies: { '@nldd/design-system': '0.12.x' } }) }), { breaking: {} });
+		assert.doesNotMatch(formatReport(result), /Klaar om te mergen/);
+		assert.match(formatReport(result), /`packages\/b\/package\.json:1`: `0\.12\.x` is niet aangepast/);
+	});
+
+	it('writes a lockfile that an earlier run left behind', async () => {
+		const root = onRange('^0.20.0', '0.20.0');
+		const { result: first } = await upgrade(root, { install: 'none' });
+		assert.deepEqual(first.lockfiles.map(({ ok }) => ok), [false]);
+		const { result: failing } = await upgrade(root, { run: writing(new Error('ERESOLVE')) });
+		assert.deepEqual(failing.lockfiles.map(({ ok, error }) => [ok, error]), [[false, 'ERESOLVE']]);
+		assert.doesNotMatch(formatReport(failing), /Klaar om te mergen/);
+		const { result: second } = await upgrade(root, { run: writing('0.27.1') });
+		assert.deepEqual(second.lockfiles.map(({ ok }) => ok), [true]);
+		const { result: third } = await upgrade(root, { run: writing(new Error('niet nodig')) });
+		assert.deepEqual(third.lockfiles, []);
+	});
+
+	it('looks again at the versions and the lockfiles after the list was worked', async () => {
+		const root = onRange('^0.20.0', '0.20.0', { 'pins.sh': 'npx @nldd/design-system@0.20.0 lint\n' });
+		const { result: since } = await upgrade(root, { install: 'none', breaking: {} });
+		assert.doesNotMatch(formatReport(since), /Klaar om te mergen/);
+		writeFileSync(join(root, 'package-lock.json'), locked('0.27.1'));
+		const { result: done } = await upgrade(root, { since, breaking: {} });
+		assert.deepEqual(done.lockfiles.map(({ ok }) => ok), [true]);
+		assert.match(formatReport(done), /Klaar om te mergen/);
+		writeFileSync(join(root, 'package-lock.json'), locked('0.20.0'));
+		writeFileSync(join(root, 'pins.sh'), 'npx @nldd/design-system@0.20.0 lint\n');
+		const { result: back } = await upgrade(root, { since: done, breaking: {} });
+		assert.deepEqual([back.lockfiles.map(({ ok }) => ok), back.notRaised.map(({ reason }) => reason)], [[false], ['later']]);
+		assert.doesNotMatch(formatReport(back), /Klaar om te mergen/);
+		assert.match(read(root, 'pins.sh'), /0\.20\.0/, 'and writes nothing');
+	});
+
+	it('installs with full where nothing had to be raised too, and says when that failed', async () => {
+		const ran = [];
+		const root = onRange('^0.27.1', '0.27.1');
+		await upgrade(root, { install: 'full', run: (command, args) => (ran.push([command, args[0]].join(' ')), { ok: true, output: '' }) });
+		assert.deepEqual(ran, ['npm install']);
+		const { result } = await upgrade(root, { install: 'full', from: '0.20.0', breaking: {}, run: writing(new Error('ENOTFOUND')) });
+		assert.match(formatReport(result), /De afhankelijkheden konden niet geïnstalleerd worden/);
+		assert.doesNotMatch(formatReport(result), /Klaar om te mergen/);
+	});
+
+	it('is not ready where a file did not parse', async () => {
+		const { result } = await upgrade(project({ ...files, 'page.html': '', 'kapot.tsx': 'export const A = () => <nldd-card><nldd-title size="2"></nldd-card>;\n' }), { breaking: {} });
+		assert.deepEqual(result.unread, ['kapot.tsx']);
+		assert.doesNotMatch(formatReport(result), /Klaar om te mergen/);
+	});
+
+	it('is not ready where a page of the running app was not read', async () => {
+		const { result } = await upgrade(project({ ...files, 'page.html': '' }), { breaking: {} });
+		const with_ = (session) => formatReport(withRendered(DATA, result, { results: [], pages: 1, failed: [], landed: [], left: 0, ...session }, '/x'));
+		assert.match(with_({}), /Klaar om te mergen/);
+		const failed = with_({ failed: [{ url: 'http://localhost/weg', error: 'HTTP 404' }] });
+		assert.match(failed, /1 pagina is niet gelezen in de draaiende app/);
+		assert.match(failed, /http:\/\/localhost\/weg \(HTTP 404\)/);
+		assert.doesNotMatch(failed, /Klaar om te mergen/);
+		assert.doesNotMatch(with_({ left: 3 }), /Klaar om te mergen/);
 	});
 
 	it('names the lockfile of the workspace above, and leaves it', async () => {
@@ -633,6 +737,8 @@ describe('markup in Python strings', () => {
 	it('takes a hole of `.format()` and of `%` for bound too', async () => {
 		assert.deepEqual(await rulesOf('a = \'<nldd-title size="{}" heading-level="2" text="x"></nldd-title>\'.format(size)\n'), []);
 		assert.deepEqual(await rulesOf('a = \'<nldd-title size="%s" heading-level="2" text="x"></nldd-title>\' % size\n'), []);
+		for (const hole of ['%s', '%(body)s', '%d %%']) assert.deepEqual(await rulesOf(`a = '<nldd-text>${hole}</nldd-text>' % body\n`), [], hole);
+		assert.deepEqual(await rulesOf("a = '<nldd-text>50% van de aanvragen</nldd-text>'\n"), ['text-needs-element']);
 		assert.deepEqual(await rulesOf('a = f\'<nldd-button{attrs} text="Verstuur"></nldd-button>\'\n'), []);
 	});
 
@@ -767,6 +873,7 @@ describe('text where only a line of text may stand', () => {
 		assert.match(await fixedOf('<div class="row hug-truncate"><nldd-text>Dossier D-318</nldd-text></div>\n'), /<nldd-text><span>Dossier D-318<\/span>/);
 		assert.match(await fixedOf('<nldd-text style="white-space: nowrap; text-overflow: ellipsis">Dossier D-318</nldd-text>\n'), /<span>Dossier D-318<\/span>/);
 		assert.match(await fixedOf('export const A = () => <nldd-text truncate>Dossier D-318</nldd-text>;\n', 'a.tsx'), /<span>Dossier D-318<\/span>/);
+		assert.match(await fixedOf("export const A = () => <div style={{ whiteSpace: 'nowrap' }}><nldd-text>Dossier D-318</nldd-text></div>;\n", 'a.tsx'), /<span>Dossier D-318<\/span>/);
 		assert.match(await fixedOf('<div class="truncated-list"><section><div><nldd-text>Dakisolatie</nldd-text></div></section></div>\n'), /<p>Dakisolatie<\/p>/, 'three levels up is too far to say');
 	});
 });
@@ -778,6 +885,14 @@ describe('a fix around a hole that can only be text', () => {
 		const { findings } = await createLinter(DATA).lintSource(source, 'page.html');
 		assert.deepEqual(findings.filter(({ rule }) => rule === 'text-needs-element').map(({ fix }) => fix), [undefined]);
 		assert.equal(applyFixes(source, findings).source, source);
+		const jsx = "export const A = () => <nldd-text style={{ display: 'inline' }}>Dakisolatie</nldd-text>;\n";
+		assert.equal(applyFixes(jsx, (await createLinter(DATA).lintSource(jsx, 'a.tsx')).findings).source, jsx);
+	});
+
+	it('leaves the lines of a template literal as they are, since their indent is text', async () => {
+		const { applyFixes } = await import('./fix.js');
+		const source = 'export const A = () => (\n\t<nldd-text>\n\t\t{`een\n  twee`}\n\t</nldd-text>\n);\n';
+		assert.match(applyFixes(source, (await createLinter(DATA).lintSource(source, 'a.tsx')).findings).source, /\t\t<p>\{`een\n {2}twee`\}<\/p>\n/);
 	});
 
 	it('wraps `{{ }}` in Vue', async () => {

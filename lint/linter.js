@@ -320,7 +320,7 @@ function linkedFile(href, filename) {
 /** Elements that hold a line of text and no block: a `<p>` inside one is invalid, or splits the line. */
 /** An attribute that says the app cuts the text off: a name such as `truncate`, a class such as `hug-truncate`, or a style. */
 const CUT_OFF = /(^|[\s_-])(truncat\w*|ellipsis|nowrap|line-clamp)\b|text-overflow|white-space\s*:\s*nowrap/i;
-const cutsOff = (node) => [...node.attrs].some(([name, value]) => /^(truncate|ellipsis)$/i.test(name) || (typeof value === 'string' && CUT_OFF.test(value)));
+const cutsOff = (node) => CUT_OFF.test(node.styleText ?? '') || [...node.attrs].some(([name, value]) => /^(truncate|ellipsis)$/i.test(name) || (typeof value === 'string' && CUT_OFF.test(value)));
 
 const LINE_ONLY = new Set(['button', 'p', 'span', 'a', 'label', 'summary', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'nldd-text', 'nldd-title', 'nldd-button', 'nldd-link']);
 
@@ -519,7 +519,11 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 				// `start` is right behind the brace that opens the block: the selector stands before that brace.
 				const selector = plain.slice(Math.max(plain.lastIndexOf('}', start - 2), plain.lastIndexOf('{', start - 2), plain.lastIndexOf(';', start - 2)) + 1, start - 1);
 				if (!/nldd-[a-z]/.test(selector) || /:root|\bhtml\b/.test(selector)) continue;
-			} else if (/^<html\s[^>]*$/i.test(plain.slice(plain.lastIndexOf('<', declaration.offset), declaration.offset))) continue;
+			} else {
+				// Elsewhere only the style of an element is certain: an object or `setProperty` in a script may be for the root.
+				const tag = plain.slice(plain.lastIndexOf('<', declaration.offset), declaration.offset);
+				if (/^<html\s/i.test(tag) || !/^<[a-z][\w.:-]*\s(?:=>|[^>])*\bstyle\b/i.test(tag) || /\bsetProperty\(\s*.$/.test(tag)) continue;
+			}
 			const context = declaration.name.replace('--semantics-links-', '--context-link-');
 			report('link-color-no-effect', `\`${declaration.name}\` set here colors no link: a link reads \`${context}\`. Set the three \`--context-link-\` colors instead.`, declaration);
 		}

@@ -31,51 +31,101 @@ export function endOfString(source, start) {
 	return at;
 }
 
+/** From the `/` of a regular expression to the one that closes it, on the same line; without one it is no regular expression, and this is where it started. */
+export function endOfRegex(source, start) {
+	let inClass = false;
+	for (let at = start + 1; at < source.length && source[at] !== '\n'; at += 1) {
+		if (source[at] === '\\') at += 1;
+		else if (source[at] === '[') inClass = true;
+		else if (source[at] === ']') inClass = false;
+		else if (source[at] === '/' && !inClass) return at;
+	}
+	return start;
+}
+
+/** After these words comes a value, so a `<` starts an element and a `/` a regular expression; after any other word they compare and divide. */
+export const BEFORE_VALUE = new Set(['return', 'yield', 'await', 'case', 'default', 'else', 'do', 'typeof', 'void', 'in', 'of']);
+
+/** Whether a `/` opens a regular expression, going by the script that ends at `last`, past any comment and white space. In `</x>` it closes a tag. */
+function opensRegex(source, last) {
+	const word = /(?<![\w$.])[a-z]+$/.exec(source.slice(Math.max(0, last - 20), last + 1))?.[0];
+	return word ? BEFORE_VALUE.has(word) : !/[\w$)\]'"`<]/.test(source[last] ?? '');
+}
+
 /**
  * Finds every string literal of a script, also inside the holes of a template:
  * `html` says it is an html`` template. A small scanner, so that a story needs
- * no TypeScript parser: it only tells strings, comments and templates apart.
+ * no TypeScript parser: it only tells strings, comments, regular expressions and templates apart.
+ * @returns {{ literals: { start: number, end: number, holes: [number, number][], html: boolean }[], rest: string }}
+ *   `rest` is the script without all of those, at the same offsets
  */
-export function scriptLiterals(source) {
-	const templates = [];
+export function scanScript(source) {
+	const literals = [];
+	const left = [];
+	const leave = (from, to) => left.push([from, Math.min(to, source.length)]);
 	const readTemplate = (start, isHtml) => {
 		const holes = [];
 		let at = start;
+		let text = start;
 		while (at < source.length && source[at] !== '`') {
 			if (source[at] === '\\') at += 2;
 			else if (source.startsWith('${', at)) {
+				leave(text, at);
 				const end = readCode(at + 2, true);
 				holes.push([at, end + 1]);
 				at = end + 1;
+				text = at;
 			} else at += 1;
 		}
-		templates.push({ start, end: at, holes, html: isHtml });
+		leave(text, at);
+		literals.push({ start, end: at, holes, html: isHtml });
 		return at;
 	};
 	function readCode(start, inHole) {
 		let depth = 0;
 		let at = start;
+		// The last character of script so far: a comment says nothing about what follows it.
+		let last = start - 1;
 		while (at < source.length) {
 			const char = source[at];
+			const from = at;
+			if (source.startsWith('//', at) || source.startsWith('/*', at)) {
+				at = source.indexOf(source[at + 1] === '*' ? '*/' : '\n', at + 2) >>> 0;
+				leave(from, at);
+				// Past the `*/`: its slash opens nothing.
+				at += source[from + 1] === '*' ? 2 : 1;
+				continue;
+			}
 			if (char === "'" || char === '"') {
-				const end = endOfString(source, at);
-				templates.push({ start: at + 1, end, holes: [], html: false });
-				at = end;
-			} else if (source.startsWith('//', at)) at = source.indexOf('\n', at) >>> 0;
-			else if (source.startsWith('/*', at)) at = source.indexOf('*/', at) >>> 0;
-			else if (char === '`') at = readTemplate(at + 1, source.slice(at - 4, at) === 'html');
-			else if (char === '{') depth += 1;
+				at = endOfString(source, at);
+				literals.push({ start: from + 1, end: at, holes: [], html: false });
+				leave(from, at);
+			} else if (char === '`') at = readTemplate(at + 1, source.slice(at - 4, at) === 'html');
+			else if (char === '/' && opensRegex(source, last)) {
+				at = endOfRegex(source, at);
+				leave(from, at);
+			} else if (char === '{') depth += 1;
 			else if (char === '}') {
 				if (inHole && depth === 0) return at;
 				depth -= 1;
 			}
+			if (/\S/.test(source[at] ?? '')) last = at;
 			at += 1;
 		}
 		return at;
 	}
 	readCode(0, false);
-	return templates;
+	const parts = [];
+	let at = 0;
+	for (const [from, to] of left.sort((a, b) => a[0] - b[0])) {
+		parts.push(source.slice(at, from), blank(source.slice(from, to)));
+		at = to;
+	}
+	return { literals, rest: parts.join('') + source.slice(at) };
 }
+
+/** The string literals of a script. */
+export const scriptLiterals = (source) => scanScript(source).literals;
 
 /**
  * Where the string literals of a Python file stand, each with the holes of an
@@ -136,6 +186,9 @@ export function pythonStrings(source) {
 /** What `%` formatting fills in: `%s`, `%(name)s`, `%5.2f`. */
 export const PERCENT_FORMAT = /%(\([^)]*\))?[-#0 +]*\d*(\.\d+)?[sdrifgx]/;
 
+/** The same in the text of an element. Without the space flag and before no other letter: `50% goed` fills nothing in. */
+const PERCENT_IN_TEXT = /%(\([^)\n]*\))?[-#0+]*\d*(\.\d+)?[sdrifgx](?!\w)/g;
+
 const OURS = /<nldd-[a-z]/;
 
 /** What only a regular expression writes: `.*`, `.+`, `[^`, and a class such as `\s` or `\d`. */
@@ -193,6 +246,8 @@ export function markupIn(source, { start, end, holes, raw }) {
 		text = text.slice(0, from - start) + filler + text.slice(to - start);
 	}
 	text = text.replace(/<[a-zA-Z][^<>]*$/, blank);
+	// Between the tags only: in a value the reader sees it itself.
+	text = text.replace(/(^|>)[^<>]+/g, (piece) => piece.replace(PERCENT_IN_TEXT, (hole) => HOLE.repeat(hole.length)));
 	if (isPattern(written, text)) return undefined;
 	// In a raw string the backslash stays in the text, so the quote behind it is not markup's.
 	if (escaped && raw) return { unread: start + text.search(OURS) };
