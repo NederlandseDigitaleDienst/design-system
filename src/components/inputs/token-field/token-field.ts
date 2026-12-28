@@ -883,10 +883,6 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	 * or a value was just committed.
 	 */
 	private _commitValue(value: string, refocus = true): void {
-		// Let go of the option before the choice hides it: Safari 27.3 crashes on
-		// a hidden active descendant while something reads its accessibility tree.
-		this._activeOption = null;
-		setActiveDescendant(this._input, null);
 		this._addValue(value);
 		this._resetInputText();
 		this._closeMenu();
@@ -984,6 +980,9 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 			const item = el as NLDDMenuItem;
 			if (selected.has(item.value || item.text)) {
 				if (item.hasAttribute('highlighted')) reseat = true;
+				// Let go of the option first: Safari 27.3 crashes on a hidden active
+				// descendant while something reads its accessibility tree.
+				if (this._input?.ariaActiveDescendantElement === item) setActiveDescendant(this._input, null);
 				item.setAttribute('hidden', '');
 			}
 		}

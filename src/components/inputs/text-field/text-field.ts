@@ -186,7 +186,7 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 	override willUpdate(changed: PropertyValues): void {
 		if (!this._hasFormat || !(changed.has('value') || changed.has('format'))) return;
 		const value = this._clean(this.value ?? '');
-		if (value !== this.value) this.value = value;
+		this.value = value;
 		// The value a framework hands back while someone types is the value of the
 		// text that is there already: leave that text, and the caret in it, alone.
 		if (changed.has('format') || this._clean(this._text) !== value) this._text = this._group(value);
@@ -257,25 +257,26 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 		}
 		this.value = this._clean(text);
 		this._text = text;
-		if (this.shadowRoot?.activeElement !== this._input) this._regroup(text);
+		this._regroup();
 	}
 
-	private _regroup(shown: string): void {
+	/** Groups the text, unless someone is typing in it. */
+	private _regroup(): void {
+		// Also when only the window lost focus: someone who looks up the number
+		// elsewhere comes back to the caret where it was.
+		if (this.shadowRoot?.activeElement === this._input) return;
 		this._text = this._group(this.value);
-		if (this._text !== shown) this._input.value = this._text;
+		// Lit compares with what it rendered last, not with what was typed since.
+		if (this._input.value !== this._text) this._input.value = this._text;
 	}
 
 	/** @internal */
 	_handleBlur(): void {
-		if (!this._hasFormat) return;
-		// Still the active element: the window lost focus, not the field. Someone who
-		// looks up the number elsewhere comes back to the caret where it was.
-		if (this.shadowRoot?.activeElement === this._input) return;
-		this._regroup(this._input.value);
+		if (this._hasFormat) this._regroup();
 	}
 
 	override formValue(): FormValue {
-		return this._hasFormat ? this._clean(this.value ?? '') : this.value;
+		return this.value;
 	}
 
 	override ownValidity(): OwnValidity | null {
@@ -286,17 +287,13 @@ export class NLDDTextField extends DescribedBy(FormAssociated(LitElement)) {
 			return this.required ? { flags: { valueMissing: true }, message: nativeMessage('', '') } : null;
 		}
 		const flags: ValidityStateFlags = {};
-		let message = '';
-		if (this.pattern) {
-			message = nativeMessage(value, this.pattern);
-			if (message) flags.patternMismatch = true;
-		}
-		// The browser words these two only after typing in a native input, so they
-		// borrow the message of a pattern that no value matches.
+		if (this.pattern && nativeMessage(value, this.pattern)) flags.patternMismatch = true;
 		if (typeof this.minlength === 'number' && value.length < this.minlength) flags.tooShort = true;
 		if (typeof this.maxlength === 'number' && value.length > this.maxlength) flags.tooLong = true;
 		if (!Object.keys(flags).length) return null;
-		return { flags, message: message || nativeMessage(value, '(?!)') };
+		// The browser words a length only after typing in a native input, so all
+		// three take the message of a pattern, here one that no value matches.
+		return { flags, message: nativeMessage(value, '(?!)') };
 	}
 
 	/** Enter submits the form this field belongs to, the way the browser would

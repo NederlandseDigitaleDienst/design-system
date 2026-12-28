@@ -958,9 +958,16 @@ describe('nldd-token-field: one input per keystroke', () => {
 });
 
 describe('nldd-token-field: active descendant on a choice', () => {
-	it('lets go of the option before the choice hides it', async () => {
+	it.each([
+		['a click', (option: HTMLElement) => option.click()],
+		['a typed comma', (_option: HTMLElement, input: HTMLInputElement) => {
+			input.value = 'Nederland,';
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		}],
+		['a value from the app', (_option: HTMLElement, _input: HTMLInputElement, el: TokenFieldEl) => { el.values = ['nl']; }],
+	])('lets go of the option before %s hides it', async (_name, choose) => {
 		const el = await fixture<TokenFieldEl & { _openMenu(): void }>(`
-			<nldd-token-field accessible-label="Landen">
+			<nldd-token-field accessible-label="Landen" allow-custom>
 				<nldd-menu>
 					<nldd-menu-item value="nl" text="Nederland"></nldd-menu-item>
 					<nldd-menu-item value="be" text="België"></nldd-menu-item>
@@ -979,7 +986,7 @@ describe('nldd-token-field: active descendant on a choice', () => {
 			if (name === 'hidden') atHide = input.ariaActiveDescendantElement;
 			setAttribute(name, value);
 		};
-		option.click();
+		choose(option, input, el);
 		await vi.waitFor(() => expect(option.hidden).toBe(true));
 
 		expect(el.values).toEqual(['nl']);
