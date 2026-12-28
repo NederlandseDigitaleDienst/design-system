@@ -1214,7 +1214,7 @@ describe('nldd-list – listbox', () => {
 		items.forEach(i => expect(i.id).toBeTruthy());
 		// First visible option is active on first render; aria-activedescendant
 		// points at it.
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[0].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
 	});
 
 	it('ArrowDown moves the active option and updates aria-activedescendant', async () => {
@@ -1222,7 +1222,7 @@ describe('nldd-list – listbox', () => {
 		const items = await settle(el);
 		keydown('ArrowDown');
 		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[1].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[1]);
 		expect(items[1].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
 		expect(items[0].shadowRoot!.querySelector('.list-item.is-highlighted')).toBeNull();
 	});
@@ -1232,7 +1232,7 @@ describe('nldd-list – listbox', () => {
 		const items = await settle(el);
 		keydown('ArrowUp');
 		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[2].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
 	});
 
 	it('Home and End jump to the first and last option', async () => {
@@ -1240,10 +1240,10 @@ describe('nldd-list – listbox', () => {
 		const items = await settle(el);
 		keydown('End');
 		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[2].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
 		keydown('Home');
 		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[0].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
 	});
 
 	it('Enter activates the active option by clicking its inner action', async () => {
@@ -1275,7 +1275,7 @@ describe('nldd-list – listbox', () => {
 		items[0].setAttribute('hidden', '');
 		await settle(el);
 		// Active falls back to the first VISIBLE option (now items[1]).
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[1].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[1]);
 		expect(items[1].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
 	});
 
@@ -1373,7 +1373,7 @@ describe('nldd-list – listbox', () => {
 	it('hides the active highlight + aria-activedescendant when the input blurs', async () => {
 		el = await fixture(MARKUP);
 		const items = await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[0].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
 		searchInput().blur();
 		await waitForUpdate(el);
 		await Promise.all(items.map(i => i.updateComplete));
@@ -1390,7 +1390,7 @@ describe('nldd-list – listbox', () => {
 		searchInput().focus();
 		await waitForUpdate(el);
 		await Promise.all(items.map(i => i.updateComplete));
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(items[2].id);
+		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
 		expect(items[2].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
 		expect(items[0].shadowRoot!.querySelector('.list-item.is-highlighted')).toBeNull();
 	});

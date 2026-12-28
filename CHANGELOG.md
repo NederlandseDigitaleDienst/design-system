@@ -27,6 +27,9 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **`nldd-combo-box` and `nldd-token-field` put the best match first while you type**, and Enter picks it: the option itself, then the ones that start with the text, then the rest. "guinee" and Enter chose "Equatoriaal-Guinee" when that came before "Guinee". Groups and dividers keep their place, and with `no-filter` the order is still yours. The same goes for `filter()` on an `nldd-menu`.
+- **An option typed in full in `nldd-combo-box` is chosen when you leave the field**, also without `allow-custom`. The field used to clear the text, unless you pressed Enter.
+- **An `nldd-menu-item` in a listbox, such as in `nldd-combo-box`, has `role="option"` on the element itself**, and no `<button>` inside. A test that looks for that button finds the element with `getByRole('option', { name })`.
 - **The text in a wide `nldd-message-composer` stays beside the controls until it scrolls.** With 320px or more for the text there, about 45 characters, a second line no longer moves the text above the paperclip and the other controls, as it already did with only the send button. In a narrower field it still does, and an `nldd-rich-text-editor` with a formatting toolbar keeps its controls in a row under the text.
 - **A value that does not fit fades out over the same 12px in every input field.** It was 24px in `nldd-dropdown` and `nldd-combo-box`, and 8px in the other fields and while typing in an `nldd-combo-box`. In an empty `nldd-combo-box` the text now runs on to the button, without 6px of empty space before it.
 - **`**bold**` in an attribute has the bold weight of the theme**, 600, as in `nldd-text`. The browser chose it before: 700, in a form field, a choice field, a menu item, an `nldd-text-cell` and an `nldd-title-cell`, whatever the theme said. The same goes for a marked `query`. In the title of an `nldd-title-cell`, which is bold itself, it is 800 instead of 900.
@@ -41,6 +44,9 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **A screen reader hears the active option in `nldd-combo-box`, `nldd-token-field` and an `nldd-list` with `type="listbox"`.** The field pointed at it with an id that does not resolve from its shadow root, so going through the options with the arrow keys was silent.
+- **Searching in `nldd-combo-box` and `nldd-token-field` ignores accents**: "belgie" finds "België" and "curacao" finds "Curaçao". A `query` on a menu item or a cell marks such a match too.
+- **`nldd-combo-box` and `nldd-token-field` keep text that comes in without an `input` event**, as speech input such as Dragon can do. The field showed the text while its value stayed empty. It now counts as typed on Enter and on leaving the field.
 - **`accessible-label` on `nldd-badge` also counts when the badge shows a number or text**, as its documentation said. A screen reader heard only "10" for a badge with `number="10"` and `accessible-label="10 taken"`.
 - **The buttons in the `actions` slot of `nldd-modal-dialog`, `nldd-inline-dialog` and `nldd-banner` stay in view with more content before them.** With three elements in front of them they all disappeared, so a dialog could only be closed with Escape. The three buttons an `nldd-button-group` shows at most are now counted without the content. If you put the buttons first in the dialog to get around this, you can move them back.
 - **An `nldd-dropdown` in an `nldd-form-field-row` is as wide as its longest option**, instead of only its arrow. The same goes for any place that gives it no width to fill, such as a flex row, where it can be wider than it was. With `width` it still takes that width, and in a form it still fills the field. No field in the row gets wider than the row.

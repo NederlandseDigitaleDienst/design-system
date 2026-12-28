@@ -315,7 +315,7 @@ describe('nldd-token-field', () => {
 
 	it('reacts to a values change without a change-in-update warning', async () => {
 		// Regression: reacting to a values change in updated() re-syncs the menu,
-		// which sets reactive state (_highlightedId, as filter() re-seats the
+		// which sets reactive state (_activeOption, as filter() re-seats the
 		// highlight) after the update completed — tripping Lit's change-in-update
 		// warning. The reaction now runs in willUpdate() so it folds into the same
 		// cycle. Menu must be present: the sync is what touches the state.

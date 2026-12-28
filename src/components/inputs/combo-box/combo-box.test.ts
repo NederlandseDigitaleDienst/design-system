@@ -8,7 +8,7 @@ import '../../actions/menu/menu.js';
 /** Waits until the combo-box reports an active descendant, so a test can press
  *  Enter knowing there is something to pick. */
 async function totHighlight(combo: NLDDComboBox): Promise<void> {
-	const heeft = () => !!(combo as unknown as { _highlightedId: string })._highlightedId;
+	const heeft = () => !!(combo as unknown as { _activeOption: Element | null })._activeOption;
 	for (let poging = 0; poging < 60 && !heeft(); poging += 1) {
 		await nextFrames();
 	}

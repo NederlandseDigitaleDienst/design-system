@@ -111,4 +111,12 @@ describe('renderQueryMark', () => {
 		const result = renderQueryMark('Aardappelen', '   ');
 		expect(result).toBe('Aardappelen');
 	});
+
+	it('marks a match with other accents in the text as it is written', () => {
+		const host = document.createElement('div');
+		render(renderQueryMark('België', 'belg'), host);
+		expect(host.textContent).toBe('België');
+		render(renderQueryMark('België', 'gie', 'match'), host);
+		expect(host.querySelector('b')!.textContent).toBe('gië');
+	});
 });

@@ -565,6 +565,7 @@ export const menuGroupStyles = css`
 	 * has historical a11y-tree bugs in older WebKit/Chromium). */
 
 	.menu__group-items {
-		display: block;
+		display: flex;
+		flex-direction: column;
 	}
 `;

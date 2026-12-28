@@ -3329,7 +3329,7 @@
                 "text": "(query: string, item: NLDDMenuItem) => boolean"
               },
               "default": "defaultFilterFn",
-              "description": "Custom filter function. Defaults to case-insensitive substring match\non text, value, and aliases attributes."
+              "description": "Custom filter function. Defaults to a substring match, whatever its case or accents,\non text, value, and aliases attributes."
             },
             {
               "kind": "method",
@@ -3366,7 +3366,7 @@
                   }
                 }
               ],
-              "description": "Filter items based on a query string.\n\nMatching items are kept visible. Non-matching items are hidden. Matching\nitems receive `query=<query>` so their text bolds the non-typed\nremainder (predictive completion, the ARIA APG pattern for combobox).\n\nWhen the query is empty, all items are shown and `query` is cleared.\n\nWith `hide: false` nothing is hidden and every item gets the `query`, for\na list someone else already filtered, such as a server answering per\nkeystroke. Text without the query in it is shown as it is."
+              "description": "Filter items based on a query string.\n\nMatching items are kept visible. Non-matching items are hidden. Matching\nitems receive `query=<query>` so their text bolds the non-typed\nremainder (predictive completion, the ARIA APG pattern for combobox).\nThe best matches come first, within their group: the text itself, then what\nstarts with it, then the rest.\n\nWhen the query is empty, all items are shown and `query` is cleared.\n\nWith `hide: false` nothing is hidden and every item gets the `query`, for\na list someone else already filtered, such as a server answering per\nkeystroke. Those stay in the order they were given. Text without the query in\nit is shown as it is."
             },
             {
               "kind": "method",
@@ -14780,7 +14780,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A text input with autocomplete dropdown via nldd-menu. Add a slotted nldd-menu with nldd-menu-item children to provide options. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle. The slotted nldd-menu keeps its default focus behavior (menu container receives focus) so that typing keeps focus on the input. The picker button moves focus to the menu explicitly on activation. Note: Only nldd-menu-item type=\"button\" is supported. Radio and checkbox types are not supported in this context.",
+          "description": "A text input with autocomplete dropdown via nldd-menu. Add a slotted nldd-menu with nldd-menu-item children to provide options. Typing searches in the text, the `value` and the `aliases` of the options, whatever the case or accents: \"belgie\" finds \"België\". The best match comes first and is the one Enter picks: the text itself, then what starts with it, then the rest. Groups keep their place, and with `no-filter` so does every option. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle. The slotted nldd-menu keeps its default focus behavior (menu container receives focus) so that typing keeps focus on the input. The picker button moves focus to the menu explicitly on activation. Note: Only nldd-menu-item type=\"button\" is supported. Radio and checkbox types are not supported in this context.",
           "name": "NLDDComboBox",
           "members": [
             {
@@ -15614,7 +15614,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow committing free-typed values that match no option (Enter/blur). Default false: only menu options are accepted. Typing an option's label in full picks that option, ignoring case and the spaces around it; with two such labels, the first one.",
+              "description": "Allow committing free-typed values that match no option (Enter/blur). Default false: only menu options are accepted. With or without it, typing an option's label in full picks that option on leaving the field, ignoring case, accents and the spaces around it; with two such labels, the one already chosen, or else the first one.",
               "fieldName": "allowCustom"
             },
             {
@@ -40055,7 +40055,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A multi-select input that looks like a normal input field: chosen values show as dismissible tokens in a wrapping row, followed by an inline text input that stretches to fill the remaining space and wraps to a new line (growing the field) when it no longer fits. Options are supplied as a slotted nldd-menu, exactly like nldd-combo-box; the menu filters as you type, with a chevron picker button, arrow-key roving across the tokens and ElementInternals form participation. Options can arrive after the keystroke, from a server you query per keystroke. Slot them into the menu when they come in: if the user is still in the field and the keystroke found nothing to show, the menu opens then. After Escape, or once the user left the field, it stays shut. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle.",
+          "description": "A multi-select input that looks like a normal input field: chosen values show as dismissible tokens in a wrapping row, followed by an inline text input that stretches to fill the remaining space and wraps to a new line (growing the field) when it no longer fits. Options are supplied as a slotted nldd-menu, exactly like nldd-combo-box; the menu filters as you type, with a chevron picker button, arrow-key roving across the tokens and ElementInternals form participation. Options can arrive after the keystroke, from a server you query per keystroke. Slot them into the menu when they come in: if the user is still in the field and the keystroke found nothing to show, the menu opens then. After Escape, or once the user left the field, it stays shut. It searches and sorts the options as nldd-combo-box does. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle.",
           "name": "NLDDTokenField",
           "members": [
             {
@@ -40812,7 +40812,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow free-typed values (not just menu options). Typing an option's label in full adds that option, with its value, ignoring case and the spaces around it; with two such labels, the first one.",
+              "description": "Allow free-typed values (not just menu options). Typing an option's label in full adds that option, with its value, ignoring case, accents and the spaces around it; with two such labels, the first one.",
               "fieldName": "allowCustom"
             },
             {
@@ -62025,6 +62025,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/aria-active-descendant.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "setActiveDescendant",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "input",
+              "type": {
+                "text": "Element | null | undefined"
+              }
+            },
+            {
+              "name": "option",
+              "type": {
+                "text": "Element | null | undefined"
+              }
+            }
+          ],
+          "description": "Says which option is active while focus stays in `input`. By reference, not\nby id: the input sits in a shadow root and the option does not, and an id\ndoes not resolve across that boundary. The option needs its role on the\nelement itself, since a reference cannot point into its shadow root."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "setActiveDescendant",
+          "declaration": {
+            "name": "setActiveDescendant",
+            "module": "src/utilities/aria-active-descendant.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/attachment-slot.ts",
       "declarations": [
         {
@@ -70647,7 +70687,7 @@
               }
             }
           ],
-          "description": "Renders text with the query (or its complement) wrapped in `<b>`, based on `mode`.\n\n- `mode: 'match'` bolds the typed query — useful in long texts where the user\n  wants to spot the search term quickly (search-result highlighting).\n- `mode: 'predictive'` bolds all non-matched segments. Named for the ARIA APG\n  combobox pattern where the query is a prefix, so the non-matched tail\n  reads as a predictive completion.\n\nUses `<b>` (not `<mark>`) deliberately: `<mark>` triggers a screen-reader\n\"highlight start/end\" announcement AND a yellow background by default. We\nwant neither the yellow background (visually disruptive in cell contexts)\nnor the cherry-picked SR-only semantics without the matching visual. `<b>`\ngives consistent presentation for sighted and AT users.\n\nThe match is case-insensitive substring. If the query is empty or does not\nappear in the text, the text is returned as-is (falls back to `renderBold`\nso existing `**bold**` syntax still renders)."
+          "description": "Renders text with the query (or its complement) wrapped in `<b>`, based on `mode`.\n\n- `mode: 'match'` bolds the typed query — useful in long texts where the user\n  wants to spot the search term quickly (search-result highlighting).\n- `mode: 'predictive'` bolds all non-matched segments. Named for the ARIA APG\n  combobox pattern where the query is a prefix, so the non-matched tail\n  reads as a predictive completion.\n\nUses `<b>` (not `<mark>`) deliberately: `<mark>` triggers a screen-reader\n\"highlight start/end\" announcement AND a yellow background by default. We\nwant neither the yellow background (visually disruptive in cell contexts)\nnor the cherry-picked SR-only semantics without the matching visual. `<b>`\ngives consistent presentation for sighted and AT users.\n\nThe match is a substring, whatever its case or accents. If the query is empty or does not\nappear in the text, the text is returned as-is (falls back to `renderBold`\nso existing `**bold**` syntax still renders)."
         }
       ],
       "exports": [
@@ -72056,6 +72096,72 @@
           "declaration": {
             "name": "tabbablesIn",
             "module": "src/utilities/tab-order.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/text-fold.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "foldText",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Text as someone types it in a hurry: lower case and without accents, so\n\"Curaçao\" and \"curacao\" are the same."
+        },
+        {
+          "kind": "function",
+          "name": "findFolded",
+          "return": {
+            "type": {
+              "text": "Array<[number, number]>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "text",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "query",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Where `query` stands in `text`, as [start, end] in `text` itself. Folding can\nchange the length of a text, so an index in the folded text says nothing\nabout the original."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "foldText",
+          "declaration": {
+            "name": "foldText",
+            "module": "src/utilities/text-fold.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "findFolded",
+          "declaration": {
+            "name": "findFolded",
+            "module": "src/utilities/text-fold.ts"
           }
         }
       ]

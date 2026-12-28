@@ -194,6 +194,8 @@ export function menuItemTemplate(this: NLDDMenuItem, variant: MenuVariant | null
 				aria-current=${this.selected ? 'page' : nothing}
 				@click=${this._handleClick}
 			>${content}${linkHint ? html`<span class="menu__link-hint">, ${linkHint}</span>` : nothing}</a>
+		` : this._isOption ? html`
+			<div class="menu__item">${content}</div>
 		` : html`
 			<button class="menu__item"
 				type="button"

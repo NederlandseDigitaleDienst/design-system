@@ -22,6 +22,7 @@ import { SafeTriangleController, rectContainsPoint, type Point } from './menu.sa
 import { NLDDMenuGroup } from './menu-group.js';
 import { NLDDMenuDivider } from './menu-divider.js';
 import { nextTabbableAfter, tabbablesIn } from '../../../utilities/tab-order.js';
+import { foldText } from '../../../utilities/text-fold.js';
 import { setState } from '../../../utilities/element-state.js';
 import '../../../utilities/custom-element.js';
 
@@ -32,12 +33,18 @@ export { NLDDMenuDivider } from './menu-divider.js';
 // # nldd-menu
 
 const defaultFilterFn = (query: string, item: NLDDMenuItem): boolean => {
-	const q = query.toLowerCase();
-	const textMatch = item.text.toLowerCase().includes(q);
-	const valueMatch = item.value !== '' && item.value.toLowerCase().includes(q);
-	const aliasesMatch = item.aliases !== '' && item.aliases.split(' ').some(s => s.toLowerCase().includes(q));
-	return textMatch || valueMatch || aliasesMatch;
+	const q = foldText(query);
+	return [item.text, item.value, ...item.aliases.split(' ')].some((term) => foldText(term).includes(q));
 };
+
+/** How well an item answers a query: 0 when it is what was typed, 1 when its
+ *  text starts with it, 2 for any other match. */
+function matchRank(query: string, item: NLDDMenuItem): number {
+	const q = foldText(query.trim());
+	const text = foldText(item.text);
+	if ([text, foldText(item.value), ...foldText(item.aliases).split(' ')].includes(q)) return 0;
+	return text.startsWith(q) ? 1 : 2;
+}
 
 /** The name of what a menu hangs off. A field that anchors its list to an
  *  element inside its own shadow root (nldd-token-field) has the name on its
@@ -193,7 +200,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	debugSafeTriangle = false;
 
 	/**
-	 * Custom filter function. Defaults to case-insensitive substring match
+	 * Custom filter function. Defaults to a substring match, whatever its case or accents,
 	 * on text, value, and aliases attributes.
 	 */
 	@property({ attribute: false })
@@ -1212,9 +1219,75 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		// inside nested submenus included. Filter to items that belong directly
 		// to this menu (closest enclosing nldd-menu === this), so navigation
 		// and highlight management stay scoped to one level at a time.
-		return Array.from(
+		const items = Array.from(
 			this.querySelectorAll('nldd-menu-item:not([hidden]):not([disabled])')
 		).filter(item => item.closest('nldd-menu') === this) as NLDDMenuItem[];
+		// The keys follow what is on screen.
+		return this._ranks.size > 0 ? items.sort((a, b) => Number(a.style.order) - Number(b.style.order)) : items;
+	}
+
+	/** What filter() last searched for, while the menu sorts on it. */
+	private _rankedQuery = '';
+	/** How well each item answers that query. Empty while nothing is sorted. */
+	private _ranks = new Map<Element, number>();
+
+	/**
+	 * Puts the best matches first, within each group and between two dividers.
+	 * The elements belong to the page, which may render them again, so they stay
+	 * where they are and only CSS `order` changes. A screen reader counts in the
+	 * order of the document, so the place in the list is spelled out.
+	 */
+	private _rankItems(): void {
+		const query = this._rankedQuery;
+		if (!query && this._ranks.size === 0) return;
+		this._ranks.clear();
+		const parts = (Array.from(this.children) as HTMLElement[]).filter(el => !el.hasAttribute('slot'));
+		if (!query) {
+			for (const el of parts.flatMap(part => [part, ...(part.localName === 'nldd-menu-group' ? Array.from(part.children) as HTMLElement[] : [])])) {
+				el.style.removeProperty('order');
+				if (!el.getAttribute('style')) el.removeAttribute('style');
+				el.removeAttribute('aria-posinset');
+				el.removeAttribute('aria-setsize');
+			}
+			return;
+		}
+		let order = 0;
+		const shown: Element[] = [];
+		const place = (elements: HTMLElement[]): void => {
+			let section: HTMLElement[] = [];
+			const endSection = (): void => {
+				section.sort((a, b) => this._ranks.get(a)! - this._ranks.get(b)!);
+				for (const item of section) {
+					item.style.order = String(++order);
+					if (!item.hidden) shown.push(item);
+				}
+				section = [];
+			};
+			for (const el of elements) {
+				if (el.localName === 'nldd-menu-item') {
+					this._ranks.set(el, matchRank(query, el as NLDDMenuItem));
+					section.push(el);
+					continue;
+				}
+				endSection();
+				el.style.order = String(++order);
+				if (el.localName === 'nldd-menu-group') place(Array.from(el.children) as HTMLElement[]);
+			}
+			endSection();
+		};
+		place(parts);
+		if (this.variant !== 'listbox') return;
+		shown.forEach((item, index) => {
+			item.setAttribute('aria-posinset', String(index + 1));
+			item.setAttribute('aria-setsize', String(shown.length));
+		});
+	}
+
+	/** The item to start on: the best match, in whatever group it is, and
+	 *  otherwise the first. */
+	private _startItem(items = this._getVisibleItems()): NLDDMenuItem | null {
+		const rank = (item: NLDDMenuItem): number => this._ranks.get(item) ?? 0;
+		return items.reduce<NLDDMenuItem | null>((best, item) => (best && rank(best) <= rank(item) ? best : item), null);
 	}
 
 	private _getFocusedIndex(items: NLDDMenuItem[]): number {
@@ -1235,7 +1308,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	private _setHighlight(target: NLDDMenuItem | null): void {
 		if (this._blinkTimer) return;
 		this._clearHighlight();
-		const resolved = target ?? this._getVisibleItems()[0] ?? null;
+		const resolved = target ?? this._startItem();
 		resolved?.setAttribute('highlighted', '');
 	}
 
@@ -1249,6 +1322,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			&& (type === 'childList' || (target as Element).localName === 'nldd-menu-item'));
 		if (own.length === 0) return;
 		if (own.some((record) => record.type === 'childList')) this._claimItems();
+		this._rankItems();
 		this._updateGroupVisibility();
 		this._updateEmptyState();
 		this._updateDividerVisibility();
@@ -1374,12 +1448,15 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * Matching items are kept visible. Non-matching items are hidden. Matching
 	 * items receive `query=<query>` so their text bolds the non-typed
 	 * remainder (predictive completion, the ARIA APG pattern for combobox).
+	 * The best matches come first, within their group: the text itself, then what
+	 * starts with it, then the rest.
 	 *
 	 * When the query is empty, all items are shown and `query` is cleared.
 	 *
 	 * With `hide: false` nothing is hidden and every item gets the `query`, for
 	 * a list someone else already filtered, such as a server answering per
-	 * keystroke. Text without the query in it is shown as it is.
+	 * keystroke. Those stay in the order they were given. Text without the query in
+	 * it is shown as it is.
 	 */
 	public filter(query: string, { hide = true }: { hide?: boolean } = {}): void {
 		setState(this, 'filtered', true);
@@ -1390,6 +1467,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			item.query = (matches && query) ? query : '';
 		});
 		this._updateGroupVisibility({ showAll: true });
+		this._rankedQuery = hide ? query.trim() : '';
+		this._rankItems();
 		this._setHighlight(null);
 		this._updateEmptyState();
 		this._updateDividerVisibility();
@@ -1491,7 +1570,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		let next: number;
 
 		if (direction === 'next') {
-			next = current === -1 ? 0 : current < items.length - 1 ? current + 1 : 0;
+			next = current === -1 ? items.indexOf(this._startItem(items)!) : current < items.length - 1 ? current + 1 : 0;
 		} else {
 			next = current === -1 ? items.length - 1 : current > 0 ? current - 1 : items.length - 1;
 		}
@@ -1680,6 +1759,13 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			case 'Escape':
 				this._closeByEscape(event);
 				break;
+			case 'Enter':
+				// An option has no button in it that takes Enter itself.
+				if (items[index]?._isOption) {
+					event.preventDefault();
+					items[index].select();
+				}
+				break;
 			default: {
 				// Typeahead (ARIA APG menu pattern): typing a single printable
 				// character jumps to the next item whose visible text starts
@@ -1695,7 +1781,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 				// the page instead. In a menu of actions every item is chosen the
 				// same way, so a link item takes Space as a click too: on keyup,
 				// as a button does, so moving away before letting go chooses nothing.
-				if (event.key === ' ' && !event.defaultPrevented && this.variant !== 'navigation') {
+				if (event.key === ' ' && !event.defaultPrevented && items[index]?._isOption) {
+					event.preventDefault();
+					items[index].select();
+				} else if (event.key === ' ' && !event.defaultPrevented && this.variant !== 'navigation') {
 					const link = items[index]?.shadowRoot?.querySelector<HTMLAnchorElement>('a.menu__item');
 					if (link) {
 						event.preventDefault();

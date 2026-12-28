@@ -10,6 +10,7 @@ import { setState } from '../../../utilities/element-state.js';
 import '../../../utilities/custom-element.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { nlddMenuItemTranslations } from './menu-item.i18n.js';
 
 export type MenuItemType = 'button' | 'submit' | 'checkbox' | 'radio';
@@ -160,7 +161,7 @@ export class NLDDMenuItem extends withTranslations(LitElement, nlddMenuItemTrans
 			// open. Without this guard the parent's _handleMenuItemFocused
 			// re-highlights the opener after we just cleared it.
 			const realTarget = e.composedPath()[0] as Element | undefined;
-			if (!realTarget || !this.shadowRoot?.contains(realTarget)) return;
+			if (!realTarget || !this._ownsFocus(realTarget)) return;
 			this.setAttribute('data-focused', '');
 			this.dispatchEvent(new CustomEvent('menu-item-focused', {
 				bubbles: true,
@@ -172,9 +173,41 @@ export class NLDDMenuItem extends withTranslations(LitElement, nlddMenuItemTrans
 			// doesn't strip data-focused from the opener while it's still
 			// keyboard-focused itself.
 			const realTarget = e.composedPath()[0] as Element | undefined;
-			if (!realTarget || !this.shadowRoot?.contains(realTarget)) return;
+			if (!realTarget || !this._ownsFocus(realTarget)) return;
 			this.removeAttribute('data-focused');
 		});
+		// An option is this element itself, with no control inside to click.
+		this.addEventListener('click', (e) => {
+			if (this._isOption) this._handleClick(e);
+		});
+	}
+
+	private _ownsFocus(target: Element): boolean {
+		return target === this || !!this.shadowRoot?.contains(target);
+	}
+
+	/** Whether this is an option of a listbox. The role is then on the element
+	 *  itself, so the field that owns the list can point at it. A link and an
+	 *  item with a submenu keep their own control. */
+	get _isOption(): boolean {
+		return this.menuVariant === 'listbox' && !this._hasSubmenu && !(this.type === 'button' && !this.disabled && sanitizeUrl(this.href));
+	}
+
+	private _wasOption = false;
+
+	private _syncOption(): void {
+		const isOption = this._isOption;
+		if (!isOption && !this._wasOption) return;
+		this._wasOption = isOption;
+		const set = (name: string, value: string | null): void => {
+			if (value === null) this.removeAttribute(name);
+			else if (this.getAttribute(name) !== value) this.setAttribute(name, value);
+		};
+		set('role', isOption ? 'option' : null);
+		set('aria-selected', isOption ? String(this.selected) : null);
+		set('aria-disabled', isOption && this.disabled ? 'true' : null);
+		set('aria-label', isOption && this.accessibleLabel ? this.accessibleLabel : null);
+		set('tabindex', isOption && !this.disabled ? '-1' : null);
 	}
 
 	override connectedCallback(): void {
@@ -187,6 +220,10 @@ export class NLDDMenuItem extends withTranslations(LitElement, nlddMenuItemTrans
 
 	override focus(options?: FocusOptions): void {
 		if (deferFocus(this, options)) return;
+		if (this._isOption) {
+			super.focus(options);
+			return;
+		}
 		const focusable = this.shadowRoot?.querySelector<HTMLElement>('button, a');
 		focusable?.focus(options);
 	}
@@ -217,6 +254,7 @@ export class NLDDMenuItem extends withTranslations(LitElement, nlddMenuItemTrans
 		// In a navigation menu the item is a list item, and the link inside it
 		// is just a link.
 		if (changedProperties.has('menuVariant')) syncListItemRole(this, this.menuVariant);
+		this._syncOption();
 		// An item that becomes checkable, or stops being so, changes whether its
 		// menu reserves the check-mark column, also while the menu is open.
 		if (changedProperties.has('type') && changedProperties.get('type') !== undefined && this.menuVariant) {

@@ -13,6 +13,8 @@
  * in the field and the keystroke found nothing to show, the menu opens then.
  * After Escape, or once the user left the field, it stays shut.
  *
+ * It searches and sorts the options as nldd-combo-box does.
+ *
  * After typing, a screen reader hears how many options are shown ("2 resultaten"),
  * or the empty text when none are, also for options that a server sends in
  * later. Only the number it lands on: it waits until the options settle.
@@ -29,7 +31,7 @@
  * @attr {string} name - Name for form submission
  * @attr {string} values - Initial token values as a comma-separated string (e.g. "nl, be, de"). Not reflected; the live value is the `.values` array property. Values can't contain commas.
  * @attr {string} type - Input type forwarded to the inner input (e.g. 'email')
- * @attr {boolean} allow-custom - Allow free-typed values (not just menu options). Typing an option's label in full adds that option, with its value, ignoring case and the spaces around it; with two such labels, the first one.
+ * @attr {boolean} allow-custom - Allow free-typed values (not just menu options). Typing an option's label in full adds that option, with its value, ignoring case, accents and the spaces around it; with two such labels, the first one.
  * @attr {boolean} required - Marks the field required (invalid when it has no tokens)
  * @attr {string} autocomplete - Autocomplete hint forwarded to the inner input
  * @attr {boolean} no-spellcheck - Disables browser spellchecking on the inner input
@@ -57,6 +59,8 @@ import '../../actions/menu/menu.js';
 import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
+import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
+import { foldText } from '../../../utilities/text-fold.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 
 /** Trailing control rendered on each token. */
@@ -170,9 +174,9 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	@state()
 	_isOpen = false;
 
-	/** ID of the highlighted menu item, mirrored to aria-activedescendant. */
+	/** The highlighted option, which the input points at as its active descendant. */
 	@state()
-	_highlightedId = '';
+	_activeOption: NLDDMenuItem | null = null;
 
 	/** Which token carries the roving tabindex: the token group's single tab stop
 	 *  when the input is hidden (all values in, no custom, no options left). */
@@ -265,7 +269,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 
 	override willUpdate(changed: Map<string, unknown>): void {
 		// React to a values change BEFORE render, so the reactive state this
-		// touches (_highlightedId, via _syncMenuItems' active-descendant sync when
+		// touches (_activeOption, via _syncMenuItems' active-descendant sync when
 		// hiding a token's highlighted option moves the highlight) folds into this
 		// same update. The identical work in updated() sets state after the update
 		// completed, which trips Lit's change-in-update warning.
@@ -289,6 +293,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	}
 
 	override updated(): void {
+		setActiveDescendant(this._input, this._activeOption);
 		// The input narrows/widens as tokens come and go; keep the open menu's
 		// pinned width in step with it. This reads layout (getBoundingClientRect),
 		// so it must run after render, not in willUpdate().
@@ -558,11 +563,20 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		);
 	}
 
+	/** Speech input such as Dragon can write in the input without an `input`
+	 *  event. What stands there then counts as typed. */
+	private _readInput(): void {
+		if (!this._input || this._input.value === this._text) return;
+		this._text = this._input.value;
+		this._syncMenuItems();
+	}
+
 	/** Close the menu when focus leaves the field for anything but the menu. */
 	public _handleBlur(e: FocusEvent): void {
 		this._openPending = false;
 		const related = e.relatedTarget as Node | null;
 		if (related && this._menu?.contains(related)) return;
+		this._readInput();
 		// Commit any free-typed text when focus leaves, so a value typed without
 		// pressing Enter/comma isn't silently dropped — it becomes a visible token
 		// and joins the form value. Only with custom values allowed; commit without
@@ -596,6 +610,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 				// matching options the menu is closed, but Enter should still add
 				// the free-text value. preventDefault only when we actually act, so
 				// a no-op Enter can still submit an enclosing form.
+				this._readInput();
 				const highlighted = this._isOpen ? (this._menu?.getHighlighted() ?? null) : null;
 				if (highlighted) {
 					e.preventDefault();
@@ -821,7 +836,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	private _handleMenuToggle = (e: Event): void => {
 		this._isOpen = (e as ToggleEvent).newState === 'open';
 		if (!this._isOpen) {
-			this._highlightedId = '';
+			this._activeOption = null;
 		} else {
 			// However it opened, there is nothing left to open later.
 			this._openPending = false;
@@ -859,8 +874,9 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	 */
 	private _valueForTypedText(text: string): string {
 		const typed = text.trim();
-		const option = Array.from(this._menu?.querySelectorAll<NLDDMenuItem>('nldd-menu-item') ?? [])
-			.find((item) => item.closest('nldd-menu') === this._menu && item.text.trim().toLowerCase() === typed.toLowerCase());
+		const options = Array.from(this._menu?.querySelectorAll<NLDDMenuItem>('nldd-menu-item') ?? [])
+			.filter((item) => item.closest('nldd-menu') === this._menu && foldText(item.text.trim()) === foldText(typed));
+		const option = options.find((item) => item.text.trim().toLowerCase() === typed.toLowerCase()) ?? options[0];
 		return option ? option.value || option.text : typed;
 	}
 
@@ -931,7 +947,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	}
 
 	private _updateActiveDescendant(): void {
-		this._highlightedId = this._menu?.getHighlightedId() ?? '';
+		this._activeOption = this._menu?.getHighlighted() ?? null;
 	}
 
 	private _resetInputText(): void {

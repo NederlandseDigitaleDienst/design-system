@@ -15,6 +15,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { ListRoving } from './list.roving.js';
+import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 
 export type ListDividers = 'always' | 'on-touch' | 'never';
@@ -438,6 +439,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 				this._getItems().forEach(item => { item._highlighted = false; });
 			}
 		}
+		setActiveDescendant(this._searchInput, this._searchFocused ? this._activeItem : null);
 		if (changed.has('height')) {
 			// Mirror the width/height inline-style pattern: validate, then feed a
 			// local var the CSS reads as max-height on the scroll region.
@@ -1371,7 +1373,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 			listbox: {
 				listboxId: this._listboxId,
 				searchValue: this._searchValue,
-				activeId: this._searchFocused ? this._activeId : '',
 				searchPlaceholder: this._t('components.list.search-placeholder-label'),
 				searchAccessibleLabel: this.accessibleLabel || this._t('components.list.search-placeholder-label'),
 				searchClearLabel: this._t('components.list.clear-search-action'),
