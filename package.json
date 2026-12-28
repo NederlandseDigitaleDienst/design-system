@@ -812,7 +812,11 @@
   },
   "customElements": "custom-elements.json",
   "overrides": {
-    "conventional-changelog-conventionalcommits": "10.2.1"
+    "conventional-changelog-conventionalcommits": "10.2.1",
+    "svgo": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0"
+    }
   },
   "optionalDependencies": {
     "oxc-parser": "^0.164.0"
