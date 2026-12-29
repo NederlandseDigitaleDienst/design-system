@@ -127,10 +127,9 @@ function componentsInPage() {
 /**
  * Runs in the page that is photographed: how much taller the window has to be to show it all. A photograph of a
  * whole page follows the document, and an app in an `nldd-page` scrolls inside that, so there the rest would be
- * out of sight. An image that waits for the reader to scroll to it is loaded now.
+ * out of sight.
  */
 function hiddenInPage() {
-	for (const image of document.querySelectorAll('img[loading="lazy"]')) image.loading = 'eager';
 	let hidden = 0;
 	const look = (root) => {
 		for (const element of root.querySelectorAll('*')) {
@@ -145,21 +144,51 @@ function hiddenInPage() {
 	return hidden;
 }
 
-/** Gives both pages the height at which neither has anything out of sight: the same one, so that alone makes no difference. */
-async function showAll(pages, { width, height }) {
-	for (let round = 0; round < 5; round++) {
+/**
+ * Gives both pages the height at which neither has anything out of sight: the same one, so that alone makes no
+ * difference. A page can load more as it gets taller, so each time it waits until that is in.
+ * @returns {Promise<string[]>} what did not load, in either of the two
+ */
+async function showAll(opened, { width, height }) {
+	const pages = opened.map(({ page }) => page);
+	for (let round = 0; ; round++) {
+		const missing = [...new Set((await Promise.all(opened.map(({ settle }) => settle()))).flat())];
 		const hidden = Math.max(...await Promise.all(pages.map((page) => page.evaluate(hiddenInPage))));
-		if (hidden === 0 || height >= MAX_HEIGHT) break;
+		if (hidden === 0 || height >= MAX_HEIGHT || round === 5) return missing;
 		height = Math.min(height + hidden, MAX_HEIGHT);
 		await Promise.all(pages.map((page) => page.setViewportSize({ width, height })));
 		await Promise.all(pages.map((page) => page.waitForTimeout(400)));
 	}
 }
 
+/**
+ * Runs in the page: ends every animation, and holds one that runs on at its first frame. Two moments of a spinner
+ * are no change. Playwright takes such an animation away, and with it what only its keyframes draw.
+ */
+function holdStill() {
+	const look = (root) => {
+		for (const animation of root.getAnimations()) {
+			try {
+				animation.finish();
+			} catch {
+				animation.pause();
+				animation.currentTime = animation.effect?.getTiming().delay ?? 0;
+			}
+		}
+		for (const element of root.querySelectorAll('*')) {
+			if (element.shadowRoot) look(element.shadowRoot);
+			// A frame of the site itself: another one shows nothing of what is in it.
+			if (element.contentDocument) look(element.contentDocument);
+		}
+	};
+	look(document);
+}
+
 async function capture(page) {
 	const rest = await page.evaluate(hiddenInPage);
 	const height = await page.evaluate(() => document.documentElement.scrollHeight);
 	const clip = height > MAX_HEIGHT ? { clip: { x: 0, y: 0, width: page.viewportSize().width, height: MAX_HEIGHT } } : {};
+	await page.evaluate(holdStill);
 	const png = (await page.screenshot({ fullPage: true, ...clip })).toString('base64');
 	return { png, boxes: await page.evaluate(boxesInPage), cut: rest > 0 || height > MAX_HEIGHT };
 }
@@ -277,9 +306,8 @@ export async function compareSites({ root, before, after, paths = [], out, label
 					// Two pages on which the design system did not run look the same, whatever the upgrade changed.
 					const components = await Promise.all(opened.map((one) => one.page.evaluate(componentsInPage)));
 					if (components.some(({ some }) => some) && !components.some(({ alive }) => alive)) throw new Error('the design system did not run here: no nldd element is registered');
-					await showAll(opened.map((one) => one.page), size);
+					const missing = await showAll(opened, size);
 					const [old, current] = await Promise.all(opened.map((one) => capture(one.page)));
-					const missing = [...new Set(opened.flatMap((one) => one.missing))];
 					const landed = [...new Set(opened.filter((one) => one.landed).map((one) => new URL(one.landed).pathname))];
 					const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
 					// An app without its backend can come up empty on both sides, and a page without a component says nothing about the upgrade.

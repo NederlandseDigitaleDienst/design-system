@@ -257,6 +257,76 @@ describe('nldd compare', () => {
 		assert.deepEqual(results.map(({ identical, file }) => [identical, file]), [[true, null], [true, null]]);
 	});
 
+	it('waits for what a page loads late: an image below the fold, and what comes as the page gets taller', async () => {
+		const image = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="green"/></svg>';
+		const slow = (delay) => new Promise((done) => {
+			const server = createServer((request, response) => {
+				const isPage = request.url.endsWith('/');
+				const body = {
+					'/beeld/': `${block('nldd-box', '#154273')}<div style="height:9000px"></div><img loading="lazy" width="300" height="200" src="/beeld.svg">`,
+					'/lijst/': `<div id="scroller" style="height:100vh;overflow:auto">${block('nldd-box', '#154273')}<div style="height:2000px"></div><div id="end">Einde</div></div><script>
+						new IntersectionObserver(async ([entry], observer) => {
+							if (!entry.isIntersecting) return;
+							observer.disconnect();
+							document.getElementById('end').innerHTML = await (await fetch('/rij.txt')).text();
+						}).observe(document.getElementById('end'));
+					</script>`,
+					'/rij.txt': block('nldd-button', '#b4b4b4'),
+					// The answer of a single page app to a script it does not have, asked for once the page got taller.
+					'/kapot/': `<div style="height:100vh;overflow:auto">${block('nldd-box', '#154273')}<div style="height:2000px"></div></div><script>addEventListener('resize', () => import('/weg/').catch(() => {}), { once: true });</script>`,
+				}[request.url] ?? image;
+				setTimeout(() => {
+					response.writeHead(200, { 'content-type': isPage ? 'text/html' : request.url.endsWith('.svg') ? 'image/svg+xml' : 'text/plain' });
+					response.end(isPage ? `<!doctype html><body style="margin:0">${body}${REGISTER}` : body);
+				}, isPage ? 0 : delay);
+			});
+			server.listen(0, '127.0.0.1', () => done({ origin: `http://127.0.0.1:${server.address().port}`, close: () => server.close() }));
+		});
+		const [fast, late] = await Promise.all([slow(0), slow(1200)]);
+		try {
+			const results = await compareSites({ root, before: fast.origin, after: late.origin, paths: ['/beeld/', '/lijst/'], out: join(out, 'late') });
+			const [broken] = await compareSites({ root, before: fast.origin, after: late.origin, paths: ['/kapot/'], out: join(out, 'late-script') });
+			assert.deepEqual(broken.missing, ['/weg/'], 'and names a script that fails late');
+			assert.deepEqual(results.map(({ path, identical, missing, error }) => [path, identical, missing, error]), ['/beeld/', '/beeld/', '/lijst/', '/lijst/'].map((path) => [path, true, undefined, undefined]));
+		} finally {
+			fast.close();
+			late.close();
+		}
+	});
+
+	it('does not take an animation that runs on for a change', async () => {
+		const pages = { '': `<style>@keyframes slide { to { margin-left: 900px } } nldd-box { animation: slide 7s linear infinite }</style>${block('nldd-box', '#154273')}<script>document.querySelector('nldd-box').style.animationDelay = '-' + Math.random() * 7 + 's';</script>` };
+		assert.deepEqual((await compare(site(pages), site(pages), 'animation')).map(({ identical }) => identical), [true, true]);
+		const framed = { '': `${block('nldd-box', '#154273')}<iframe src="/kader/" style="width:100%;height:200px"></iframe>`, kader: pages[''] };
+		assert.deepEqual((await compare(site(framed), site(framed), 'animation-framed')).filter(({ path }) => path === '/').map(({ identical }) => identical), [true, true], 'nor one in a frame');
+		// Also where something else changed: the box is measured where the photograph shows it.
+		const changed = { '': pages[''] + block('nldd-button', '#b4b4b4') };
+		for (const { counts } of await compare(site(pages), site(changed), 'animation-changed')) assert.deepEqual(counts, { 'nldd-button new': 1 });
+	});
+
+	it('sees a change in what only an animation that runs on draws', async () => {
+		const page = (color) => ({ '': `<style>@keyframes pulse { from { background: ${color} } to { background: white } } nldd-box { display: block; height: 60px; animation: pulse 2s linear infinite }</style><nldd-box></nldd-box>` });
+		for (const { counts } of await compare(site(page('#154273')), site(page('#39870c')), 'pulse')) assert.deepEqual(counts, { 'nldd-box look': 1 });
+	});
+
+	it('names the page it was led to while it waited', async () => {
+		const page = `${block('nldd-box', '#154273')}<img loading="lazy" width="10" height="10" style="margin-top:9000px" src="/traag.svg"><script>setTimeout(() => location.replace('/inloggen/'), 1100);</script>`;
+		const own = await serveDirectory(site({ '': page, inloggen: block('nldd-box', '#154273') }));
+		try {
+			const [desktop] = await compareSites({ root, before: own.origin, after: own.origin, paths: ['/'], out: join(out, 'led') });
+			assert.ok(desktop.landed?.includes('/inloggen/') || desktop.error, JSON.stringify(desktop));
+		} finally {
+			own.close();
+		}
+	});
+
+	it('does not wait long for a page that never stops changing', async () => {
+		const pages = { '': `${block('nldd-box', '#154273')}<div id="clock"></div><script>setInterval(() => { const clock = document.getElementById('clock'); if (clock.children.length < 200) clock.append(document.createElement('i')); }, 100);</script>` };
+		const start = Date.now();
+		assert.deepEqual((await compare(site(pages), site(pages), 'clock')).map(({ identical, missing }) => [identical, missing]), [[true, undefined], [true, undefined]]);
+		assert.ok(Date.now() - start < 15_000);
+	});
+
 	it('marks a component that kept its size and changed color, on each viewport', async () => {
 		const results = await compare(site({ '': block('nldd-button', '#154273') }), site({ '': block('nldd-button', '#b4b4b4') }), 'look');
 		assert.deepEqual(results.map(({ viewport, counts }) => [viewport, counts]), [['desktop', { 'nldd-button look': 1 }], ['mobile', { 'nldd-button look': 1 }]]);

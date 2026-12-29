@@ -38,6 +38,29 @@ export async function launchBrowser({ root, module }) {
 	}
 }
 
+/** How long a page gets in all to load what comes in late. */
+const LONGEST_WAIT = 15_000;
+
+/**
+ * Runs in the page: how many elements it has, and how many images are not in yet. Every image is loaded now, also
+ * one that waits for the reader to scroll to it.
+ */
+function progressInPage() {
+	let elements = 0;
+	let images = 0;
+	const look = (root) => {
+		for (const element of root.querySelectorAll('*')) {
+			elements++;
+			if (element.shadowRoot) look(element.shadowRoot);
+			if (element.localName !== 'img') continue;
+			if (element.loading === 'lazy') element.loading = 'eager';
+			if (!element.complete) images++;
+		}
+	};
+	look(document);
+	return { elements, images };
+}
+
 /** An address to compare: `/over` and `/over/` are one page. */
 const withoutSlash = (url) => url.replace(/#.*$/, '').replace(/\/$/, '');
 
@@ -47,15 +70,37 @@ const withoutSlash = (url) => url.replace(/#.*$/, '').replace(/\/$/, '');
  *
  * A page that is not there throws, as an address where nothing runs does: an
  * error page has nothing wrong with it, and would count as a page that is fine.
- * @returns {Promise<{ page: import('playwright').Page, missing: string[], messages: string[], landed?: string }>}
+ * @returns {Promise<{ page: import('playwright').Page, missing: string[], messages: string[], landed?: string, settle: () => Promise<string[]> }>}
  *   `missing` holds the scripts and stylesheets of the site that did not load, so what is on the page is not what
- *   the site shows; `landed` the page this one led to, such as that of a login
+ *   the site shows; `landed` the page this one led to, such as that of a login. `settle` waits again, for
+ *   what a taller window or a later script brings in, and gives `missing` as it is then, with what was still loading
  */
 export async function openSettled(context, url) {
 	const page = await context.newPage();
 	const { origin } = new URL(url);
 	const missing = new Set();
 	const messages = [];
+	// Playwright waits for a quiet network once per page, so what comes after that is counted here. A stream never ends.
+	const loading = new Set();
+	page.on('request', (request) => !['eventsource', 'ping'].includes(request.resourceType()) && loading.add(request));
+	for (const event of ['requestfinished', 'requestfailed']) page.on(event, (request) => loading.delete(request));
+	let deadline;
+	const settle = async () => {
+		deadline ??= Date.now() + LONGEST_WAIT;
+		let before;
+		let quiet = 0;
+		let idle = 0;
+		// Twice in a row nothing to load and nothing new on the page: what came in can take a while to render, and ask
+		// for more. A clock or a carousel never stops, so where nothing loads two seconds are enough.
+		while (quiet < 2 && idle < 10 && Date.now() < deadline) {
+			if (before !== undefined) await page.waitForTimeout(200);
+			const { elements, images } = await page.evaluate(progressInPage);
+			idle = images === 0 && loading.size === 0 ? idle + 1 : 0;
+			quiet = idle > 0 && elements === before ? quiet + 1 : 0;
+			before = elements;
+		}
+		return [...new Set([...missing, ...[...loading].map((request) => new URL(request.url()).pathname)])];
+	};
 	const miss = (request) => {
 		const address = new URL(request.url());
 		if (['script', 'stylesheet'].includes(request.resourceType()) && address.origin === origin) missing.add(address.pathname);
@@ -73,9 +118,17 @@ export async function openSettled(context, url) {
 		if (!/html/.test(response?.headers()['content-type'] ?? 'text/html')) throw new NoPage('not an HTML page');
 		await page.evaluate(() => document.fonts.ready);
 		await page.waitForTimeout(400);
-		const landed = page.url();
-		if (new URL(landed).origin !== origin) throw new Error(`leads to another site, ${new URL(landed).origin}`);
-		return { page, missing: [...missing], messages, ...(withoutSlash(landed) !== withoutSlash(url) && { landed }) };
+		if (new URL(page.url()).origin !== origin) throw new Error(`leads to another site, ${new URL(page.url()).origin}`);
+		return {
+			page,
+			missing: [...missing],
+			messages,
+			settle,
+			// Read when it is asked for: a page can lead on while it settles.
+			get landed() {
+				return withoutSlash(page.url()) === withoutSlash(url) ? undefined : page.url();
+			},
+		};
 	} catch (error) {
 		await page.close();
 		throw /Download is starting/.test(String(error)) ? new NoPage('a download, not a page') : error;
