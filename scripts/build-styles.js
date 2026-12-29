@@ -1,57 +1,87 @@
 #!/usr/bin/env node
 /**
- * Copies the stylesheets and fonts the package ships to dist, and writes the
- * entry stylesheets that import them. A new global stylesheet goes in GLOBAL
- * once, and every entry picks it up.
+ * Writes the stylesheets and fonts the package ships to dist.
+ *
+ * Teams read these files by path: a site without a bundler, a Dockerfile, a
+ * template. So a name in dist/css is public, and the place of a source is not.
+ * - A source that moves gets its new place in SHIPPED. Its name stays.
+ * - A stylesheet that gets another name leaves its old one in FORMER.
+ * - Every stylesheet stands on its own: no import of another one, and its fonts
+ *   in dist/fonts. How it is put together can change without anyone noticing.
+ * `check:public-paths` holds the result against the last release.
  *
  * `generate-lint-data.js` reads `shippedStylesheets()` to know which CSS is the
  * design system's own.
  */
-import { copyFileSync, mkdirSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { basename, dirname, resolve } from 'node:path';
+import { copyFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, posix, relative, resolve, sep } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
 const styles = 'src/assets/styles';
-
-/** Global stylesheets every page loads, in order, after its fonts and the tokens. */
-const GLOBAL = [
-	`${styles}/document/reset.css`,
-	'src/components/content/rich-text/rich-text.css',
-	'src/components/content/title/title.css',
-	'src/components/content/text/text.css',
-	'src/components/navigation/link/link.css',
-	'src/components/inputs/dropdown/dropdown.css',
-	'src/components/forms/form/form.css',
-	`${styles}/document/fouc.css`,
-];
-
-/** Shipped to dist/css on their own, without an entry that imports them. */
-const STANDALONE = [
-	`${styles}/colors/accent.generated.css`,
-	`${styles}/colors/neutral.generated.css`,
-];
-
-const FONTS = {
-	rijksoverheid: `${styles}/fonts/rijksoverheid.css`,
-	open: `${styles}/fonts/inter.css`,
-	mono: `${styles}/fonts/jetbrains-mono.css`,
-};
-const TOKENS = `${styles}/theme-base.css`;
+const FONT_FILES = 'src/assets/fonts';
 const THEMES = `${styles}/themes`;
 
-const ENTRIES = {
-	'global.css': [FONTS.rijksoverheid, FONTS.mono, TOKENS, ...GLOBAL],
-	'global-open-font.css': [FONTS.open, FONTS.mono, TOKENS, ...GLOBAL],
+/** The name in dist/css, and the source it comes from. */
+const SHIPPED = {
+	'theme-base.css': `${styles}/theme-base.css`,
+	'fonts/rijksoverheid.css': `${styles}/fonts/rijksoverheid.css`,
+	'fonts/inter.css': `${styles}/fonts/inter.css`,
+	'fonts/jetbrains-mono.css': `${styles}/fonts/jetbrains-mono.css`,
+	'colors/accent.generated.css': `${styles}/colors/accent.generated.css`,
+	'colors/neutral.generated.css': `${styles}/colors/neutral.generated.css`,
+	'document/reset.css': `${styles}/document/reset.css`,
+	'document/fouc.css': `${styles}/document/fouc.css`,
+	'rich-text.css': 'src/components/content/rich-text/rich-text.css',
+	'title.css': 'src/components/content/title/title.css',
+	'text.css': 'src/components/content/text/text.css',
+	'link.css': 'src/components/navigation/link/link.css',
+	'dropdown.css': 'src/components/inputs/dropdown/dropdown.css',
+	'form.css': 'src/components/forms/form/form.css',
+	...Object.fromEntries(readdirSync(resolve(root, THEMES)).filter((file) => file.endsWith('.css')).sort().map((file) => [`themes/${file}`, `${THEMES}/${file}`])),
 };
 
-/** Where a stylesheet goes in dist/css: the folder it has under the styles, or the top for one beside its component. */
-const target = (path) => (path.startsWith(`${styles}/`) ? path.slice(styles.length + 1) : basename(path));
+/** Global stylesheets every page loads, in order, after its fonts and the tokens. A new one goes here once, and every entry picks it up. */
+const GLOBAL = ['document/reset.css', 'rich-text.css', 'title.css', 'text.css', 'link.css', 'dropdown.css', 'form.css', 'document/fouc.css'];
 
-const cssIn = (directory) => readdirSync(resolve(root, directory)).filter((file) => file.endsWith('.css')).sort().map((file) => `${directory}/${file}`);
+/** Stylesheets made of others, in order. */
+const ENTRIES = {
+	'global.css': ['fonts/rijksoverheid.css', 'fonts/jetbrains-mono.css', 'theme-base.css', ...GLOBAL],
+	'global-open-font.css': ['fonts/inter.css', 'fonts/jetbrains-mono.css', 'theme-base.css', ...GLOBAL],
+};
 
-/** Every stylesheet the package ships, as absolute paths. */
+/** Names from before 0.35.0, with what stands there now: a stylesheet, or more in order. */
+const FORMER = {
+	'variables.css': ['theme-base.css'],
+	'tokens.css': ['fonts/rijksoverheid.css', 'fonts/jetbrains-mono.css', 'theme-base.css'],
+	'themes.css': ['themes/all.css'],
+	'colors.generated.css': ['colors/accent.generated.css'],
+	'document-reset.css': ['document/reset.css'],
+	'fouc.css': ['document/fouc.css'],
+	'rijksoverheid-fonts.css': ['fonts/rijksoverheid.css'],
+	'inter-font.css': ['fonts/inter.css'],
+	'jetbrains-mono-font.css': ['fonts/jetbrains-mono.css'],
+};
+
+/** The source of every stylesheet the package ships, as absolute paths. */
 export function shippedStylesheets() {
-	return [TOKENS, ...Object.values(FONTS), ...GLOBAL, ...STANDALONE, ...cssIn(THEMES)].map((path) => resolve(root, path));
+	return Object.values(SHIPPED).map((path) => resolve(root, path));
+}
+
+/** A source with its imports written out and its fonts where dist has them, for a stylesheet with this name. */
+function standalone(source, name) {
+	return readFileSync(source, 'utf8')
+		.replace(/^@import "(\.[^"]+)";\n/gm, (_, path) => standalone(resolve(dirname(source), path), name))
+		.replace(/url\('(\.[^']+)'\)/g, (_, path) => {
+			const font = relative(resolve(root, FONT_FILES), resolve(dirname(source), path)).split(sep).join('/');
+			if (font.startsWith('..')) throw new Error(`${relative(root, source)} reads ${path}, which is no font in ${FONT_FILES}. The package ships only those.`);
+			return `url('${posix.relative(posix.dirname(`css/${name}`), `fonts/${font}`)}')`;
+		});
+}
+
+/** Every stylesheet in dist/css by its name, with its text. */
+export function builtStylesheets() {
+	const made = { ...Object.fromEntries(Object.keys(SHIPPED).map((name) => [name, [name]])), ...ENTRIES, ...FORMER };
+	return Object.fromEntries(Object.entries(made).map(([name, parts]) => [name, parts.map((part) => standalone(resolve(root, SHIPPED[part]), name)).join('\n')]));
 }
 
 function build() {
@@ -61,19 +91,15 @@ function build() {
 	rmSync(fonts, { recursive: true, force: true });
 	mkdirSync(fonts, { recursive: true });
 
-	for (const path of [TOKENS, ...Object.values(FONTS), ...GLOBAL, ...STANDALONE, ...cssIn(THEMES)]) {
-		const to = resolve(css, target(path));
-		mkdirSync(dirname(to), { recursive: true });
-		copyFileSync(resolve(root, path), to);
-	}
-	for (const [entry, imports] of Object.entries(ENTRIES)) {
-		writeFileSync(resolve(css, entry), imports.map((path) => `@import "./${target(path)}";\n`).join(''));
+	for (const [name, text] of Object.entries(builtStylesheets())) {
+		mkdirSync(dirname(resolve(css, name)), { recursive: true });
+		writeFileSync(resolve(css, name), text);
 	}
 
 	// The type of every stylesheet export: an import for its side effect, without a value.
 	writeFileSync(resolve(css, 'stylesheet.d.ts'), 'export {};\n');
 
-	const fontFiles = resolve(root, 'src/assets/fonts');
+	const fontFiles = resolve(root, FONT_FILES);
 	for (const file of readdirSync(fontFiles).filter((name) => name.endsWith('.woff2'))) copyFileSync(resolve(fontFiles, file), resolve(fonts, file));
 }
 
