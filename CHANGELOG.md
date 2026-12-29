@@ -49,6 +49,7 @@ here; consult the commit history if you need that level of detail.
 - **`nldd-rich-text-editor` shows a link with a line break in its address part**, as in `[text](` with the address on the next line. The editor stayed empty and took no text, or kept showing the previous value. It now reads as any other link, on one line, and shows its marks and the line break while the caret is in it.
 - **`lazy-load` on `nldd-collection` works again.** The next items load as soon as the load-more button comes into view. Since April the attribute did nothing, and you had to press the button. It also goes on after the collection moves in the page, with what it had loaded.
 - **`nldd-collection` follows a new `max-items`.** A change after the collection was on the page did nothing. What the load-more button already added stays in view. It also no longer shows an item that your app hides itself.
+- **A click on the text of an `nldd-checkbox-field` or `nldd-switch-field` counts when the pointer moves a little.** In Chromium and Firefox, a few pixels between press and release selected the text, and the field did not change. The text of these two fields can no longer be selected, as with the text of a button.
 
 ## [0.35.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.3...v0.35.4) (2026-12-29)
 
