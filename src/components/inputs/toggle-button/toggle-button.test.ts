@@ -593,7 +593,8 @@ describe('nldd-toggle-button – selected', () => {
 
 	const look = async (attributes: string) => {
 		if (el) cleanup(el);
-		el = await fixture<NLDDToggleButton>(`<nldd-toggle-button text="❤️ 3" ${attributes}></nldd-toggle-button>`);
+		// The pointer may be anywhere on the page, and hover has a color of its own.
+		el = await fixture<NLDDToggleButton>(`<nldd-toggle-button style="pointer-events: none" text="❤️ 3" ${attributes}></nldd-toggle-button>`);
 		await waitForUpdate(el);
 		const button = el.shadowRoot!.querySelector('.toggle-button')!;
 		const { color, width, height } = getComputedStyle(button);
