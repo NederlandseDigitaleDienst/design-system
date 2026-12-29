@@ -473,4 +473,17 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 	'Overig': [
 		'sparkles',
 	],
+	'Vervoer': [
+		'person-walking',
+		'bicycle',
+		'tram',
+		'train',
+		'metro',
+		'bus',
+		'car',
+		'taxi',
+		'ship',
+		'ticket',
+		'bus-stop',
+	],
 };
