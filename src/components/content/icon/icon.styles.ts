@@ -18,6 +18,8 @@ export const iconStyles = css`
 		--_icon-color: var(--context-content-color);
 		--_icon-custom-color: inherit;
 		--_icon-glyph-scale: 1;
+		--_icon-glyph-fill: currentColor;
+		--_icon-edge-width: 0.75;
 
 		display: inline-flex;
 		width: var(--_icon-size);
@@ -95,6 +97,23 @@ export const iconStyles = css`
 	svg {
 		display: block;
 		width: calc(100% * var(--_icon-glyph-scale));
+	}
+
+	/* A light shape on a dark surface looks heavier than the reverse, so dark
+	   mode masks a hairline off the glyph. A dark glyph keeps its full weight,
+	   such as on a yellow tile. */
+	.icon__edge-mask {
+		stroke: light-dark(transparent, oklch(from currentColor 0 0 0 / clamp(0, (l - 0.5) * infinity, 1)));
+		stroke-width: var(--_icon-edge-width);
+	}
+
+	/* The copy in the mask is only its stroke. */
+	.icon__edge {
+		--_icon-glyph-fill: none;
+	}
+
+	path {
+		fill: var(--_icon-glyph-fill);
 	}
 
 

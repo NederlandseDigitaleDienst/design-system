@@ -188,6 +188,45 @@ describe('nldd-icon – relative sizes', () => {
 	});
 });
 
+describe('nldd-icon – thinner lines in dark mode', () => {
+	let el: NLDDIcon;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	/** How much of the hairline is masked off: 0 leaves the glyph as drawn. */
+	async function edgeAlpha(scheme: string, attributes: string): Promise<number> {
+		el = await fixture<NLDDIcon>(`<nldd-icon icon="train" size="24" style="color-scheme: ${scheme}" ${attributes}></nldd-icon>`);
+		await waitForUpdate(el);
+		const context = document.createElement('canvas').getContext('2d')!;
+		context.fillStyle = getComputedStyle(el.shadowRoot!.querySelector('.icon__edge')!).stroke;
+		context.fillRect(0, 0, 1, 1);
+		return context.getImageData(0, 0, 1, 1).data[3] / 255;
+	}
+
+	it('takes a hairline off a light glyph in dark mode', async () => {
+		expect(await edgeAlpha('dark', '')).toBe(1);
+	});
+
+	it('leaves light mode as drawn', async () => {
+		expect(await edgeAlpha('light', '')).toBe(0);
+	});
+
+	it('leaves a dark glyph on a light tile as drawn in dark mode', async () => {
+		expect(await edgeAlpha('dark', 'tile custom-color="rgb(255, 230, 0)"')).toBe(0);
+	});
+
+	it('masks the glyph itself, once', async () => {
+		el = await fixture<NLDDIcon>('<nldd-icon icon="train"></nldd-icon>');
+		await waitForUpdate(el);
+		const root = el.shadowRoot!;
+		expect(root.querySelector('g')!.getAttribute('mask')).toBe('url(#edge-mask)');
+		expect(root.querySelectorAll('#glyph path')).toHaveLength(1);
+		expect(root.querySelectorAll('path')).toHaveLength(1);
+	});
+});
+
 describe('nldd-icon – icon attribute', () => {
 	let el: NLDDIcon;
 
