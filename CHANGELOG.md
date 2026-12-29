@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.35.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.2...v0.35.3) (2026-12-29)
+
 ### Highlights
 
 - **`nldd upgrade` brings a project to a new version.** `npx @nldd/design-system@latest upgrade` raises the version wherever the project names it, rewrites the lockfile, applies every fix that is certain, and writes down what is left, with its place. See Added.
