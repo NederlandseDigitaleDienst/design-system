@@ -30,15 +30,13 @@ export const toggleButtonStyles = css`
 		--_toggle-button-is-active-background-color: var(--semantics-buttons-neutral-tinted-is-active-background-color);
 		--_toggle-button-is-active-content-color: var(--semantics-buttons-neutral-tinted-is-active-content-color);
 		--_toggle-button-is-active-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-active-highlight-border-color);
-		--_toggle-button-is-selected-background-color: var(--semantics-buttons-neutral-tinted-is-selected-background-color);
-		--_toggle-button-is-selected-content-color: var(--semantics-buttons-neutral-tinted-is-selected-content-color);
-		--_toggle-button-is-selected-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-highlight-border-color);
-		--_toggle-button-is-selected-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-background-color);
-		--_toggle-button-is-selected-is-hovered-content-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-content-color);
-		--_toggle-button-is-selected-is-hovered-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-highlight-border-color);
-		--_toggle-button-is-selected-is-active-background-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-background-color);
-		--_toggle-button-is-selected-is-active-content-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-content-color);
-		--_toggle-button-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-highlight-border-color);
+		--_toggle-button-is-selected-background-color: var(--semantics-controls-is-selected-outlined-background-color);
+		--_toggle-button-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-outlined-is-hovered-background-color);
+		--_toggle-button-is-selected-is-active-background-color: var(--semantics-controls-is-selected-outlined-is-active-background-color);
+		--_toggle-button-is-selected-border-width: var(--primitives-border-width-regular);
+		--_toggle-button-is-selected-border-color: var(--semantics-controls-is-selected-outlined-border-color);
+		--_toggle-button-is-selected-is-hovered-border-color: var(--semantics-controls-is-selected-outlined-is-hovered-border-color);
+		--_toggle-button-is-selected-is-active-border-color: var(--semantics-controls-is-selected-outlined-is-active-border-color);
 
 		${inheritedTextReset}
 		/* inline-flex, as nldd-button: inline-block puts the control on a line,
@@ -113,15 +111,6 @@ export const toggleButtonStyles = css`
 		--_toggle-button-is-active-background-color: var(--semantics-buttons-neutral-base-is-active-background-color);
 		--_toggle-button-is-active-content-color: var(--semantics-buttons-neutral-base-is-active-content-color);
 		--_toggle-button-is-active-highlight-border-color: var(--semantics-buttons-neutral-base-is-active-highlight-border-color);
-		--_toggle-button-is-selected-background-color: var(--semantics-buttons-neutral-base-is-selected-background-color);
-		--_toggle-button-is-selected-content-color: var(--semantics-buttons-neutral-base-is-selected-content-color);
-		--_toggle-button-is-selected-highlight-border-color: var(--semantics-buttons-neutral-base-is-selected-highlight-border-color);
-		--_toggle-button-is-selected-is-hovered-background-color: var(--semantics-buttons-neutral-base-is-selected-is-hovered-background-color);
-		--_toggle-button-is-selected-is-hovered-content-color: var(--semantics-buttons-neutral-base-is-selected-is-hovered-content-color);
-		--_toggle-button-is-selected-is-hovered-highlight-border-color: var(--semantics-buttons-neutral-base-is-selected-is-hovered-highlight-border-color);
-		--_toggle-button-is-selected-is-active-background-color: var(--semantics-buttons-neutral-base-is-selected-is-active-background-color);
-		--_toggle-button-is-selected-is-active-content-color: var(--semantics-buttons-neutral-base-is-selected-is-active-content-color);
-		--_toggle-button-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-base-is-selected-is-active-highlight-border-color);
 	}
 
 	:host([appearance="neutral-transparent"]) {
@@ -134,15 +123,6 @@ export const toggleButtonStyles = css`
 		--_toggle-button-is-active-background-color: transparent;
 		--_toggle-button-is-active-content-color: var(--semantics-buttons-neutral-transparent-is-active-content-color);
 		--_toggle-button-is-active-highlight-border-color: transparent;
-		--_toggle-button-is-selected-background-color: var(--semantics-buttons-neutral-transparent-is-selected-background-color);
-		--_toggle-button-is-selected-content-color: var(--semantics-buttons-neutral-transparent-is-selected-content-color);
-		--_toggle-button-is-selected-highlight-border-color: var(--semantics-buttons-neutral-transparent-is-selected-highlight-border-color);
-		--_toggle-button-is-selected-is-hovered-background-color: var(--semantics-buttons-neutral-transparent-is-selected-is-hovered-background-color);
-		--_toggle-button-is-selected-is-hovered-content-color: var(--semantics-buttons-neutral-transparent-is-selected-is-hovered-content-color);
-		--_toggle-button-is-selected-is-hovered-highlight-border-color: var(--semantics-buttons-neutral-transparent-is-selected-is-hovered-highlight-border-color);
-		--_toggle-button-is-selected-is-active-background-color: var(--semantics-buttons-neutral-transparent-is-selected-is-active-background-color);
-		--_toggle-button-is-selected-is-active-content-color: var(--semantics-buttons-neutral-transparent-is-selected-is-active-content-color);
-		--_toggle-button-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-transparent-is-selected-is-active-highlight-border-color);
 	}
 
 	:host([appearance="accent-transparent"]) {
@@ -155,27 +135,21 @@ export const toggleButtonStyles = css`
 		--_toggle-button-is-active-background-color: transparent;
 		--_toggle-button-is-active-content-color: var(--semantics-buttons-accent-transparent-is-active-content-color);
 		--_toggle-button-is-active-highlight-border-color: transparent;
-		--_toggle-button-is-selected-background-color: var(--semantics-buttons-accent-transparent-is-selected-background-color);
-		--_toggle-button-is-selected-content-color: var(--semantics-buttons-accent-transparent-is-selected-content-color);
-		--_toggle-button-is-selected-highlight-border-color: var(--semantics-buttons-accent-transparent-is-selected-highlight-border-color);
-		--_toggle-button-is-selected-is-hovered-background-color: var(--semantics-buttons-accent-transparent-is-selected-is-hovered-background-color);
-		--_toggle-button-is-selected-is-hovered-content-color: var(--semantics-buttons-accent-transparent-is-selected-is-hovered-content-color);
-		--_toggle-button-is-selected-is-hovered-highlight-border-color: var(--semantics-buttons-accent-transparent-is-selected-is-hovered-highlight-border-color);
-		--_toggle-button-is-selected-is-active-background-color: var(--semantics-buttons-accent-transparent-is-selected-is-active-background-color);
-		--_toggle-button-is-selected-is-active-content-color: var(--semantics-buttons-accent-transparent-is-selected-is-active-content-color);
-		--_toggle-button-is-selected-is-active-highlight-border-color: var(--semantics-buttons-accent-transparent-is-selected-is-active-highlight-border-color);
+	}
+
+	:host([selected][appearance="accent-transparent"]:is(:not([selected-icon]), [variant="text"])) {
+		--_toggle-button-content-color: var(--semantics-buttons-neutral-transparent-content-color);
+		--_toggle-button-is-hovered-content-color: var(--semantics-buttons-neutral-transparent-is-hovered-content-color);
+		--_toggle-button-is-active-content-color: var(--semantics-buttons-neutral-transparent-is-active-content-color);
 	}
 
 	:host([selected-icon]:not([variant="text"]):is([appearance="neutral-transparent"], [appearance="accent-transparent"])) {
 		--_toggle-button-is-selected-background-color: var(--_toggle-button-background-color);
-		--_toggle-button-is-selected-content-color: var(--_toggle-button-content-color);
-		--_toggle-button-is-selected-highlight-border-color: var(--_toggle-button-highlight-border-color);
 		--_toggle-button-is-selected-is-hovered-background-color: var(--_toggle-button-is-hovered-background-color);
-		--_toggle-button-is-selected-is-hovered-content-color: var(--_toggle-button-is-hovered-content-color);
-		--_toggle-button-is-selected-is-hovered-highlight-border-color: var(--_toggle-button-is-hovered-highlight-border-color);
 		--_toggle-button-is-selected-is-active-background-color: var(--_toggle-button-is-active-background-color);
-		--_toggle-button-is-selected-is-active-content-color: var(--_toggle-button-is-active-content-color);
-		--_toggle-button-is-selected-is-active-highlight-border-color: var(--_toggle-button-is-active-highlight-border-color);
+		--_toggle-button-is-selected-border-color: transparent;
+		--_toggle-button-is-selected-is-hovered-border-color: transparent;
+		--_toggle-button-is-selected-is-active-border-color: transparent;
 	}
 
 	:host([disabled]) {
@@ -249,28 +223,37 @@ export const toggleButtonStyles = css`
 	}
 
 	:host([selected]) .toggle-button {
-		--_toggle-button-highlight-border-color: var(--_toggle-button-is-selected-highlight-border-color);
+		--_toggle-button-highlight-border-color: transparent;
 		background-color: var(--_toggle-button-is-selected-background-color);
-		--context-content-color: var(--_toggle-button-is-selected-content-color);
-		color: var(--_toggle-button-is-selected-content-color);
+	}
+
+	:host([selected]) .toggle-button::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: var(--_toggle-button-is-selected-border-width) solid var(--_toggle-button-is-selected-border-color);
+		border-radius: inherit;
+		pointer-events: none;
 	}
 
 	@media (hover: hover) {
 		:host([selected]) .toggle-button:hover,
 		:host([selected]) .toggle-button:has(.toggle-button__input:hover) {
-			--_toggle-button-highlight-border-color: var(--_toggle-button-is-selected-is-hovered-highlight-border-color);
+			--_toggle-button-is-selected-border-color: var(--_toggle-button-is-selected-is-hovered-border-color);
 			background-color: var(--_toggle-button-is-selected-is-hovered-background-color);
-			--context-content-color: var(--_toggle-button-is-selected-is-hovered-content-color);
-			color: var(--_toggle-button-is-selected-is-hovered-content-color);
 		}
 	}
 
 	:host([selected]) .toggle-button:active,
 	:host([selected]) .toggle-button:has(.toggle-button__input:active) {
-		--_toggle-button-highlight-border-color: var(--_toggle-button-is-selected-is-active-highlight-border-color);
+		--_toggle-button-is-selected-border-color: var(--_toggle-button-is-selected-is-active-border-color);
 		background-color: var(--_toggle-button-is-selected-is-active-background-color);
-		--context-content-color: var(--_toggle-button-is-selected-is-active-content-color);
-		color: var(--_toggle-button-is-selected-is-active-content-color);
+	}
+
+	@media (forced-colors: active) {
+		:host([selected]) .toggle-button::after {
+			border-color: Highlight;
+		}
 	}
 
 	.toggle-button:focus-visible,

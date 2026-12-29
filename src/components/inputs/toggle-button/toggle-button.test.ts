@@ -559,7 +559,7 @@ describe('nldd-toggle-button – appearance', () => {
 	});
 
 	for (const appearance of ['neutral-transparent', 'accent-transparent']) {
-		it(`is transparent at rest as ${appearance} and filled once selected`, async () => {
+		it(`is transparent at rest as ${appearance} and tinted once selected`, async () => {
 			el = await fixture<NLDDToggleButton>(`<nldd-toggle-button appearance="${appearance}" text="Favoriet"></nldd-toggle-button>`);
 			expect(await surface()).toBe('rgba(0, 0, 0, 0)');
 
@@ -568,7 +568,7 @@ describe('nldd-toggle-button – appearance', () => {
 			const selected = await surface();
 			expect(selected).not.toBe('rgba(0, 0, 0, 0)');
 
-			// The same fill as the default appearance: selected looks the same everywhere.
+			// The same tint as the default appearance: selected looks the same everywhere.
 			el.appearance = 'neutral-tinted';
 			await waitForUpdate(el);
 			expect(await surface()).toBe(selected);
@@ -581,6 +581,48 @@ describe('nldd-toggle-button – appearance', () => {
 		el.appearance = 'neutral-base';
 		await waitForUpdate(el);
 		expect(await surface()).not.toBe(tinted);
+	});
+});
+
+describe('nldd-toggle-button – selected', () => {
+	let el: NLDDToggleButton;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const look = async (attributes: string) => {
+		if (el) cleanup(el);
+		el = await fixture<NLDDToggleButton>(`<nldd-toggle-button text="❤️ 3" ${attributes}></nldd-toggle-button>`);
+		await waitForUpdate(el);
+		const button = el.shadowRoot!.querySelector('.toggle-button')!;
+		const { color, width, height } = getComputedStyle(button);
+		const { content, borderTopWidth, borderTopColor } = getComputedStyle(button, '::after');
+		return { rest: { color, width, height }, border: content === 'none' ? null : { width: borderTopWidth, color: borderTopColor } };
+	};
+
+	for (const appearance of ['neutral-tinted', 'neutral-base', 'neutral-transparent', 'accent-transparent']) {
+		it(`draws a border of 2px as ${appearance}, with the same text color as the others and the size it had`, async () => {
+			const off = await look(`appearance="${appearance}"`);
+			const on = await look(`appearance="${appearance}" selected`);
+			const neutral = await look('selected');
+			expect(off.border).toBeNull();
+			expect(on.border?.width).toBe('2px');
+			expect(on.border?.color).not.toBe('rgba(0, 0, 0, 0)');
+			expect(on.rest).toEqual({ ...off.rest, color: neutral.rest.color });
+		});
+	}
+
+	it('keeps the accent color on accent-transparent where the selected-icon carries the state', async () => {
+		const icons = 'appearance="accent-transparent" icon="heart" selected-icon="heart-filled"';
+		const off = await look(icons);
+		expect((await look(`${icons} selected`)).rest.color).toBe(off.rest.color);
+		expect((await look(`${icons} variant="text" selected`)).rest.color).not.toBe(off.rest.color);
+	});
+
+	it('draws no border on a transparent button whose selected-icon carries the state', async () => {
+		const on = await look('appearance="neutral-transparent" icon="heart" selected-icon="heart-filled" selected');
+		expect(on.border?.color).toBe('rgba(0, 0, 0, 0)');
 	});
 });
 

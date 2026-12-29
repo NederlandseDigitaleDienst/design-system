@@ -261,7 +261,7 @@ for (const { name, hex } of themes) {
 				.filter((prop) => !prop.startsWith('--primitives-color-accent-'));
 			assert.ok(ownColor.length > 0);
 			for (const prop of ownColor) {
-				const kept = ['--semantics-buttons-accent-filled-', '--semantics-surfaces-accent-filled-', '--semantics-content-on-accent-filled-', '--semantics-categories-accent-', '--components-progress-bar-accent-', '--components-progress-circle-accent-', '--semantics-steps-progress-', '--semantics-steps-is-past-', '--components-badge-accent-', '--semantics-tabs-is-current-', '--components-status-bar-accent-', '--semantics-list-items-is-highlighted-', '--semantics-focus-ring-', ...(theme.darkLink ? ['--semantics-links-'] : []), ...(theme.accentText ? ['--semantics-content-accent-color', '--semantics-buttons-accent-transparent-'] : []), ...(theme.darkSelectionInColor ? ['--semantics-controls-is-selected-', '--semantics-buttons-neutral-', '--semantics-list-items-is-highlighted-', '--components-date-picker-day-is-today-is-selected-'] : [])];
+				const kept = ['--semantics-buttons-accent-filled-', '--semantics-surfaces-accent-filled-', '--semantics-content-on-accent-filled-', '--semantics-categories-accent-', '--components-progress-bar-accent-', '--components-progress-circle-accent-', '--semantics-steps-progress-', '--semantics-steps-is-past-', '--components-badge-accent-', '--semantics-controls-is-current-', '--components-status-bar-accent-', '--semantics-list-items-is-highlighted-', '--semantics-focus-ring-', ...(theme.darkLink ? ['--semantics-links-'] : []), ...(theme.accentText ? ['--semantics-content-accent-color', '--semantics-buttons-accent-transparent-'] : []), ...(theme.darkSelectionInColor ? ['--semantics-controls-is-selected-', '--semantics-list-items-is-highlighted-'] : [])];
 				assert.ok(kept.some((prefix) => prop.startsWith(prefix)), prop);
 			}
 			assert.match(rule, new RegExp(`--semantics-categories-accent-tinted-background-color: var\\(--semantics-categories-${name}-`));
@@ -301,16 +301,27 @@ for (const { name, hex } of themes) {
 		});
 	}
 
-	test(`${name}: the range in the date picker is gray where the selection is`, () => {
+	test(`${name}: a tint of the selection is gray where the selection is`, () => {
 		const rule = themeCss(name, palette, hex, { grounds, defaults });
 		const value = (token) => rule.match(new RegExp(`^\\t${token}: (.+);$`, 'm'))?.[1] ?? defaults.get(token);
 		const modes = (v) => v.match(/^light-dark\((var\([^)]+\)), (var\([^)]+\))\)$/)?.slice(1) ?? [v, v];
-		const selected = modes(value('--semantics-controls-is-selected-indicator-color'));
-		for (const token of ['--components-date-picker-day-is-in-range-background-color', '--components-date-picker-day-is-in-range-is-hovered-background-color', '--components-date-picker-day-is-today-is-in-range-border-color']) {
-			const range = modes(value(token));
+		const selected = modes(value('--semantics-controls-is-selected-filled-background-color'));
+		for (const token of ['--components-date-picker-day-is-in-range-background-color', '--components-date-picker-day-is-in-range-is-hovered-background-color', '--components-date-picker-day-is-today-is-in-range-border-color', '--semantics-controls-is-selected-outlined-background-color', '--semantics-controls-is-selected-outlined-is-hovered-background-color', '--semantics-controls-is-selected-outlined-is-active-background-color']) {
+			const tint = modes(value(token));
 			for (const i of [0, 1]) {
-				assert.equal(range[i].includes('-neutral-'), selected[i].includes('-neutral-'), `${token} ${i ? 'dark' : 'light'}: selected ${selected[i]}, range ${range[i]}`);
+				assert.equal(tint[i].includes('-neutral-'), selected[i].includes('-neutral-'), `${token} ${i ? 'dark' : 'light'}: selected ${selected[i]}, tint ${tint[i]}`);
 			}
+		}
+	});
+
+	test(`${name}: a selected button has another surface than a neutral-tinted one that is off`, () => {
+		const rule = themeCss(name, palette, hex, { grounds, defaults });
+		const value = (token) => rule.match(new RegExp(`^\\t${token}: (.+);$`, 'm'))?.[1] ?? defaults.get(token);
+		const modes = (v) => v.match(/^light-dark\((var\([^)]+\)), (var\([^)]+\))\)$/)?.slice(1) ?? [v, v];
+		for (const state of ['', 'is-hovered-', 'is-active-']) {
+			const selected = modes(value(`--semantics-controls-is-selected-outlined-${state}background-color`));
+			const off = modes(value(`--semantics-buttons-neutral-tinted-${state}background-color`));
+			for (const i of [0, 1]) assert.notEqual(selected[i], off[i], `${state || 'rest'} ${i ? 'dark' : 'light'}`);
 		}
 	});
 

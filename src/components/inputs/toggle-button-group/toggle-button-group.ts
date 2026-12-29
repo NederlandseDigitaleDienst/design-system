@@ -9,6 +9,7 @@
  * For type="checkbox" (multi-select), multiple buttons can be selected simultaneously.
  *
  * @element nldd-toggle-button-group
+ * @keywords selected
  * @related nldd-segmented-control, nldd-button-bar
  *
  * @attr {'neutral-tinted' | 'neutral-base' | 'neutral-transparent' | 'accent-transparent'} appearance - Forwarded to all buttons (default: 'neutral-tinted')

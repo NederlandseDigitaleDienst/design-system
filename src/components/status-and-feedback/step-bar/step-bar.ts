@@ -44,7 +44,7 @@
  * ARIA tokens and travel along as visually hidden text instead.
  *
  * @element nldd-step-bar
- * @keywords stappen
+ * @keywords stappen, current
  * @related nldd-progress-bar, nldd-step-cell
  *
  * @attr {string} accessible-label - Name of the nav; defaults to the i18n value ("Voortgang")

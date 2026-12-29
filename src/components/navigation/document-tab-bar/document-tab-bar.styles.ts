@@ -27,8 +27,8 @@ export const documentTabBarStyles = css`
 		--_document-tab-bar-overflow-button-reserve: 48px; /* Used for overflowButtonReserve. Overflow button width + spacing */
 		--_document-tab-bar-dismiss-button-is-hovered-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-250));
 		--_document-tab-bar-dismiss-button-is-active-background-color: light-dark(var(--primitives-color-neutral-200), var(--primitives-color-neutral-300));
-		--_document-tab-bar-dismiss-button-is-selected-is-hovered-background-color: var(--semantics-tabs-is-current-is-hovered-background-color);
-		--_document-tab-bar-dismiss-button-is-selected-is-active-background-color: var(--semantics-tabs-is-current-is-active-background-color);
+		--_document-tab-bar-dismiss-button-is-selected-is-hovered-background-color: var(--semantics-controls-is-current-is-hovered-background-color);
+		--_document-tab-bar-dismiss-button-is-selected-is-active-background-color: var(--semantics-controls-is-current-is-active-background-color);
 		--_document-tab-bar-tab-title-font: var(--primitives-font-body-sm-medium-flat);
 
 		${inheritedTextReset}
@@ -208,13 +208,13 @@ export const documentTabBarStyles = css`
 	}
 
 	.document-tab-bar__drag-clone.is-selected .document-tab-bar__item-tab {
-		background-color: var(--semantics-tabs-is-current-background-color);
+		background-color: var(--semantics-controls-is-current-background-color);
 	}
 
 	.document-tab-bar__drag-clone.is-selected .document-tab-bar__item-text,
 	.document-tab-bar__drag-clone.is-selected .document-tab-bar__item-supporting-text {
-		--context-content-color: var(--semantics-tabs-is-current-content-color);
-		color: var(--semantics-tabs-is-current-content-color);
+		--context-content-color: var(--semantics-controls-is-current-content-color);
+		color: var(--semantics-controls-is-current-content-color);
 	}
 
 	.document-tab-bar__drag-clone .document-tab-bar__item-supporting-text {
@@ -245,9 +245,9 @@ export const documentTabBarItemStyles = css`
 		--_document-tab-bar-item-highlight-border-color: var(--semantics-buttons-neutral-tinted-highlight-border-color);
 		--_document-tab-bar-item-is-hovered-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-hovered-highlight-border-color);
 		--_document-tab-bar-item-is-active-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-active-highlight-border-color);
-		--_document-tab-bar-item-is-selected-highlight-border-color: var(--semantics-tabs-is-current-highlight-border-color);
-		--_document-tab-bar-item-is-selected-is-hovered-highlight-border-color: var(--semantics-tabs-is-current-is-hovered-highlight-border-color);
-		--_document-tab-bar-item-is-selected-is-active-highlight-border-color: var(--semantics-tabs-is-current-is-active-highlight-border-color);
+		--_document-tab-bar-item-is-selected-highlight-border-color: var(--semantics-controls-is-current-highlight-border-color);
+		--_document-tab-bar-item-is-selected-is-hovered-highlight-border-color: var(--semantics-controls-is-current-is-hovered-highlight-border-color);
+		--_document-tab-bar-item-is-selected-is-active-highlight-border-color: var(--semantics-controls-is-current-is-active-highlight-border-color);
 
 		--_document-tab-bar-item-secondary-content-color: var(--semantics-buttons-neutral-tinted-content-secondary-color);
 		--_document-tab-bar-item-tab-title-font: var(--primitives-font-body-sm-medium-flat);
@@ -315,23 +315,23 @@ export const documentTabBarItemStyles = css`
 	}
 
 	:host([selected]) .document-tab-bar__item-tab {
-		background-color: var(--semantics-tabs-is-current-background-color);
+		background-color: var(--semantics-controls-is-current-background-color);
 		--_document-tab-bar-item-highlight-border-color: var(--_document-tab-bar-item-is-selected-highlight-border-color);
-		--_document-tab-bar-item-secondary-content-color: var(--semantics-tabs-is-current-content-color);
+		--_document-tab-bar-item-secondary-content-color: var(--semantics-controls-is-current-content-color);
 	}
 
 	@media (hover: hover) {
 		:host([selected]) .document-tab-bar__item-tab:hover {
-			background-color: var(--semantics-tabs-is-current-is-hovered-background-color);
+			background-color: var(--semantics-controls-is-current-is-hovered-background-color);
 			--_document-tab-bar-item-highlight-border-color: var(--_document-tab-bar-item-is-selected-is-hovered-highlight-border-color);
-			--_document-tab-bar-item-secondary-content-color: var(--semantics-tabs-is-current-is-hovered-content-color);
+			--_document-tab-bar-item-secondary-content-color: var(--semantics-controls-is-current-is-hovered-content-color);
 		}
 	}
 
 	:host([selected]) .document-tab-bar__item-tab:active {
-		background-color: var(--semantics-tabs-is-current-is-active-background-color);
+		background-color: var(--semantics-controls-is-current-is-active-background-color);
 		--_document-tab-bar-item-highlight-border-color: var(--_document-tab-bar-item-is-selected-is-active-highlight-border-color);
-		--_document-tab-bar-item-secondary-content-color: var(--semantics-tabs-is-current-is-active-content-color);
+		--_document-tab-bar-item-secondary-content-color: var(--semantics-controls-is-current-is-active-content-color);
 	}
 
 	/* ## Focus */
@@ -375,8 +375,8 @@ export const documentTabBarItemStyles = css`
 	}
 
 	:host([selected]) .document-tab-bar__item-text {
-		--context-content-color: var(--semantics-tabs-is-current-content-color);
-		color: var(--semantics-tabs-is-current-content-color);
+		--context-content-color: var(--semantics-controls-is-current-content-color);
+		color: var(--semantics-controls-is-current-content-color);
 	}
 
 	.document-tab-bar__item-short-text {
@@ -390,8 +390,8 @@ export const documentTabBarItemStyles = css`
 	}
 
 	:host([selected]) .document-tab-bar__item-short-text {
-		--context-content-color: var(--semantics-tabs-is-current-content-color);
-		color: var(--semantics-tabs-is-current-content-color);
+		--context-content-color: var(--semantics-controls-is-current-content-color);
+		color: var(--semantics-controls-is-current-content-color);
 	}
 
 
@@ -451,8 +451,8 @@ export const documentTabBarItemStyles = css`
 	}
 
 	:host([selected]) .document-tab-bar__item-dismiss-button {
-		--context-content-color: var(--semantics-tabs-is-current-content-color);
-		color: var(--semantics-tabs-is-current-content-color);
+		--context-content-color: var(--semantics-controls-is-current-content-color);
+		color: var(--semantics-controls-is-current-content-color);
 	}
 
 	@media (hover: hover) {

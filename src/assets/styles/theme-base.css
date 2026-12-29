@@ -1324,14 +1324,28 @@
 	--semantics-controls-md-corner-radius: var(--primitives-corner-radius-md);
 	--semantics-controls-lg-corner-radius: var(--primitives-corner-radius-md);
 
-	--semantics-controls-is-selected-indicator-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-650));
-	--semantics-controls-is-selected-indicator-highlight-border-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
-	--semantics-controls-is-selected-contrast-color: var(--primitives-color-accent-0);
-	--semantics-controls-is-selected-is-hovered-indicator-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
-	--semantics-controls-is-selected-is-hovered-contrast-color: var(--primitives-color-accent-0);
-	--semantics-controls-is-selected-is-active-indicator-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
-	--semantics-controls-is-selected-is-active-contrast-color: var(--primitives-color-accent-0);
-	--semantics-controls-is-selected-mark-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-neutral-100));
+	--semantics-controls-is-selected-outlined-background-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-150));
+	--semantics-controls-is-selected-outlined-border-color: var(--semantics-controls-is-selected-filled-background-color);
+	--semantics-controls-is-selected-outlined-is-hovered-background-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-200));
+	--semantics-controls-is-selected-outlined-is-hovered-border-color: var(--semantics-controls-is-selected-filled-is-hovered-background-color);
+	--semantics-controls-is-selected-outlined-is-active-background-color: light-dark(var(--primitives-color-accent-200), var(--primitives-color-accent-250));
+	--semantics-controls-is-selected-outlined-is-active-border-color: var(--semantics-controls-is-selected-filled-is-active-background-color);
+
+	--semantics-controls-is-selected-filled-background-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-650));
+	--semantics-controls-is-selected-filled-highlight-border-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
+	--semantics-controls-is-selected-filled-mark-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-neutral-100));
+	--semantics-controls-is-selected-filled-is-hovered-background-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
+	--semantics-controls-is-selected-filled-is-active-background-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
+
+	--semantics-controls-is-current-background-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-650));
+	--semantics-controls-is-current-highlight-border-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
+	--semantics-controls-is-current-content-color: var(--primitives-color-accent-0);
+	--semantics-controls-is-current-is-hovered-background-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
+	--semantics-controls-is-current-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
+	--semantics-controls-is-current-is-hovered-content-color: var(--primitives-color-accent-0);
+	--semantics-controls-is-current-is-active-background-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
+	--semantics-controls-is-current-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-900), var(--primitives-color-accent-800));
+	--semantics-controls-is-current-is-active-content-color: var(--primitives-color-accent-0);
 
 	--semantics-controls-is-dragging-opacity: var(--primitives-opacity-40);
 
@@ -1419,18 +1433,6 @@
 	--semantics-buttons-neutral-base-is-expanded-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-300), var(--primitives-color-neutral-400));
 	--semantics-buttons-neutral-base-is-expanded-is-active-content-color: var(--primitives-color-neutral-1000);
 	--semantics-buttons-neutral-base-is-expanded-is-active-content-secondary-color: light-dark(var(--primitives-color-neutral-650), var(--primitives-color-neutral-850));
-	--semantics-buttons-neutral-base-is-selected-background-color: var(--semantics-controls-is-selected-indicator-color);
-	--semantics-buttons-neutral-base-is-selected-highlight-border-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
-	--semantics-buttons-neutral-base-is-selected-content-color: var(--semantics-controls-is-selected-contrast-color);
-	--semantics-buttons-neutral-base-is-selected-content-secondary-color: var(--semantics-controls-is-selected-contrast-color);
-	--semantics-buttons-neutral-base-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-is-hovered-indicator-color);
-	--semantics-buttons-neutral-base-is-selected-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
-	--semantics-buttons-neutral-base-is-selected-is-hovered-content-color: var(--semantics-controls-is-selected-is-hovered-contrast-color);
-	--semantics-buttons-neutral-base-is-selected-is-hovered-content-secondary-color: var(--semantics-controls-is-selected-is-hovered-contrast-color);
-	--semantics-buttons-neutral-base-is-selected-is-active-background-color: var(--semantics-controls-is-selected-is-active-indicator-color);
-	--semantics-buttons-neutral-base-is-selected-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-900), var(--primitives-color-accent-800));
-	--semantics-buttons-neutral-base-is-selected-is-active-content-color: var(--semantics-controls-is-selected-is-active-contrast-color);
-	--semantics-buttons-neutral-base-is-selected-is-active-content-secondary-color: var(--semantics-controls-is-selected-is-active-contrast-color);
 
 	--semantics-buttons-neutral-tinted-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-neutral-200));
 	--semantics-buttons-neutral-tinted-content-color: var(--primitives-color-neutral-900);
@@ -1457,18 +1459,6 @@
 	--semantics-buttons-neutral-tinted-is-expanded-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-300), var(--primitives-color-neutral-450));
 	--semantics-buttons-neutral-tinted-is-expanded-is-active-content-color: var(--primitives-color-neutral-1000);
 	--semantics-buttons-neutral-tinted-is-expanded-is-active-content-secondary-color: light-dark(var(--primitives-color-neutral-750), var(--primitives-color-neutral-900));
-	--semantics-buttons-neutral-tinted-is-selected-background-color: var(--semantics-controls-is-selected-indicator-color);
-	--semantics-buttons-neutral-tinted-is-selected-highlight-border-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
-	--semantics-buttons-neutral-tinted-is-selected-content-color: var(--semantics-controls-is-selected-contrast-color);
-	--semantics-buttons-neutral-tinted-is-selected-content-secondary-color: var(--semantics-controls-is-selected-contrast-color);
-	--semantics-buttons-neutral-tinted-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-is-hovered-indicator-color);
-	--semantics-buttons-neutral-tinted-is-selected-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
-	--semantics-buttons-neutral-tinted-is-selected-is-hovered-content-color: var(--semantics-controls-is-selected-is-hovered-contrast-color);
-	--semantics-buttons-neutral-tinted-is-selected-is-hovered-content-secondary-color: var(--semantics-controls-is-selected-is-hovered-contrast-color);
-	--semantics-buttons-neutral-tinted-is-selected-is-active-background-color: var(--semantics-controls-is-selected-is-active-indicator-color);
-	--semantics-buttons-neutral-tinted-is-selected-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-900), var(--primitives-color-accent-800));
-	--semantics-buttons-neutral-tinted-is-selected-is-active-content-color: var(--semantics-controls-is-selected-is-active-contrast-color);
-	--semantics-buttons-neutral-tinted-is-selected-is-active-content-secondary-color: var(--semantics-controls-is-selected-is-active-contrast-color);
 
 	--semantics-buttons-neutral-transparent-content-color: var(--primitives-color-neutral-900);
 	--semantics-buttons-neutral-transparent-content-secondary-color: light-dark(var(--primitives-color-neutral-550), var(--primitives-color-neutral-650));
@@ -1476,15 +1466,6 @@
 	--semantics-buttons-neutral-transparent-is-hovered-content-secondary-color: light-dark(var(--primitives-color-neutral-550), var(--primitives-color-neutral-650));
 	--semantics-buttons-neutral-transparent-is-active-content-color: var(--primitives-color-neutral-1000);
 	--semantics-buttons-neutral-transparent-is-active-content-secondary-color: light-dark(var(--primitives-color-neutral-550), var(--primitives-color-neutral-650));
-	--semantics-buttons-neutral-transparent-is-selected-background-color: var(--semantics-buttons-neutral-tinted-is-selected-background-color);
-	--semantics-buttons-neutral-transparent-is-selected-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-highlight-border-color);
-	--semantics-buttons-neutral-transparent-is-selected-content-color: var(--semantics-buttons-neutral-tinted-is-selected-content-color);
-	--semantics-buttons-neutral-transparent-is-selected-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-background-color);
-	--semantics-buttons-neutral-transparent-is-selected-is-hovered-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-highlight-border-color);
-	--semantics-buttons-neutral-transparent-is-selected-is-hovered-content-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-content-color);
-	--semantics-buttons-neutral-transparent-is-selected-is-active-background-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-background-color);
-	--semantics-buttons-neutral-transparent-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-highlight-border-color);
-	--semantics-buttons-neutral-transparent-is-selected-is-active-content-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-content-color);
 
 	--semantics-buttons-accent-filled-background-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-650));
 	--semantics-buttons-accent-filled-content-color: var(--primitives-color-accent-0);
@@ -1518,15 +1499,6 @@
 	--semantics-buttons-accent-transparent-is-hovered-content-secondary-color: light-dark(var(--primitives-color-accent-550), var(--primitives-color-accent-650));
 	--semantics-buttons-accent-transparent-is-active-content-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
 	--semantics-buttons-accent-transparent-is-active-content-secondary-color: light-dark(var(--primitives-color-accent-550), var(--primitives-color-accent-650));
-	--semantics-buttons-accent-transparent-is-selected-background-color: var(--semantics-buttons-neutral-tinted-is-selected-background-color);
-	--semantics-buttons-accent-transparent-is-selected-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-highlight-border-color);
-	--semantics-buttons-accent-transparent-is-selected-content-color: var(--semantics-buttons-neutral-tinted-is-selected-content-color);
-	--semantics-buttons-accent-transparent-is-selected-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-background-color);
-	--semantics-buttons-accent-transparent-is-selected-is-hovered-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-highlight-border-color);
-	--semantics-buttons-accent-transparent-is-selected-is-hovered-content-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-content-color);
-	--semantics-buttons-accent-transparent-is-selected-is-active-background-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-background-color);
-	--semantics-buttons-accent-transparent-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-highlight-border-color);
-	--semantics-buttons-accent-transparent-is-selected-is-active-content-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-content-color);
 
 	--semantics-buttons-critical-tinted-background-color: light-dark(var(--primitives-color-critical-75), var(--primitives-color-critical-150));
 	--semantics-buttons-critical-tinted-content-color: light-dark(var(--primitives-color-critical-600), var(--primitives-color-critical-700));
@@ -1766,6 +1738,10 @@
 	--semantics-list-items-is-selected-content-color: var(--primitives-color-neutral-1000);
 	--semantics-list-items-is-selected-is-hovered-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
 	--semantics-list-items-is-selected-is-active-background-color: light-dark(var(--primitives-color-neutral-200), var(--primitives-color-neutral-350));
+	--semantics-list-items-is-current-background-color: var(--semantics-list-items-is-selected-background-color);
+	--semantics-list-items-is-current-content-color: var(--semantics-list-items-is-selected-content-color);
+	--semantics-list-items-is-current-is-hovered-background-color: var(--semantics-list-items-is-selected-is-hovered-background-color);
+	--semantics-list-items-is-current-is-active-background-color: var(--semantics-list-items-is-selected-is-active-background-color);
 	--semantics-list-items-is-highlighted-background-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-650));
 	--semantics-list-items-is-highlighted-is-hovered-background-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
 	--semantics-list-items-is-highlighted-is-active-background-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
@@ -1786,19 +1762,6 @@
 	--semantics-steps-is-past-background-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-650));
 	--semantics-steps-is-past-content-color: var(--primitives-color-accent-0);
 	--semantics-steps-is-current-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
-
-	/* ## Tabs */
-
-	--semantics-tabs-is-current-background-color: light-dark(var(--primitives-color-accent-750), var(--primitives-color-accent-650));
-	--semantics-tabs-is-current-highlight-border-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
-	--semantics-tabs-is-current-content-color: var(--primitives-color-accent-0);
-	--semantics-tabs-is-current-is-hovered-background-color: light-dark(var(--primitives-color-accent-800), var(--primitives-color-accent-700));
-	--semantics-tabs-is-current-is-hovered-highlight-border-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
-	--semantics-tabs-is-current-is-hovered-content-color: var(--primitives-color-accent-0);
-	--semantics-tabs-is-current-is-active-background-color: light-dark(var(--primitives-color-accent-850), var(--primitives-color-accent-750));
-	--semantics-tabs-is-current-is-active-highlight-border-color: light-dark(var(--primitives-color-accent-900), var(--primitives-color-accent-800));
-	--semantics-tabs-is-current-is-active-content-color: var(--primitives-color-accent-0);
-
 
 	/* # Context */
 
@@ -1840,7 +1803,6 @@
 	--components-date-picker-day-is-in-range-background-color: light-dark(var(--primitives-color-accent-75), var(--primitives-color-accent-150));
 	--components-date-picker-day-is-in-range-is-hovered-background-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-200));
 	--components-date-picker-day-is-today-is-in-range-border-color: light-dark(var(--primitives-color-accent-300), var(--primitives-color-accent-450));
-	--components-date-picker-day-is-today-is-selected-border-color: light-dark(var(--primitives-color-accent-900), var(--primitives-color-accent-800));
 
 
 	/* ## Inline dialog */

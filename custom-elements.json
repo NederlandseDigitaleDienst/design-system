@@ -3876,7 +3876,9 @@
           "customElement": true,
           "keywords": [
             "context menu",
-            "dropdown menu"
+            "dropdown menu",
+            "selected",
+            "current"
           ],
           "related": [
             "nldd-popover",
@@ -18105,7 +18107,9 @@
             "datum",
             "time",
             "tijd",
-            "datetime"
+            "datetime",
+            "selected",
+            "current"
           ],
           "related": [
             "nldd-date-field"
@@ -32062,6 +32066,9 @@
               "description": "When selection changes; detail: { value: string } for radio, detail: { values: string[] } for checkbox"
             }
           ],
+          "keywords": [
+            "selected"
+          ],
           "related": [
             "nldd-radio-button-group",
             "nldd-toggle-button-group",
@@ -33974,7 +33981,7 @@
         },
         {
           "kind": "class",
-          "description": "A row of swatches to choose one from: a color, or an image of a pattern or a material. The row wraps onto the next line when the swatches do not fit. It is a radio group: Tab enters and leaves it in one stop, the arrow keys choose, and the value goes with a form under `name`. The chosen swatch shows a check mark. Put it in an `nldd-form-field`, which names the group. Every swatch needs a name, since a color or an image says nothing to a screen reader. A swatch with a category `color` takes the name of that color from the translations (\"Rood\"); one with a `custom-color` or an `image` has to say it in `text`. The name shows as a tooltip. Exports both NLDDSwatchPicker and NLDDSwatchPickerItem.",
+          "description": "A row of swatches to choose one from: a color, or an image of a pattern or a material. The row wraps onto the next line when the swatches do not fit. It is a radio group: Tab enters and leaves it in one stop, the arrow keys choose, and the value goes with a form under `name`. The chosen swatch gets a border in the accent color and a check mark in its corner, so the color or the image stays in view. Put it in an `nldd-form-field`, which names the group. Every swatch needs a name, since a color or an image says nothing to a screen reader. A swatch with a category `color` takes the name of that color from the translations (\"Rood\"); one with a `custom-color` or an `image` has to say it in `text`. The name shows as a tooltip. Exports both NLDDSwatchPicker and NLDDSwatchPickerItem.",
           "name": "NLDDSwatchPicker",
           "members": [
             {
@@ -34554,7 +34561,8 @@
             "color",
             "color picker",
             "kleur",
-            "kleurkiezer"
+            "kleurkiezer",
+            "selected"
           ],
           "related": [
             "nldd-radio-button-group"
@@ -39152,7 +39160,8 @@
             "tijd",
             "date",
             "datum",
-            "datetime"
+            "datetime",
+            "selected"
           ],
           "related": [
             "nldd-time-field"
@@ -39428,6 +39437,9 @@
               "description": "Bubbles up from the changed button; detail: { selected: boolean, value: string }"
             }
           ],
+          "keywords": [
+            "selected"
+          ],
           "related": [
             "nldd-segmented-control",
             "nldd-button-bar"
@@ -39465,7 +39477,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A selectable button that toggles between selected and unselected. Available as a button (aria-pressed), a checkbox, or a radio. The label stays the same in both states: the state is in aria-pressed (or checked) and in the fill, so a screen reader says \"Favoriet, pressed\". A label that changes with the state (\"Volgen\", then \"Ontvolgen\") says what the button does next; that is an nldd-button whose text you change, not a toggle. In radio mode the button itself is the radio: it carries the role, the state and its place in the group. A native radio in a shadow root of its own would be a group of one, counted as \"1 of 1\" and stopped at by Tab.",
+          "description": "A selectable button that toggles between selected and unselected. Available as a button (aria-pressed), a checkbox, or a radio. The label stays the same in both states: the state is in aria-pressed (or checked) and in the border and tint, so a screen reader says \"Favoriet, pressed\". A label that changes with the state (\"Volgen\", then \"Ontvolgen\") says what the button does next; that is an nldd-button whose text you change, not a toggle. In radio mode the button itself is the radio: it carries the role, the state and its place in the group. A native radio in a shadow root of its own would be a group of one, counted as \"1 of 1\" and stopped at by Tab.",
           "name": "NLDDToggleButton",
           "members": [
             {
@@ -40183,7 +40195,7 @@
               "expandedType": {
                 "text": "'accent-transparent' | 'neutral-base' | 'neutral-tinted' | 'neutral-transparent'"
               },
-              "description": "Visual style, color included (default: 'neutral-tinted'). Selected is filled in each of them; the transparent ones are for a toggle among transparent buttons, and with a selected-icon they stay quiet when on."
+              "description": "Visual style, color included (default: 'neutral-tinted'). Selected has a border and a light tint in each of them, which leaves the colors of an emoji or a flag as they are; the transparent ones are for a toggle among transparent buttons, and with a selected-icon they stay quiet when on."
             },
             {
               "name": "size",
@@ -40230,7 +40242,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Icon shown instead of `icon` while selected, such as `check-mark` for `plus` or `heart-filled` for `heart`. The appearances with a surface fill it when on, as without one. The transparent appearances have no surface to fill: with a selected-icon they stay quiet when on and the change of shape says it is on; without one, or with `variant=\"text\"` where the icon does not render, they fill, so the state always shows.",
+              "description": "Icon shown instead of `icon` while selected, such as `check-mark` for `plus` or `heart-filled` for `heart`. The appearances with a surface get their border and tint when on, as without one. The transparent appearances stay quiet when on with a selected-icon: the change of shape says it is on. Without one, or with `variant=\"text\"` where the icon does not render, they get the border and tint too, so the state always shows.",
               "fieldName": "selectedIcon"
             },
             {
@@ -40413,7 +40425,8 @@
           ],
           "keywords": [
             "toggle",
-            "aan-uitknop"
+            "aan-uitknop",
+            "selected"
           ],
           "related": [
             "nldd-switch",
@@ -51259,6 +51272,9 @@
           },
           "tagName": "nldd-step-cell",
           "customElement": true,
+          "keywords": [
+            "current"
+          ],
           "related": [
             "nldd-step-bar"
           ],
@@ -52627,7 +52643,10 @@
             "package": "lit"
           },
           "tagName": "nldd-list-item-segment",
-          "customElement": true
+          "customElement": true,
+          "keywords": [
+            "current"
+          ]
         }
       ],
       "exports": [
@@ -53074,7 +53093,9 @@
           "keywords": [
             "disclosure",
             "rij",
-            "uitklappen"
+            "uitklappen",
+            "selected",
+            "current"
           ],
           "slots": [
             {
@@ -53431,7 +53452,9 @@
             "disclosure",
             "tree",
             "lijst",
-            "uitklappen"
+            "uitklappen",
+            "selected",
+            "current"
           ],
           "related": [
             "nldd-table",
@@ -53650,7 +53673,8 @@
           "tagName": "nldd-table",
           "customElement": true,
           "keywords": [
-            "tabel"
+            "tabel",
+            "selected"
           ],
           "related": [
             "nldd-list"
@@ -56353,7 +56377,8 @@
           "customElement": true,
           "keywords": [
             "breadcrumb",
-            "kruimelpad"
+            "kruimelpad",
+            "current"
           ],
           "slots": [
             {
@@ -56660,7 +56685,9 @@
           "tagName": "nldd-document-tab-bar",
           "customElement": true,
           "keywords": [
-            "tabbladen"
+            "tabbladen",
+            "selected",
+            "current"
           ],
           "related": [
             "nldd-tab-bar"
@@ -57577,6 +57604,9 @@
               "description": "On a click on a non-expandable button item (bubbles, composed)"
             }
           ],
+          "keywords": [
+            "current"
+          ],
           "slots": [
             {
               "name": "icon",
@@ -57724,7 +57754,8 @@
           "tagName": "nldd-menu-bar",
           "customElement": true,
           "keywords": [
-            "menubalk"
+            "menubalk",
+            "current"
           ],
           "related": [
             "nldd-tab-bar",
@@ -57909,7 +57940,8 @@
             }
           ],
           "keywords": [
-            "paginering"
+            "paginering",
+            "current"
           ]
         }
       ],
@@ -58433,7 +58465,8 @@
           "customElement": true,
           "keywords": [
             "tabs",
-            "tabbladen"
+            "tabbladen",
+            "current"
           ],
           "related": [
             "nldd-document-tab-bar",
@@ -62158,7 +62191,8 @@
           "tagName": "nldd-step-bar",
           "customElement": true,
           "keywords": [
-            "stappen"
+            "stappen",
+            "current"
           ],
           "related": [
             "nldd-progress-bar",

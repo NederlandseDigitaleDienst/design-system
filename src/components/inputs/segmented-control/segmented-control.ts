@@ -5,6 +5,7 @@
  * Exports both NLDDSegmentedControl and NLDDSegmentedControlItem.
  *
  * @element nldd-segmented-control
+ * @keywords selected
  * @related nldd-radio-button-group, nldd-toggle-button-group, nldd-tab-bar
  * @prop {string[]} values - Selected values for checkbox type (property binding only, not an attribute)
  * @attr {'text'|'icon'|'icon-and-text'} variant - Content type for all items: 'text' | 'icon' | 'icon-and-text' (default: 'text')

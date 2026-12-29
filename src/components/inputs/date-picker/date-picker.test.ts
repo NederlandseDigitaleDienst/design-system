@@ -1090,6 +1090,25 @@ describe('nldd-date-picker', () => {
 		expect(day.querySelector('.date-picker__day-indicator')).not.toBeNull();
 	});
 
+	it('geeft een gekozen dag een rand van 2px, en vandaag een van 1px met de gewone tekstkleur', async () => {
+		const now = new Date();
+		const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+		const other = iso.endsWith('-15') ? `${iso.slice(0, 8)}16` : `${iso.slice(0, 8)}15`;
+		// theme-base.css is not loaded here, so the tokens this measures are given.
+		const tokens = '--primitives-border-width-thin: 1px; --primitives-border-width-regular: 2px; --semantics-controls-is-selected-outlined-border-color: navy; --semantics-content-color: black';
+		el = await fixture<NLDDDatePicker>(`<nldd-date-picker value="${other}" style="${tokens}"></nldd-date-picker>`);
+		await waitForUpdate(el);
+		const border = (day: Element) => getComputedStyle(day.querySelector('.date-picker__day-indicator')!).borderTopWidth;
+		const [today, chosen] = [dayFor(el, iso), dayFor(el, other)];
+		expect(border(chosen)).toBe('2px');
+		expect(border(today)).toBe('1px');
+		expect(getComputedStyle(today).color).toBe(getComputedStyle(chosen).color);
+
+		el.value = iso;
+		await waitForUpdate(el);
+		expect(border(dayFor(el, iso))).toBe('2px');
+	});
+
 	// The hover rule carries a pseudo-class and so outweighs a bare selected rule.
 	// Without repeating it, a chosen day looks unchosen under the mouse.
 	it('blijft een gekozen dag als gekozen tonen onder de muis', async () => {

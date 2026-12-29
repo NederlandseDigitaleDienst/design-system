@@ -105,21 +105,18 @@ export const segmentedControlItemStyles = css`
 		--_segmented-control-item-gap: var(--semantics-buttons-md-gap);
 		--_segmented-control-item-font: var(--semantics-buttons-md-primary-text-font);
 		--_segmented-control-item-icon-size: var(--semantics-buttons-md-icon-size);
-		--_segmented-control-item-highlight-border-color: transparent;
 		--_segmented-control-item-content-color: var(--semantics-buttons-neutral-tinted-content-color);
 		--_segmented-control-item-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-is-hovered-background-color);
 		--_segmented-control-item-is-hovered-content-color: var(--semantics-buttons-neutral-tinted-is-hovered-content-color);
 		--_segmented-control-item-is-active-background-color: var(--semantics-buttons-neutral-tinted-is-active-background-color);
 		--_segmented-control-item-is-active-content-color: var(--semantics-buttons-neutral-tinted-is-active-content-color);
-		--_segmented-control-item-is-selected-background-color: var(--semantics-buttons-neutral-tinted-is-selected-background-color);
-		--_segmented-control-item-is-selected-content-color: var(--semantics-buttons-neutral-tinted-is-selected-content-color);
-		--_segmented-control-item-is-selected-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-highlight-border-color);
-		--_segmented-control-item-is-selected-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-background-color);
-		--_segmented-control-item-is-selected-is-hovered-content-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-content-color);
-		--_segmented-control-item-is-selected-is-hovered-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-hovered-highlight-border-color);
-		--_segmented-control-item-is-selected-is-active-background-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-background-color);
-		--_segmented-control-item-is-selected-is-active-content-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-content-color);
-		--_segmented-control-item-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-tinted-is-selected-is-active-highlight-border-color);
+		--_segmented-control-item-is-selected-background-color: var(--semantics-controls-is-selected-outlined-background-color);
+		--_segmented-control-item-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-outlined-is-hovered-background-color);
+		--_segmented-control-item-is-selected-is-active-background-color: var(--semantics-controls-is-selected-outlined-is-active-background-color);
+		--_segmented-control-item-is-selected-border-width: var(--primitives-border-width-regular);
+		--_segmented-control-item-is-selected-border-color: var(--semantics-controls-is-selected-outlined-border-color);
+		--_segmented-control-item-is-selected-is-hovered-border-color: var(--semantics-controls-is-selected-outlined-is-hovered-border-color);
+		--_segmented-control-item-is-selected-is-active-border-color: var(--semantics-controls-is-selected-outlined-is-active-border-color);
 
 		${inheritedTextReset}
 		display: flex;
@@ -134,15 +131,6 @@ export const segmentedControlItemStyles = css`
 		--_segmented-control-item-is-hovered-content-color: var(--semantics-buttons-neutral-base-is-hovered-content-color);
 		--_segmented-control-item-is-active-background-color: var(--semantics-buttons-neutral-base-is-active-background-color);
 		--_segmented-control-item-is-active-content-color: var(--semantics-buttons-neutral-base-is-active-content-color);
-		--_segmented-control-item-is-selected-background-color: var(--semantics-buttons-neutral-base-is-selected-background-color);
-		--_segmented-control-item-is-selected-content-color: var(--semantics-buttons-neutral-base-is-selected-content-color);
-		--_segmented-control-item-is-selected-highlight-border-color: var(--semantics-buttons-neutral-base-is-selected-highlight-border-color);
-		--_segmented-control-item-is-selected-is-hovered-background-color: var(--semantics-buttons-neutral-base-is-selected-is-hovered-background-color);
-		--_segmented-control-item-is-selected-is-hovered-content-color: var(--semantics-buttons-neutral-base-is-selected-is-hovered-content-color);
-		--_segmented-control-item-is-selected-is-hovered-highlight-border-color: var(--semantics-buttons-neutral-base-is-selected-is-hovered-highlight-border-color);
-		--_segmented-control-item-is-selected-is-active-background-color: var(--semantics-buttons-neutral-base-is-selected-is-active-background-color);
-		--_segmented-control-item-is-selected-is-active-content-color: var(--semantics-buttons-neutral-base-is-selected-is-active-content-color);
-		--_segmented-control-item-is-selected-is-active-highlight-border-color: var(--semantics-buttons-neutral-base-is-selected-is-active-highlight-border-color);
 	}
 
 	:host([hidden]) {
@@ -204,7 +192,6 @@ export const segmentedControlItemStyles = css`
 		position: relative;
 		cursor: default;
 		border-radius: var(--_segmented-control-item-corner-radius);
-		box-shadow: inset 0 0 0 var(--primitives-border-width-thin) var(--_segmented-control-item-highlight-border-color);
 		background: none;
 		width: 100%;
 		min-width: var(--_segmented-control-item-min-size);
@@ -224,48 +211,47 @@ export const segmentedControlItemStyles = css`
 	}
 
 	@media (hover: hover) {
-		:host(:not([selected])) .segmented-control__item:hover {
+		.segmented-control__item:hover {
 			background-color: var(--_segmented-control-item-is-hovered-background-color);
 			--context-content-color: var(--_segmented-control-item-is-hovered-content-color);
 			color: var(--_segmented-control-item-is-hovered-content-color);
 		}
 	}
 
-	:host(:not([selected])) .segmented-control__item:active {
+	.segmented-control__item:active {
 		background-color: var(--_segmented-control-item-is-active-background-color);
 		--context-content-color: var(--_segmented-control-item-is-active-content-color);
 		color: var(--_segmented-control-item-is-active-content-color);
 	}
 
 	:host([selected]) .segmented-control__item {
-		--_segmented-control-item-highlight-border-color: var(--_segmented-control-item-is-selected-highlight-border-color);
-
 		background-color: var(--_segmented-control-item-is-selected-background-color);
-		--context-content-color: var(--_segmented-control-item-is-selected-content-color);
-		color: var(--_segmented-control-item-is-selected-content-color);
+	}
+
+	:host([selected]) .segmented-control__item::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: var(--_segmented-control-item-is-selected-border-width) solid var(--_segmented-control-item-is-selected-border-color);
+		border-radius: inherit;
+		pointer-events: none;
 	}
 
 	@media (hover: hover) {
 		:host([selected]) .segmented-control__item:hover {
-			--_segmented-control-item-highlight-border-color: var(--_segmented-control-item-is-selected-is-hovered-highlight-border-color);
-
+			--_segmented-control-item-is-selected-border-color: var(--_segmented-control-item-is-selected-is-hovered-border-color);
 			background-color: var(--_segmented-control-item-is-selected-is-hovered-background-color);
-			--context-content-color: var(--_segmented-control-item-is-selected-is-hovered-content-color);
-			color: var(--_segmented-control-item-is-selected-is-hovered-content-color);
 		}
 	}
 
 	:host([selected]) .segmented-control__item:active {
-		--_segmented-control-item-highlight-border-color: var(--_segmented-control-item-is-selected-is-active-highlight-border-color);
-
+		--_segmented-control-item-is-selected-border-color: var(--_segmented-control-item-is-selected-is-active-border-color);
 		background-color: var(--_segmented-control-item-is-selected-is-active-background-color);
-		--context-content-color: var(--_segmented-control-item-is-selected-is-active-content-color);
-		color: var(--_segmented-control-item-is-selected-is-active-content-color);
 	}
 
 	@media (forced-colors: active) {
-		:host([selected]) .segmented-control__item {
-			background-color: Highlight;
+		:host([selected]) .segmented-control__item::after {
+			border-color: Highlight;
 		}
 	}
 
@@ -282,11 +268,6 @@ export const segmentedControlItemStyles = css`
 		outline: var(--semantics-focus-ring-outline);
 		outline-offset: var(--semantics-focus-ring-outline-offset);
 		box-shadow: var(--semantics-focus-ring-box-shadow);
-	}
-
-	:host([selected]:focus-visible) .segmented-control__item,
-	:host([selected]) .segmented-control__item:has(:focus-visible) {
-		box-shadow: var(--semantics-focus-ring-box-shadow), inset 0 0 0 var(--primitives-border-width-thin) var(--_segmented-control-item-highlight-border-color);
 	}
 
 

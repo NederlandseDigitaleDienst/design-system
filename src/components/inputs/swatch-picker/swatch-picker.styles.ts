@@ -49,10 +49,12 @@ export const swatchPickerItemStyles = css`
 		--_swatch-picker-item-background-color: var(--_swatch-picker-item-custom-color);
 		--_swatch-picker-item-highlight-border-width: var(--primitives-border-width-thin);
 		--_swatch-picker-item-highlight-border-color: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.20));
-		--_swatch-picker-item-indicator-size: 60%;
-		--_swatch-picker-item-indicator-background-color: light-dark(rgba(255, 255, 255, 0.90), rgba(0, 0, 0, 0.60));
-		--_swatch-picker-item-indicator-icon-size: 88%;
-		--_swatch-picker-item-indicator-content-color: var(--primitives-color-neutral-1000);
+		--_swatch-picker-item-is-selected-ring-width: var(--primitives-border-width-regular);
+		--_swatch-picker-item-is-selected-ring-color: var(--semantics-controls-is-selected-outlined-border-color);
+		--_swatch-picker-item-is-selected-gap-color: var(--context-background-color);
+		--_swatch-picker-item-indicator-size: var(--primitives-space-20);
+		--_swatch-picker-item-indicator-background-color: var(--_swatch-picker-item-is-selected-ring-color);
+		--_swatch-picker-item-indicator-content-color: var(--semantics-controls-is-selected-filled-mark-color);
 		--context-tooltip-fingertip-size: var(--semantics-fingertip-size);
 		/* The name sits over the swatch above it, and the swatches are what you
 		   click: a click on the name lands on that swatch, not on this one. */
@@ -67,12 +69,12 @@ export const swatchPickerItemStyles = css`
 
 	:host(:state(size-xs)) {
 		--_swatch-picker-item-size: var(--semantics-controls-xs-min-size);
-		--_swatch-picker-item-indicator-icon-size: 100%;
+		--_swatch-picker-item-indicator-size: var(--primitives-space-12);
 	}
 
 	:host(:state(size-sm)) {
 		--_swatch-picker-item-size: var(--semantics-controls-sm-min-size);
-		--_swatch-picker-item-indicator-icon-size: 94%;
+		--_swatch-picker-item-indicator-size: var(--primitives-space-16);
 	}
 
 	:host([color="lintblauw"]) { --_swatch-picker-item-background-color: var(--semantics-categories-lintblauw-filled-background-color); }
@@ -114,7 +116,6 @@ export const swatchPickerItemStyles = css`
 		background-color: var(--_swatch-picker-item-background-color);
 		width: var(--_swatch-picker-item-size);
 		height: var(--_swatch-picker-item-size);
-		overflow: hidden;
 		forced-color-adjust: none;
 	}
 
@@ -127,6 +128,10 @@ export const swatchPickerItemStyles = css`
 		pointer-events: none;
 	}
 
+	:host([selected]) .swatch-picker__item::after {
+		box-shadow: inset 0 0 0 var(--_swatch-picker-item-is-selected-ring-width) var(--_swatch-picker-item-is-selected-ring-color), inset 0 0 0 calc(var(--_swatch-picker-item-is-selected-ring-width) * 2) var(--_swatch-picker-item-is-selected-gap-color), inset 0 0 0 calc(var(--_swatch-picker-item-is-selected-ring-width) * 2 + var(--_swatch-picker-item-highlight-border-width)) var(--_swatch-picker-item-highlight-border-color);
+	}
+
 	:host(:focus-visible) .swatch-picker__item {
 		outline: var(--semantics-focus-ring-outline);
 		outline-offset: var(--semantics-focus-ring-outline-offset);
@@ -134,6 +139,12 @@ export const swatchPickerItemStyles = css`
 	}
 
 	@media (forced-colors: active) {
+		:host {
+			--_swatch-picker-item-is-selected-ring-color: Highlight;
+			--_swatch-picker-item-is-selected-gap-color: Canvas;
+			--_swatch-picker-item-indicator-content-color: HighlightText;
+		}
+
 		:host(:focus-visible) .swatch-picker__item {
 			outline: 2px solid Highlight;
 			outline-offset: 2px;
@@ -159,12 +170,12 @@ export const swatchPickerItemStyles = css`
 	.swatch-picker__item-indicator {
 		display: flex;
 		position: absolute;
-		top: 50%;
-		left: 50%;
+		right: 0;
+		bottom: 0;
 		visibility: hidden;
 		z-index: 1;
 		border-radius: 50%;
-		box-shadow: 0 0 0 var(--_swatch-picker-item-highlight-border-width) var(--_swatch-picker-item-highlight-border-color);
+		box-shadow: 0 0 0 var(--_swatch-picker-item-is-selected-ring-width) var(--_swatch-picker-item-is-selected-gap-color);
 		background-color: var(--_swatch-picker-item-indicator-background-color);
 		width: var(--_swatch-picker-item-indicator-size);
 		height: var(--_swatch-picker-item-indicator-size);
@@ -172,7 +183,6 @@ export const swatchPickerItemStyles = css`
 		justify-content: center;
 		--context-content-color: var(--_swatch-picker-item-indicator-content-color);
 		color: var(--_swatch-picker-item-indicator-content-color);
-		transform: translate(-50%, -50%);
 	}
 
 	:host([selected]) .swatch-picker__item-indicator {
@@ -181,7 +191,7 @@ export const swatchPickerItemStyles = css`
 
 	.swatch-picker__item-indicator-icon {
 		display: flex;
-		width: var(--_swatch-picker-item-indicator-icon-size);
-		height: var(--_swatch-picker-item-indicator-icon-size);
+		width: 100%;
+		height: 100%;
 	}
 `;

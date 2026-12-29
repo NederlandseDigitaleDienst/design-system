@@ -564,29 +564,16 @@ export function focusRingTokens(steps, color = 'accent') {
 // Each selected token, with its light step in theme-base.css and its offset
 // from the fill.
 const SELECTED_TOKENS = [
-	['--semantics-controls-is-selected-indicator-color', 750, 0],
-	['--semantics-controls-is-selected-indicator-highlight-border-color', 800, 50],
-	['--semantics-controls-is-selected-is-hovered-indicator-color', 800, 50],
-	['--semantics-controls-is-selected-is-active-indicator-color', 850, 100],
-	['--components-date-picker-day-is-today-is-selected-border-color', 900, 150],
+	['--semantics-controls-is-selected-filled-background-color', 750, 0],
+	['--semantics-controls-is-selected-filled-highlight-border-color', 800, 50],
+	['--semantics-controls-is-selected-filled-is-hovered-background-color', 800, 50],
+	['--semantics-controls-is-selected-filled-is-active-background-color', 850, 100],
 	['--semantics-list-items-is-highlighted-background-color', 750, 0],
 	['--semantics-list-items-is-highlighted-is-hovered-background-color', 800, 50],
 	['--semantics-list-items-is-highlighted-is-active-background-color', 850, 100],
-	...['base', 'tinted'].flatMap((surface) => [
-		[`--semantics-buttons-neutral-${surface}-is-selected-highlight-border-color`, 800, 50],
-		[`--semantics-buttons-neutral-${surface}-is-selected-is-hovered-highlight-border-color`, 850, 100],
-		[`--semantics-buttons-neutral-${surface}-is-selected-is-active-highlight-border-color`, 900, 150],
-	]),
 ];
 
 const LIST_HIGHLIGHT = '--semantics-list-items-is-highlighted-';
-
-// The text on the selected fill, and on the highlighted row of a list or menu,
-// which starts out as the same fill but is its own token.
-const HIGHLIGHT_TEXT_TOKENS = [
-	...['', 'is-hovered-', 'is-active-'].map((state) => `--semantics-controls-is-selected-${state}contrast-color`),
-	`${LIST_HIGHLIGHT}content-color`,
-];
 
 /**
  * The mark on a selected fill (the check of a checkbox, the ring of a radio,
@@ -594,7 +581,7 @@ const HIGHLIGHT_TEXT_TOKENS = [
  * page's base color instead, so the mark reads as a hole in the fill. White
  * stays white; in light mode white is the base color already.
  */
-const MARK_TOKEN = '--semantics-controls-is-selected-mark-color';
+const MARK_TOKEN = '--semantics-controls-is-selected-filled-mark-color';
 const markColor = (mode, text) => {
 	if (mode === 'light') return accent(text === 'white' ? 0 : 1000, 'neutral');
 	return accent(text === 'white' ? 1000 : 100, 'neutral');
@@ -607,7 +594,7 @@ export function selectionTokens(steps, color = 'accent') {
 	const tokens = SELECTED_TOKENS.map(([token, , offset]) => [token, both(steps, (m) => fill(m, offset, token))]);
 	const text = both(steps, (m, mode) => textColor(mode, m.text, m.color ?? color));
 	const mark = both(steps, (m, mode) => markColor(mode, m.text));
-	return [...tokens, ...HIGHLIGHT_TEXT_TOKENS.map((token) => [token, text]), [MARK_TOKEN, mark]];
+	return [...tokens, [`${LIST_HIGHLIGHT}content-color`, text], [MARK_TOKEN, mark]];
 }
 
 /** The highlighted row's declarations: its fill per state and the text on it. */
@@ -618,16 +605,16 @@ function listHighlightTokens(steps, color = 'accent') {
 	];
 }
 
-/** The current tab's declarations. */
+/** The declarations of the current tab and the current page. */
 export function tabBarTokens(steps, color = 'accent') {
 	return [
 		['', 0],
 		['is-hovered-', 50],
 		['is-active-', 100],
 	].flatMap(([state, offset]) => [
-		[`--semantics-tabs-is-current-${state}background-color`, both(steps, (m) => accent(m.at(offset), m.color ?? color))],
-		[`--semantics-tabs-is-current-${state}highlight-border-color`, both(steps, (m) => accent(outward(m, offset), m.color ?? color))],
-		[`--semantics-tabs-is-current-${state}content-color`, both(steps, (m, mode) => textColor(mode, m.text, m.color ?? color))],
+		[`--semantics-controls-is-current-${state}background-color`, both(steps, (m) => accent(m.at(offset), m.color ?? color))],
+		[`--semantics-controls-is-current-${state}highlight-border-color`, both(steps, (m) => accent(outward(m, offset), m.color ?? color))],
+		[`--semantics-controls-is-current-${state}content-color`, both(steps, (m, mode) => textColor(mode, m.text, m.color ?? color))],
 	]);
 }
 
@@ -760,10 +747,13 @@ export const STATUS_IN_COLOR = new Set([
 	'--semantics-mentions-is-selected-content-color',
 ]);
 
-const DATE_RANGE_TOKENS = [
+const SELECTION_TINT_TOKENS = [
 	'--components-date-picker-day-is-in-range-background-color',
 	'--components-date-picker-day-is-in-range-is-hovered-background-color',
 	'--components-date-picker-day-is-today-is-in-range-border-color',
+	'--semantics-controls-is-selected-outlined-background-color',
+	'--semantics-controls-is-selected-outlined-is-hovered-background-color',
+	'--semantics-controls-is-selected-outlined-is-active-background-color',
 ];
 
 // The sections of a theme stylesheet, in the order and with the headings of
@@ -785,7 +775,6 @@ const SECTIONS = [
 	['## Focus ring', '--semantics-focus-ring-'],
 	['## List items', '--semantics-list-items-'],
 	['## Steps', '--semantics-steps-'],
-	['## Tabs', '--semantics-tabs-'],
 	['# Components', null],
 	['## Badge', '--components-badge-'],
 	['## Banner', '--components-banner-'],
@@ -933,12 +922,13 @@ export function themeCss(name, palette, ref, { grounds, neutral, order, defaults
 		['--semantics-steps-is-past-content-color', pair(pastText, textColor('dark', button.dark.text, 'accent'))],
 	);
 
-	// The range between two selected days is a tint of the selection, so it is
-	// gray in a mode where the selection is.
+	// The range between two selected days and the surface of a selected button
+	// are a tint of the selection, so they are gray in a mode where the
+	// selection is.
 	const grayIn = { light: selection.light.color === 'neutral', dark: selection.dark.color === 'neutral' };
 	if (grayIn.light || grayIn.dark) {
 		const gray = (part) => part.replaceAll('--primitives-color-accent-', '--primitives-color-neutral-');
-		for (const token of DATE_RANGE_TOKENS.filter((t) => defaults.has(t))) {
+		for (const token of SELECTION_TINT_TOKENS.filter((t) => defaults.has(t))) {
 			const [light, darkPart] = splitModes(defaults.get(token));
 			lines.push([token, pair(grayIn.light ? gray(light) : light, grayIn.dark ? gray(darkPart) : darkPart)]);
 		}
