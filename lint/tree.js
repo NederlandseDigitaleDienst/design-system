@@ -9,6 +9,21 @@
 /** Marks an attribute whose value only exists at runtime. */
 export const BOUND = Symbol('bound');
 
+/** Wrappers that add nothing to the DOM: a frontend reads through them to what they hold. */
+export const TRANSPARENT = new Set([
+	'Transition',
+	'TransitionGroup',
+	'KeepAlive',
+	'Suspense',
+	'transition',
+	'transition-group',
+	'keep-alive',
+	'suspense',
+	'Fragment',
+	'React.Fragment',
+	'ng-container',
+]);
+
 /**
  * @typedef {object} TreeNode
  * @property {string} name
@@ -24,6 +39,8 @@ export const BOUND = Symbol('bound');
  * @property {boolean} toggled In the DOM, but maybe not visible (`v-show`).
  * @property {boolean} wrapped A framework wrapper standing in for this tag.
  * @property {boolean} templated A template language writes into the tag itself.
+ * @property {boolean} [readOnly] No fix may write in it.
+ * @property {string} [literal] The quote of the string literal it stands in: a fix may not write that.
  * @property {boolean} text Holds text of its own, not only elements.
  * @property {boolean} [detached] On a root: markup this file builds to place elsewhere, not what it renders itself.
  * @property {StartTag} [startTag] Where the start tag and its attributes stand in the source, as the parser read them.
@@ -181,3 +198,6 @@ export const adapter = {
 		return null;
 	},
 };
+
+/** A `color` that takes over what is around it, so it differs from nothing. */
+export const TAKES_COLOR_OVER = /^\s*(?:inherit|unset|currentcolor|var\(\s*--context-content-color\s*(?:,[^;]*)?\))\s*(?:!\s*important\s*)?$/i;

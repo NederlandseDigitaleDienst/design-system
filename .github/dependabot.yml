@@ -78,6 +78,30 @@ updates:
     ignore:
       - dependency-name: conventional-changelog-conventionalcommits
 
+  # What the upgrade action installs. A team gets it with the tag of the action, so a bump releases.
+  # The tests have a stand-in for the agent: what a new Claude Code does in its sandbox, only a run of
+  # the action on a real repository shows. Until then it does not start where the sandbox does not hold.
+  - package-ecosystem: npm
+    directory: /upgrade/tools
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: build
+      include: scope
+
+  # The actions inside the upgrade action, which the entry below does not read. A team gets them too.
+  - package-ecosystem: github-actions
+    directory: /upgrade
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 5
+    commit-message:
+      prefix: build
+      include: scope
+
   - package-ecosystem: github-actions
     directory: /
     schedule:
