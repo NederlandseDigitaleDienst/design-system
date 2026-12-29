@@ -41685,7 +41685,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A container for displaying collections of items. Supports grid, stack, lanes and horizontal scroll layouts. Use it for a set of equal blocks, usually `nldd-card`s, instead of a CSS grid of your own: the collection sets the columns from `item-min-width` and the available width, and the gap per breakpoint. A grid keeps as many columns as fit, also when there are fewer items, so a page of results lines up with the next. For a fixed set of a few cards without paging, such as three points on a landing page, use `nldd-container layout=\"grid\"` instead: its empty columns collapse, so the cards fill the row. With `show-load-more`, a grid, lanes or stack shows `max-items` items and a button for the next ones. Without it every item shows, so an app that pages itself, with its own button in the `footer` slot, needs neither. In horizontal scroll, the prev/next controls and the edge fade appear only when the items overflow the container. Use horizontal scroll for items that together serve one purpose, such as the events of one agenda; it is not a carousel for unrelated highlights, which the design guidelines advise against. With `lazy-load`, the next items are automatically loaded when the load-more button comes into view.",
+          "description": "A container for displaying collections of items. Supports grid, stack, lanes and horizontal scroll layouts. Use it for a set of equal blocks, usually `nldd-card`s, instead of a CSS grid of your own: the collection sets the columns from `item-min-width` and the available width, and the gap per breakpoint. A grid keeps as many columns as fit, also when there are fewer items, so a page of results lines up with the next. For a fixed set of a few cards without paging, such as three points on a landing page, use `nldd-container layout=\"grid\"` instead: its empty columns collapse, so the cards fill the row. With `show-load-more`, a grid, lanes or stack shows `max-items` items and a button for the next ones. Without it every item shows, so an app that pages itself, with its own button in the `footer` slot, needs neither. In horizontal scroll, the prev/next controls and the edge fade appear only when the items overflow the container. Use horizontal scroll for items that together serve one purpose, such as the events of one agenda; it is not a carousel for unrelated highlights, which the design guidelines advise against. With `lazy-load` beside `show-load-more`, the next items load as soon as the load-more button comes into view.",
           "name": "NLDDCollection",
           "members": [
             {
@@ -41799,7 +41799,7 @@
           "events": [
             {
               "name": "load-more",
-              "description": "When the load-more button is clicked"
+              "description": "When the load-more button is clicked, or `lazy-load` loads the next items"
             }
           ],
           "attributes": [
@@ -41900,7 +41900,7 @@
               },
               "default": "false",
               "fieldName": "lazyLoad",
-              "description": "Automatically load more items when the button becomes visible"
+              "description": "Load the next items as soon as the load-more button comes into view. Needs `show-load-more`"
             },
             {
               "name": "translations",

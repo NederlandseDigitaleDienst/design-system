@@ -2926,7 +2926,7 @@ A visually bounded card with optional header, body and footer sections. The card
 
 ### `<nldd-collection>`
 
-A container for displaying collections of items. Supports grid, stack, lanes and horizontal scroll layouts. Use it for a set of equal blocks, usually `nldd-card`s, instead of a CSS grid of your own: the collection sets the columns from `item-min-width` and the available width, and the gap per breakpoint. A grid keeps as many columns as fit, also when there are fewer items, so a page of results lines up with the next. For a fixed set of a few cards without paging, such as three points on a landing page, use `nldd-container layout="grid"` instead: its empty columns collapse, so the cards fill the row. With `show-load-more`, a grid, lanes or stack shows `max-items` items and a button for the next ones. Without it every item shows, so an app that pages itself, with its own button in the `footer` slot, needs neither. In horizontal scroll, the prev/next controls and the edge fade appear only when the items overflow the container. Use horizontal scroll for items that together serve one purpose, such as the events of one agenda; it is not a carousel for unrelated highlights, which the design guidelines advise against. With `lazy-load`, the next items are automatically loaded when the load-more button comes into view.
+A container for displaying collections of items. Supports grid, stack, lanes and horizontal scroll layouts. Use it for a set of equal blocks, usually `nldd-card`s, instead of a CSS grid of your own: the collection sets the columns from `item-min-width` and the available width, and the gap per breakpoint. A grid keeps as many columns as fit, also when there are fewer items, so a page of results lines up with the next. For a fixed set of a few cards without paging, such as three points on a landing page, use `nldd-container layout="grid"` instead: its empty columns collapse, so the cards fill the row. With `show-load-more`, a grid, lanes or stack shows `max-items` items and a button for the next ones. Without it every item shows, so an app that pages itself, with its own button in the `footer` slot, needs neither. In horizontal scroll, the prev/next controls and the edge fade appear only when the items overflow the container. Use horizontal scroll for items that together serve one purpose, such as the events of one agenda; it is not a carousel for unrelated highlights, which the design guidelines advise against. With `lazy-load` beside `show-load-more`, the next items load as soon as the load-more button comes into view.
 
 **Keywords:** grid, gallery, verzameling, raster.
 
@@ -2951,7 +2951,7 @@ A container for displaying collections of items. Supports grid, stack, lanes and
 | `lg-gap` | `string` | Gap at lg, overriding `gap` there |
 | `max-items` | `number` | Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise |
 | `show-load-more` | `boolean` | Show load-more button in grid/stack (default: false) |
-| `lazy-load` | `boolean` | Automatically load more items when the button becomes visible |
+| `lazy-load` | `boolean` | Load the next items as soon as the load-more button comes into view. Needs `show-load-more` |
 | `translations` | `object` | Translation overrides; unset keys fall back to Dutch. Available keys: 'components.collection.previous-action', 'components.collection.next-action', 'components.collection.load-more-action' |
 
 **Slots**
@@ -2965,7 +2965,7 @@ A container for displaying collections of items. Supports grid, stack, lanes and
 
 | Event | Description |
 | --- | --- |
-| `load-more` | When the load-more button is clicked |
+| `load-more` | When the load-more button is clicked, or `lazy-load` loads the next items |
 
 ### `<nldd-container>`
 

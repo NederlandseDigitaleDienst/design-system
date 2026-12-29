@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { userEvent, page } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
@@ -605,6 +605,72 @@ describe('nldd-collection max-items', () => {
 		el.append(document.createElement('div'));
 		await waitForUpdate(el);
 		expect(shown()).toBe(5);
+	});
+});
+
+describe('nldd-collection lazy-load', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const lazy = async (height: number, attributes = 'show-load-more lazy-load') => {
+		el = await fixture(`
+			<div style="height: 300px; overflow: auto">
+				<nldd-collection layout="stack" gap="0" max-items="4" ${attributes}>
+					${`<div style="height: ${height}px">Item</div>`.repeat(12)}
+				</nldd-collection>
+			</div>
+		`);
+		await waitForUpdate(el);
+		return el.querySelector('nldd-collection') as HTMLElement;
+	};
+	const shown = (collection: Element) => [...collection.children].filter((item) => !(item as HTMLElement).hidden).length;
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+	it('loads the next items once the button scrolls into view', async () => {
+		const collection = await lazy(200);
+		let loads = 0;
+		collection.addEventListener('load-more', () => { loads++; });
+		await settle();
+		expect(shown(collection)).toBe(4);
+		el.scrollTop = el.scrollHeight;
+		await vi.waitFor(() => expect(shown(collection)).toBe(8));
+		await settle();
+		expect(loads).toBe(1);
+		el.scrollTop = el.scrollHeight;
+		await vi.waitFor(() => expect(shown(collection)).toBe(12));
+		expect(collection.shadowRoot!.querySelector('nldd-button')).toBeNull();
+	});
+
+	it('goes on while the button stays in view', async () => {
+		const collection = await lazy(5);
+		await vi.waitFor(() => expect(shown(collection)).toBe(12));
+	});
+
+	it('waits for a click without lazy-load, also when it is turned off again', async () => {
+		const collection = await lazy(5, 'show-load-more');
+		await settle();
+		expect(shown(collection)).toBe(4);
+		const other = await lazy(200);
+		other.removeAttribute('lazy-load');
+		await waitForUpdate(other);
+		el.scrollTop = el.scrollHeight;
+		await settle();
+		expect(shown(other)).toBe(4);
+	});
+
+	it('goes on after a move in the document, with what it had loaded', async () => {
+		const collection = await lazy(200);
+		el.scrollTop = el.scrollHeight;
+		await vi.waitFor(() => expect(shown(collection)).toBe(8));
+		el.scrollTop = 0;
+		el.append(collection);
+		await settle();
+		expect(shown(collection)).toBe(8);
+		el.scrollTop = el.scrollHeight;
+		await vi.waitFor(() => expect(shown(collection)).toBe(12));
 	});
 });
 

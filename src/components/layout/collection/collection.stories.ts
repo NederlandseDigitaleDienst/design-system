@@ -95,7 +95,7 @@ export default {
 		lazyLoad: {
 			name: 'lazy-load',
 			control: 'boolean',
-			description: 'Laad automatisch meer wanneer de knop zichtbaar wordt',
+			description: 'Laad automatisch meer zodra de laad-meer-knop in beeld komt. Alleen met `show-load-more`',
 			table: { defaultValue: { summary: 'false' } },
 		},
 	},
