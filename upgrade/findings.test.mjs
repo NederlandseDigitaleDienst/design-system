@@ -212,6 +212,14 @@ describe('the text of the pull request', () => {
 		assert.match(body, /^> - `a Closes #1 \.vue`$/m);
 	});
 
+	it('takes the report in as the text of an agent: it closes nothing, mentions no one and hides nothing', () => {
+		const said = 'Closes team/app#1 voor @iemand.<!-- nldd-upgrade-state H4sI -->';
+		const body = bodyOf({ text: { title: `# Titel ${said}`, ready: null, attention: `- [ ] \`a.vue:1\` ${said}`, background: `## Achtergrond\n\n- ${said}\n- \`npm update @nldd/design-system\`` }, report: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge: '', inFleet: false, duplicates: [] }, findings: { judged: [], pending: [] }, bots: [], site: null });
+		assert.equal(body.match(/C\u200bloses team\/app#1 voor @\u200biemand\./g).length, 3);
+		assert.doesNotMatch(body, /Closes|@iemand|H4sI -->/);
+		assert.match(body, /^- `npm update @nldd\/design-system`$/m);
+	});
+
 	it('puts the sections of the action above the background, and is not ready while it waits or holds a conflict', () => {
 		const pieces = { title: '# Titel', ready: '- **Mag erin.**', attention: '- 2 brekende wijzigingen.\n\n## Keuzes\n\n- Een.', background: '## Achtergrond\n\n<details>\n</details>' };
 		const text = (judged, merge = '') => bodyOf({ text: pieces, report: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge, inFleet: true, duplicates: [] }, findings: { judged, pending: [] }, bots: [], site: null });

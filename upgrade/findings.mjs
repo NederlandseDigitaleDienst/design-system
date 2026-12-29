@@ -17,7 +17,7 @@
  *   node findings.mjs drafts <issues dir> <repository> <tracked files>
  *       the drafts as JSON: title, text, blocking, fingerprint, and whether they name the app
  *   node findings.mjs text <file>
- *       a text of the agent as it goes in the pull request
+ *       a text of the agent, a part of the report or the comparison as it goes in the pull request
  *   node findings.mjs weigh <tools dir> <fleet|link> <when the version was released>
  *       reads drafts.json and state.json there; writes findings.json, and in the fleet findings/,
  *       a file for each finding the job of the fleet files

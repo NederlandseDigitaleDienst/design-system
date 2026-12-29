@@ -356,6 +356,14 @@ describe('nldd upgrade', () => {
 		assert.match(report, /`dist\/index\.html:1`: `0\.20\.0` is niet aangepast, want dit bestand komt uit een build/);
 	});
 
+	it('writes what the project named itself as code, whatever is in it', async () => {
+		const { result } = await upgrade(project({ ...files, 'page.html': '<nldd-icon name="a` <img src=x>"></nldd-icon>\n<nldd-title size="2" heading-level="2" text="x" bestaat`niet="x"></nldd-title>\n', 'app.js': "import '@nldd/design-system/weg';\n" }));
+		const report = formatReport(result);
+		assert.match(report, /There is no icon named `a <img src=x>`\./);
+		assert.match(report, /`@nldd\/design-system\/weg` is not in/);
+		for (const line of report.split('\n')) assert.equal((line.match(/`/g) ?? []).length % 2, 0, line);
+	});
+
 	it('is not ready while a version has to be raised by hand', async () => {
 		const { result } = await upgrade(project({ ...files, 'page.html': '' }), { breaking: {} });
 		assert.match(formatReport(result), /Klaar om te mergen/);

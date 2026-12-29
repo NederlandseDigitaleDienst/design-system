@@ -61,6 +61,12 @@ function progressInPage() {
 	return { elements, images };
 }
 
+/**
+ * What a page misses when it is not in. Not what a script asks for: a request that the server holds until there is
+ * news looks like one that is late, and an app with live updates always has one open.
+ */
+const SHOWS = ['script', 'stylesheet', 'image', 'font', 'document'];
+
 /** An address to compare: `/over` and `/over/` are one page. */
 const withoutSlash = (url) => url.replace(/#.*$/, '').replace(/\/$/, '');
 
@@ -99,7 +105,7 @@ export async function openSettled(context, url) {
 			quiet = idle > 0 && elements === before ? quiet + 1 : 0;
 			before = elements;
 		}
-		return [...new Set([...missing, ...[...loading].map((request) => new URL(request.url()).pathname)])];
+		return [...new Set([...missing, ...[...loading].filter((request) => SHOWS.includes(request.resourceType())).map((request) => new URL(request.url()).pathname)])];
 	};
 	const miss = (request) => {
 		const address = new URL(request.url());

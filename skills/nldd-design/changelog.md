@@ -15,6 +15,12 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Fixed
+
+- **`nldd compare` no longer calls a page incomplete because of a live connection.** An app that keeps a request open for live updates was listed under "Niet helemaal geladen" although everything on it was there. Only a script, a stylesheet, an image, a font or a frame that is still loading counts now.
+- **The report of `nldd upgrade` writes every name from your project as code.** A backtick or a tag in a file name, an attribute value or an import could break the layout of the report, and of the text of `nldd compare`. The messages of `nldd lint` about an unknown icon or slot now put its name in backticks instead of quotes.
+- **The upgrade action keeps the settings of a repository whose name starts with `sk-`.** Before it builds your site it leaves out variables that hold a key, and it took the path of such a repository for one, so a build could miss a setting. The text of the report in the pull request now also mentions no one and closes no issue.
+
 ## [0.35.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.3...v0.35.4) (2026-12-29)
 
 ## [0.35.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.2...v0.35.3) (2026-12-29)

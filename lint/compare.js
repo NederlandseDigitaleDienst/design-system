@@ -19,6 +19,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { isUrl, launchBrowser, openSettled, pagesOf, reasonOf, serveDirectory } from './browser.js';
+import { code } from './code.js';
 
 /** Wide enough for the layout of a desk, and the width of a phone. */
 export const VIEWPORTS = { desktop: { width: 1280, height: 900 }, mobile: { width: 390, height: 844 } };
@@ -226,16 +227,16 @@ export function formatComparison(results, max = 3) {
 	// One image per page: the viewport that shows most. The other one is in the list below.
 	const shown = [];
 	for (const result of differing) if (shown.length < max && !shown.some(({ path }) => path === result.path)) shown.push(result);
-	for (const { path, viewport, file, marks } of shown) lines.push('', `### \`${path}\` (${widthOf({ viewport })}, ${plural(marks, 'verschil', 'verschillen')})`, '', `![${path}, voor en na](./${file})`);
+	for (const { path, viewport, file, marks } of shown) lines.push('', `### ${code(path)} (${widthOf({ viewport })}, ${plural(marks, 'verschil', 'verschillen')})`, '', `![${path.replace(/[[\]\\`<>\p{Cc}]/gu, '')}, voor en na](./${file})`);
 	const rest = differing.filter((result) => !shown.includes(result));
-	if (rest.length > 0) lines.push('', '<details>', `<summary>Verschilt ook (${rest.length})</summary>`, '', ...rest.map(({ path, viewport, marks }) => `- \`${path}\` (${widthOf({ viewport })}): ${plural(marks, 'verschil', 'verschillen')}`), '', '</details>');
-	const list = (title, found, line) => found.length > 0 && lines.push('', title, '', ...found.map((result) => `- \`${result.path}\`${result.viewport ? ` (${widthOf(result)})` : ''}${line(result)}`));
-	list('Niet helemaal geladen, dus hier kan een verschil gemist zijn:', compared.filter(({ missing }) => missing), ({ missing }) => `, zonder ${missing.map((file) => `\`${file}\``).join(', ')}`);
-	list('Leidde naar een andere pagina, en die is vergeleken:', compared.filter(({ landed }) => landed), ({ landed }) => `: ${landed.map((path) => `\`${path}\``).join(' en ')}`);
+	if (rest.length > 0) lines.push('', '<details>', `<summary>Verschilt ook (${rest.length})</summary>`, '', ...rest.map(({ path, viewport, marks }) => `- ${code(path)} (${widthOf({ viewport })}): ${plural(marks, 'verschil', 'verschillen')}`), '', '</details>');
+	const list = (title, found, line) => found.length > 0 && lines.push('', title, '', ...found.map((result) => `- ${code(result.path)}${result.viewport ? ` (${widthOf(result)})` : ''}${line(result)}`));
+	list('Niet helemaal geladen, dus hier kan een verschil gemist zijn:', compared.filter(({ missing }) => missing), ({ missing }) => `, zonder ${missing.map(code).join(', ')}`);
+	list('Leidde naar een andere pagina, en die is vergeleken:', compared.filter(({ landed }) => landed), ({ landed }) => `: ${landed.map(code).join(' en ')}`);
 	list('Langer dan een beeld kan zijn, dus het onderste deel is niet vergeleken:', compared.filter(({ cut }) => cut), () => '');
 	list('Alleen in de versie van voor de upgrade:', results.filter(({ only }) => only === 'before'), () => '');
 	list('Alleen in de versie van na de upgrade:', results.filter(({ only }) => only === 'after'), () => '');
-	if (failed.length > 0) lines.push('', 'Niet vergeleken:', '', ...failed.map(({ path, viewport, error }) => `- \`${path}\` (${widthOf({ viewport })}): ${error}`));
+	if (failed.length > 0) lines.push('', 'Niet vergeleken:', '', ...failed.map(({ path, viewport, error }) => `- ${code(path)} (${widthOf({ viewport })}): ${error}`));
 	return `${lines.join('\n')}\n`;
 }
 
