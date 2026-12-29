@@ -455,6 +455,36 @@ describe('nldd upgrade', () => {
 		assert.doesNotMatch(formatReport(result), /Klaar om te mergen/);
 	});
 
+	it('leaves the lockfile of a project that is there already as it was, whatever an install rewrites in it', async () => {
+		const root = onRange('^0.27.1', '0.27.1');
+		const before = read(root, 'package-lock.json');
+		const install = (output) => (command, args, directory) => {
+			if (command === 'npm' && args[0] === 'install') writeFileSync(join(directory, 'package-lock.json'), before.replace('{', '{ "version": "1.1.0",'));
+			return output;
+		};
+		const { result } = await upgrade(root, { install: 'full', run: install({ ok: true, output: '' }) });
+		assert.equal(read(root, 'package-lock.json'), before);
+		assert.deepEqual(result.lockfiles, []);
+		await upgrade(root, { install: 'full', run: install({ ok: false, error: 'ENOTFOUND' }) });
+		assert.equal(read(root, 'package-lock.json'), before, 'also when it failed halfway');
+	});
+
+	it('keeps the lockfile an install wrote where it was behind on the range in the manifest', async () => {
+		const lockfiles = {
+			'pnpm-lock.yaml': (range) => `importers:\n\n  .:\n    dependencies:\n      '@nldd/design-system':\n        specifier: ${range}\n        version: 0.27.1\n\npackages:\n\n  '@nldd/design-system@0.27.1':\n    resolution: {}\n`,
+			'yarn.lock': (range) => `"@nldd/design-system@npm:${range}":\n  version: 0.27.1\n`,
+		};
+		for (const [file, lock] of Object.entries(lockfiles)) {
+			const root = project({ 'package.json': JSON.stringify({ dependencies: { '@nldd/design-system': '^0.27.1' } }), [file]: lock('^0.27.0') });
+			const { result } = await upgrade(root, { install: 'full', run: (command, args, directory) => {
+				if (args[0] === 'install') writeFileSync(join(directory, file), lock('^0.27.1'));
+				return { ok: true, output: '' };
+			} });
+			assert.equal(read(root, file), lock('^0.27.1'), file);
+			assert.deepEqual(result.lockfiles.map(({ ok }) => ok), [true], file);
+		}
+	});
+
 	it('leaves node_modules alone where git does not ignore it', async () => {
 		const root = project({ ...files, 'node_modules/x/a.md': 'npx @nldd/design-system@0.20.0 lint\n' });
 		execFileSync('git', ['init', '--quiet'], { cwd: root });

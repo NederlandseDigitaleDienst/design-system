@@ -11,11 +11,11 @@
  * `npx @nldd/design-system@<version> upgrade` upgrades to that version.
  */
 
-import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { breakingFor, reportedNames, tagsIn, withRead } from './breaking.js';
 import { IMPORT_EXTENSIONS, missingImports } from './imports.js';
-import { isInConflict, lockedFor, lockedVersions, lockfileCommand, runQuietly } from './lockfiles.js';
+import { askedIn, isInConflict, lockedFor, lockedVersions, lockfileCommand, runQuietly } from './lockfiles.js';
 import { NOT_A_PIN, PACKAGE, PIN_EXTENSIONS, compareVersions, escapeRegExp, raisePins } from './pins.js';
 import { countPlaces, placesPerRule } from './places.js';
 import { BUILT_IN_RULES } from './rule-data.js';
@@ -249,7 +249,11 @@ function rewriteLockfiles(locks, { install, run, target }) {
 		if (above || install === 'none') return isDone || (!isRaised && versions?.length === 0) ? [] : [{ ...entry, ok: false, skipped: true }];
 		if (isDone && install !== 'full') return [];
 		const before = readFileSync(path);
+		const asked = askedIn(path);
 		const { ok, error } = run(command, args, directory);
+		// Installed for the types only: what else the package manager rewrites is not of this upgrade. A range that an
+		// earlier run or the team raised in the manifest is.
+		if (isDone && !isRaised && (!ok || askedIn(path) === asked)) writeFileSync(path, before);
 		// A lockfile that was right already says nothing about an install that failed.
 		if (!ok) return [{ ...entry, ok, error, skipped: false, ...(isDone && { notInstalled: true }) }];
 		const now = behindIn(path, ranges, target);

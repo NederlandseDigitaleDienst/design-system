@@ -53,6 +53,13 @@ export function lockedFor(path, range) {
 	return [...text.matchAll(written)].map(([, version]) => version);
 }
 
+/** The ranges of the package a lockfile was written for. With another one in the manifest a frozen install of pnpm and yarn refuses it; npm and bun do not mind. */
+export function askedIn(path) {
+	if (!/(yarn\.lock|pnpm-lock\.yaml)$/.test(path)) return '';
+	const written = path.endsWith('yarn.lock') ? `^[^\\s#].*${PACKAGE}@.*:$` : `${PACKAGE}['"]?:\\r?\\n\\s+specifier: .*`;
+	return (readFileSync(path, 'utf8').match(new RegExp(written, 'gm')) ?? []).join('\n');
+}
+
 /** What an upgrade may do with the package manager: nothing, rewrite the lockfile, or install what it lists too. */
 export const INSTALL_MODES = ['none', 'lockfile', 'full'];
 
