@@ -1,23 +1,27 @@
 /**
  * What of the package a team may read by path. The rest of dist, such as
- * dist/components and dist/utilities, follows the source and can move.
+ * dist/components and dist/utilities, follows the source and can move. Every
+ * file straight in dist counts, so one that is added there has to stay.
  */
 
-import { upcoming } from './removed-tokens.js';
+import { breakingSince } from './breaking-changes.js';
 
 const PUBLIC = [/^dist\/(css|fonts|favicon|translations)\//, /^dist\/[^/]+$/, /^dist\/cdn\/autoloader\.js$/];
 
-/** @param {string[]} files - every file of a package, from its root */
-export const publicPaths = (files) => files.filter((file) => PUBLIC.some((pattern) => pattern.test(file)) && !/\.(map|d\.ts)$/.test(file));
+/** @param {{ files: string[], exports: object }} pkg - every file from its root, and the exports of its package.json */
+const publicPaths = ({ files, exports }) => [
+	...files.filter((file) => PUBLIC.some((pattern) => pattern.test(file)) && !/\.(map|d\.ts)$/.test(file)),
+	...Object.keys(exports).map((key) => `@nldd/design-system${key.slice(1)}`),
+];
 
 /**
- * The public paths and exports that the last release had and this build does not, without those the
- * changelog of the coming release names in backticks: that one goes on purpose.
- * @param {{ files: string[], exports: object }} released
+ * The public paths and imports that a release had and this build does not. One that a breaking
+ * change since then names in backticks goes on purpose.
+ * @param {{ version: string, files: string[], exports: object }} released
  * @param {{ files: string[], exports: object }} built
  */
 export function missingPublicPaths(released, built, changelog) {
-	const text = upcoming(changelog);
-	const has = new Set([...built.files, ...Object.keys(built.exports)]);
-	return [...publicPaths(released.files), ...Object.keys(released.exports)].filter((path) => !has.has(path) && !text.includes(`\`${path}\``));
+	const announced = breakingSince(changelog, released.version).join('\n');
+	const has = new Set(publicPaths(built));
+	return publicPaths(released).filter((path) => !has.has(path) && !announced.includes(`\`${path}\``));
 }

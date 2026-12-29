@@ -75,7 +75,7 @@ Een server-gerenderde app of een statische site zonder bundler gebruikt `dist/cd
 <script type="module" src="/nldd/cdn/autoloader.js"></script>
 ```
 
-Kopieer daarvoor `dist/css`, `dist/fonts` en `dist/cdn` uit het pakket naar je statische map, naast elkaar. `global.css` bevat alle CSS, dus samenvoegen of paden herschrijven hoeft niet. Een fragment dat htmx of Turbo inwisselt, laadt zijn componenten dan vanzelf. `dist/nldd.min.js` is de andere vorm: alles in één bestand, ook wat de pagina niet toont.
+Kopieer daarvoor `dist/css`, `dist/fonts` en `dist/cdn` uit het pakket naar je statische map, naast elkaar. `global.css` bevat alles behalve de thema's; een thema link je erna (`css/themes/geel.css`). Een fragment dat htmx of Turbo inwisselt, laadt zijn componenten dan vanzelf. `dist/nldd.min.js` is de andere vorm: alles in één bestand, ook wat de pagina niet toont.
 
 ### Favicon
 

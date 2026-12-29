@@ -1,43 +1,47 @@
 /**
- * Holds the built package against the last release: a stylesheet, font, icon or export that a team
- * can read by path has to be there still. A file that went would break a site without an error: the
- * build passes, and the page misses its fonts.
+ * Holds the built package against the last release: a stylesheet, font, favicon, translation,
+ * bundle or import a team uses has to be there still. A file that went would break a site without
+ * an error: the build passes, and the page misses its fonts.
  *
  * Run after `npm run build`. Usage: node scripts/check-public-paths.js [<version>]
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { missingPublicPaths } from './lib/public-paths.js';
 
 const root = resolve(import.meta.dirname, '..');
-const manifestOf = (directory) => JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'));
-const contentsOf = (directory) => ({
-	files: readdirSync(join(directory, 'dist'), { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => relative(directory, join(entry.parentPath, entry.name)).replaceAll('\\', '/')),
-	exports: manifestOf(directory).exports,
-});
+const manifest = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
+const npm = (...args) => JSON.parse(execFileSync('npm', [...args, '--json'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }));
 
-const { name, version: current } = manifestOf(root);
-const version = process.argv[2] ?? current;
-const directory = mkdtempSync(join(tmpdir(), 'nldd-released-'));
-let missing;
-try {
-	execFileSync('npm', ['pack', `${name}@${version}`, '--silent', '--ignore-scripts'], { cwd: directory });
-	const filename = readdirSync(directory).find((file) => file.endsWith('.tgz'));
-	const released = join(directory, 'released');
-	mkdirSync(released);
-	execFileSync('tar', ['-xzf', join(directory, filename), '-C', released, '--strip-components=1']);
-	missing = missingPublicPaths(contentsOf(released), contentsOf(root), readFileSync(join(root, 'CHANGELOG.md'), 'utf8'));
-} finally {
-	rmSync(directory, { recursive: true, force: true });
+/** What npm publishes, or published, for a spec. The list is an array or an object, by the version of npm. */
+function packed(spec) {
+	const [{ version, files }] = Object.values(npm('pack', spec, '--dry-run', '--ignore-scripts'));
+	return { version, files: files.map(({ path }) => path) };
 }
 
-if (missing.length > 0) {
-	console.error(`${version} has these, and this build does not:\n\n${missing.map((path) => `  ${path}`).join('\n')}\n`);
-	console.error('Teams read them by path, and often get no error when one is gone. Keep the old name: for a stylesheet that is a line in FORMER in scripts/build-styles.js.');
-	console.error('Does it have to go? Name the path in backticks at the top of CHANGELOG.md, under ### Breaking.');
+/** The version in package.json, or the latest one: a release is on npm some minutes after its commit. */
+function lastRelease() {
+	for (const tag of [process.argv[2] ?? manifest.version, 'latest']) {
+		try {
+			const release = packed(`${manifest.name}@${tag}`);
+			return { ...release, exports: npm('view', `${manifest.name}@${release.version}`, 'exports') };
+		} catch { /* Not on npm: the next one. */ }
+	}
+	console.error('npm did not give the last release, so there is nothing to compare with. Run this again later.');
 	process.exit(1);
 }
-console.log(`Every path a team can read in ${version} is in this build.`);
+
+const released = lastRelease();
+const missing = missingPublicPaths(released, { ...packed('.'), exports: manifest.exports }, readFileSync(resolve(root, 'CHANGELOG.md'), 'utf8'));
+
+if (missing.length > 0) {
+	console.error(`${released.version} has these, and this build does not:\n\n${missing.map((path) => `  ${path}`).join('\n')}\n`);
+	console.error('Teams use them by this name, and often get no error when one is gone. Keep the name:');
+	console.error('  a stylesheet: SHIPPED in scripts/build-styles.js, or FORMER for an old name');
+	console.error('  an import: scripts/generate-exports.js');
+	console.error('Does it have to go? Name it as it stands above, in backticks, under ### Breaking at the top of CHANGELOG.md, with `package-path-not-found`: the rule that finds it for a team.');
+	process.exit(1);
+}
+console.log(`Everything a team can read or import from ${released.version} is in this build.`);

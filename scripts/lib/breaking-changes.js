@@ -1,5 +1,5 @@
 /**
- * The entries under `### Breaking` in the changelog, for the two that read them.
+ * The entries under `### Breaking` in the changelog, for those that read them.
  *
  * `nldd upgrade` ships with those of every release, so it can say which breaking
  * changes lie between the version a project has and the one it goes to, without
@@ -46,6 +46,15 @@ function entriesPerVersion(changelog) {
 export function breakingChanges(changelog) {
 	const { [UPCOMING]: _, ...released } = entriesPerVersion(changelog);
 	return released;
+}
+
+/**
+ * @param {string} changelog - CHANGELOG.md
+ * @param {string} version
+ * @returns {string[]} the breaking entries of everything newer, the upcoming release included
+ */
+export function breakingSince(changelog, version) {
+	return Object.values(entriesPerVersion(changelog.split(`\n## [${version}]`)[0])).flat();
 }
 
 /** The first sentence of an entry, to name it in a message: its bold lead, or its first words. */

@@ -48,7 +48,7 @@ Heb je geen buildstap, zoals bij een statische sitegenerator, neem dan drie ding
 <script src="/nldd/nldd.min.js"></script>
 ```
 
-In `global.css` zit alle CSS die je nodig hebt, en de lettertypen vindt hij in `fonts/`. Je hoeft dus niets samen te voegen en geen paden aan te passen.
+In `global.css` zit alles behalve de thema's. Een thema link je erna, zoals `/nldd/css/themes/geel.css`. De lettertypen vindt hij in `fonts/`.
 
 De namen in `dist/css/` en `dist/fonts/` veranderen niet als wij intern iets verplaatsen. Lees geen bestanden uit `dist/components/` of `dist/utilities/`: die mappen volgen onze broncode en kunnen in elke versie anders zijn. Verwijs je naar een bestand dat er niet is, dan meldt [`nldd lint`](/handleidingen/linter/) dat.
 

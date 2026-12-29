@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
-import { posix, resolve } from 'node:path';
+import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, posix, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { builtStylesheets } from './build-styles.js';
+import { builtStylesheets, standalone } from './build-styles.js';
 import { missingPublicPaths } from './lib/public-paths.js';
 
 const sheets = builtStylesheets();
-const fontsIn = (text) => [...text.matchAll(/url\('(\.[^']+)'\)/g)].map(([, path]) => path);
+const fontsIn = (text) => [...text.matchAll(/url\(['\"]?([^'\")]+)/g)].map(([, path]) => path).filter((path) => !path.startsWith('data:'));
 
 describe('the stylesheets in dist/css', () => {
 	it('stand on their own, so a site can read or join them one by one', () => {
@@ -24,24 +25,38 @@ describe('the stylesheets in dist/css', () => {
 	});
 
 	it('are still there under the names from before 0.35.0', () => {
-		assert.equal(sheets['variables.css'], sheets['theme-base.css']);
-		assert.equal(sheets['fouc.css'], sheets['document/fouc.css']);
-		assert.deepEqual(fontsIn(sheets['rijksoverheid-fonts.css']), ['../fonts/RijksSansWeb-Regular.woff2', '../fonts/RijksSansWeb-Italic.woff2']);
+		const now = { 'variables.css': 'theme-base.css', 'themes.css': 'themes/all.css', 'colors.generated.css': 'colors/accent.generated.css', 'document-reset.css': 'document/reset.css', 'fouc.css': 'document/fouc.css' };
+		for (const [former, name] of Object.entries(now)) assert.equal(sheets[former], sheets[name], former);
+		for (const [former, font] of [['rijksoverheid-fonts.css', 'RijksSans'], ['inter-font.css', 'Inter'], ['jetbrains-mono-font.css', 'JetBrains'], ['tokens.css', 'RijksSans']]) assert.match(fontsIn(sheets[former]).join(), new RegExp(`^\\.\\./fonts/${font}`), former);
+		assert.ok(sheets['tokens.css'].includes(sheets['theme-base.css']));
+	});
+
+	it('stop the build on a source that moved, or a file the package does not ship', () => {
+		assert.throws(() => standalone('/gone/title.css', 'title.css'), /title\.css is not there.*SHIPPED/);
+		const source = join(mkdtempSync(join(tmpdir(), 'nldd-styles-')), 'a.css');
+		writeFileSync(source, 'a { background: url("./logo.png"); }');
+		assert.throws(() => standalone(source, 'a.css'), /logo\.png, which is no \.woff2/);
 	});
 });
 
 describe('missingPublicPaths', () => {
-	const released = { files: ['dist/css/a.css', 'dist/nldd.min.js', 'dist/components/x/x.js', 'dist/index.d.ts'], exports: { './styles/a': '' } };
-	const nothing = { files: [], exports: {} };
+	const released = { version: '0.1.0', files: ['dist/css/a.css', 'dist/nldd.min.js', 'dist/components/x/x.js', 'dist/index.d.ts'], exports: { '.': '', './styles/a': '' } };
+	const nothing = { files: [], exports: { '.': '' } };
+	const missing = (changelog) => missingPublicPaths(released, nothing, changelog);
 
-	it('names what a team can read by path, and not the inside of the package', () => {
-		assert.deepEqual(missingPublicPaths(released, nothing, '# Changelog\n'), ['dist/css/a.css', 'dist/nldd.min.js', './styles/a']);
+	it('names what a team can read or import, and not the inside of the package', () => {
+		assert.deepEqual(missing('# Changelog\n'), ['dist/css/a.css', 'dist/nldd.min.js', '@nldd/design-system/styles/a']);
 		assert.deepEqual(missingPublicPaths(released, released, ''), []);
 	});
 
-	it('lets one go that the coming release names, and not one an older release named', () => {
-		const gone = (changelog) => missingPublicPaths(released, nothing, changelog);
-		assert.deepEqual(gone('### Breaking\n\n- `dist/css/a.css` and `./styles/a` are gone.\n\n## [0.1.0]\n'), ['dist/nldd.min.js']);
-		assert.equal(gone('# Changelog\n\n## [0.1.0]\n\n- `dist/css/a.css` is gone.\n').length, 3);
+	it('lets one go that a breaking change since that release names', () => {
+		const breaking = '### Breaking\n\n- `dist/css/a.css` and `@nldd/design-system/styles/a` are gone.\n';
+		assert.deepEqual(missing(`${breaking}\n## [0.1.0]\n`), ['dist/nldd.min.js']);
+		assert.deepEqual(missing(`## [0.2.0]\n\n${breaking}\n## [0.1.0]\n`), ['dist/nldd.min.js'], 'the commit of a release that is not on npm yet');
+	});
+
+	it('does not let one go that is named elsewhere, or by that release or an older one', () => {
+		assert.equal(missing('### Added\n\n- `dist/css/a.css` holds everything.\n\n## [0.1.0]\n').length, 3);
+		assert.equal(missing('# Changelog\n\n## [0.1.0]\n\n### Breaking\n\n- `dist/css/a.css` is gone.\n').length, 3);
 	});
 });
