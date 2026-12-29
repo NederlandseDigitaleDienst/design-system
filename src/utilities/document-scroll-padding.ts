@@ -57,6 +57,7 @@ function watch(on: boolean): void {
 	window[method]('keydown', onKeydown as EventListener, true);
 	window[method]('pointerdown', onPointerdown, true);
 	window[method]('click', onClick as EventListener, true);
+	window[method]('scrollend', onScrollEnd);
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -74,10 +75,16 @@ function onPointerdown(): void {
 	setActive(false);
 }
 
-/** Stays until the next key or press: a router can take its time to scroll. */
+/** Stays until the page has scrolled, or the next key or press: a router can
+ *  take its time to scroll. */
 function onClick(event: MouseEvent): void {
 	const link = event.composedPath().find((el): el is HTMLAnchorElement => el instanceof HTMLAnchorElement);
 	if (link?.hash && link.href.split('#')[0] === location.href.split('#')[0]) setActive(true);
+}
+
+/** While the page loads, the browser can scroll to the place more than once. */
+function onScrollEnd(): void {
+	if (document.readyState === 'complete') setActive(false);
 }
 
 /** Tab to a control in a bar that was in view already scrolls for nothing. */
