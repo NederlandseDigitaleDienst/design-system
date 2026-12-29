@@ -17,7 +17,7 @@ TOOLS="$RUNNER_TEMP/nldd"
 WORK="$RUNNER_TEMP/nldd-work"
 PROJECT="$RUNNER_TEMP/nldd-project"
 # Kept apart: `forget_secrets` takes the variable for a key when the repository has a name such as `sk-app`.
-CHECKOUT="${GITHUB_WORKSPACE:-}"
+NLDD_CHECKOUT="${GITHUB_WORKSPACE:-}"
 BRANCH=nldd/design-system-upgrade
 
 # Keeps a value for the later steps. In a file of the action and not in the environment of the job,
@@ -60,7 +60,7 @@ output() { printf '%s=%s\n' "$1" "$2" >> "$GITHUB_OUTPUT"; }
 # The network is open to code of the project, so what it can read it can send. This is a list of known
 # places and no guarantee: a build needs the rest of the home directory, for its compilers and settings.
 credentials() {
-	[ ! -f "$CHECKOUT/.git/config" ] || echo "$CHECKOUT/.git/config"
+	[ ! -f "$NLDD_CHECKOUT/.git/config" ] || echo "$NLDD_CHECKOUT/.git/config"
 	find "$HOME/actions-runner" "${RUNNER_TEMP%/*/*}" -maxdepth 2 -type f \( -name '.credentials*' -o -name .runner \) 2> /dev/null || true
 	# One can be a link, and what is mounted over it goes over the file itself.
 	find -L "$HOME/.docker/config.json" "$HOME/.config/gh" "$HOME/.config/gcloud" "$HOME/.aws" "$HOME/.azure" "$HOME/.kube" "$HOME/.ssh" "$HOME/.netrc" "$HOME/.npmrc" "$HOME/.yarnrc" "$HOME/.yarnrc.yml" "$HOME/.bunfig.toml" "$HOME/.gitconfig" "$HOME/.git-credentials" "$HOME/.config/git/credentials" "$HOME/.pypirc" "$HOME/.cargo/credentials.toml" -type f -exec readlink --canonicalize {} + 2> /dev/null || true
