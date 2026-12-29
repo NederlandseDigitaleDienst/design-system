@@ -14,7 +14,6 @@
 import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { breakingFor, reportedNames, tagsIn, withRead } from './breaking.js';
-import { IMPORT_EXTENSIONS, missingImports } from './imports.js';
 import { askedIn, isInConflict, lockedFor, lockedVersions, lockfileCommand, runQuietly } from './lockfiles.js';
 import { NOT_A_PIN, PACKAGE, PIN_EXTENSIONS, compareVersions, escapeRegExp, raisePins } from './pins.js';
 import { countPlaces, placesPerRule } from './places.js';
@@ -368,14 +367,6 @@ export async function upgradeProject(data, { root, target, breaking, config, sev
 			if (finding.severity === 'hint') continue;
 			if (['file-not-read', 'syntax-error'].includes(finding.rule)) unread.push(file);
 			else sorted.add(finding, file);
-		}
-	}
-
-	// What the app imports and this version does not have: that breaks its build, whatever the markup says.
-	for (const filename of project.files(IMPORT_EXTENSIONS)) {
-		if (inBuildDirectory(filename, root) || isBuiltScript(filename, project.read(filename), root)) continue;
-		for (const { path, line } of missingImports(project.read(filename))) {
-			sorted.add({ rule: 'import-not-found', severity: 'error', message: `\`${PACKAGE}/${path}\` is not in ${target}: an import of it fails the build.`, line }, relativePath(root, filename));
 		}
 	}
 

@@ -7,9 +7,11 @@
  */
 
 import { lstatSync, readFileSync, statSync } from 'node:fs';
-import { extname, relative, resolve } from 'node:path';
+import { basename, extname, relative, resolve } from 'node:path';
 import { applyFixes, attributesOf, linesNaming, renameReferences, translationKey } from './fix.js';
 import { listenerFunctions } from './listeners.js';
+import { namesPackagePath } from './package-paths.js';
+import { NOT_A_PIN } from './pins.js';
 import { BUILT_IN_RULES, GROUPS, OPT_IN_GROUPS } from './rule-data.js';
 import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, STRING_EXTENSIONS, partialExcludes, inBuildDirectory, isBuiltScript, isMinified, isRelevant, openProject, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
 
@@ -86,6 +88,21 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
 	return { fixed, files: files.length, inFiles: files, remaining, names: [...renamedAttributes, ...[...renamedTags.keys()].map(translationKey)] };
 }
 
+/** Larger than any file someone writes by hand. */
+const MAX_TEXT_SIZE = 1024 * 1024;
+const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|zip|gz|tgz|jar|wasm|mp[34]|webm|mov|od[tsp]|docx|xlsx|pptx|parquet|sqlite|db)$/i;
+
+/**
+ * Every other file that names the package, of any kind: a Dockerfile or a template reads our files by
+ * path too. Without what a build or a package manager wrote.
+ */
+function filesNamingPackage(project, paths, root, read) {
+	return project.files(null, paths)
+		.filter((filename) => !read.has(filename) && !BINARY.test(filename) && !NOT_A_PIN.test(basename(filename)) && !inBuildDirectory(filename, root) && statSync(filename).isFile() && statSync(filename).size < MAX_TEXT_SIZE)
+		.map((filename) => ({ filename, source: project.read(filename) }))
+		.filter(({ filename, source }) => namesPackagePath(source) && !isMinified(filename, source));
+}
+
 /**
  * @param {object} data - the rule data, from loadData()
  * @param {object} options
@@ -135,6 +152,8 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 		? checked.filter(({ filename }) => !eventsOnly(filename)).length + relevant.filter(({ filename }) => eventsOnly(filename)).length
 		: checked.filter(({ filename }) => !countsWhenRelevant(filename)).length + relevant.filter(({ filename }) => countsWhenRelevant(filename)).length;
 
+	const alsoNaming = input || severities['package-path-not-found'] === 'off' ? [] : filesNamingPackage(project, paths, root, new Set(relevant.map(({ filename }) => filename)));
+
 	const results = [];
 	const notUtf8 = [];
 	const symlinks = [];
@@ -145,7 +164,7 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 	let fixedFiles = 0;
 	const fixedByRule = {};
 	const fixedIn = [];
-	if (relevant.length > 0) {
+	if (relevant.length + alsoNaming.length > 0) {
 		const { createLinter } = await import('./linter.js');
 		const linter = createLinter(data, { wrappers: config.wrappers, severities, projectTokens: projectTokens(inputs), undecided, types, listeners: listenerFunctions(inputs) });
 		for (const { filename, source } of relevant) {
@@ -170,6 +189,10 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 				for (const name of change.renamedAttributes) renamedInMarkup.add(name);
 			}
 			results.push({ filename, source: change.source, findings: change.findings, undecided: change.undecided });
+		}
+		for (const { filename, source } of alsoNaming) {
+			const { findings } = await linter.lintSource(source, filename, { only: 'paths' });
+			if (findings.length > 0) results.push({ filename, source, findings });
 		}
 	}
 	const renamedAttributes = attributesOf(data.rules, renamedTags, renamedInMarkup);

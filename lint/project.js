@@ -101,11 +101,11 @@ export function openProject(root, exclude = []) {
 	const sources = new Map();
 	let all;
 	return {
-		/** @param {string[]} extensions @param {string[]} [paths] - only these; none is the whole project */
+		/** @param {string[] | null} extensions - null is every file @param {string[]} [paths] - only these; none is the whole project */
 		files(extensions, paths = []) {
 			if (paths.length > 0) return findFiles(paths, root, exclude, extensions);
 			all ??= findFiles([], root, exclude, null);
-			return all.filter((file) => extensions.includes(extname(file)));
+			return extensions ? all.filter((file) => extensions.includes(extname(file))) : all;
 		},
 		read(filename) {
 			if (!sources.has(filename)) sources.set(filename, readFileSync(filename, 'utf8'));

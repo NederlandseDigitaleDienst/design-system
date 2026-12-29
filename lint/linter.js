@@ -10,6 +10,7 @@ import { createEngine } from './engine.js';
 import { canFix, stuckTags } from './fix.js';
 import { applyWrappers, parseSource, parseStylesheet, readerOf } from './frontends.js';
 import { BUILT_IN_RULES, createCanonical, DEFAULT_LEVELS, loadData, OPT_IN_GROUPS } from './rule-data.js';
+import { missingPaths } from './package-paths.js';
 import { STRING_EXTENSIONS } from './project.js';
 import { BOUND, TAKES_COLOR_OVER, walk } from './tree.js';
 
@@ -469,6 +470,19 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 		return findings;
 	}
 
+	/** A path into the package that this version does not have: an import, or a file read from node_modules or a CDN. */
+	function pathFindings(source, filename) {
+		const rule = 'package-path-not-found';
+		return missingPaths(source, filename).map(({ path, version, offset, endOffset }) => ({
+			rule,
+			severity: BUILT_IN_RULES[rule].severity,
+			message: `\`${path}\` is not in version ${version} of the design system, so nothing is found there. If it moved, the changelog says where: https://design.digitaledienst.overheid.nl/changelog/`,
+			tag: path,
+			offset,
+			endOffset,
+		}));
+	}
+
 	/**
 	 * The design system's tokens the app names, and the internal variables of a component it
 	 * sets. Read from the text, so a stylesheet, a style attribute and a style object
@@ -649,7 +663,7 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 
 	/** @returns {Promise<{ findings: object[], counts: object }>} */
 	async function lintSource(source, filename, { only, rendered } = {}) {
-		if (only === 'events') return lintEvents(source, filename);
+		if (only) return lintText(source, filename, only);
 		const parsed = await parseSource(source, filename, { rendered, types });
 		const isPlainHtml = /\.(html?|j2|jinja2?|tmpl|gohtml)$/.test(filename);
 		const roots = readPropertyNames(applyWrappers(parsed.roots, wrappers), data.tags, isPlainHtml);
@@ -691,7 +705,7 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 				...position(node.offset),
 			}))
 			.concat(
-				[...cssFindings(source, filename, roots), ...eventFindings(source, filename), ...unreadMarkup(source, filename, parsed)]
+				[...cssFindings(source, filename, roots), ...eventFindings(source, filename), ...pathFindings(source, filename), ...unreadMarkup(source, filename, parsed)]
 					.filter(({ rule }) => ranInSource(rule))
 					// No release before read a file whose markup is only in strings, such as Python.
 					.map((finding) => ({ ...finding, softened: STRING_EXTENSIONS.some((extension) => filename.endsWith(extension)), ...position(finding.offset) })),
@@ -730,11 +744,14 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 		return { findings: located, counts, undecided: stillOpen };
 	}
 
-	/** A script the scan reads only for the events it listens to, such as a `.ts` file. */
-	function lintEvents(source, filename) {
+	/**
+	 * A file without markup to parse: `events` is a script such as a `.ts` file, read for what it listens to
+	 * and for the paths it names, and `paths` is any other file, such as a Dockerfile.
+	 */
+	function lintText(source, filename, only) {
 		const { suppressed } = readSuppressions(source, canonical);
 		const position = createPositions(source);
-		const findings = eventFindings(source, filename)
+		const findings = [...(only === 'events' ? eventFindings(source, filename) : []), ...pathFindings(source, filename)]
 			.map((finding) => ({ ...finding, ...position(finding.offset) }))
 			.filter((finding) => !suppressed.get(finding.line)?.has(finding.rule))
 			.map((finding) => ({ ...finding, severity: severities[finding.rule] ?? finding.severity }))
