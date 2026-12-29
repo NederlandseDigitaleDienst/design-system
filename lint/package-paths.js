@@ -37,8 +37,7 @@ export function hasExport(exports, path, root = PACKAGE_ROOT) {
 /** Whether the package has a file or directory, or one that starts with this name: `dist/css/theme` can be the start of one. */
 function hasFile(path, root) {
 	const isBuilt = existsSync(new URL('dist/components/index.js', root));
-	if (!isBuilt) return true;
-	if (existsSync(new URL(path, root))) return true;
+	if (!isBuilt || existsSync(new URL(path, root))) return true;
 	const { dir, base, ext } = posix.parse(path);
 	if (ext || path.endsWith('/')) return false;
 	const directory = new URL(`${dir}/`, root);
@@ -47,58 +46,72 @@ function hasFile(path, root) {
 
 /** The package by its name, a version after it as on a CDN, and the path. */
 const REFERENCE = new RegExp(`${PACKAGE}(?:@([^/\\s"'\`]+))?/([\\w./-]*)`, 'g');
-/** The same path as arguments: `join('node_modules', '@nldd', 'design-system', 'dist', 'css')`. */
-const AS_ARGUMENTS = /@nldd(?:\/|(['"`])\s*,\s*\1)design-system(['"`])\s*,\s*\2dist(?:\2\s*,\s*\2|[\w./-])*/g;
-const COMMENT = /^\s*(\/\/|\*|\/\*|<!--|#\s)/;
+/** The same path as arguments, on one line or more: `join('node_modules', '@nldd', 'design-system', 'dist', 'css')`. */
+const AS_ARGUMENTS = /@nldd(?:\/|['"`]\s*,\s*['"`])design-system(?:\/|['"`]\s*,\s*['"`])dist(?:['"`]\s*,\s*['"`]|[\w./-])*/g;
+/** What stands before the path in an import of a script. Node and a bundler only give it what is in the exports. */
+const IMPORT = /(?:(?<![@\w])(?:from|import)\s*|\b(?:import|require|require\.resolve|import\.meta\.resolve)\(\s*)["'`]$/;
 
-/** The references in a line: a file, from node_modules or a CDN, or an import. */
-function referencesIn(line, current) {
+/** The references in a source: a file, from node_modules or a CDN, or an import. */
+function referencesIn(source, current, isData) {
 	const found = [];
-	for (const match of line.matchAll(REFERENCE)) {
+	for (const match of source.matchAll(REFERENCE)) {
 		const [whole, version, rest] = match;
-		const before = line.slice(0, match.index);
+		const before = source.slice(Math.max(0, match.index - 40), match.index);
 		const isFile = version !== undefined || /node_modules\/$/.test(before);
 		if (!isFile && !/(["'`]|url\()~?$/.test(before)) continue;
+		// In data a backtick is no quote: it is a text about the path, such as an earlier finding.
+		if (isData && /`$/.test(before)) continue;
 		// The package of another version, or of `latest`, has files of its own.
 		if (version !== undefined && version !== current) continue;
 		// Up to the last directory where the name goes on in a variable or a pattern: `dist/css/${name}.css`.
-		const next = line[match.index + whole.length] ?? '';
-		const path = /[\s"'`)\]};:,|&>?#\\]|^$/.test(next) ? rest.replace(/\.+$/, '') : rest.slice(0, rest.lastIndexOf('/') + 1);
-		found.push({ path, isFile, index: match.index, length: whole.length });
+		const next = source[match.index + whole.length] ?? '';
+		let path = /[\s"'`)\]};:,|&<>?#\\]|^$/.test(next) ? rest.replace(/\.+$/, '') : rest.slice(0, rest.lastIndexOf('/') + 1);
+		// A CDN makes `/+esm` and `.min.css` itself.
+		if (version !== undefined) path = (next === '+' ? path.replace(/\/$/, '') : path).replace(/(?<!nldd)\.min(?=\.\w+$)/, '');
+		found.push({ path, isFile, isImport: IMPORT.test(before), index: match.index, length: whole.length });
 	}
-	for (const { 0: whole, index } of line.matchAll(AS_ARGUMENTS)) {
+	for (const { 0: whole, index } of source.matchAll(AS_ARGUMENTS)) {
+		if (!whole.includes(',')) continue;
 		const joined = whole.replace(/['"`]\s*,\s*['"`]/g, '/');
 		found.push({ path: joined.slice(PACKAGE.length + 1), isFile: true, index, length: whole.length });
 	}
 	return found;
 }
 
+const blank = (text) => text.replace(/[^\n]/g, ' ');
+
+/** The source without its comments, every character in its own place. Where it is not certain a comment, it stays. */
+const withoutComments = (source) => source
+	.replace(/(?<=^|\s)\/\*[^]*?\*\/|<!--[^]*?-->|\{#[^]*?#\}/g, blank)
+	.replace(/^[ \t]*(?:\/\/|\*|#(?!\w+\s*[=({])).*|(?<=\s)\/\/\s.*/gm, blank);
+
+/** A text about a path, also about one that is gone. */
+const PROSE = /\.(md|markdown|adoc|rst|txt)$/i;
+
 let manifest;
 
 /**
- * The paths in a source that this version of the package does not have. Not in Markdown: that tells
- * about a path, also about one that is gone.
+ * The paths in a source that this version of the package does not have. `path` is as the project
+ * wrote it, without what stands before the package.
  * @param {{ version: string, exports: object }} [pkg]
  * @param {URL} [root] - the package
- * @returns {{ path: string, version: string, offset: number, endOffset: number }[]}
+ * @returns {{ path: string, version: string, isImport: boolean, offset: number, endOffset: number }[]}
  */
 export function missingPaths(source, filename, pkg = (manifest ??= JSON.parse(readFileSync(new URL('package.json', PACKAGE_ROOT), 'utf8'))), root = PACKAGE_ROOT) {
-	if (/\.md$/i.test(filename) || !namesPackagePath(source)) return [];
+	if (PROSE.test(filename) || !namesPackagePath(source)) return [];
 	const { version, exports } = pkg;
-	const isThere = ({ path, isFile }) => {
+	const isThere = ({ path, isFile, isImport }) => {
 		// What a project reads from the files of the package is in dist. Another path there is one a test made up.
 		if (path === '' || path.includes('..') || (isFile && !path.startsWith('dist/'))) return true;
-		if (existsSync(new URL(path, root)) || hasExport(exports, path, root)) return true;
-		if (path.endsWith('/') && Object.keys(exports).some((key) => key.startsWith(`./${path}`))) return true;
-		return isFile && hasFile(path, root);
+		if (isFile) return hasFile(path, root);
+		// `@import` in a stylesheet and a path in a string can also be read as a file.
+		if (hasExport(exports, path, root) || (!isImport && existsSync(new URL(path, root)))) return true;
+		return path.endsWith('/') && Object.keys(exports).some((key) => key.startsWith(`./${path}`));
 	};
-	let start = 0;
-	return source.split('\n').flatMap((line) => {
-		const offset = start;
-		start += line.length + 1;
-		if (COMMENT.test(line)) return [];
-		return referencesIn(line, version)
-			.filter((reference) => !isThere(reference))
-			.map(({ path, isFile, index, length }) => ({ path: isFile ? path : `${PACKAGE}/${path}`, version, offset: offset + index, endOffset: offset + index + length }));
-	});
+	let text = withoutComments(source);
+	// In MDX only an import is code; the rest is prose.
+	if (/\.mdx$/i.test(filename)) text = text.replace(/^(?!\s*(?:import|export)\b).*/gm, blank);
+	return referencesIn(text, version, /\.json$/i.test(filename))
+		.filter((reference) => !isThere(reference))
+		.map(({ path, isFile, isImport = false, index, length }) => ({ path: isFile ? path : `${PACKAGE}/${path}`, version, isImport, offset: index, endOffset: index + length }));
 }

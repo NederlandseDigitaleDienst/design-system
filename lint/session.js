@@ -88,19 +88,35 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
 	return { fixed, files: files.length, inFiles: files, remaining, names: [...renamedAttributes, ...[...renamedTags.keys()].map(translationKey)] };
 }
 
+const PATH_RULE = 'package-path-not-found';
+
 /** Larger than any file someone writes by hand. */
 const MAX_TEXT_SIZE = 1024 * 1024;
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|zip|gz|tgz|jar|wasm|mp[34]|webm|mov|od[tsp]|docx|xlsx|pptx|parquet|sqlite|db)$/i;
+/** What a tool wrote, and what names a path that may be gone. */
+const NOT_A_REFERENCE = /(\.(map|patch|diff)|ignore)$/i;
+
+/** The text of a file, or nothing where it is too large, no file, or not ours to read: `.env`, a key. */
+function readIfText(filename) {
+	try {
+		const { size } = statSync(filename);
+		return size < MAX_TEXT_SIZE ? readFileSync(filename, 'utf8') : '';
+	} catch {
+		return '';
+	}
+}
 
 /**
  * Every other file that names the package, of any kind: a Dockerfile or a template reads our files by
- * path too. Without what a build or a package manager wrote.
+ * path too. Without what a build or a package manager wrote. Read here and not by the project, which
+ * keeps every source it reads.
  */
-function filesNamingPackage(project, paths, root, read) {
-	return project.files(null, paths)
-		.filter((filename) => !read.has(filename) && !BINARY.test(filename) && !NOT_A_PIN.test(basename(filename)) && !inBuildDirectory(filename, root) && statSync(filename).isFile() && statSync(filename).size < MAX_TEXT_SIZE)
-		.map((filename) => ({ filename, source: project.read(filename) }))
-		.filter(({ filename, source }) => namesPackagePath(source) && !isMinified(filename, source));
+function filesNamingPackage(project, paths, root, isRead, keep) {
+	return project.files(null, paths).flatMap((filename) => {
+		if (isRead(filename) || BINARY.test(filename) || NOT_A_REFERENCE.test(filename) || NOT_A_PIN.test(basename(filename)) || inBuildDirectory(filename, root)) return [];
+		const source = readIfText(filename);
+		return keep(filename) || (namesPackagePath(source) && !isMinified(filename, source)) ? [{ filename, source }] : [];
+	});
 }
 
 /**
@@ -152,8 +168,6 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 		? checked.filter(({ filename }) => !eventsOnly(filename)).length + relevant.filter(({ filename }) => eventsOnly(filename)).length
 		: checked.filter(({ filename }) => !countsWhenRelevant(filename)).length + relevant.filter(({ filename }) => countsWhenRelevant(filename)).length;
 
-	const alsoNaming = input || severities['package-path-not-found'] === 'off' ? [] : filesNamingPackage(project, paths, root, new Set(relevant.map(({ filename }) => filename)));
-
 	const results = [];
 	const notUtf8 = [];
 	const symlinks = [];
@@ -164,9 +178,13 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 	let fixedFiles = 0;
 	const fixedByRule = {};
 	const fixedIn = [];
-	if (relevant.length + alsoNaming.length > 0) {
+	let linter;
+	const getLinter = async () => {
 		const { createLinter } = await import('./linter.js');
-		const linter = createLinter(data, { wrappers: config.wrappers, severities, projectTokens: projectTokens(inputs), undecided, types, listeners: listenerFunctions(inputs) });
+		return (linter ??= createLinter(data, { wrappers: config.wrappers, severities, projectTokens: projectTokens(inputs), undecided, types, listeners: listenerFunctions(inputs) }));
+	};
+	if (relevant.length > 0) {
+		await getLinter();
 		for (const { filename, source } of relevant) {
 			const options = eventsOnly(filename) ? { only: 'events' } : scannedMarkdown(filename) ? { rendered: true } : undefined;
 			const linked = fix && isSymlink(filename);
@@ -190,16 +208,31 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 			}
 			results.push({ filename, source: change.source, findings: change.findings, undecided: change.undecided });
 		}
-		for (const { filename, source } of alsoNaming) {
-			const { findings } = await linter.lintSource(source, filename, { only: 'paths' });
-			if (findings.length > 0) results.push({ filename, source, findings });
-		}
 	}
 	const renamedAttributes = attributesOf(data.rules, renamedTags, renamedInMarkup);
 	const references = renamedTags.size > 0 || renamedAttributes.length > 0 ? fixReferences(renamedTags, renamedAttributes, paths, root, project) : undefined;
+
+	// Paths last, from what stands there after every rename: that also corrects an import.
+	let namingFiles = 0;
+	if (severities[PATH_RULE] !== 'off') {
+		const pathsIn = async (source, filename) => (await (await getLinter()).lintSource(source, filename, { only: 'paths' })).findings;
+		const corrected = new Set(references?.inFiles);
+		for (const result of results.filter(({ filename }) => corrected.has(filename))) {
+			result.source = project.read(result.filename);
+			result.findings = [...result.findings.filter(({ rule }) => rule !== PATH_RULE), ...(await pathsIn(result.source, result.filename))];
+		}
+		const isRead = new Set(results.map(({ filename }) => filename));
+		const others = input ? inputs.filter(({ filename }) => !isRead.has(filename)) : filesNamingPackage(project, paths, root, (filename) => isRead.has(filename), keep);
+		const counted = new Set(checked.filter(({ filename }) => !countsWhenRelevant(filename)).map(({ filename }) => filename));
+		for (const { filename, source } of others) {
+			const findings = namesPackagePath(source) ? await pathsIn(source, filename) : [];
+			if (findings.length > 0 || keep(filename)) results.push({ filename, source, findings });
+			if (findings.length > 0 && !counted.has(filename)) namingFiles += 1;
+		}
+	}
 	// Not in `files`: what has our markup and was not read, so the summary can say so.
 	// Counted on the markup, so a suppressed `file-not-read` does not make it read.
 	const unread = inputs.filter(({ filename, source }) => isUnread(filename) && hasOurMarkup(source)).length;
 	const partial = input ? [] : partialExcludes(paths, root, config.exclude, scanned);
-	return { results, files, unread, fixed, fixedFiles, fixedByRule, fixedIn, notUtf8, symlinks, unstable, partialExcludes: partial, references };
+	return { results, files: files + namingFiles, unread, fixed, fixedFiles, fixedByRule, fixedIn, notUtf8, symlinks, unstable, partialExcludes: partial, references };
 }

@@ -473,10 +473,10 @@ export function createLinter(data = loadData(), { wrappers = {}, severities: con
 	/** A path into the package that this version does not have: an import, or a file read from node_modules or a CDN. */
 	function pathFindings(source, filename) {
 		const rule = 'package-path-not-found';
-		return missingPaths(source, filename).map(({ path, version, offset, endOffset }) => ({
+		return missingPaths(source, filename).map(({ path, version, isImport, offset, endOffset }) => ({
 			rule,
 			severity: BUILT_IN_RULES[rule].severity,
-			message: `\`${path}\` is not in version ${version} of the design system, so nothing is found there. If it moved, the changelog says where: https://design.digitaledienst.overheid.nl/changelog/`,
+			message: `${isImport ? `\`${path}\` cannot be imported from version ${version}, so a build stops on it.` : `\`${path}\` is not in version ${version} of the package.`} Look for the old name in the changelog: https://design.digitaledienst.overheid.nl/changelog/`,
 			tag: path,
 			offset,
 			endOffset,

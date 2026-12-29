@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
@@ -49,6 +49,30 @@ describe('missingPaths', () => {
 		assert.deepEqual(missing("import '@nldd/design-system/weg';", 'README.md'), []);
 	});
 
+	it('holds an import in a script against the exports, and a path a tool reads against the files', () => {
+		const path = '@nldd/design-system/dist/css/theme-base.css';
+		assert.deepEqual(missing(`import '${path}';\nrequire('${path}');\nimport x from "${path}";\n`), [path, path, path]);
+		assert.deepEqual(missing(`join(modules, '${path}');\n`), []);
+		assert.deepEqual(missing(`@import '${path}';\n@import "~${path}";\n`, 'a.css'), []);
+	});
+
+	it('reads around a comment, and arguments on more lines', () => {
+		const gone = 'node_modules/@nldd/design-system/dist/css/weg.css';
+		assert.deepEqual(missing(`<!-- old:\n<link href="${gone}">\n--> <link href="${gone}">\n{# "${gone}" #}`, 'a.html'), ['dist/css/weg.css']);
+		assert.deepEqual(missing(`/*\n${gone}\n*/ a;\nb(); // was '${gone}'\n#COPY ${gone} /srv\nglob('src/*.js'); c('${gone}'); d('*/');\n`), ['dist/css/weg.css']);
+		assert.deepEqual(missing("join(\n\t'node_modules/@nldd/design-system/dist',\n\t'css',\n\t'weg.css',\n)"), ['dist/css/weg.css']);
+		assert.deepEqual(missing(`<file>${gone}</file>`, 'pom.xml'), ['dist/css/weg.css']);
+		const [{ offset, endOffset }] = missingPaths(`/* a */\r\nx('${gone}')`, 'a.js', pkg, built);
+		assert.deepEqual([offset, endOffset], [25, 9 + 3 + gone.length]);
+	});
+
+	it('leaves out what a CDN makes, a finding in a report, and the prose of MDX', () => {
+		const cdn = 'https://cdn.example/npm/@nldd/design-system@0.36.0/dist';
+		assert.deepEqual(missing(`"${cdn}/css/theme-base.min.css" "${cdn}/components/index.js/+esm" "${cdn}/css/weg.min.css"`, 'a.html'), ['dist/css/weg.css']);
+		assert.deepEqual(missing('{ "message": "`@nldd/design-system/weg` is not there" }', 'report.json'), []);
+		assert.deepEqual(missing("import '@nldd/design-system/weg';\n\nIt was `@nldd/design-system/oud`.\n", 'a.mdx'), ['@nldd/design-system/weg']);
+	});
+
 	it('says nothing about files where the package has no build', () => {
 		assert.deepEqual(missing("'node_modules/@nldd/design-system/dist/css/weg.css'", 'a.js', pathToFileURL(`${directoryWith({ 'package.json': '{}' })}/`)), []);
 	});
@@ -66,5 +90,35 @@ describe('nldd lint on a path into the package', () => {
 		assert.match(output, /build\.rb/);
 		assert.doesNotMatch(output, /suppression-not-needed/);
 		assert.doesNotMatch(JSON.stringify(lint(root, '--ignore', 'package-path-not-found')), /package-path-not-found/);
+	});
+
+	it('is silent about an import that a rename has just corrected', () => {
+		const old = "import '@nldd/design-system/drag-handle-cell';\n";
+		const root = directoryWith({ 'a.vue': `<script setup>\n${old}</script>\n<template><nldd-drag-handle-cell></nldd-drag-handle-cell></template>\n`, 'register.ts': old });
+		// The renamed tag is an error, so this one exits 1.
+		const { stdout } = spawnSync(process.execPath, [join(import.meta.dirname, 'cli.js'), 'lint', '--format', 'json'], { cwd: root, encoding: 'utf8' });
+		assert.equal(stdout.match(/"package-path-not-found"/g).length, 2, stdout);
+		assert.doesNotMatch(JSON.stringify(lint(root, '--fix')), /package-path-not-found/);
+	});
+
+	it('reads a snippet from stdin, and goes on past a file it may not read', () => {
+		const line = "import '@nldd/design-system/weg';\n";
+		const cli = join(import.meta.dirname, 'cli.js');
+		const root = directoryWith({ 'a.rb': line.replace('import', 'require') });
+		symlinkSync(root, join(root, 'loop'));
+		assert.match(execFileSync(process.execPath, [cli, 'lint', '--stdin', '--filename', 'a.ts', '--format', 'json'], { cwd: root, input: line, encoding: 'utf8' }), /package-path-not-found/);
+		writeFileSync(join(root, 'secret'), line);
+		chmodSync(join(root, 'secret'), 0);
+		assert.match(execFileSync(process.execPath, [cli, 'lint'], { cwd: root, encoding: 'utf8' }), /package-path-not-found/);
+	});
+
+	it('drops a corrected file from the baseline', () => {
+		const root = directoryWith({ Dockerfile: 'COPY node_modules/@nldd/design-system/dist/css/form-section.css /srv/\n' });
+		const run = (...args) => execFileSync(process.execPath, [join(import.meta.dirname, 'cli.js'), 'lint', ...args], { cwd: root, encoding: 'utf8' });
+		run('--update-baseline');
+		assert.doesNotMatch(run(), /package-path-not-found/);
+		writeFileSync(join(root, 'Dockerfile'), 'FROM scratch\n');
+		run('--tighten-baseline');
+		assert.doesNotMatch(readFileSync(join(root, '.nldd-lint-baseline.json'), 'utf8'), /package-path-not-found/);
 	});
 });
