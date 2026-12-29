@@ -47,6 +47,13 @@ describe('a finding of an agent', () => {
 
 	it('takes nothing for code that GitHub may read as text', () => {
 		for (const text of ['Een ` en `@iemand`.', '| ` | `@iemand` |', '<b>\n`@iemand`', '<pre>\n\n</pre>\n`@iemand`', '- a\n\n  ```\n  x\nTekst @iemand\n  ```\n', '```\n@iemand', '    ```\n@iemand\n    ```']) assert.doesNotMatch(publicText(text), /@iemand/, text);
+		// A span runs on over the lines of a paragraph, so the first backtick takes the next one with it.
+		for (const text of ['Een losse ` hier\n`@iemand` en `Closes #12`', 'Een ` hier\nen verder\n`@iemand` en `Closes #12`', '- ~~~\n  ```\n  ~~~\n  @iemand Closes #12\n  ```', '> ```\n@iemand Closes #12\n> ```\n', 'Een ` hier\n\u00a0\n`@iemand` en `Closes #12`']) assert.doesNotMatch(pullText(text), /@iemand|Closes #12/, text);
+		assert.equal(pullText('Een losse ` hier.\n\nDraai `npx @nldd/design-system@0.34.0 lint` en zet `@click`.'), 'Een losse ` hier.\n\nDraai `npx @nldd/design-system@0.34.0 lint` en zet `@click`.', 'the next paragraph is certain again');
+		assert.equal(pullText('- Werkt vanaf breedte < 640.\n- Draai `npm i @types/node`.'), '- Werkt vanaf breedte < 640.\n- Draai `npm i @types/node`.', 'and so is the next item of a list');
+		const start = Date.now();
+		publicText('>'.repeat(50_000));
+		assert.ok(Date.now() - start < 2000, 'and no line takes long to read');
 		assert.deepEqual(markersIn(publicText('```\n<!-- nldd-finding 0123456789ab -->\n```\n')), []);
 	});
 });

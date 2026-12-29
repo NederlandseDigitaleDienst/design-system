@@ -57,6 +57,16 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(stdout, `read ${files.length}\n`);
 	});
 
+	it('hides the token of a checkout, also where the name of the repository looks like a key', () => {
+		for (const name of ['app', 'sk-app']) {
+			const { stdout, status, stderr } = run(`GITHUB_WORKSPACE="$HOME/work/${name}/${name}"; export GITHUB_WORKSPACE; mkdir -p "$GITHUB_WORKSPACE/.git"; echo secret > "$GITHUB_WORKSPACE/.git/config"
+				source "${join(import.meta.dirname, 'lib.sh')}"
+				confine -- sh -ec 'cat "$1"; echo read' sh "$GITHUB_WORKSPACE/.git/config"`);
+			assert.equal(status, 0, stderr);
+			assert.equal(stdout, 'read\n', name);
+		}
+	});
+
 	it('shows a credential as empty that is a link, and the settings of yarn', () => {
 		const { stdout, status, stderr } = run(`mkdir "$HOME/settings"; for file in npmrc yarnrc.yml; do echo secret > "$HOME/settings/$file"; ln -s "$HOME/settings/$file" "$HOME/.$file"; done
 			confine -- sh -ec 'cat "$HOME/.npmrc" "$HOME/.yarnrc.yml" "$HOME"/settings/*; echo read'`);

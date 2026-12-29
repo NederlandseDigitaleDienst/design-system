@@ -48,30 +48,38 @@ export function namesApp(text, repository, tracked) {
 /**
  * The text in pieces, each with whether it is code on GitHub. Only what is certain counts: a fence at the margin
  * or in a list, and a span between two backticks on one line. HTML around it, a table, a backslash or an odd
- * backtick can make GitHub read it in another way, and then it is no code here.
+ * backtick can make GitHub read it in another way, up to the end of the paragraph, and then it is no code here.
  */
 function piecesOf(text) {
 	const pieces = [];
 	const add = (part, isCode) => pieces.push({ part, isCode });
 	let fence;
 	let inHtml = false;
+	let isUnsure = false;
 	for (const line of text.split(/(?<=\n)/)) {
+		// To Markdown a line with another kind of space on it is not empty.
+		const isEmpty = !/[^ \t\r\n]/.test(line);
 		const [, indent, mark, rest] = /^( {0,3})(`{3,}|~{3,})(.*)$/.exec(line.trimEnd()) ?? [];
 		if (fence) {
 			// The end of its list item ends a fence too, and what is a fence after that is not to say.
-			if (line.trim() && /^ */.exec(line)[0].length < fence.indent) return [{ part: text, isCode: false }];
+			if (!isEmpty && /^ */.exec(line)[0].length < fence.indent) return [{ part: text, isCode: false }];
 			add(line, true);
 			if (mark?.startsWith(fence.mark) && !rest) fence = undefined;
 			continue;
 		}
-		inHtml = line.trim() !== '' && (inHtml || /^\s*(?:>\s*)*</.test(line));
+		// A fence behind the mark of a list or a quote: where it ends depends on the indent of what is in it.
+		if (/^\s*(?:(?:[-*+]|\d+[.)])\s+|>\s*)+(?:`{3}|~{3})/.test(line)) return [{ part: text, isCode: false }];
+		inHtml = !isEmpty && (inHtml || /^\s*(?:>\s*)*</.test(line));
 		if (mark && !inHtml && !(mark[0] === '`' && rest.includes('`'))) {
 			fence = { mark, indent: indent.length };
 			add(line, true);
 			continue;
 		}
 		const outside = line.replace(/`[^`]*`/g, '');
-		if (inHtml || /[`\\|<]/.test(outside) || line.includes('``') || line.includes('\\')) add(line, false);
+		// An odd backtick pairs with one on a line below it, so the rest of the paragraph is not to say either. The next item of a list is not in it.
+		if (/^ {0,3}[-*+] +\S/.test(line)) isUnsure = false;
+		isUnsure = !isEmpty && (isUnsure || inHtml || /[`\\|<]/.test(outside) || line.includes('``') || line.includes('\\'));
+		if (isUnsure) add(line, false);
 		else for (const part of line.split(/(`[^`]*`)/)) add(part, part.startsWith('`'));
 	}
 	const outside = pieces.filter(({ isCode }) => !isCode).map(({ part }) => part).join('');
