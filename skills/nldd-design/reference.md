@@ -3266,6 +3266,13 @@ A four-column layout with a primary sidebar, secondary sidebar, main content are
 | `main` | Center pane for primary content |
 | `inspector` | Right pane for details or properties |
 
+**Events**
+
+| Event | Description |
+| --- | --- |
+| `open` | A sheet opened: the inspector or the primary sidebar. `detail: { pane: 'inspector' \| 'primary-sidebar' }`. Does not bubble. An overlay in a pane, such as an nldd-popover, fires an `open` of its own that does reach the view, without this `pane`. |
+| `close` | That sheet closed, by Escape, a press on the backdrop, the dismiss button of an nldd-top-title-bar or a method, or because the inspector fits as a column again. `detail: { pane: 'inspector' \| 'primary-sidebar' }`. Does not bubble. |
+
 **Methods**
 
 | Method | Description |
