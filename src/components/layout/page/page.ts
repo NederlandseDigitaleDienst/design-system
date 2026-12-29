@@ -109,6 +109,11 @@ interface PageInsets {
 	footer: number;
 	headerFull: number;
 	scroll: number | null;
+}
+
+/** What a page measures once its insets are written. */
+interface ScrollState {
+	focusable: boolean;
 	documentPadding: { top: number; bottom: number };
 }
 
@@ -549,8 +554,6 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 			// is not the viewport: the chrome around the page eats into it. In root
 			// mode the document scrolls, so nothing is published and 100dvh stands.
 			scroll: this._isRoot ? null : this._scrollEl?.clientHeight ?? 0,
-			// Sized by the CSS, and without a size unless the document scrolls.
-			documentPadding: { top: this._scrollPaddingEl?.offsetHeight ?? 0, bottom: this._scrollPaddingEl?.offsetWidth ?? 0 },
 		};
 	}
 
@@ -560,7 +563,6 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		this._publish('--_page-header-scrolled-height', `${insets.headerScrolled}px`);
 		this._publish('--_page-footer-height', `${insets.footer}px`);
 		this._publish('--_page-header-full-height', `${insets.headerFull}px`);
-		setDocumentScrollPadding(this, insets.documentPadding);
 		if (insets.scroll === null) this.style.removeProperty('--_page-scroll-height');
 		else this._publish('--_page-scroll-height', `${insets.scroll}px`);
 	}
@@ -573,20 +575,28 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	 * already gets there and the arrow keys scroll. Without a sticky bar the
 	 * host is the scroller, so the host takes it, and gives back only its own.
 	 */
-	_readScrollState(): { focusable: boolean } {
+	_readScrollState(): ScrollState {
 		// Read phase: _onScroll reads the scroller and sets reactive state, which
 		// Lit renders later. Keep DOM writes out of here.
 		this._onScroll();
 		const scroller = this._scrollsInside ? this._scrollEl : this;
 		const scrolls = !!scroller && !this._isRoot && scroller.scrollHeight > scroller.clientHeight;
-		return { focusable: scrolls && !holdsFocusable(this) };
+		// Sized by the CSS from the insets, and without a size unless the document
+		// scrolls. Chromium scrolls to the place in the address only once, so the
+		// first value has to be the right one.
+		const padding = this._insetsReady ? this._scrollPaddingEl : null;
+		return {
+			focusable: scrolls && !holdsFocusable(this),
+			documentPadding: { top: padding?.offsetHeight ?? 0, bottom: padding?.offsetWidth ?? 0 },
+		};
 	}
 
 	/** Whether the host's tabindex is the tab stop this page gave itself. */
 	private _hostTabStop = false;
 
 	/** @internal */
-	_applyScrollState({ focusable }: { focusable: boolean }): void {
+	_applyScrollState({ focusable, documentPadding }: ScrollState): void {
+		setDocumentScrollPadding(this, documentPadding);
 		const inner = this._scrollEl;
 		const onHost = focusable && !this._scrollsInside;
 		if (inner) {

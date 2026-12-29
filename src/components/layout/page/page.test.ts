@@ -795,6 +795,18 @@ describe('nldd-page – sticky bars and focus', () => {
 			await vi.waitFor(() => expect(el.querySelector('#anker')!.getBoundingClientRect().top).toBeCloseTo(134, 0));
 		});
 
+		it('knows the full height of the bars the first time, for a page that loads at a place', async () => {
+			const read = vi.spyOn(customElements.get('nldd-page')!.prototype, '_readScrollState');
+			try {
+				await rootPage();
+				await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+				const measured = read.mock.results.map((result) => result.value.documentPadding).filter(({ top }) => top > 0);
+				expect(measured[0]).toEqual({ top: 134, bottom: 84 });
+			} finally {
+				read.mockRestore();
+			}
+		});
+
 		it('follows a bar around the page that changes height', async () => {
 			const el = await rootPage();
 			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
