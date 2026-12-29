@@ -65502,7 +65502,7 @@
               }
             }
           ],
-          "description": "Keeps an anchor or a focused field clear of the sticky bars while the document\nscrolls (WCAG 2.4.11). The scroll padding goes on the root element, which the\nstyles of a component cannot reach. More than one host can ask for it; the\nlargest counts. Without specificity, so an app that sets its own wins."
+          "description": "Keeps what you reach with Tab, or with a link to a place in the page, clear of\nthe sticky bars while the document scrolls (WCAG 2.4.11). The scroll padding\ngoes on the root element, which the styles of a component cannot reach. More\nthan one host can ask for it; the largest counts. Without specificity, so an\napp that sets its own wins.\n\nIt is there only at those two moments. A bar lies in the strip it keeps clear,\nso with it the browser takes a field in a bar for hidden, and scrolls the page\nwhen that gets focus and on every key."
         }
       ],
       "exports": [

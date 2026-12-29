@@ -355,7 +355,7 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 			const el = added[i];
 			seen.add(el);
 			if (el.slot) continue;
-			if (this._parsedItems++ >= this._visibleCount) this._hideItem(el as HTMLElement);
+			if (this._parsedItems++ >= this._visibleCount && !(el as HTMLElement).hidden) this._hideItem(el as HTMLElement);
 		}
 	}
 

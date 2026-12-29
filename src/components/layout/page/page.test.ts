@@ -754,7 +754,9 @@ describe('nldd-page – sticky bars and focus', () => {
 	});
 
 	describe('while the document scrolls', () => {
+		// It is there from the press of Tab until the focus has moved.
 		const padding = () => {
+			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
 			const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement);
 			return [scrollPaddingTop, scrollPaddingBottom];
 		};
@@ -780,9 +782,17 @@ describe('nldd-page – sticky bars and focus', () => {
 			const el = await rootPage();
 			// 60 around the page, 50 of its header and 24 of the fade.
 			await vi.waitFor(() => expect(padding()).toEqual(['134px', '84px']));
-			el.querySelector('#anker')!.scrollIntoView({ block: 'start' });
+			const link = document.createElement('a');
+			link.href = '#anker';
+			// As a router does it, without changing the address of the test.
+			link.addEventListener('click', (e) => {
+				e.preventDefault();
+				setTimeout(() => el.querySelector('#anker')!.scrollIntoView({ block: 'start' }), 20);
+			});
+			el.append(link);
 			await nextFrames();
-			expect(el.querySelector('#anker')!.getBoundingClientRect().top).toBeCloseTo(134, 0);
+			link.click();
+			await vi.waitFor(() => expect(el.querySelector('#anker')!.getBoundingClientRect().top).toBeCloseTo(134, 0));
 		});
 
 		it('follows a bar around the page that changes height', async () => {
@@ -823,8 +833,27 @@ describe('nldd-page – sticky bars and focus', () => {
 			await userEvent.keyboard('dak');
 			await nextFrames();
 			expect(window.scrollY).toBe(1000);
-			field.blur();
-			expect(padding()).toEqual(['134px', '84px']);
+		});
+
+		it('goes where Tab leads, clear of the bars, and back to the header without a scroll', async () => {
+			const el = await rootPage();
+			el.querySelector('[slot="header"]')!.innerHTML = '<button id="kop">Kop</button>';
+			el.querySelector('#anker')!.outerHTML = '<div style="position: sticky; top: 134px"><button id="ver">Ver</button></div>';
+			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+			await nextFrames();
+			const top = (id: string) => el.querySelector(id)!.getBoundingClientRect().top;
+			el.querySelector<HTMLElement>('#kop')!.focus();
+			await userEvent.keyboard('{Tab}');
+			await nextFrames();
+			// In a sticky element of its own, which was not in view yet.
+			expect(document.activeElement!.id).toBe('ver');
+			expect(top('#ver')).toBeGreaterThanOrEqual(133);
+			expect(top('#ver')).toBeLessThan(window.innerHeight);
+			const at = window.scrollY;
+			await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+			await nextFrames();
+			expect(document.activeElement!.id).toBe('kop');
+			expect(window.scrollY).toBe(at);
 		});
 
 		it('leaves the scroll padding of an app alone', async () => {

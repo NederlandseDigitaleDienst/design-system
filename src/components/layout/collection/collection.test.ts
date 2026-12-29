@@ -700,7 +700,10 @@ describe('nldd-collection paging while the page is parsed', () => {
 		footer.slot = 'footer';
 		collection.append(footer);
 		for (let i = 0; i < 4; i++) {
-			collection.append(doc.createElement('div'));
+			const item = doc.createElement('div');
+			// The app hides the last one itself.
+			item.hidden = i === 3;
+			collection.append(item);
 			for (let tick = 0; tick < 3; tick++) await Promise.resolve();
 		}
 
@@ -710,6 +713,9 @@ describe('nldd-collection paging while the page is parsed', () => {
 		expect(footer.hidden).toBe(false);
 		doc.close();
 		expect(items()).toEqual([false, false, true, true]);
+		collection.maxItems = 10;
+		await collection.updateComplete;
+		expect(items()).toEqual([false, false, false, true]);
 	});
 });
 
