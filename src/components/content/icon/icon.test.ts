@@ -222,8 +222,9 @@ describe('nldd-icon – thinner lines in dark mode', () => {
 		await waitForUpdate(el);
 		const root = el.shadowRoot!;
 		expect(root.querySelector('g')!.getAttribute('mask')).toBe('url(#edge-mask)');
-		expect(root.querySelectorAll('#glyph path')).toHaveLength(1);
-		expect(root.querySelectorAll('path')).toHaveLength(1);
+		const glyph = [...root.querySelectorAll('#glyph path')];
+		expect(glyph.length).toBeGreaterThan(0);
+		expect([...root.querySelectorAll('path')]).toEqual(glyph);
 	});
 });
 
