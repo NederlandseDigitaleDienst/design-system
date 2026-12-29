@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, nextFrames } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './page.js';
@@ -720,6 +721,38 @@ describe('nldd-page – sticky bars and focus', () => {
 		}
 	});
 
+	it('lets go of the growth when a compact title bar is taken out, and takes it back with the bar', async () => {
+		unloadTokens = loadTokens();
+		wrapper = await fixture(`
+			<nldd-page sticky-header style="--context-scroll-mode: root">
+				<nldd-top-title-bar slot="header" text="Aanvragen" collapse-anchor="titel"></nldd-top-title-bar>
+				<h1 id="titel" style="margin: 0">Aanvragen</h1>
+				<div style="height: 3000px"></div>
+			</nldd-page>
+		`);
+		try {
+			await nextFrames();
+			window.scrollTo(0, 200);
+			await nextFrames();
+			await nextFrames();
+			const page = wrapper.querySelector<HTMLElement>('nldd-page') ?? wrapper;
+			const bar = page.querySelector('nldd-top-title-bar')!;
+			const growth = () => parseFloat(page.style.getPropertyValue('--_page-header-growth'));
+			const before = growth();
+			expect(before).toBeGreaterThan(0);
+			bar.remove();
+			await nextFrames();
+			expect(growth()).toBe(0);
+			page.prepend(bar);
+			await nextFrames();
+			await nextFrames();
+			expect(bar.classList.contains('is-compact')).toBe(true);
+			expect(growth()).toBe(before);
+		} finally {
+			window.scrollTo(0, 0);
+		}
+	});
+
 	describe('while the document scrolls', () => {
 		const padding = () => {
 			const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement);
@@ -777,6 +810,21 @@ describe('nldd-page – sticky bars and focus', () => {
 			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
 			el.remove();
 			expect(padding()).toEqual(['auto', 'auto']);
+		});
+
+		it.each(['header', 'footer'])('stays where it is when a field in the %s gets focus and text', async (slot) => {
+			const el = await rootPage();
+			const field = document.createElement('input');
+			el.querySelector(`[slot="${slot}"]`)!.replaceChildren(field);
+			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+			window.scrollTo(0, 1000);
+			await nextFrames();
+			field.focus();
+			await userEvent.keyboard('dak');
+			await nextFrames();
+			expect(window.scrollY).toBe(1000);
+			field.blur();
+			expect(padding()).toEqual(['134px', '84px']);
 		});
 
 		it('leaves the scroll padding of an app alone', async () => {

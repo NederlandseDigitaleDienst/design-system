@@ -606,7 +606,7 @@ function listHighlightTokens(steps, color = 'accent') {
 }
 
 /** The declarations of the current tab and the current page. */
-export function tabBarTokens(steps, color = 'accent') {
+export function currentTokens(steps, color = 'accent') {
 	return [
 		['', 0],
 		['is-hovered-', 50],
@@ -870,7 +870,7 @@ export function themeCss(name, palette, ref, { grounds, neutral, order, defaults
 		...statusBarTokens(button),
 		...accentTextTokens(name, button),
 		...focusRingTokens(focusRingSteps(palette, ref, grounds, name)),
-		...tabBarTokens(tabSteps(palette, ref, grounds, name)),
+		...currentTokens(tabSteps(palette, ref, grounds, name)),
 	);
 
 	// The accent icon of a banner, inline dialog and notification is one color.

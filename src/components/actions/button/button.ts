@@ -174,6 +174,7 @@ export class NLDDButton extends DescribedBy(withTranslations(LitElement, nlddBut
 
 	/** @internal The popover of `interestfor` as an element, for a component
 	 *  that has this button in its shadow root, where an id does not reach. */
+	@property({ attribute: false })
 	interestForElement: Element | null = null;
 
 	/** Accessible label forwarded to the inner <button> or <a>. Use when visible text alone lacks context. */
@@ -284,7 +285,7 @@ export class NLDDButton extends DescribedBy(withTranslations(LitElement, nlddBut
 	override updated(changedProperties: Map<string, unknown>): void {
 		if (changedProperties.has('noHighlightBorder')) styleState(this, 'no-highlight-border', this.noHighlightBorder);
 		anchorPopoverTarget(this, popoverTargetOf(this, this.popovertarget, this.popoverTargetElement));
-		if (changedProperties.has('interestfor')) this._interest.refresh();
+		if (changedProperties.has('interestfor') || changedProperties.has('interestForElement')) this._interest.refresh();
 		if (changedProperties.has('maxWidth')) {
 			// The cap lands on the host; the inner button is already max-width: 100%
 			// of it, so it follows without a variable of its own. Invalid values do

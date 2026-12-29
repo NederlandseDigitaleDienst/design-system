@@ -83,6 +83,10 @@ const overflowObserver = sharedResizeObserver<NLDDCollection>((hosts) => {
 
 const DEFAULT_MAX_ITEMS = 24;
 
+/** On an item a collection hid, so it leaves an item the app hid alone. On the
+ *  item, so it goes along to another collection and into a copy of the page. */
+const HIDDEN_ATTRIBUTE = 'data-collection-hidden';
+
 @customElement('nldd-collection')
 export class NLDDCollection extends withTranslations(LitElement, nlddCollectionTranslations) {
 	static override styles = collectionStyles;
@@ -194,8 +198,12 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 		super.connectedCallback();
 		this.addEventListener('focusin', this._onFocusIn);
 		// Moved in the DOM: what was loaded stays, and nothing renders again.
-		if (this.hasUpdated) this._watchLoadMore();
-		else this._visibleCount = this._pageSize;
+		if (this.hasUpdated) {
+			this._watchLoadMore();
+			this._setupScrollListeners();
+		} else {
+			this._visibleCount = this._pageSize;
+		}
 	}
 
 	override disconnectedCallback(): void {
@@ -382,12 +390,9 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 		return this.maxItems ?? DEFAULT_MAX_ITEMS;
 	}
 
-	/** The items this collection hid, so it leaves an item the app hid alone. */
-	private _hiddenItems = new WeakSet<HTMLElement>();
-
 	private _hideItem(item: HTMLElement): void {
 		item.hidden = true;
-		this._hiddenItems.add(item);
+		item.setAttribute(HIDDEN_ATTRIBUTE, '');
 	}
 
 	private _applyVisibility(items?: HTMLElement[]): void {
@@ -396,7 +401,8 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 		elements.forEach((el, i) => {
 			if (this._pages && i >= this._visibleCount) {
 				if (!el.hidden) this._hideItem(el);
-			} else if (this._hiddenItems.delete(el)) {
+			} else if (el.hasAttribute(HIDDEN_ATTRIBUTE)) {
+				el.removeAttribute(HIDDEN_ATTRIBUTE);
 				el.hidden = false;
 			}
 		});

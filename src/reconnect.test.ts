@@ -140,6 +140,7 @@ const CASES: Record<string, string> = {
 	'nldd-progress-bar': '<nldd-progress-bar value="40"><nldd-progress-bar-segment-indicator value="50"></nldd-progress-bar-segment-indicator></nldd-progress-bar>',
 	'nldd-progress-circle': '<nldd-progress-circle value="40"><nldd-progress-bar-segment-indicator value="50"></nldd-progress-bar-segment-indicator></nldd-progress-circle>',
 	'nldd-collection': '<nldd-collection show-load-more lazy-load max-items="1"><div style="height: 3000px">A</div><div>B</div><div>C</div></nldd-collection>',
+	'nldd-collection in horizontal scroll': '<nldd-collection layout="horizontal-scroll" style="width: 200px"><div style="width: 300px">A</div><div style="width: 300px">B</div></nldd-collection>',
 	'nldd-kanban': '<nldd-kanban><nldd-kanban-column heading="Een"><div>A</div></nldd-kanban-column><nldd-kanban-column heading="Twee"></nldd-kanban-column></nldd-kanban>',
 	'nldd-attachment': '<nldd-attachment text="offerte.pdf" supporting-text="240 kB"></nldd-attachment>',
 	'nldd-code-viewer': '<nldd-code-viewer language="js">const a = 1;</nldd-code-viewer>',

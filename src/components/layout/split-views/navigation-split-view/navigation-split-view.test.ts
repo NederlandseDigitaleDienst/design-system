@@ -172,6 +172,18 @@ describe('nldd-navigation-split-view – open and close of a sheet', () => {
 		expect(heard).toEqual(['open inspector', 'close inspector']);
 	});
 
+	it('closes the sheet when the view moves in the page, and opens it again after', async () => {
+		el = await fixtureAllPanes(640);
+		const heard = listen();
+		await el.showInspectorSheet();
+		el.parentElement!.append(el);
+		await waitForUpdate(el);
+		expect(heard).toEqual(['open inspector', 'close inspector']);
+		await el.showInspectorSheet();
+		expect(dialogOf(INSPECTOR).matches(':modal')).toBe(true);
+		expect(heard).toHaveLength(3);
+	});
+
 	it('stays open when it is shown again while it closes', async () => {
 		el = await fixtureAllPanes(640);
 		const heard = listen();

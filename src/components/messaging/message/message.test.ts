@@ -146,6 +146,7 @@ describe('nldd-message', () => {
 			wrapper.insertAdjacentHTML('beforeend', POPOVER);
 			await waitForUpdate(message);
 			name(message).dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+			await waitForUpdate(message);
 			expect(wrapper.querySelector('nldd-popover')!.anchorElement).toBe(button(message));
 		});
 

@@ -156,11 +156,8 @@ export const pageStyles = css`
 		opacity: 1;
 	}
 
-	/* Root-scroll mode: sticky against the document instead of absolute-over-a-
-	   nested-scroller. Being in normal flow it reserves its own space, so no
-	   ResizeObserver padding is needed. What a title bar grows by lies over the
-	   content. left/right revert to auto: those insets
-	   only mattered for the absolute overlay. */
+	/* In flow while the document scrolls, so it reserves its own space. What a
+	   title bar grows by lies over the content. */
 	:host([data-scroll="root"][sticky-header]) .page__header {
 		position: sticky;
 		top: var(--context-inset-top, 0px);

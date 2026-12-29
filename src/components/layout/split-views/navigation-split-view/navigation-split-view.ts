@@ -187,6 +187,11 @@ export class NLDDNavigationSplitView extends LitElement {
 		this._hostObserver?.disconnect();
 		this._hostObserver = null;
 		this.removeEventListener('dismiss', this._handleDismiss);
+		// Out of the page a dialog stays open but is no longer modal.
+		for (const pane of this._openSheets) {
+			this._closeSheetImmediate(this._sheetOf(pane));
+			this._sheetClosed(pane);
+		}
 	}
 
 	private _observePanes() {

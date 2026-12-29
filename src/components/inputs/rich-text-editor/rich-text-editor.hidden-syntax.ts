@@ -268,8 +268,9 @@ function findBrokenLinks(state: EditorState): BrokenLink[] {
 	const links: BrokenLink[] = [];
 	syntaxTree(state).iterate({
 		enter: (node) => {
-			if (node.name === 'FencedCode' || node.name === 'CodeBlock') return false;
-			if (node.name !== 'Link' || !spansLines(state, node.from, node.to)) return undefined;
+			// What stands on one line holds no link over a line break.
+			if (node.name === 'FencedCode' || node.name === 'CodeBlock' || !spansLines(state, node.from, node.to)) return false;
+			if (node.name !== 'Link') return undefined;
 			const marks = node.node.getChildren('LinkMark');
 			if (!node.node.getChild('URL') || marks.length < 2 || isMentionLink(state, node.node)) return undefined;
 			const destination = marks[1].from;

@@ -358,6 +358,8 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 
 	private _teardownAnchor(): void {
 		this._pageWait++;
+		// Compact starts over with the next anchor, as the page lets go of the growth.
+		if (this._growth) this.classList.remove('is-compact');
 		this._reportGrowth(0);
 		this._gaveHeadingLevel = false;
 		setState(this, 'anchor-not-heading', false);
@@ -397,10 +399,18 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 	/** How much higher the bar is now than before it turned compact, in px. */
 	private _growth = 0;
 
+	/** The page that makes room for the growth. Kept, since a bar that is taken
+	 *  out of the page no longer finds it. */
+	private _grownPage: NLDDPage | null = null;
+
 	private _reportGrowth(growth: number): void {
 		this._growth = growth;
-		const page = this._pageElement as Partial<NLDDPage> | null;
-		if (this.closest('[slot="header"]')?.parentElement === page) page?._setHeaderGrowth?.(growth);
+		if (growth) {
+			const inHeader = this.closest('[slot="header"]')?.parentElement === this._pageElement;
+			this._grownPage = inHeader ? this._pageElement as NLDDPage : null;
+		}
+		this._grownPage?._setHeaderGrowth(growth);
+		if (!growth) this._grownPage = null;
 	}
 
 	/** @internal Whether the bar is compact now, or null to leave it as it is.

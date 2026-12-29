@@ -18,6 +18,8 @@ here; consult the commit history if you need that level of detail.
 ### Highlights
 
 - **What you select has a border and a light tint instead of a solid fill.** A selected button no longer competes with the primary button, and an emoji, a flag or an image keeps its colors. See Changed.
+- **3 accessibility improvements.** A link to a place in the page and a field with focus stay clear of the bars, the list of `nldd-avatar-group` has its names in Vue too, and every item of an `nldd-collection` can be reached. See Breaking and Fixed.
+- **9 issues closed:** [#596](https://github.com/NederlandseDigitaleDienst/design-system/issues/596), [#597](https://github.com/NederlandseDigitaleDienst/design-system/issues/597), [#599](https://github.com/NederlandseDigitaleDienst/design-system/issues/599), [#601](https://github.com/NederlandseDigitaleDienst/design-system/issues/601), [#602](https://github.com/NederlandseDigitaleDienst/design-system/issues/602), [#603](https://github.com/NederlandseDigitaleDienst/design-system/issues/603), [#606](https://github.com/NederlandseDigitaleDienst/design-system/issues/606), [#607](https://github.com/NederlandseDigitaleDienst/design-system/issues/607) and [#614](https://github.com/NederlandseDigitaleDienst/design-system/issues/614).
 
 ### Breaking
 
@@ -31,7 +33,7 @@ here; consult the commit history if you need that level of detail.
 
 - **`size="inherit"` on `nldd-button`**, for a button in a sentence or a name that opens something. It takes the font and line height of the text around it, so the lines stay where they are. With `neutral-transparent`, `accent-transparent` or `critical-transparent` it reads as text and shows a surface on hover, on press and while `expanded`; the other appearances always show theirs.
 - **The name above an `nldd-message` can be a link or a button.** `author-href` makes it a link, such as to a profile. `author-button` makes it a button that fires `author-click`, with the button as `anchor` in its detail, to open a popover or a sheet. It looks like the name it was, with a surface on hover. `author-interestfor` names an `nldd-popover` with who the author is: it opens when the pointer rests on the name, on keyboard focus and on a long press. Three rules go with them: `message-author-button-no-effect`, `message-author-interestfor-no-effect` and `message-author-interestfor-not-found`.
-- **Four tokens for a control in the size of its text**: `--semantics-controls-inherit-corner-radius` and `--semantics-buttons-inherit-inline-padding`, `-gap` and `-icon-size`. `nldd-button` with `size="inherit"` reads them, and a mention with a link reads the corner radius and the padding, so a theme sets both in one place.
+- **Four tokens for a control in the size of its text**: `--semantics-controls-inherit-corner-radius` and `--semantics-buttons-inherit-inline-padding`, `-gap` and `-icon-size`. `nldd-button` with `size="inherit"` reads them, and a mention with a link reads the corner radius and the padding. A transparent button keeps a smaller padding of its own, so it does not cover the word before it.
 - **`open` and `close` on `nldd-navigation-split-view`**, for when the inspector or the primary sidebar shows as a sheet. `detail.pane` says which one. `close` fires for every way out: Escape, a press on the backdrop, the dismiss button, a method, and a view that gets wide enough to show the inspector as a column again. So your app can keep track of an open inspector, such as for a pressed button.
 
 ### Changed

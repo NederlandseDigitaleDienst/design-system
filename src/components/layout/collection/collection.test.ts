@@ -712,3 +712,21 @@ describe('nldd-collection paging while the page is parsed', () => {
 		expect(items()).toEqual([false, false, true, true]);
 	});
 });
+
+describe('nldd-collection and an item it hid', () => {
+	let wrapper: HTMLElement;
+
+	afterEach(() => cleanup(wrapper));
+
+	it('shows it again in another collection and in a copy of the page', async () => {
+		wrapper = await fixture('<div><nldd-collection show-load-more max-items="1"><div>A</div><div id="b">B</div></nldd-collection><nldd-collection><div>C</div></nldd-collection></div>');
+		const [first, second] = wrapper.querySelectorAll('nldd-collection');
+		await waitForUpdate(first);
+		const item = wrapper.querySelector<HTMLElement>('#b')!;
+		expect(item.hidden).toBe(true);
+		const copy = item.cloneNode(true) as HTMLElement;
+		second.append(item, copy);
+		await waitForUpdate(second);
+		expect([item.hidden, copy.hidden]).toEqual([false, false]);
+	});
+});

@@ -10,7 +10,7 @@ import {
 	focusRingSteps,
 	focusRingTokens,
 	badgeTokens,
-	tabBarTokens,
+	currentTokens,
 	tabSteps,
 	nearestStandingStep,
 	statusBarTokens,
@@ -123,6 +123,12 @@ test('the neutral a theme sets is its scale in neutral.generated.css', () => {
 	assert.deepEqual(declarations(variables, 'neutral-'), declarations(scale, 'lintblauw-neutral-'));
 	for (const { name } of themes) assert.deepEqual(themeNeutral(name), neutrals.get(`${name}-neutral`), name);
 });
+
+/** The value of a token in the light and the dark mode of a theme. */
+const modesOf = (rule) => (token) => {
+	const value = rule.match(new RegExp(`^\\t${token}: (.+);$`, 'm'))?.[1] ?? defaults.get(token);
+	return value.match(/^light-dark\((var\([^)]+\)), (var\([^)]+\))\)$/)?.slice(1) ?? [value, value];
+};
 
 for (const { name, hex } of themes) {
 	const palette = palettes.get(name);
@@ -302,12 +308,10 @@ for (const { name, hex } of themes) {
 	}
 
 	test(`${name}: a tint of the selection is gray where the selection is`, () => {
-		const rule = themeCss(name, palette, hex, { grounds, defaults });
-		const value = (token) => rule.match(new RegExp(`^\\t${token}: (.+);$`, 'm'))?.[1] ?? defaults.get(token);
-		const modes = (v) => v.match(/^light-dark\((var\([^)]+\)), (var\([^)]+\))\)$/)?.slice(1) ?? [v, v];
-		const selected = modes(value('--semantics-controls-is-selected-filled-background-color'));
+		const modes = modesOf(themeCss(name, palette, hex, { grounds, defaults }));
+		const selected = modes('--semantics-controls-is-selected-filled-background-color');
 		for (const token of ['--components-date-picker-day-is-in-range-background-color', '--components-date-picker-day-is-in-range-is-hovered-background-color', '--components-date-picker-day-is-today-is-in-range-border-color', '--semantics-controls-is-selected-outlined-background-color', '--semantics-controls-is-selected-outlined-is-hovered-background-color', '--semantics-controls-is-selected-outlined-is-active-background-color']) {
-			const tint = modes(value(token));
+			const tint = modes(token);
 			for (const i of [0, 1]) {
 				assert.equal(tint[i].includes('-neutral-'), selected[i].includes('-neutral-'), `${token} ${i ? 'dark' : 'light'}: selected ${selected[i]}, tint ${tint[i]}`);
 			}
@@ -315,12 +319,10 @@ for (const { name, hex } of themes) {
 	});
 
 	test(`${name}: a selected button has another surface than a neutral-tinted one that is off`, () => {
-		const rule = themeCss(name, palette, hex, { grounds, defaults });
-		const value = (token) => rule.match(new RegExp(`^\\t${token}: (.+);$`, 'm'))?.[1] ?? defaults.get(token);
-		const modes = (v) => v.match(/^light-dark\((var\([^)]+\)), (var\([^)]+\))\)$/)?.slice(1) ?? [v, v];
+		const modes = modesOf(themeCss(name, palette, hex, { grounds, defaults }));
 		for (const state of ['', 'is-hovered-', 'is-active-']) {
-			const selected = modes(value(`--semantics-controls-is-selected-outlined-${state}background-color`));
-			const off = modes(value(`--semantics-buttons-neutral-tinted-${state}background-color`));
+			const selected = modes(`--semantics-controls-is-selected-outlined-${state}background-color`);
+			const off = modes(`--semantics-buttons-neutral-tinted-${state}background-color`);
 			for (const i of [0, 1]) assert.notEqual(selected[i], off[i], `${state || 'rest'} ${i ? 'dark' : 'light'}`);
 		}
 	});
@@ -387,7 +389,7 @@ test('the default accent badge in theme-base.css follows the same rule as a them
 
 test('the default current tab in theme-base.css follows the same rule as a theme', () => {
 	const variables = readFileSync(new URL('../../src/assets/styles/theme-base.css', import.meta.url), 'utf8');
-	for (const [prop, value] of tabBarTokens(tabSteps(palettes.get('lintblauw'), '#154273', grounds, 'lintblauw'))) {
+	for (const [prop, value] of currentTokens(tabSteps(palettes.get('lintblauw'), '#154273', grounds, 'lintblauw'))) {
 		assert.ok(variables.includes(`\t${prop}: ${value};`), prop);
 	}
 });

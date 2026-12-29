@@ -325,13 +325,6 @@ export const listItemStyles = css`
 		--context-content-secondary-color: var(--semantics-list-items-is-selected-content-color);
 	}
 
-	:host(:is([current], [data-current]):not([disabled])) .list-item__action.is-pressed {
-		--_list-item-background-color: var(--semantics-list-items-is-current-is-active-background-color);
-		--context-background-color: var(--semantics-list-items-is-current-is-active-background-color);
-		--context-content-color: var(--semantics-list-items-is-current-content-color);
-		--context-content-secondary-color: var(--semantics-list-items-is-current-content-color);
-	}
-
 	:host(:is([selected], [checkbox][checked])) .list-item__action {
 		--_list-item-background-color: var(--semantics-list-items-is-selected-background-color);
 		--context-background-color: var(--semantics-list-items-is-selected-background-color);

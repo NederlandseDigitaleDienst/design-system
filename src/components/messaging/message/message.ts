@@ -1748,9 +1748,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		const button = this._authorButton;
 		const popover = button && interestTargetOf(this, this.authorInterestfor);
 		setState(this, 'no-interest-target', Boolean(button && this.authorInterestfor) && !popover);
-		if (!button || button.interestForElement === popover) return;
-		button.interestForElement = popover;
-		button._interest?.refresh();
+		if (button) button.interestForElement = popover;
 	};
 
 	/** @internal */
