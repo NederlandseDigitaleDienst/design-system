@@ -30,7 +30,8 @@ command of {VERSION}.
 
    For an app that needs a backend there may be a command `nldd-photograph <before> <after> <dir> [pages...]`: it starts
    both directories with test data and compares them. Give it a copy of the project before, and one with your changes.
-   Without pages it takes those of the team; add the windows you changed. Without that command, skip this step for such an
+   Without pages it takes those of the team; add the windows you changed.
+   It can take minutes to start, so give the command a timeout of ten. Without that command, skip this step for such an
    app, also where the skill says to look: do not set up a backend yourself.
 
 # Judgment

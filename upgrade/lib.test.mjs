@@ -49,6 +49,20 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(readFileSync(output, 'utf8'), '');
 	});
 
+	it('lets an app and its backend run twice at the same time, and be reached there', () => {
+		// Other ports than action.test.mjs, which runs at the same time.
+		const { home, stdout, status, stderr } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; echo oud > "$TOOLS/before/index.html"; echo nieuw > "$TOOLS/after/index.html"
+			printf '#!/bin/sh\\n{ curl --silent --noproxy "*" "$2$4"; curl --silent --noproxy "*" "$3$4"; } > "$6/compare.md"\\n' > "$TOOLS/bin/nldd"; chmod +x "$TOOLS/bin/nldd"
+			cp "$ACTION/photograph.sh" "$TOOLS/bin/"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_PORT: '4500', NLDD_SERVE_TIMEOUT: '20', PAGES: '/', PLAYWRIGHT: 'none',
+			SERVE: `node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("index.html"))).listen(+process.env.PORT + 1, "127.0.0.1")' &
+				exec node -e 'require("http").createServer((q, r) => require("http").get("http://127.0.0.1:" + (+process.env.PORT + 1), (a) => a.pipe(r)).on("error", () => r.destroy())).listen(process.env.PORT, "127.0.0.1")'`,
+		});
+		assert.equal(status, 0, stdout + stderr);
+		assert.equal(readFileSync(join(home, 'temp', 'nldd', 'compare', 'compare.md'), 'utf8'), 'oud\nnieuw\n');
+	});
+
 	it('shows the credentials of the runner as empty', () => {
 		const files = ['.npmrc', '.gitconfig', '.docker/config.json', '.ssh/id_ed25519', 'actions-runner/extracted/.credentials', 'actions-runner/extracted/.runner'];
 		const { stdout, status, stderr } = run(`for file in ${files.join(' ')}; do mkdir -p "$(dirname "$HOME/$file")"; echo secret > "$HOME/$file"; done

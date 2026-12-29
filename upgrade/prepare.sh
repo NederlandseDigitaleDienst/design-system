@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Everything that needs a token or the network before code of the project runs: who commits, which
 # version, the pull request that is open, the tools of the later steps, and a clone.
-# In: REPOSITORY, RUN_IS_PRIVATE, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, FINDINGS, GH_TOKEN.
+# In: REPOSITORY, RUN_IS_PRIVATE, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, SERVE, PAGES, FINDINGS, GH_TOKEN.
 # Out: version, number, carried, go.
 #
 # Without an open pull request of the action, it starts from the default branch. With one, it

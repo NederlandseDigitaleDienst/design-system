@@ -12,7 +12,9 @@ set -uo pipefail
 before="$(realpath "$1")" after="$(realpath "$2")" out="$(realpath --canonicalize-missing "$3")"
 logs="$(mktemp -d)"
 groups=()
-for port in 4100 4200; do
+# The second is a hundred higher, which leaves both room for a database and a backend.
+first="${NLDD_SERVE_PORT:-4100}"
+for port in "$first" "$((first + 100))"; do
 	! curl --silent --noproxy '*' --max-time 5 --output /dev/null "http://127.0.0.1:$port/" || { echo "Something already runs on port $port."; exit 1; }
 done
 stop() {
@@ -32,12 +34,12 @@ start() {
 	(cd "$1" && PORT="$2" exec setsid bash -c "$SERVE") > "$logs/$2" 2>&1 < /dev/null &
 	groups+=("$!")
 }
-start "$before" 4100
-start "$after" 4200
+start "$before" "$first"
+start "$after" "$((first + 100))"
 
 deadline=$((SECONDS + ${NLDD_SERVE_TIMEOUT:-600}))
 for index in 0 1; do
-	port=$((4100 + index * 100))
+	port=$((first + index * 100))
 	until curl --silent --noproxy '*' --max-time 5 --output /dev/null "http://127.0.0.1:$port/"; do
 		reason=''
 		kill -0 "${groups[index]}" 2> /dev/null || reason='stopped before it answered'
@@ -56,4 +58,4 @@ done
 mkdir -p "$out"
 pages=("${@:4}")
 [ "${#pages[@]}" -gt 0 ] || mapfile -t pages <<< "${PAGES:-/}"
-nldd compare http://127.0.0.1:4100 http://127.0.0.1:4200 "${pages[@]}" --out "$out" --report "$out/compare.md" --playwright "$PLAYWRIGHT"
+nldd compare "http://127.0.0.1:$first" "http://127.0.0.1:$((first + 100))" "${pages[@]}" --out "$out" --report "$out/compare.md" --playwright "$PLAYWRIGHT"

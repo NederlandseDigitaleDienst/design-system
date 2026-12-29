@@ -264,6 +264,18 @@ describe('nldd compare', () => {
 		}
 	});
 
+	it('does not warn that a click led to another page, and gives every page an image of its own', async () => {
+		const pages = (color) => ({ lijst: '<nldd-box>Lijst</nldd-box><a href="/dossier/">Dossier</a>', dossier: block('nldd-button', color), 'lijst-2': block('nldd-button', color) });
+		const own = await Promise.all(['#154273', '#b4b4b4'].map((color) => serveDirectory(site(pages(color)))));
+		try {
+			const results = await compareSites({ root, before: own[0].origin, after: own[1].origin, paths: ['/lijst-2', '/lijst -> text=Dossier'], out: join(out, 'names') });
+			assert.deepEqual(results.map(({ file }) => file), ['lijst-2-desktop.png', 'lijst-2-mobile.png', 'lijst-2-2-desktop.png', 'lijst-2-2-mobile.png']);
+			assert.deepEqual(results.map(({ landed }) => landed), [undefined, undefined, undefined, undefined]);
+		} finally {
+			for (const server of own) server.close();
+		}
+	});
+
 	it('writes no image for a page that is the same', async () => {
 		const pages = { '': block('nldd-box', '#154273') };
 		const results = await compare(site(pages), site(pages), 'same');
