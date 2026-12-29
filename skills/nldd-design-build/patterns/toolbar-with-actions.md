@@ -14,7 +14,7 @@ Een werkbalk bundelt acties voor een heel scherm of paneel, zoals iets nieuws ma
 ## Compositie
 
 ```
-nldd-toolbar                       size, label
+nldd-toolbar                       size, accessible-label
   ├─ nldd-toolbar-item             slot="start" | "center" | "end", priority
   │    ├─ de control               nldd-button, nldd-icon-button, nldd-search-field, …
   │    └─ nldd-menu-item           slot="overflow", dezelfde actie in het menu
