@@ -256,6 +256,47 @@ const hiddenFences = StateField.define<DecorationSet>({
 	provide: (field) => EditorView.decorations.from(field),
 });
 
+function spansLines(state: EditorState, from: number, to: number): boolean {
+	return state.doc.lineAt(from).to < to;
+}
+
+/** A link whose destination runs over a line break, `[text](` with the address
+ *  on the next line: the whole link, and where its destination starts. */
+interface BrokenLink { from: number; to: number; destination: number }
+
+function findBrokenLinks(state: EditorState): BrokenLink[] {
+	const links: BrokenLink[] = [];
+	syntaxTree(state).iterate({
+		enter: (node) => {
+			if (node.name === 'FencedCode' || node.name === 'CodeBlock') return false;
+			if (node.name !== 'Link' || !spansLines(state, node.from, node.to)) return undefined;
+			const marks = node.node.getChildren('LinkMark');
+			if (!node.node.getChild('URL') || marks.length < 2 || isMentionLink(state, node.node)) return undefined;
+			const destination = marks[1].from;
+			if (spansLines(state, destination, node.to)) links.push({ from: node.from, to: node.to, destination });
+			return undefined;
+		},
+	});
+	return links;
+}
+
+function hideBrokenLinks(state: EditorState, links: BrokenLink[]) {
+	const hidden = links.filter((link) => !touchesSelection(state, link.from, link.to));
+	return { links, hidden, decorations: Decoration.set(hidden.map((link) => hideMark.range(link.destination, link.to))) };
+}
+
+/** Taking out a line break changes the lines, which only a state field may do. */
+const hiddenBrokenLinks = StateField.define<ReturnType<typeof hideBrokenLinks>>({
+	create: (state) => hideBrokenLinks(state, findBrokenLinks(state)),
+	update: (value, tr) => {
+		if (tr.docChanged || treeAdvanced(tr.startState, tr.state)) return hideBrokenLinks(tr.state, findBrokenLinks(tr.state));
+		if (!value.links.length || !(tr.selection || tr.reconfigured || focusChanged(tr))) return value;
+		const next = hideBrokenLinks(tr.state, value.links);
+		return next.hidden.length === value.hidden.length && next.hidden.every((link, i) => link === value.hidden[i]) ? value : next;
+	},
+	provide: (field) => EditorView.decorations.from(field, (value) => value.decorations),
+});
+
 function buildHidden(view: EditorView): DecorationSet {
 	const { state } = view;
 	const revealed = (from: number, to: number): boolean => touchesSelection(state, from, to);
@@ -346,7 +387,9 @@ function buildHidden(view: EditorView): DecorationSet {
 					const marks = node.node.getChildren('LinkMark');
 					if (!url || marks.length < 2 || isMentionLink(state, node.node)) return;
 					if (!revealed(node.from, node.to)) {
-						ranges.push(hideMark.range(marks[0].from, marks[0].to), hideMark.range(marks[1].from, node.to));
+						ranges.push(hideMark.range(marks[0].from, marks[0].to));
+						// Over a line break the field below hides it: a plugin may not.
+						if (!spansLines(state, marks[1].from, node.to)) ranges.push(hideMark.range(marks[1].from, node.to));
 					}
 					return;
 				}
@@ -434,5 +477,5 @@ class HiddenSyntaxPlugin {
 /** The syntax="hidden" extension. Highest precedence, so hiding a mark wins over
  *  the dimmed styling the markdown decorations give it. */
 export function hiddenSyntax() {
-	return [Prec.highest(ViewPlugin.fromClass(HiddenSyntaxPlugin, { decorations: (plugin) => plugin.decorations })), hiddenFences];
+	return [Prec.highest(ViewPlugin.fromClass(HiddenSyntaxPlugin, { decorations: (plugin) => plugin.decorations })), hiddenFences, hiddenBrokenLinks];
 }

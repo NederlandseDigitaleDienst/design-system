@@ -382,6 +382,100 @@ describe('nldd-rich-text-editor syntax="hidden"', () => {
 		expect(line(el, 0).textContent).toBe('Titel');
 	});
 
+	describe('a link that runs over a line break (#606)', () => {
+		const text = () => [...el.view.contentDOM.querySelectorAll('.cm-line')].map(lineText).join('\n');
+
+		it.each([
+			['before the address', 'Zie [de wet](\nhttps://example.com) voor meer.'],
+			['before the title', 'Zie [de wet](https://example.com\n"Titel") voor meer.'],
+			['before the closing bracket', 'Zie [de wet](https://example.com\n) voor meer.'],
+			['in a list item', '- Zie [de wet](\n  https://example.com) voor meer.'],
+			['in a quote', '> Zie [de wet](\n> https://example.com) voor meer.'],
+		])('reads as a link on one line until the caret is in it, with a break %s', async (_, markdown) => {
+			el = await fixture<El>('<nldd-rich-text-editor accessible-label="t"></nldd-rich-text-editor>');
+			el.value = markdown;
+			await waitForUpdate(el);
+			const shown = text();
+			expect(shown).toMatch(/Zie de wet voor meer\.$/);
+			expect(shown).not.toContain('\n');
+			await focus(el);
+			caret(el, markdown.indexOf('wet'));
+			expect(text()).toContain('[de wet](');
+			expect(text()).toContain('https://example.com');
+			expect(text().split('\n')).toHaveLength(2);
+			caret(el, markdown.length);
+			expect(text()).toBe(shown);
+			caret(el, markdown.indexOf('wet'));
+			await blur(el);
+			expect(text()).toBe(shown);
+			expect(el.value).toBe(markdown);
+		});
+
+		it('opens with it, takes text, and follows a new value', async () => {
+			el = await fixture<El>('<nldd-rich-text-editor accessible-label="t" value="Zie [de wet](&#10;https://example.com) voor meer."></nldd-rich-text-editor>');
+			await waitForUpdate(el);
+			expect(text()).toBe('Zie de wet voor meer.');
+			el.view.dispatch({ changes: { from: 0, insert: 'X' } });
+			expect(text()).toBe('XZie de wet voor meer.');
+			el.value = 'Zie [de wet](https://example.com) voor meer.';
+			await waitForUpdate(el);
+			expect(text()).toContain('Zie de wet');
+			expect(text()).not.toContain('](');
+		});
+
+		it('takes it from the clipboard', async () => {
+			el = await fixture<El>('<nldd-rich-text-editor accessible-label="t"></nldd-rich-text-editor>');
+			await waitForUpdate(el);
+			await focus(el);
+			let inputs = 0;
+			el.addEventListener('input', () => { inputs++; });
+			const data = new DataTransfer();
+			data.setData('text/plain', 'Zie [de wet](\nhttps://example.com) voor meer.');
+			el.view.contentDOM.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+			await waitForUpdate(el);
+			expect(text()).toBe('Zie de wet voor meer.');
+			expect(inputs).toBeGreaterThan(0);
+		});
+
+		it('puts one badge after it, in and out of the link', async () => {
+			el = await fixture<El>('<nldd-rich-text-editor accessible-label="t"></nldd-rich-text-editor>');
+			const markdown = 'Zie [de wet](\nhttps://example.com) en [de regel](https://example.org) voor meer.';
+			el.value = markdown;
+			await waitForUpdate(el);
+			const badges = () => el.view.contentDOM.querySelectorAll('.cm-link-badge').length;
+			expect(badges()).toBe(2);
+			await focus(el);
+			caret(el, markdown.indexOf('wet'));
+			expect(badges()).toBe(2);
+			caret(el, markdown.length);
+			expect(badges()).toBe(2);
+		});
+
+		it('hides its marks in a read-only editor, and shows them with syntax="visible"', async () => {
+			el = await fixture<El>('<nldd-rich-text-editor accessible-label="t" readonly></nldd-rich-text-editor>');
+			el.value = '[de wet](\nhttps://example.com) voor meer.';
+			await waitForUpdate(el);
+			expect(text()).toBe('de wet voor meer.');
+			el.syntax = 'visible';
+			await waitForUpdate(el);
+			expect(text()).toBe(el.value);
+		});
+
+		it('still hides the marks of a link whose text runs over a line break', async () => {
+			el = await fixture<El>('<nldd-rich-text-editor accessible-label="t"></nldd-rich-text-editor>');
+			el.value = 'Zie [de\nwet](https://example.com) voor meer.';
+			await waitForUpdate(el);
+			expect(text()).toBe('Zie de\nwet voor meer.');
+		});
+
+		it('keeps a mention over a line break a token', async () => {
+			el = await fixture<El>('<nldd-rich-text-editor accessible-label="t"></nldd-rich-text-editor>');
+			el.value = 'Vraag [@Anouk](\nuser:1) dit.';
+			await waitForUpdate(el);
+			expect(el.view.contentDOM.querySelector('.cm-md-mention-token, [class*="mention-token"]')).not.toBeNull();
+		});
+	});
+
 	it('keeps the value plain markdown', async () => {
 		el = await make();
 		caret(el, DOC.indexOf('Slot'));
