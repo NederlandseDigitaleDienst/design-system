@@ -37,7 +37,23 @@ describe('--fix', () => {
 		const source = 'a { color: var(--old); }';
 		const offset = source.indexOf('--old');
 		const finding = { tag: '--old', offset, endOffset: offset + 5, fix: { token: '--new', event: '--other' } };
-		assert.deepEqual(applyFixes(source, [finding]), { source, fixed: 0, renamedTags: new Map(), renamedAttributes: new Set() });
+		assert.deepEqual(applyFixes(source, [finding]), { source, fixed: 0, byRule: {}, renamedTags: new Map(), renamedAttributes: new Set() });
+	});
+
+	it('makes no fix in a string that would end the string', async () => {
+		const field = '<nldd-number-field hide-spin-buttons></nldd-number-field>';
+		const left = async (source, name) => {
+			const { text, result } = await fixed(source, name);
+			assert.equal(text, source, name);
+			assert.ok(result.results[0].findings.some(({ fix, message }) => /spin-buttons/.test(message) && !fix), 'it stays a finding');
+		};
+		await left(`def field():\n    return "${field}"\n`, 'a.py');
+		await left(`def field():\n    return f"${field}"\n`, 'f.py');
+		await left(`const field = "${field}";\n`, 'a.js');
+		for (const [quote, name] of [["'", 'b.py'], ['"""', 'c.py'], ["'", 'b.js'], ['`', 'c.js']]) {
+			const { text } = await fixed(`field = ${quote}${field}${quote}\n`, name);
+			assert.equal(text, `field = ${quote}<nldd-number-field spin-buttons="none"></nldd-number-field>${quote}\n`, name);
+		}
 	});
 
 	it('wraps text with the line endings of the file', async () => {

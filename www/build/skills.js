@@ -12,6 +12,8 @@
  * order and their icons are those of the landing page (www/index.html).
  */
 
+import { readFileSync } from 'node:fs';
+
 export const SKILLS = [
 	{
 		name: 'nldd-design-build',
