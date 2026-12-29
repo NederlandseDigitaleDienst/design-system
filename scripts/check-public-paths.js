@@ -21,15 +21,15 @@ function packed(spec) {
 	return { version, files: files.map(({ path }) => path) };
 }
 
-/** The version in package.json, or the latest one: a release is on npm some minutes after its commit. */
+/** The version asked for. Otherwise the one in package.json, or the latest: a release is on npm some minutes after its commit. */
 function lastRelease() {
-	for (const tag of [process.argv[2] ?? manifest.version, 'latest']) {
+	for (const tag of process.argv[2] ? [process.argv[2]] : [manifest.version, 'latest']) {
 		try {
 			const release = packed(`${manifest.name}@${tag}`);
 			return { ...release, exports: npm('view', `${manifest.name}@${release.version}`, 'exports') };
 		} catch { /* Not on npm: the next one. */ }
 	}
-	console.error('npm did not give the last release, so there is nothing to compare with. Run this again later.');
+	console.error('npm did not give the release to compare with. Is it on npm? Otherwise run this again later.');
 	process.exit(1);
 }
 
