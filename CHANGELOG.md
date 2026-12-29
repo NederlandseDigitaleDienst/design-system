@@ -42,6 +42,8 @@ here; consult the commit history if you need that level of detail.
 - **`lazy-load` on `nldd-collection` works again.** The next items load as soon as the load-more button comes into view. Since April the attribute did nothing, and you had to press the button. It also goes on after the collection moves in the page, with what it had loaded.
 - **`nldd-collection` follows a new `max-items`.** A change after the collection was on the page did nothing. What the load-more button already added stays in view. It also no longer shows an item that your app hides itself.
 
+## [0.35.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.3...v0.35.4) (2026-12-29)
+
 ## [0.35.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.2...v0.35.3) (2026-12-29)
 
 ### Highlights

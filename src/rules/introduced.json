@@ -50,7 +50,7 @@
 	"code-viewer-max-height-invalid": {"after":"0.13.2"},
 	"code-viewer-merge-package-not-found": {"after":"0.13.2"},
 	"collection-item-width-renamed": {"after":"0.13.2"},
-	"collection-max-items-no-effect": {"after":"0.35.3"},
+	"collection-max-items-no-effect": {"after":"0.35.4"},
 	"collection-no-child-with-role": {"after":"0.14.0"},
 	"combo-box-needs-name": {"after":"0.13.2"},
 	"combo-box-popover-not-found": {"after":"0.13.2"},
