@@ -72,9 +72,9 @@ forget_secrets() {
 	local name
 	for name in $(compgen -e | grep --ignore-case --extended-regexp '(^|_)(auth|key|pat)($|_)|api_?key|private|webhook|(^|_)dsn($|_)|token|secret|passw|credential|^GIT_CONFIG_(COUNT|KEY|VALUE|PARAMETERS)' || true); do unset "$name"; done
 	# An address with a password in it, a key in a file, and the beginning that the tokens of GitHub, GitLab, npm, Slack, AWS and the models have.
-	# For a model with the length of a key too: `sk-` can start the name of a repository, and that stands in every path of it.
+	# For a model with a digit or a capital in it too: `sk-` can start the name of a repository, and that stands in every path of it.
 	for name in $(compgen -e); do
-		if [[ "${!name}" =~ ://[^/@[:space:]]*:[^/@[:space:]]+@|-----BEGIN|(^|[^A-Za-z0-9])(gh[pousr]_|github_pat_|glpat-|npm_[A-Za-z0-9]{20}|xox[a-z]-|AKIA[A-Z0-9]{12}|sk-([A-Za-z0-9]{20}|[A-Za-z0-9_-]{32})|eyJ[A-Za-z0-9_-]+\.eyJ) ]]; then unset "$name"; fi
+		if [[ "${!name}" =~ ://[^/@[:space:]]*:[^/@[:space:]]+@|-----BEGIN|(^|[^A-Za-z0-9])(gh[pousr]_|github_pat_|glpat-|npm_[A-Za-z0-9]{20}|xox[a-z]-|AKIA[A-Z0-9]{12}|sk-[a-z_-]*[A-Z0-9]|eyJ[A-Za-z0-9_-]+\.eyJ) ]]; then unset "$name"; fi
 	done
 }
 

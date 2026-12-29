@@ -217,7 +217,7 @@ export function formatComparison(results, max = 3) {
 	const compared = results.filter((result) => result.viewport && !result.error);
 	const differing = compared.filter((result) => result.file).sort(byMarks);
 	const pages = new Set(compared.map(({ path }) => path)).size;
-	const isWhole = compared.length === results.length && !compared.some(({ missing, cut, landed }) => missing || cut || landed);
+	const isWhole = compared.length === results.length && !compared.some(({ missing, waiting, cut, landed }) => missing || waiting || cut || landed);
 	const outcome = differing.length === 0
 		? `Geen verschil gevonden${isWhole ? '' : ' op wat vergeleken is'}.`
 		: `${differing.length} van de ${plural(compared.length, 'beeld verschilt', 'beelden verschillen')}${differing.length > max ? '; hier staan de pagina\'s waar het meeste verschilt' : ''}.`;
@@ -232,11 +232,12 @@ export function formatComparison(results, max = 3) {
 	if (rest.length > 0) lines.push('', '<details>', `<summary>Verschilt ook (${rest.length})</summary>`, '', ...rest.map(({ path, viewport, marks }) => `- ${code(path)} (${widthOf({ viewport })}): ${plural(marks, 'verschil', 'verschillen')}`), '', '</details>');
 	const list = (title, found, line) => found.length > 0 && lines.push('', title, '', ...found.map((result) => `- ${code(result.path)}${result.viewport ? ` (${widthOf(result)})` : ''}${line(result)}`));
 	list('Niet helemaal geladen, dus hier kan een verschil gemist zijn:', compared.filter(({ missing }) => missing), ({ missing }) => `, zonder ${missing.map(code).join(', ')}`);
+	list('Had nog een verzoek openstaan. Is dat geen verbinding voor live updates, dan kan hier inhoud ontbreken:', compared.filter(({ waiting }) => waiting), ({ waiting }) => `: ${waiting.map(code).join(', ')}`);
 	list('Leidde naar een andere pagina, en die is vergeleken:', compared.filter(({ landed }) => landed), ({ landed }) => `: ${landed.map(code).join(' en ')}`);
 	list('Langer dan een beeld kan zijn, dus het onderste deel is niet vergeleken:', compared.filter(({ cut }) => cut), () => '');
 	list('Alleen in de versie van voor de upgrade:', results.filter(({ only }) => only === 'before'), () => '');
 	list('Alleen in de versie van na de upgrade:', results.filter(({ only }) => only === 'after'), () => '');
-	if (failed.length > 0) lines.push('', 'Niet vergeleken:', '', ...failed.map(({ path, viewport, error }) => `- ${code(path)} (${widthOf({ viewport })}): ${error}`));
+	if (failed.length > 0) lines.push('', 'Niet vergeleken:', '', ...failed.map(({ path, viewport, error }) => `- ${code(path)} (${widthOf({ viewport })}): ${code(error)}`));
 	return `${lines.join('\n')}\n`;
 }
 
@@ -311,6 +312,7 @@ export async function compareSites({ root, before, after, paths = [], out, label
 					if (components.some(({ some }) => some) && !components.some(({ alive }) => alive)) throw new Error('the design system did not run here: no nldd element is registered');
 					const missing = await showAll(opened, size);
 					const [old, current] = await Promise.all(opened.map((one) => capture(one.page)));
+					const waiting = [...new Set(opened.flatMap((one) => one.waiting))];
 					const landed = [...new Set(opened.filter((one) => one.landed).map((one) => new URL(one.landed).pathname))];
 					const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
 					// An app without its backend can come up empty on both sides, and a page without a component says nothing about the upgrade.
@@ -322,8 +324,8 @@ export async function compareSites({ root, before, after, paths = [], out, label
 						const key = kind === 'pixels' ? 'pixels' : `${tag} ${kind}`;
 						counts[key] = (counts[key] ?? 0) + 1;
 					}
-					result = { path, viewport, identical: drawn.identical, file, marks: drawn.marks.length, counts, replaced: drawn.replaced, heightBefore: drawn.heightBefore, heightAfter: drawn.heightAfter, consoleBefore: opened[0].messages, consoleAfter: opened[1].messages, ...(missing.length > 0 && { missing }), ...(landed.length > 0 && { landed }), ...((old.cut || current.cut) && { cut: true }) };
-					onPage(`${path} ${viewport}: ${drawn.identical ? 'identical' : `${drawn.marks.length} marked`}, height ${drawn.heightBefore} -> ${drawn.heightAfter}${drawn.marks.length > 0 ? ` ${JSON.stringify(counts)}` : ''}${missing.length > 0 ? `, did not load completely, without ${missing.join(', ')}` : ''}${landed.length > 0 ? `, led to ${landed.join(', ')}` : ''}${result.cut ? ', only the top was compared' : ''}`);
+					result = { path, viewport, identical: drawn.identical, file, marks: drawn.marks.length, counts, replaced: drawn.replaced, heightBefore: drawn.heightBefore, heightAfter: drawn.heightAfter, consoleBefore: opened[0].messages, consoleAfter: opened[1].messages, ...(missing.length > 0 && { missing }), ...(waiting.length > 0 && { waiting }), ...(landed.length > 0 && { landed }), ...((old.cut || current.cut) && { cut: true }) };
+					onPage(`${path} ${viewport}: ${drawn.identical ? 'identical' : `${drawn.marks.length} marked`}, height ${drawn.heightBefore} -> ${drawn.heightAfter}${drawn.marks.length > 0 ? ` ${JSON.stringify(counts)}` : ''}${missing.length > 0 ? `, did not load completely, without ${missing.join(', ')}` : ''}${waiting.length > 0 ? `, still waiting for ${waiting.join(', ')}` : ''}${landed.length > 0 ? `, led to ${landed.join(', ')}` : ''}${result.cut ? ', only the top was compared' : ''}`);
 				} catch (error) {
 					result = { path, viewport, error: reasonOf(error) };
 					onPage(`${path} ${viewport}: could not be compared: ${result.error}`);

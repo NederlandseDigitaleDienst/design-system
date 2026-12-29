@@ -11,9 +11,9 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
-- **`nldd compare` no longer calls a page incomplete because of a live connection.** An app that keeps a request open for live updates was listed under "Niet helemaal geladen" although everything on it was there. Only a script, a stylesheet, an image, a font or a frame that is still loading counts now.
-- **The report of `nldd upgrade` writes every name from your project as code.** A backtick or a tag in a file name, an attribute value or an import could break the layout of the report, and of the text of `nldd compare`. The messages of `nldd lint` about an unknown icon or slot now put its name in backticks instead of quotes.
-- **The upgrade action keeps the settings of a repository whose name starts with `sk-`.** Before it builds your site it leaves out variables that hold a key, and it took the path of such a repository for one, so a build could miss a setting. The text of the report in the pull request now also mentions no one and closes no issue.
+- **`nldd compare` and `nldd lint --url` open a page with a live connection.** An app that keeps a request open for live updates from the start was not opened at all, and one that asked for it later was listed under "Niet helemaal geladen". Such a page is now read as it stands, after at most 15 seconds. The report of `nldd compare` names the open request apart, because it can also be a slow answer, and `nldd lint --url` still counts the page as not completely read.
+- **The report of `nldd upgrade` and the text of `nldd compare` write the names of your project as code.** A backtick or a tag in a file name, an address or an attribute value could break the layout. The messages of `nldd lint` about an unknown icon or slot now put its name in backticks instead of quotes.
+- **The upgrade action keeps the settings of a repository whose name starts with `sk-`.** Before it builds your site it leaves out variables that hold a key, and it took the path of such a repository for one, so a build could miss a setting. The report in the pull request now also mentions no one and closes no issue, and a link that opens an issue filled in works when the text has a bracket in it.
 
 ## [0.35.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.3...v0.35.4) (2026-12-29)
 

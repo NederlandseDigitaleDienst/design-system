@@ -296,8 +296,7 @@ describe('nldd compare', () => {
 
 	it('does not call a page incomplete for a request the server holds until there is news, and does for an image that stays out', async () => {
 		const html = (more) => `<!doctype html><body style="margin:0">${block('nldd-box', '#154273')}${more}${REGISTER}`;
-		// Asked for once the page is quiet: one that is open from the start keeps it from ever being that.
-		const pages = { '/nieuws/': html(`<script>setTimeout(() => fetch('/wacht'), 700);</script>`), '/beeld/': html(`<script>setTimeout(() => document.body.append(Object.assign(new Image(), { src: '/wacht' })), 700);</script>`) };
+		const pages = { '/nieuws/': html(`<script>fetch('/wacht');</script>`), '/later/': html(`<script>setTimeout(() => fetch('/wacht'), 700);</script>`), '/beeld/': html(`<script>setTimeout(() => document.body.append(Object.assign(new Image(), { src: '/wacht' })), 700);</script>`) };
 		const server = createServer((request, response) => {
 			if (!pages[request.url]) return;
 			response.writeHead(200, { 'content-type': 'text/html' });
@@ -307,7 +306,7 @@ describe('nldd compare', () => {
 		const origin = `http://127.0.0.1:${server.address().port}`;
 		try {
 			const results = await compareSites({ root, before: origin, after: origin, paths: Object.keys(pages), out: join(out, 'held') });
-			assert.deepEqual(results.map(({ path, missing, error }) => [path, missing, error]), [['/nieuws/', undefined, undefined], ['/nieuws/', undefined, undefined], ['/beeld/', ['/wacht'], undefined], ['/beeld/', ['/wacht'], undefined]]);
+			assert.deepEqual(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, missing, waiting, error }) => [path, missing, waiting, error]), [['/nieuws/', undefined, ['/wacht'], undefined], ['/later/', undefined, ['/wacht'], undefined], ['/beeld/', ['/wacht'], undefined, undefined]]);
 		} finally {
 			server.closeAllConnections();
 			server.close();

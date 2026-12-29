@@ -45,14 +45,23 @@ describe('a finding of an agent', () => {
 		]) assert.equal(pullText(text), text);
 	});
 
+	it('leaves the code around a stray tag as it is, and breaks the tag', () => {
+		for (const tag of ['<style>', '<pre>', '<!DOCTYPE html>', '<?xml']) {
+			const text = pullText(`- [ ] \`app/@modal/page.tsx:3\`\n\nZet ${tag} erin.\n\n- \`<!-- een -->\` en \`@click\`, van @iemand.`);
+			assert.equal(text, `- [ ] \`app/@modal/page.tsx:3\`\n\nZet <\u200b${tag.slice(1)} erin.\n\n- \`<!-- een -->\` en \`@click\`, van @\u200biemand.`);
+		}
+	});
+
 	it('takes nothing for code that GitHub may read as text', () => {
 		for (const text of ['Een ` en `@iemand`.', '| ` | `@iemand` |', '<b>\n`@iemand`', '<pre>\n\n</pre>\n`@iemand`', '- a\n\n  ```\n  x\nTekst @iemand\n  ```\n', '```\n@iemand', '    ```\n@iemand\n    ```']) assert.doesNotMatch(publicText(text), /@iemand/, text);
 		// A span runs on over the lines of a paragraph, so the first backtick takes the next one with it.
-		for (const text of ['Een losse ` hier\n`@iemand` en `Closes #12`', 'Een ` hier\nen verder\n`@iemand` en `Closes #12`', '- ~~~\n  ```\n  ~~~\n  @iemand Closes #12\n  ```', '> ```\n@iemand Closes #12\n> ```\n', 'Een ` hier\n\u00a0\n`@iemand` en `Closes #12`']) assert.doesNotMatch(pullText(text), /@iemand|Closes #12/, text);
+		for (const text of ['Een losse ` hier\n`@iemand` en `Closes #12`', 'Een ` hier\nen verder\n`@iemand` en `Closes #12`', '- ~~~\n  ```\n  ~~~\n  @iemand Closes #12\n  ```', '> ```\n@iemand Closes #12\n> ```\n', '1. a\n   ```\n   x\n     ```\n   @iemand Closes #12\n   ```\n', 'Een ` hier\n\u00a0\n`@iemand` en `Closes #12`']) assert.doesNotMatch(pullText(text), /@iemand|Closes #12/, text);
 		assert.equal(pullText('Een losse ` hier.\n\nDraai `npx @nldd/design-system@0.34.0 lint` en zet `@click`.'), 'Een losse ` hier.\n\nDraai `npx @nldd/design-system@0.34.0 lint` en zet `@click`.', 'the next paragraph is certain again');
 		assert.equal(pullText('- Werkt vanaf breedte < 640.\n- Draai `npm i @types/node`.'), '- Werkt vanaf breedte < 640.\n- Draai `npm i @types/node`.', 'and so is the next item of a list');
 		const start = Date.now();
 		publicText('>'.repeat(50_000));
+		for (const part of ['*', ' ', '[', 'a-']) pullText(`fix ${part.repeat(20_000)}`);
+		pullText('fix ['.repeat(10_000));
 		assert.ok(Date.now() - start < 2000, 'and no line takes long to read');
 		assert.deepEqual(markersIn(publicText('```\n<!-- nldd-finding 0123456789ab -->\n```\n')), []);
 	});
@@ -202,9 +211,17 @@ describe('the text of the pull request', () => {
 	it('leaves no word in the text of an agent that closes an issue or mentions someone', () => {
 		const links = ['#12', 'GH-12', 'team/app#12', '[#12](https://example.org)', 'https://github.com/team/app/issues/12'];
 		for (const word of ['Closes', 'fix', 'Fixed', 'resolves:', 'CLOSE']) for (const link of links) assert.doesNotMatch(pullText(`- ${word} ${link}`), new RegExp(`\\b${word.replace(':', '')}\\b`), `${word} ${link}`);
+		for (const text of ['_Closes #1_', 'Closes\n#1', '**Closes** #1', '**Closes:** #1', 'Closes <https://github.com/a/b/issues/1>', 'Closes [x](https://github.com/a/b/issues/1)', 'Closes&nbsp;#1', 'Closes &#35;1']) assert.doesNotMatch(pullText(text), /Closes(?! &\u200b)/, text);
+		for (const text of ['&#64;iemand', '&#x40;iemand', '&commat;iemand']) assert.equal(pullText(text), `&\u200b${text.slice(1)}`);
 		assert.equal(pullText('- De fix staat in `a.vue`, zie #12.'), '- De fix staat in `a.vue`, zie #12.');
 		const once = pullText('Closes #12 voor @iemand');
 		assert.equal(pullText(once), once, 'a later run changes nothing more');
+	});
+
+	it('keeps the link to a new issue whole, whatever brackets the text holds', () => {
+		const section = findingsSection([{ title: 'Sluit niet :)', body: '1) open', fingerprint: '0123456789ab', blocking: true, status: 'unfiled', namesApp: false }], { inFleet: false });
+		const [, address] = /\]\((https:[^)]*)\)/.exec(section);
+		assert.equal(new URL(address).searchParams.get('body'), `1) open\n\n${marker('0123456789ab')}\n`);
 	});
 
 	it('writes a file in a conflict as code, whatever its name holds', () => {

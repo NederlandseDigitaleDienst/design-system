@@ -182,9 +182,9 @@ function byComponent(places) {
 function renderedSection({ rendered }) {
 	if (!rendered) return [];
 	const lines = ['## Op de draaiende pagina', '', `${plural(rendered.pages, 'pagina', "pagina's")} gelezen zoals de browser ze bouwt. Hier staat ook wat een expressie of een variabele invult, en dat laat de bron niet zien.`];
-	for (const { url, error } of rendered.failed) lines.push('', `Niet of niet helemaal gelezen: ${url}${error ? ` (${error})` : ''}`);
-	for (const { url, end } of rendered.landed ?? []) lines.push('', `${url} leidde naar ${end}, en die pagina is gelezen. Is dat een inlog, geef dan een sessie mee met \`--storage-state\`; is het de pagina zelf, geef dan dat adres.`);
-	for (const url of rendered.bare ?? []) lines.push('', `Zonder component van het designsysteem, dus niet beoordeeld: ${url}`);
+	for (const { url, error } of rendered.failed) lines.push('', `Niet of niet helemaal gelezen: ${code(url)}${error ? ` (${code(error)})` : ''}`);
+	for (const { url, end } of rendered.landed ?? []) lines.push('', `${code(url)} leidde naar ${code(end)}, en die pagina is gelezen. Is dat een inlog, geef dan een sessie mee met \`--storage-state\`; is het de pagina zelf, geef dan dat adres.`);
+	for (const url of rendered.bare ?? []) lines.push('', `Zonder component van het designsysteem, dus niet beoordeeld: ${code(url)}`);
 	if (rendered.left > 0) lines.push('', `Nog ${plural(rendered.left, 'pagina is', "pagina's zijn")} gevonden en niet geopend. Met \`--max\` opent de opdracht er meer.`);
 	if (rendered.work.length === 0 && rendered.pages > 0) lines.push('', notOpened({ rendered }) > 0 ? 'Op wat wel gelezen is, vraagt niets om een keuze.' : 'Niets wat om een keuze vraagt.');
 	for (const { rule, severity, message, places } of rendered.work) {

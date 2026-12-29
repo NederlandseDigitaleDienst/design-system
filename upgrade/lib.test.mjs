@@ -58,7 +58,7 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 	});
 
 	it('hides the token of a checkout, also where the name of the repository looks like a key', () => {
-		for (const name of ['app', 'sk-app', `sk-${'a'.repeat(20)}`]) {
+		for (const name of ['app', 'sk-app', 'sk-app2']) {
 			const { stdout, status, stderr } = run(`GITHUB_WORKSPACE="$HOME/work/${name}/${name}"; export GITHUB_WORKSPACE; mkdir -p "$GITHUB_WORKSPACE/.git"; echo secret > "$GITHUB_WORKSPACE/.git/config"
 				source "${join(import.meta.dirname, 'lib.sh')}"
 				confine -- sh -ec 'cat "$1"; echo read' sh "$GITHUB_WORKSPACE/.git/config"`);
@@ -124,9 +124,9 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(run(`confine -- sh -c 'echo "[$DATABASE_URL][$APIKEY][$SLACK_WEBHOOK_URL][$PUSHER][$PEM][$GIT_CONFIG_COUNT][$HOOK][$PAGE]"'`, values).stdout, '[][][][][][][x][https://example.org:8080/a@b]\n');
 	});
 
-	it('takes a value for the key of a model by its length too, and keeps the path of a repository that starts the same', () => {
-		const values = { WORK_DIR: '/home/runner/work/sk-app/sk-app', SITE_URL: 'https://team.github.io/sk-vergunningen-portaal/', ONE: `sk-${'a1'.repeat(24)}`, TWO: `x sk-ant-api03-${'aB3-_'.repeat(18)}`, THREE: `sk-proj-${'a1-_'.repeat(12)}` };
-		assert.equal(run(`confine -- sh -c 'echo "[$WORK_DIR][$SITE_URL][$ONE][$TWO][$THREE]"'`, values).stdout, `[${values.WORK_DIR}][${values.SITE_URL}][][][]\n`);
+	it('takes a value for the key of a model by the digits and capitals in it, and keeps the path of a repository that starts the same', () => {
+		const values = { WORK_DIR: '/home/runner/work/sk-app/sk-app', SITE_URL: 'https://team.github.io/sk-gemeente-amsterdam-vergunningenportaal/', ONE: `sk-${'a1'.repeat(24)}`, TWO: `x sk-ant-api03-${'aB3-_'.repeat(18)}`, THREE: `sk-proj-${'a1-_'.repeat(12)}`, FOUR: '{"a":"sk-aB3dE6gH-9jK2mN5pQ8sT1"}' };
+		assert.equal(run(`confine -- sh -c 'echo "[$WORK_DIR][$SITE_URL][$ONE][$TWO][$THREE][$FOUR]"'`, values).stdout, `[${values.WORK_DIR}][${values.SITE_URL}][][][][]\n`);
 	});
 
 	it('lets nothing that code of the project prints be a command for the runner', () => {
