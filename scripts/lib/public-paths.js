@@ -6,7 +6,14 @@
 
 import { breakingSince } from './breaking-changes.js';
 
-const PUBLIC = [/^dist\/(css|fonts|favicon|translations)\//, /^dist\/[^/]+$/, /^dist\/cdn\/autoloader\.js$/];
+const PUBLIC = [/^dist\/(css|fonts|favicon|translations)\//, /^dist\/[^/]+$/, /^dist\/cdn\/autoloader\.js$/, /^custom-elements\.json$/];
+
+/** What `npm --json` says of one package: itself, or in an array or an object, by the version of npm. */
+export function onlyOne(output, key) {
+	const found = [output, ...Object.values(output)].find((value) => value && typeof value === 'object' && key in value);
+	if (!found) throw new Error(`npm gave no \`${key}\` in its answer.`);
+	return found;
+}
 
 /** @param {{ files: string[], exports: object }} pkg - every file from its root, and the exports of its package.json */
 const publicPaths = ({ files, exports }) => [

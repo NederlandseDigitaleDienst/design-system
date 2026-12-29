@@ -133,7 +133,7 @@ function filesNamingPackage(project, paths, root, isRead, keep) {
  * @param {boolean} [options.markdown] - a scan also reads Markdown and MDX, for the markup they render
  * @param {Function} [options.types] - from createTypes(): what the project's types say an expression in JSX renders
  * @param {(rule: object) => boolean} [options.undecided] - the rules whose undecided places each result lists
- * @returns {Promise<{ results: object[], files: number, unread: number, fixed: number, fixedFiles: number, fixedByRule: Record<string, number>,
+ * @returns {Promise<{ results: object[] (with `only` where a file was read for some rules), files: number, unread: number, fixed: number, fixedFiles: number, fixedByRule: Record<string, number>,
  *   notUtf8: string[], symlinks: string[], unstable: string[], partialExcludes: { entry: string, file: string }[], references?: { fixed: number, files: number, inFiles: string[], remaining: string[] } }>}
  */
 export async function lintProject(data, { root, paths = [], config = {}, severities, input, fix = false, keep = () => false, markdown = false, undecided, types, project = openProject(root, config.exclude) }) {
@@ -219,14 +219,14 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 		const corrected = new Set(references?.inFiles);
 		for (const result of results.filter(({ filename }) => corrected.has(filename))) {
 			result.source = project.read(result.filename);
-			result.findings = [...result.findings.filter(({ rule }) => rule !== PATH_RULE), ...(await pathsIn(result.source, result.filename))];
+			result.findings = [...result.findings.filter(({ rule }) => rule !== PATH_RULE), ...(await pathsIn(result.source, result.filename))].sort((a, b) => a.line - b.line || a.column - b.column);
 		}
 		const isRead = new Set(results.map(({ filename }) => filename));
 		const others = input ? inputs.filter(({ filename }) => !isRead.has(filename)) : filesNamingPackage(project, paths, root, (filename) => isRead.has(filename), keep);
 		const counted = new Set(checked.filter(({ filename }) => !countsWhenRelevant(filename)).map(({ filename }) => filename));
 		for (const { filename, source } of others) {
 			const findings = namesPackagePath(source) ? await pathsIn(source, filename) : [];
-			if (findings.length > 0 || keep(filename)) results.push({ filename, source, findings });
+			if (findings.length > 0 || keep(filename)) results.push({ filename, source, findings, only: [PATH_RULE] });
 			if (findings.length > 0 && !counted.has(filename)) namingFiles += 1;
 		}
 	}

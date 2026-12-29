@@ -69,8 +69,20 @@ describe('missingPaths', () => {
 	it('leaves out what a CDN makes, a finding in a report, and the prose of MDX', () => {
 		const cdn = 'https://cdn.example/npm/@nldd/design-system@0.36.0/dist';
 		assert.deepEqual(missing(`"${cdn}/css/theme-base.min.css" "${cdn}/components/index.js/+esm" "${cdn}/css/weg.min.css"`, 'a.html'), ['dist/css/weg.css']);
-		assert.deepEqual(missing('{ "message": "`@nldd/design-system/weg` is not there" }', 'report.json'), []);
+		assert.deepEqual(missing('{ "rule": "package-path-not-found", "message": "`@nldd/design-system/weg`", "tag": "@nldd/design-system/weg" }', 'report.json'), []);
 		assert.deepEqual(missing("import '@nldd/design-system/weg';\n\nIt was `@nldd/design-system/oud`.\n", 'a.mdx'), ['@nldd/design-system/weg']);
+	});
+
+	it('leaves out a name the project gives, and does not say a build stops on a type', () => {
+		assert.deepEqual(missing(`<script type="importmap">{ "imports": { "@nldd/design-system/eigen.js": "/a.js" } }</script><script type="module">import '@nldd/design-system/eigen.js';</script>`, 'a.html'), []);
+		const isImport = (source) => missingPaths(source, 'a.ts', pkg, built).map((one) => one.isImport);
+		assert.deepEqual(isImport("import type { A } from '@nldd/design-system/weg';\nimport { a } from '@nldd/design-system/weg';\n"), [false, true]);
+	});
+
+	it('leaves out a comment after code', () => {
+		const gone = 'node_modules/@nldd/design-system/dist/css/weg.css';
+		assert.deepEqual(missing(`run: cp a b # was ${gone}\n`, 'a.yml'), []);
+		assert.deepEqual(missing(`<a>{/* "${gone}" */}</a>\nfoo(/* '${gone}' */); //'${gone}'\n`, 'a.jsx'), []);
 	});
 
 	it('says nothing about files where the package has no build', () => {
@@ -110,6 +122,20 @@ describe('nldd lint on a path into the package', () => {
 		writeFileSync(join(root, 'secret'), line);
 		chmodSync(join(root, 'secret'), 0);
 		assert.match(execFileSync(process.execPath, [cli, 'lint'], { cwd: root, encoding: 'utf8' }), /package-path-not-found/);
+	});
+
+	it('keeps what another rule found in a file that is read for its paths only', () => {
+		const root = directoryWith({ 'a.ts': "import '@nldd/design-system/weg';\nconst a = html`<nldd-weg></nldd-weg>`;\n", 'README.md': '<nldd-weg></nldd-weg>\n' });
+		const run = (...args) => execFileSync(process.execPath, [join(import.meta.dirname, 'cli.js'), 'lint', ...args], { cwd: root, encoding: 'utf8' });
+		const baseline = () => JSON.parse(readFileSync(join(root, '.nldd-lint-baseline.json'), 'utf8'));
+		run('a.ts', 'README.md', '--update-baseline');
+		const before = baseline();
+		assert.equal(before['a.ts']['unknown-element|nldd-weg'], 1);
+		assert.doesNotMatch(run(), /no longer found/);
+		for (const flag of ['--update-baseline', '--tighten-baseline']) {
+			run(flag);
+			assert.deepEqual(baseline(), before, flag);
+		}
 	});
 
 	it('drops a corrected file from the baseline', () => {

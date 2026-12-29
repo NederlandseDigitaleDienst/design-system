@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, posix, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { builtStylesheets, standalone } from './build-styles.js';
-import { missingPublicPaths } from './lib/public-paths.js';
+import { missingPublicPaths, onlyOne } from './lib/public-paths.js';
 
 const sheets = builtStylesheets();
 const fontsIn = (text) => [...text.matchAll(/url\(['\"]?([^'\")]+)/g)].map(([, path]) => path).filter((path) => !path.startsWith('data:'));
@@ -58,5 +58,12 @@ describe('missingPublicPaths', () => {
 	it('does not let one go that is named elsewhere, or by that release or an older one', () => {
 		assert.equal(missing('### Added\n\n- `dist/css/a.css` holds everything.\n\n## [0.1.0]\n').length, 3);
 		assert.equal(missing('# Changelog\n\n## [0.1.0]\n\n### Breaking\n\n- `dist/css/a.css` is gone.\n').length, 3);
+		assert.equal(missing('# Changelog\n\n## [0.0.9]\n\n### Breaking\n\n- `dist/css/a.css` is gone.\n').length, 3, 'a release without a heading');
+	});
+
+	it('reads what npm says of a package, in the shape of every version of npm', () => {
+		const exports = { '.': './a.js', './b': './b.js' };
+		for (const output of [exports, [exports], { '@nldd/design-system': exports }]) assert.equal(onlyOne(output, '.'), exports);
+		assert.throws(() => onlyOne({ error: 'none' }, '.'), /no `\.`/);
 	});
 });

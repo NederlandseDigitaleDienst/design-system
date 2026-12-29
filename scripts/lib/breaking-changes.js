@@ -51,10 +51,12 @@ export function breakingChanges(changelog) {
 /**
  * @param {string} changelog - CHANGELOG.md
  * @param {string} version
- * @returns {string[]} the breaking entries of everything newer, the upcoming release included
+ * @returns {string[]} the breaking entries of everything newer, the upcoming release included. Only those of
+ *   the upcoming release for a version the changelog does not have
  */
 export function breakingSince(changelog, version) {
-	return Object.values(entriesPerVersion(changelog.split(`\n## [${version}]`)[0])).flat();
+	const [newer, older] = `\n${changelog}`.split(`\n## [${version}]`);
+	return older === undefined ? (entriesPerVersion(changelog)[UPCOMING] ?? []) : Object.values(entriesPerVersion(newer)).flat();
 }
 
 /** The first sentence of an entry, to name it in a message: its bold lead, or its first words. */

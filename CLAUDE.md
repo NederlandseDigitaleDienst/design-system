@@ -87,10 +87,12 @@ Geen fallbacks. CI faalt als variabelen ontbreken.
 
 Teams lezen de bestanden in `dist/css` op naam, dus die namen zijn openbaar. Waar de bron staat, is van ons.
 
-- **Verplaatsen:** pas in `SHIPPED` in `scripts/build-styles.js` de rechterkant aan. Links staat de naam in `dist/css`, en die blijft. Zoek daarna op het oude pad: `www/styles.css`, `www/build/pages.js`, een paar scripts en tests noemen sommige bronnen ook. Vergeet je er een, dan faalt de build of een test.
+- **Verplaatsen:** het stylesheet van een component met eigen `--_*`-variabelen blijft in de map van dat component, of verhuist met die map mee. Pas in `SHIPPED` in `scripts/build-styles.js` de rechterkant aan. Links staat de naam in `dist/css`, en die blijft. Zoek daarna op het oude pad: `www/styles.css`, `www/build/pages.js`, een paar scripts en tests noemen sommige bronnen ook.
 - **Een andere naam geven:** pas ook de linkerkant aan, en `GLOBAL` of `ENTRIES` als hij daarin staat. Zet de oude naam in `FORMER` en wijs de export in `scripts/generate-exports.js` naar de nieuwe.
-- **Toevoegen:** zet hem in `SHIPPED`, en ook in `GLOBAL` als elke pagina hem nodig heeft.
-- **Weghalen:** noem het pad in backticks in de changelog, onder `### Breaking`, samen met `package-path-not-found`. Dat is de lintregel die het bij een team meldt.
+- **Toevoegen:** zet hem in `SHIPPED`. Heeft elke pagina hem nodig, zet hem dan ook in `GLOBAL` en in `www/styles.css`. Moet een app hem los kunnen importeren, dan krijgt hij een regel in `scripts/generate-exports.js`.
+- **Weghalen:** haal hem uit de lijsten in `build-styles.js`, uit `www/styles.css` en uit `generate-exports.js`. Noem het bestand en de import in backticks in de changelog, onder `### Breaking`, samen met `package-path-not-found`. Dat is de lintregel die het bij een team meldt.
+
+Draai daarna `npm run generate:all`. De scripts en de tests noemen wat je vergat.
 
 `npm run check:public-paths` (in CI, na de build) vergelijkt met de vorige release en faalt als er een stylesheet, lettertype, favicon, vertaling, bundel of import weg is die niet onder `### Breaking` staat. Iconen van `nldd-icon` vallen erbuiten, net als `dist/components` en `dist/utilities`: die volgen de bron en mogen altijd verhuizen.
 

@@ -52,15 +52,13 @@ const AS_ARGUMENTS = /@nldd(?:\/|['"`]\s*,\s*['"`])design-system(?:\/|['"`]\s*,\
 const IMPORT = /(?:(?<![@\w])(?:from|import)\s*|\b(?:import|require|require\.resolve|import\.meta\.resolve)\(\s*)["'`]$/;
 
 /** The references in a source: a file, from node_modules or a CDN, or an import. */
-function referencesIn(source, current, isData) {
+function referencesIn(source, current) {
 	const found = [];
 	for (const match of source.matchAll(REFERENCE)) {
 		const [whole, version, rest] = match;
-		const before = source.slice(Math.max(0, match.index - 40), match.index);
+		const before = source.slice(source.lastIndexOf('\n', match.index) + 1, match.index);
 		const isFile = version !== undefined || /node_modules\/$/.test(before);
 		if (!isFile && !/(["'`]|url\()~?$/.test(before)) continue;
-		// In data a backtick is no quote: it is a text about the path, such as an earlier finding.
-		if (isData && /`$/.test(before)) continue;
 		// The package of another version, or of `latest`, has files of its own.
 		if (version !== undefined && version !== current) continue;
 		// Up to the last directory where the name goes on in a variable or a pattern: `dist/css/${name}.css`.
@@ -68,7 +66,10 @@ function referencesIn(source, current, isData) {
 		let path = /[\s"'`)\]};:,|&<>?#\\]|^$/.test(next) ? rest.replace(/\.+$/, '') : rest.slice(0, rest.lastIndexOf('/') + 1);
 		// A CDN makes `/+esm` and `.min.css` itself.
 		if (version !== undefined) path = (next === '+' ? path.replace(/\/$/, '') : path).replace(/(?<!nldd)\.min(?=\.\w+$)/, '');
-		found.push({ path, isFile, isImport: IMPORT.test(before), index: match.index, length: whole.length });
+		// A type goes away in a build, so that does not stop on it. A key is a name the project gives, as in an import map.
+		const isImport = IMPORT.test(before) && !/\bimport\s+type\b/.test(before);
+		const isKey = /^["']\s*:/.test(source.slice(match.index + whole.length, match.index + whole.length + 10));
+		found.push({ path, isFile, isImport, isKey, index: match.index, length: whole.length });
 	}
 	for (const { 0: whole, index } of source.matchAll(AS_ARGUMENTS)) {
 		if (!whole.includes(',')) continue;
@@ -82,8 +83,8 @@ const blank = (text) => text.replace(/[^\n]/g, ' ');
 
 /** The source without its comments, every character in its own place. Where it is not certain a comment, it stays. */
 const withoutComments = (source) => source
-	.replace(/(?<=^|\s)\/\*[^]*?\*\/|<!--[^]*?-->|\{#[^]*?#\}/g, blank)
-	.replace(/^[ \t]*(?:\/\/|\*|#(?!\w+\s*[=({])).*|(?<=\s)\/\/\s.*/gm, blank);
+	.replace(/(?<=^|[\s{(,;>])\/\*[^]*?\*\/|<!--[^]*?-->|\{#[^]*?#\}/g, blank)
+	.replace(/^[ \t]*(?:\/\/|\*|#(?!\w+\s*[=({])).*|(?<=[\s;>])\/\/.*|(?<=\s)#\s.*/gm, blank);
 
 /** A text about a path, also about one that is gone. */
 const PROSE = /\.(md|markdown|adoc|rst|txt)$/i;
@@ -98,7 +99,8 @@ let manifest;
  * @returns {{ path: string, version: string, isImport: boolean, offset: number, endOffset: number }[]}
  */
 export function missingPaths(source, filename, pkg = (manifest ??= JSON.parse(readFileSync(new URL('package.json', PACKAGE_ROOT), 'utf8'))), root = PACKAGE_ROOT) {
-	if (PROSE.test(filename) || !namesPackagePath(source)) return [];
+	// A report of this rule names every path it found.
+	if (PROSE.test(filename) || !namesPackagePath(source) || /"rule":\s*"package-path-not-found"/.test(source)) return [];
 	const { version, exports } = pkg;
 	const isThere = ({ path, isFile, isImport }) => {
 		// What a project reads from the files of the package is in dist. Another path there is one a test made up.
@@ -111,7 +113,9 @@ export function missingPaths(source, filename, pkg = (manifest ??= JSON.parse(re
 	let text = withoutComments(source);
 	// In MDX only an import is code; the rest is prose.
 	if (/\.mdx$/i.test(filename)) text = text.replace(/^(?!\s*(?:import|export)\b).*/gm, blank);
-	return referencesIn(text, version, /\.json$/i.test(filename))
-		.filter((reference) => !isThere(reference))
+	const references = referencesIn(text, version);
+	const ownNames = new Set(references.filter(({ isKey }) => isKey).map(({ path }) => path));
+	return references
+		.filter((reference) => !ownNames.has(reference.path) && !isThere(reference))
 		.map(({ path, isFile, isImport = false, index, length }) => ({ path: isFile ? path : `${PACKAGE}/${path}`, version, isImport, offset: index, endOffset: index + length }));
 }
