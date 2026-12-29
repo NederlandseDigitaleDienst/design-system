@@ -251,6 +251,19 @@ describe('nldd compare', () => {
 		}
 	});
 
+	it('photographs what a click opens, and says so when there is nothing to click', async () => {
+		const page = (color) => site({ '': `<nldd-box>Lijst</nldd-box><button onclick="document.querySelector('dialog').showModal()">Bericht</button><dialog>${block('nldd-button', color)}</dialog>` });
+		const own = await Promise.all([page('#154273'), page('#b4b4b4')].map(serveDirectory));
+		try {
+			const [closed, , open, , gone] = await compareSites({ root, before: own[0].origin, after: own[1].origin, paths: ['/', '/ -> text=Bericht', '/ -> text=Weg'], out: join(out, 'click') });
+			assert.equal(closed.identical, true);
+			assert.deepEqual([open.path, open.counts], ['/ -> text=Bericht', { 'nldd-button look': 1 }]);
+			assert.match(gone.error, /Timeout/);
+		} finally {
+			for (const server of own) server.close();
+		}
+	});
+
 	it('writes no image for a page that is the same', async () => {
 		const pages = { '': block('nldd-box', '#154273') };
 		const results = await compare(site(pages), site(pages), 'same');

@@ -122,6 +122,26 @@ Wat de agent in je code verandert, draait daarna in je eigen CI, nog voordat iem
 
 Bouwt je project naar een statische site, dan komen er ook beelden van voor en na onder de pull request. De agent zoekt uit hoe je site bouwt, of je geeft het mee met `build` en `site`.
 
+Laat je app zonder backend niets zien, geef dan met `serve` het commando dat hem met testgegevens start, en met `pages` wat er op het beeld moet:
+
+```yaml
+      - uses: NederlandseDigitaleDienst/design-system/upgrade@v{{version}}
+        with:
+          serve: ./scripts/start-met-testdata.sh
+          pages: |
+            /
+            /aanvragen
+            /aanvragen -> text=Aanvraag A-1042
+```
+
+- Het commando draait vanuit een schone checkout, zonder Docker, en installeert zelf wat het nodig heeft. Het blijft draaien tot de action het stopt.
+- De app antwoordt op `127.0.0.1`, op de poort in `PORT`, en pas als hij klaar is.
+- Beide versies draaien tegelijk. Gebruik voor een database of een backend dus de poorten `PORT+1` tot en met `PORT+99`, en geen vast nummer.
+- Zet elke pagina op een eigen regel. Een venster, een menu of een tab zet je achter zijn pagina, als [selector van Playwright](https://playwright.dev/docs/other-locators): de action klikt erop en fotografeert wat er opengaat. Neem die ook mee, want een venster dat niemand opent, mist iedereen.
+- Een pagina moet in beide versies hetzelfde adres en dezelfde inhoud hebben. Geef testgegevens dus een vast id.
+
+De agent gebruikt hetzelfde commando om zijn werk te bekijken.
+
 ### Met een eigen app
 
 Wil je liever je eigen app, gebruik dan de action in je eigen repository en geef die app mee:

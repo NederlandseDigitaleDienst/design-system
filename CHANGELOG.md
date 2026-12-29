@@ -9,6 +9,11 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Added
+
+- **The upgrade action photographs an app with a backend.** Give `serve` the command that starts the app with test data, and `pages` what to photograph, one on each line. The action starts the version of before and of after next to each other and puts the differences under the pull request, as it does for a static site with `build` and `site`. The agent looks at its own work with the same command. See /handleidingen/upgraden/ on the site.
+- **`nldd compare` photographs what opens with a click.** A window or a menu goes behind its page, as Playwright selectors: `nldd compare <before> <after> '/berichten -> text=Bericht van Anna' --out <directory>`.
+
 ## [0.35.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.3...v0.35.4) (2026-12-29)
 
 ## [0.35.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.2...v0.35.3) (2026-12-29)

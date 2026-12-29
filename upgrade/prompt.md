@@ -25,7 +25,13 @@ command of {VERSION}.
    `nldd compare <before> <after> --out <dir> --report <dir>/compare.md --playwright {TOOLS}/tools/node_modules/playwright`.
    The project before the upgrade is in {TOOLS}/before; copy it to build it. Open the pictures of a few pages that differ
    most, and of each kind of page. For each kind of difference, know which change in the changelog explains it. One that
-   nothing explains is a mistake: mend it. For an app that needs a backend, skip this step.
+   nothing explains is a mistake: mend it. What was wrong before can be worse now, so compare that too before you say so.
+   A window or a menu needs a click: `'/berichten -> text=Bericht van Anna'` as a page opens it first.
+
+   For an app that needs a backend there may be a command `nldd-photograph <before> <after> <dir> [pages...]`: it starts
+   both directories with test data and compares them. Give it a copy of the project before, and one with your changes.
+   Without pages it takes those of the team; add the windows you changed. Without that command, skip this step for such an
+   app, also where the skill says to look: do not set up a backend yourself.
 
 # Judgment
 

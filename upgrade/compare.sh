@@ -3,15 +3,26 @@
 # neither build leaves anything in the other, and photographs both. The builds and the browser
 # run code of the project, or code the agent could have changed, so they run confined: they write
 # only in their own checkout and the directory of the pictures.
-# In: BUILD, SITE (or what the agent found). Out: made.
+# In: BUILD, SITE (or what the agent found), or `nldd-photograph` for an app that has to run. Out: made.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
+
+if [ -e "$TOOLS/bin/nldd-photograph" ]; then
+	git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
+	if PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
+		nldd-photograph "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" || [ -s "$TOOLS/compare/compare.md" ]; then
+		output made true
+	else
+		echo "::warning::The app did not start or could not be photographed, so the pull request has no pictures. What it said is above."
+	fi
+	exit 0
+fi
 
 if [ -z "$BUILD" ]; then
 	BUILD="$(jq --raw-output '.build // empty' "$TOOLS/site.json")"
 	SITE="$(jq --raw-output '.site // empty' "$TOOLS/site.json")"
 fi
 if [ -z "$BUILD" ] || [ -z "$SITE" ]; then
-	echo "No pictures: nothing says how this project builds a site."
+	echo "No pictures: nothing says how this project builds a site, or starts with \`serve\`."
 	exit 0
 fi
 

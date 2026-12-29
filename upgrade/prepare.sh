@@ -126,9 +126,24 @@ env -u GH_TOKEN npm ci --prefix "$TOOLS/tools" --ignore-scripts --no-audit --no-
 [ "$AGENT" != true ] || env -u GH_TOKEN "$NODE" "$TOOLS/tools/node_modules/@anthropic-ai/claude-code/install.cjs"
 # For the pictures, where something says or may find how the site builds. They are an extra, so a
 # browser that does not install stops nothing.
-if [ "$AGENT" = true ] || [ -n "$BUILD" ] || [ -f "$WORK/site.json" ]; then
+if [ "$AGENT" = true ] || [ -n "$BUILD" ] || [ -n "${SERVE:-}" ] || [ -f "$WORK/site.json" ]; then
 	env -u GH_TOKEN PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" "$TOOLS/tools/node_modules/.bin/playwright" install --with-deps chromium ||
 		echo "::warning::The browser for the pictures did not install, so there are none."
+fi
+# For an app that has to run. The command is in the file and not in the environment: an address of a test
+# database holds a password, and `forget_secrets` would take it away.
+if [ -n "${SERVE:-}" ]; then
+	# One on each line, without the empty lines and the spaces around it.
+	PAGES="$(sed 's/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d' <<< "${PAGES:-}")"
+	while read -r page; do
+		[[ "${page:-/}" = /* ]] || { echo "::error::A page starts with a slash, and this one does not: $page"; exit 1; }
+	done <<< "$PAGES"
+	{
+		echo '#!/usr/bin/env bash'
+		printf 'export SERVE=%q PAGES=%q PLAYWRIGHT=%q\n' "$SERVE" "$PAGES" "$TOOLS/tools/node_modules/playwright"
+		printf 'exec bash %q "$@"\n' "$ACTION/photograph.sh"
+	} > "$TOOLS/bin/nldd-photograph"
+	chmod +x "$TOOLS/bin/nldd-photograph"
 fi
 # Bubblewrap, and a runner that lets a process without privileges make a namespace. Some runners have
 # it and not socat, without which Claude Code turns its sandbox off.

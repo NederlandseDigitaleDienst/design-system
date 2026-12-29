@@ -53,7 +53,7 @@ De linter herkent de gebundelde scripts van het designsysteem, waar een build ze
 
 ## Voor en na vergelijken
 
-`nldd compare` opent elke pagina van beide versies op 1280 en op 390 pixels breed. Per pagina die verschilt schrijft hij één beeld, met voor en na naast elkaar. Met `--label-before <oude versie> --label-after <nieuwe versie>` staan de versies erboven. Geef je geen paden, dan zijn het alle pagina's van twee gebouwde sites, of precies de twee adressen van draaiende. Een pad hoort onder het adres dat je geeft: met `http://localhost:5173/oud/` en `/over/` opent hij `/oud/over/`.
+`nldd compare` opent elke pagina van beide versies op 1280 en op 390 pixels breed. Per pagina die verschilt schrijft hij één beeld, met voor en na naast elkaar. Met `--label-before <oude versie> --label-after <nieuwe versie>` staan de versies erboven. Geef je geen paden, dan zijn het alle pagina's van twee gebouwde sites, of precies de twee adressen van draaiende. Een pad hoort onder het adres dat je geeft: met `http://localhost:5173/oud/` en `/over/` opent hij `/oud/over/`. Een venster of een menu fotografeert hij pas als je erbij zegt waar hij op klikt, als selector van Playwright: `'/berichten -> text=Bericht van Anna'`. Neem de vensters mee waarin je iets veranderde.
 
 Inhoud die alleen lager op de pagina kwam te staan, telt niet. Een pagina is pas gelijk als elke pixel dezelfde kleur heeft, op een verschil na dat je niet ziet (4 van de 255 per kleurkanaal). Scrolt de app binnen de pagina, zoals in een `nldd-shell`, dan staat ook de rest op het beeld.
 
