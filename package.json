@@ -755,7 +755,7 @@
     "@custom-elements-manifest/analyzer": "^0.11.0",
     "@eslint/js": "^10.0.1",
     "@semantic-release/changelog": "^7.0.0",
-    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/exec": "^8.0.1",
     "@semantic-release/git": "^11.0.1",
     "@types/react": "^19.3.0",
     "@vitest/browser-playwright": "5.1.2",
