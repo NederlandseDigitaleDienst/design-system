@@ -309,12 +309,20 @@ describe('nldd compare', () => {
 		for (const { counts } of await compare(site(page('#154273')), site(page('#39870c')), 'pulse')) assert.deepEqual(counts, { 'nldd-box look': 1 });
 	});
 
+	it('leaves an animation that stands still as a reader sees it', async () => {
+		const page = (color, animation) => `<style>@keyframes fade { from { background: ${color} } to { background: white } } nldd-box { display: block; height: 60px; overflow: auto; ${animation} }</style><nldd-box><div style="height:300px"></div></nldd-box>`;
+		const pages = (color) => ({ scroll: page(color, 'animation: fade linear both; animation-timeline: scroll(self)'), paused: page(color, 'animation: fade 10s linear -3s paused') });
+		const results = await compare(site(pages('#154273')), site(pages('#39870c')), 'still');
+		assert.equal(results.length, 4);
+		for (const { path, counts } of results) assert.deepEqual(counts, { 'nldd-box look': 1 }, path);
+	});
+
 	it('names the page it was led to while it waited', async () => {
 		const page = `${block('nldd-box', '#154273')}<img loading="lazy" width="10" height="10" style="margin-top:9000px" src="/traag.svg"><script>setTimeout(() => location.replace('/inloggen/'), 1100);</script>`;
 		const own = await serveDirectory(site({ '': page, inloggen: block('nldd-box', '#154273') }));
 		try {
 			const [desktop] = await compareSites({ root, before: own.origin, after: own.origin, paths: ['/'], out: join(out, 'led') });
-			assert.ok(desktop.landed?.includes('/inloggen/') || desktop.error, JSON.stringify(desktop));
+			assert.ok(desktop.landed?.includes('/inloggen/') || /navigation|context was destroyed/.test(desktop.error), JSON.stringify(desktop));
 		} finally {
 			own.close();
 		}

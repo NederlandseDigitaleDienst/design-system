@@ -168,6 +168,8 @@ async function showAll(opened, { width, height }) {
 function holdStill() {
 	const look = (root) => {
 		for (const animation of root.getAnimations()) {
+			// Paused, or driven by scrolling: it stands still already, and its end is not what a reader sees.
+			if (animation.playState === 'paused' || animation.timeline?.source !== undefined) continue;
 			try {
 				animation.finish();
 			} catch {
