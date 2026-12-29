@@ -294,7 +294,7 @@ export async function compareSites({ root, before, after, paths = [], out, label
 		const address = { before: await addressIn(before), after: await addressIn(after) };
 		const composer = await (await browser.newContext()).newPage();
 		await composer.addScriptTag({ content: coreForPage() });
-		for (const page of pages) {
+		for (const [index, page] of pages.entries()) {
 			const path = page ?? (new URL(after).pathname + new URL(after).search);
 			const only = !isIn('after', path) ? 'before' : !isIn('before', path) ? 'after' : undefined;
 			if (only) {
@@ -325,7 +325,7 @@ export async function compareSites({ root, before, after, paths = [], out, label
 					const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
 					// An app without its backend can come up empty on both sides, and a page without a component says nothing about the upgrade.
 					if (drawn.identical && !components.some(({ some }) => some)) throw new Error('no component of the design system on it, in either version');
-					const file = drawn.identical ? null : imageName(path, viewport);
+					const file = drawn.identical ? null : imageName(clicks.length > 0 ? `${start}-${index + 1}` : path, viewport); // By number: a selector is no name for a file.
 					if (file) writeFileSync(join(outDir, file), Buffer.from(drawn.png, 'base64'));
 					const counts = {};
 					for (const { tag, kind } of drawn.marks) {

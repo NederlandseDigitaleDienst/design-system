@@ -75,7 +75,7 @@ inputs:
     description: 'For an app that shows nothing without a backend, in place of `build` and `site`: the command that starts it with test data, from a clean checkout, and keeps running. It answers on 127.0.0.1, on the port in PORT, once the app is ready. Both versions run at the same time, so for a database or a backend it takes PORT+1 to PORT+99.'
     default: ''
   pages:
-    description: 'The pages to photograph with `serve`, a path on each line. A window or a menu that opens with a click goes behind its page, as Playwright selectors: `/berichten -> text=Bericht van Anna`. Default: only the start page.'
+    description: 'The pages to photograph with `serve`, a path on each line. A window or a menu that opens with a click goes behind its page, as Playwright selectors: `/berichten -> text=Bericht van Anna`. The first visible match is clicked. Default: only the start page.'
     default: ''
   from-source:
     description: 'Run the command and the skill from the checkout of this action, not from npm. For trying a change to them before their release; `version` is then that of the checkout.'

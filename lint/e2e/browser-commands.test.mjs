@@ -257,7 +257,7 @@ describe('nldd compare', () => {
 		try {
 			const [closed, , open, , gone] = await compareSites({ root, before: own[0].origin, after: own[1].origin, paths: ['/', '/ -> text=Bericht', '/ -> text=Weg'], out: join(out, 'click') });
 			assert.equal(closed.identical, true);
-			assert.deepEqual([open.path, open.counts], ['/ -> text=Bericht', { 'nldd-button look': 1 }]);
+			assert.deepEqual([open.path, open.file, open.counts], ['/ -> text=Bericht', '2-desktop.png', { 'nldd-button look': 1 }]);
 			assert.match(gone.error, /Timeout/);
 		} finally {
 			for (const server of own) server.close();
