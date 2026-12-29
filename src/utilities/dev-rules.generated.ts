@@ -204,6 +204,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-collection[item-width]"
 	},
 	{
+		"id": "collection-max-items-no-effect",
+		"message": "`max-items` only works with `show-load-more`, and not in horizontal scroll: every item shows. Render fewer items, or add `show-load-more`.",
+		"context": "nldd-collection[max-items]:not([max-items=\"\"]):not([show-load-more]), nldd-collection[max-items]:not([max-items=\"\"])[layout=\"horizontal-scroll\"]"
+	},
+	{
 		"id": "collection-no-child-with-role",
 		"message": "The collection is a list and makes each child a list item, but this child has a role of its own, which would be lost. It stays as it is, so the list now holds something that is no list item. Put the content in an nldd-card, or wrap it in a div.",
 		"context": "nldd-collection > :not([slot]):is(a, article, aside, button, details, dialog, fieldset, figure, footer, form, h1, h2, h3, h4, h5, h6, header, img, li, main, nav, ol, section, table, ul, [role]:not([role=\"\"]):not([role=\"listitem\"]))"

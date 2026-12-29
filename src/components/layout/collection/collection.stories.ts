@@ -83,7 +83,7 @@ export default {
 		maxItems: {
 			name: 'max-items',
 			control: { type: 'number' },
-			description: 'Aantal items per pagina',
+			description: 'Aantal items dat eerst te zien is, en dat de laad-meer-knop toevoegt. Alleen met `show-load-more`',
 			table: { defaultValue: { summary: '24' } },
 		},
 		showLoadMore: {

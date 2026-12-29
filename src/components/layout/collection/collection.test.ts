@@ -529,6 +529,85 @@ describe('nldd-collection while the page is parsed', () => {
 	});
 });
 
+describe('nldd-collection max-items', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const collection = async (attributes: string, count = 5) => {
+		el = await fixture(`<nldd-collection ${attributes}>${'<div>Item</div>'.repeat(count)}</nldd-collection>`);
+		await waitForUpdate(el);
+	};
+	const shown = () => [...el.children].filter((item) => !(item as HTMLElement).hidden).length;
+	const button = () => el.shadowRoot!.querySelector<HTMLElement>('nldd-button');
+
+	it('shows every item without a button to reach the rest (#596)', async () => {
+		await collection('max-items="3"');
+		expect(shown()).toBe(5);
+		await collection('', 30);
+		expect(shown()).toBe(30);
+	});
+
+	it('follows a new max-items (#596)', async () => {
+		await collection('show-load-more max-items="3"');
+		expect(shown()).toBe(3);
+		el.setAttribute('max-items', '4');
+		await waitForUpdate(el);
+		expect(shown()).toBe(4);
+		el.setAttribute('max-items', '10');
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+		expect(button()).toBeNull();
+		el.setAttribute('max-items', '2');
+		await waitForUpdate(el);
+		expect(shown()).toBe(2);
+		expect(button()).not.toBeNull();
+	});
+
+	it('keeps what the button already added when max-items changes', async () => {
+		await collection('show-load-more max-items="2"', 10);
+		button()!.click();
+		await waitForUpdate(el);
+		expect(shown()).toBe(4);
+		el.setAttribute('max-items', '3');
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+	});
+
+	it('falls back to 24 when max-items is cleared', async () => {
+		await collection('show-load-more max-items="2"', 30);
+		el.removeAttribute('max-items');
+		await waitForUpdate(el);
+		expect(shown()).toBe(24);
+	});
+
+	it('hides and shows the rest as show-load-more and the layout change', async () => {
+		await collection('max-items="3"');
+		el.toggleAttribute('show-load-more', true);
+		await waitForUpdate(el);
+		expect(shown()).toBe(3);
+		el.setAttribute('layout', 'horizontal-scroll');
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+		el.setAttribute('layout', 'stack');
+		await waitForUpdate(el);
+		expect(shown()).toBe(3);
+		el.toggleAttribute('show-load-more', false);
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+	});
+
+	it('leaves an item the app hid alone', async () => {
+		await collection('');
+		(el.children[1] as HTMLElement).hidden = true;
+		el.append(document.createElement('div'));
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+	});
+});
+
 describe('nldd-collection paging while the page is parsed', () => {
 	let frame: HTMLIFrameElement | null = null;
 
@@ -540,6 +619,9 @@ describe('nldd-collection paging while the page is parsed', () => {
 	it('hides the items past the page as they come, before the parse is done', async () => {
 		const collection = document.createElement('nldd-collection');
 		collection.setAttribute('max-items', '2');
+		collection.setAttribute('show-load-more', '');
+		// No button: created in the document of the iframe, it cannot adopt its styles.
+		Object.defineProperty(collection, '_hasMore', { value: false });
 		document.body.append(collection);
 		await collection.updateComplete;
 		frame = document.createElement('iframe');

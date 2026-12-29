@@ -14,7 +14,9 @@
  * `nldd-container layout="grid"` instead: its empty columns collapse, so the
  * cards fill the row.
  *
- * In grid and stack modes, items are paginated via a load-more button. In
+ * With `show-load-more`, a grid, lanes or stack shows `max-items` items and a
+ * button for the next ones. Without it every item shows, so an app that pages
+ * itself, with its own button in the `footer` slot, needs neither. In
  * horizontal scroll, the prev/next controls and the edge fade appear only when
  * the items overflow the container. Use horizontal scroll for items that
  * together serve one purpose, such as the events of one agenda; it is not a
@@ -34,7 +36,7 @@
  * @attr {string} sm-gap - Gap at sm, overriding `gap` there
  * @attr {string} md-gap - Gap at md, overriding `gap` there
  * @attr {string} lg-gap - Gap at lg, overriding `gap` there
- * @attr {number} max-items - Number of visible items per page (default: 24)
+ * @attr {number} max-items - Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise
  * @attr {boolean} show-load-more - Show load-more button in grid/stack (default: false)
  * @attr {boolean} lazy-load - Automatically load more items when the button becomes visible
  * @attr {object} translations - Translation overrides; unset keys fall back to Dutch. Available keys: 'components.collection.previous-action', 'components.collection.next-action', 'components.collection.load-more-action'
@@ -79,6 +81,8 @@ const overflowObserver = sharedResizeObserver<NLDDCollection>((hosts) => {
 	for (const host of hosts) host._measureOverflow();
 });
 
+const DEFAULT_MAX_ITEMS = 24;
+
 @customElement('nldd-collection')
 export class NLDDCollection extends withTranslations(LitElement, nlddCollectionTranslations) {
 	static override styles = collectionStyles;
@@ -107,7 +111,7 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 	lgGap: SpacingSize | undefined;
 
 	@property({ type: Number, attribute: 'max-items' })
-	maxItems = 24;
+	maxItems = DEFAULT_MAX_ITEMS;
 
 	@property({ type: Boolean, reflect: true, attribute: 'show-load-more' })
 	showLoadMore = false;
@@ -188,7 +192,7 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 
 	override connectedCallback(): void {
 		super.connectedCallback();
-		this._visibleCount = this.maxItems;
+		this._visibleCount = this._pageSize;
 		this.addEventListener('focusin', this._onFocusIn);
 	}
 
@@ -199,7 +203,19 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 		this._teardownScrollListeners();
 	}
 
+	override willUpdate(changedProperties: Map<string, unknown>): void {
+		super.willUpdate(changedProperties);
+		if (!changedProperties.has('maxItems')) return;
+		// What the button already added stays on top of the new number.
+		const added = this.hasUpdated ? this._visibleCount - ((changedProperties.get('maxItems') as number | null) ?? DEFAULT_MAX_ITEMS) : 0;
+		this._visibleCount = this._pageSize + Math.max(0, added);
+	}
+
 	override updated(changedProperties: Map<string, unknown>): void {
+		if (changedProperties.has('maxItems') || changedProperties.has('showLoadMore') || changedProperties.has('layout')) {
+			this._applyVisibility();
+		}
+
 		if (changedProperties.has('layout')) {
 			this._setupScrollListeners();
 		}
@@ -307,7 +323,7 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 	 * lays out every one of them until the parse is done. The parser only
 	 * appends, so the children not seen yet are the last ones. */
 	private _hideParsedItems(): void {
-		if (this.layout === 'horizontal-scroll') return;
+		if (!this._pages) return;
 		const seen = this._parsedChildren ??= new WeakSet();
 		const added: Element[] = [];
 		for (let el = this.lastElementChild; el && !seen.has(el); el = el.previousElementSibling) added.push(el);
@@ -315,7 +331,7 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 			const el = added[i];
 			seen.add(el);
 			if (el.slot) continue;
-			if (this._parsedItems++ >= this._visibleCount) (el as HTMLElement).hidden = true;
+			if (this._parsedItems++ >= this._visibleCount) this._hideItem(el as HTMLElement);
 		}
 	}
 
@@ -336,21 +352,42 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 			// Recompute overflow here so the fade + controls react to a content
 			// change right away, not only on the next resize.
 			overflowPass.schedule(this, this.ownerDocument);
-		} else {
-			this._applyVisibility(items);
 		}
+		this._applyVisibility(items);
 	};
+
+	/** Whether the items come in pages: only with a button to reach the rest. */
+	private get _pages(): boolean {
+		return this.showLoadMore && this.layout !== 'horizontal-scroll';
+	}
+
+	/** A framework that clears `max-items` sets it to null. */
+	private get _pageSize(): number {
+		return this.maxItems ?? DEFAULT_MAX_ITEMS;
+	}
+
+	/** The items this collection hid, so it leaves an item the app hid alone. */
+	private _hiddenItems = new WeakSet<HTMLElement>();
+
+	private _hideItem(item: HTMLElement): void {
+		item.hidden = true;
+		this._hiddenItems.add(item);
+	}
 
 	private _applyVisibility(items?: HTMLElement[]): void {
 		const slot = this._itemsEl?.querySelector('slot') as HTMLSlotElement | null;
 		const elements = items ?? (slot?.assignedElements() as HTMLElement[] ?? []);
 		elements.forEach((el, i) => {
-			el.hidden = i >= this._visibleCount;
+			if (this._pages && i >= this._visibleCount) {
+				if (!el.hidden) this._hideItem(el);
+			} else if (this._hiddenItems.delete(el)) {
+				el.hidden = false;
+			}
 		});
 	}
 
 	_loadMore(): void {
-		this._visibleCount = Math.min(this._visibleCount + this.maxItems, this._totalCount);
+		this._visibleCount = Math.min(this._visibleCount + this._pageSize, this._totalCount);
 		this._applyVisibility();
 		this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true }));
 	}
