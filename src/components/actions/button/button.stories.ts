@@ -57,8 +57,8 @@ export default {
 		},
 		size: {
 			control: 'select',
-			options: ['xs', 'sm', 'md', 'lg'],
-			description: 'Grootte van de knop. "lg" gebruikt groter font en 24px start/end-iconen.',
+			options: ['xs', 'sm', 'md', 'lg', 'inherit'],
+			description: 'Grootte van de knop. "lg" gebruikt groter font en 24px start/end-iconen. "inherit" neemt het font en de regelhoogte over van de tekst eromheen.',
 			table: {
 				defaultValue: { summary: 'md' },
 			},
@@ -348,6 +348,21 @@ export const HorizontaleUitlijning = {
 		</nldd-container>
 	`,
 	parameters: { controls: { disable: true } },
+};
+
+export const GrootteInherit = {
+	name: 'Grootte inherit',
+	render: () => html`
+		<nldd-rich-text>
+			<p>Neem contact op met <nldd-button size="inherit" appearance="neutral-transparent" text="Bram Jansen"></nldd-button> van team Uitvoering over <nldd-button size="inherit" text="Aanvraag A-1042" start-icon="file"></nldd-button> als je iets wilt wijzigen.</p>
+			<h3>Beoordeeld door <nldd-button size="inherit" appearance="neutral-transparent" text="Anouk de Vries"></nldd-button></h3>
+			<p>Status: <nldd-button size="inherit" text="In behandeling" expandable></nldd-button></p>
+		</nldd-rich-text>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: { description: { story: 'Met `size="inherit"` neemt de knop het font en de regelhoogte over van de tekst waarin hij staat. Met een transparante `appearance` leest hij als tekst en krijgt hij een vlak bij hover; de andere hebben dat vlak altijd.' } },
+	},
 };
 
 export const MetSupportingText = {

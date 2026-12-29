@@ -390,6 +390,57 @@ export const buttonStyles = css`
 	}
 
 
+	/* # Size inherit */
+
+	/* In em, so the button follows the text it stands in, as a mention in
+	   nldd-rich-text does. */
+	:host([size="inherit"]) {
+		--_button-corner-radius: var(--primitives-corner-radius-sm);
+		--_button-min-size: 0;
+		--_button-block-padding: 0;
+		--_button-inline-padding: 0.3em;
+		--_button-text-inline-padding: 0px;
+		--_button-gap: 0.2em;
+		--_button-icon-size: 1em;
+		--_button-disclosure-icon-size: 1em;
+		--_button-hit-area-min-height: var(--primitives-space-24);
+	}
+
+	:host([size="inherit"][appearance="neutral-transparent"]),
+	:host([size="inherit"][appearance="accent-transparent"]) {
+		--_button-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-background-color);
+		--_button-is-active-background-color: var(--semantics-buttons-neutral-tinted-is-hovered-background-color);
+	}
+
+	/* Less than a space wide, or the surface covers the word before it. */
+	:host([size="inherit"][appearance$="-transparent"]) {
+		--_button-inline-padding: 0.2em;
+	}
+
+	/* It reads as text, so it has the color of the text around it. */
+	:host([size="inherit"][appearance="neutral-transparent"]:not([expanded])) {
+		--_button-primary-content-color: var(--context-content-color);
+	}
+
+	:host([size="inherit"][appearance="critical-transparent"]) {
+		--_button-is-hovered-background-color: var(--semantics-buttons-critical-tinted-background-color);
+		--_button-is-active-background-color: var(--semantics-buttons-critical-tinted-is-hovered-background-color);
+	}
+
+	:host([size="inherit"][appearance="neutral-transparent"][expanded]),
+	:host([size="inherit"][appearance="accent-transparent"][expanded]) {
+		--_button-background-color: var(--semantics-buttons-neutral-tinted-background-color);
+		--_button-is-hovered-background-color: var(--semantics-buttons-neutral-tinted-is-hovered-background-color);
+		--_button-is-active-background-color: var(--semantics-buttons-neutral-tinted-is-active-background-color);
+	}
+
+	:host([size="inherit"][appearance="critical-transparent"][expanded]) {
+		--_button-background-color: var(--semantics-buttons-critical-tinted-background-color);
+		--_button-is-hovered-background-color: var(--semantics-buttons-critical-tinted-is-hovered-background-color);
+		--_button-is-active-background-color: var(--semantics-buttons-critical-tinted-is-active-background-color);
+	}
+
+
 	/* # Block */
 
 	.button {
@@ -426,6 +477,17 @@ export const buttonStyles = css`
 			color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default)
 		;
 		appearance: none;
+	}
+
+	:host([size="inherit"]) .button {
+		font: inherit;
+		text-align: start;
+	}
+
+	/* The surface sticks out, so the text itself lines up with the text around it. */
+	:host([size="inherit"][appearance$="-transparent"]) .button {
+		margin-inline: calc(-1 * var(--_button-inline-padding));
+		max-width: calc(100% + 2 * var(--_button-inline-padding));
 	}
 
 	a.button {
@@ -486,6 +548,19 @@ export const buttonStyles = css`
 		transition: opacity var(--primitives-transition-duration-slow) var(--primitives-transition-easing-default);
 	}
 
+	/* The text gives the baseline, not an icon before it. */
+	:host([size="inherit"]) :is(.button__content, .button__text-area) {
+		align-self: baseline;
+	}
+
+	/* At least 24px high to press, also in text with a lower line (WCAG 2.5.8). */
+	:host([size="inherit"]) .button__content::before {
+		content: '';
+		position: absolute;
+		inset-block: min(0px, calc((1lh - var(--_button-hit-area-min-height)) / 2));
+		inset-inline: 0;
+	}
+
 	/* Loading crossfades the content out (opacity, not visibility, so the button
 	   keeps its accessible name) while the indicator fades in. The content stays
 	   laid out, so the button keeps its width. */
@@ -537,7 +612,8 @@ export const buttonStyles = css`
 	}
 
 	:host([size="xs"]) .button__text-area,
-	:host([size="sm"]) .button__text-area {
+	:host([size="sm"]) .button__text-area,
+	:host([size="inherit"]) .button__text-area {
 		flex-direction: row;
 		align-items: baseline;
 		gap: var(--_button-gap);
@@ -549,6 +625,10 @@ export const buttonStyles = css`
 		color: var(--_button-secondary-content-color);
 		font: var(--_button-supporting-font);
 		text-wrap: pretty;
+	}
+
+	:host([size="inherit"]) .button__supporting-text {
+		font: inherit;
 	}
 
 	.button:hover .button__supporting-text {

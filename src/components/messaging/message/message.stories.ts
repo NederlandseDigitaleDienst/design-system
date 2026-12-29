@@ -4,10 +4,13 @@ import '../message-list/message-list.js';
 import '../message-quote/message-quote.js';
 import '../../content/attachment/attachment.js';
 import '../../content/avatar/avatar.js';
+import '../../content/identity/identity.js';
 import '../../content/text/text.js';
 import '../../content/rich-text/rich-text.js';
 import '../../actions/button/button.js';
 import '../../actions/menu/menu.js';
+import '../../layout/container/container.js';
+import '../../layout/popover/popover.js';
 import '../../layout/spacer/spacer.js';
 import '../../navigation/link/link.js';
 import '../../inputs/rich-text-editor/rich-text-editor.js';
@@ -15,6 +18,7 @@ import '../../actions/toolbar/toolbar.js';
 import '../../inputs/segmented-control/segmented-control.js';
 import { fromMarkdown } from '../../../patterns/message-text.js';
 import { sampleImage } from '../../../sample-images.js';
+import type { NLDDPopover } from '../../layout/popover/popover.js';
 
 /**
  * `nldd-message` is één bericht in een gesprek: wie het schreef, wanneer, en
@@ -38,6 +42,9 @@ export default {
 		outgoing: false,
 		continued: false,
 		author: 'Anouk de Vries',
+		authorHref: '',
+		authorButton: false,
+		authorInterestfor: '',
 		authorRole: '',
 		datetime: '2026-12-10T14:32',
 		ai: false,
@@ -70,6 +77,18 @@ export default {
 		},
 		author: {
 			description: 'Wie het bericht schreef. Staat erboven, en een schermlezer begint ermee',
+		},
+		authorHref: {
+			name: 'author-href',
+			description: 'Maakt van de naam een link, bijvoorbeeld naar het profiel van de auteur',
+		},
+		authorButton: {
+			name: 'author-button',
+			description: 'Maakt van de naam een knop die `author-click` verstuurt. Doet niets als `author-href` gezet is',
+		},
+		authorInterestfor: {
+			name: 'author-interestfor',
+			description: 'Id van een `nldd-popover` met wie de auteur is. Opent als je de naam aanwijst, focust of lang indrukt. Alleen bij een naam met `author-href` of `author-button`',
 		},
 		authorRole: {
 			name: 'author-role',
@@ -141,6 +160,9 @@ const Template = ({
 	outgoing,
 	continued,
 	author,
+	authorHref,
+	authorButton,
+	authorInterestfor,
 	authorRole,
 	datetime,
 	ai,
@@ -163,6 +185,9 @@ const Template = ({
 		?outgoing=${outgoing}
 		?continued=${continued}
 		author=${author || nothing}
+		author-href=${authorHref || nothing}
+		?author-button=${authorButton}
+		author-interestfor=${authorInterestfor || nothing}
 		author-role=${authorRole || nothing}
 		datetime=${datetime || nothing}
 		?ai=${ai}
@@ -217,6 +242,58 @@ export const Varianten = {
 	`,
 	parameters: {
 		docs: { description: { story: 'Een `bubble` van een ander staat aan de beginkant, een bubbel die je zelf stuurde (`outgoing`) aan de eindkant, in de kleur die het thema ervoor zet en zonder avatar. Een `plain` bericht staat altijd aan de beginkant, onder de naam en de tijd. Met `author-role` staat de rol van de auteur als tag naast de naam.' } },
+	},
+};
+
+export const MetEenKlikbareNaam = {
+	name: 'Met een klikbare naam',
+	render: () => {
+		const openProfile = (event: CustomEvent<{ anchor: HTMLElement }>) => {
+			const message = event.currentTarget as HTMLElement;
+			const profile = message.parentElement!.querySelector('#profiel-bram') as NLDDPopover;
+			profile.anchorElement = event.detail.anchor;
+			profile.toggle();
+		};
+		return html`
+			<nldd-message
+				author="Anouk de Vries"
+				author-href="#profiel-anouk"
+				author-interestfor="over-anouk"
+				datetime="2026-12-10T14:32"
+			>
+				<nldd-avatar slot="avatar" name="Anouk de Vries" decorative></nldd-avatar>
+				<nldd-rich-text spacing="tight">
+					<p>De offerte voor de dakisolatie is binnen.</p>
+				</nldd-rich-text>
+			</nldd-message>
+			<nldd-spacer size="12"></nldd-spacer>
+			<nldd-message
+				author="Bram Jansen"
+				author-button
+				datetime="2026-12-10T14:35"
+				@author-click=${openProfile}
+			>
+				<nldd-avatar slot="avatar" name="Bram Jansen" decorative></nldd-avatar>
+				<nldd-rich-text spacing="tight">
+					<p>Ik pak hem morgen op.</p>
+				</nldd-rich-text>
+			</nldd-message>
+			<nldd-popover id="over-anouk" accessible-label="Over Anouk de Vries">
+				<nldd-container padding="16">
+					<nldd-identity text="Anouk de Vries" supporting-text="Team Uitvoering"></nldd-identity>
+				</nldd-container>
+			</nldd-popover>
+			<nldd-popover id="profiel-bram" accessible-label="Bram Jansen">
+				<nldd-container padding="16">
+					<nldd-identity text="Bram Jansen" supporting-text="Team Beleid"></nldd-identity>
+					<nldd-spacer size="12"></nldd-spacer>
+					<nldd-button text="Bericht sturen"></nldd-button>
+				</nldd-container>
+			</nldd-popover>
+		`;
+	},
+	parameters: {
+		docs: { description: { story: 'Met `author-href` is de naam een link en met `author-button` een knop, die `author-click` verstuurt. `author-interestfor` toont daarbij een popover als je de naam aanwijst of focust. Daarin staat alleen informatie; wat je kunt aanklikken, zet je in een popover die de knop opent.' } },
 	},
 };
 

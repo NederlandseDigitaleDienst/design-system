@@ -733,9 +733,9 @@
               "default": "'md'",
               "fieldName": "size",
               "expandedType": {
-                "text": "'lg' | 'md' | 'sm' | 'xs'"
+                "text": "'inherit' | 'lg' | 'md' | 'sm' | 'xs'"
               },
-              "description": "Button size: 'xs' | 'sm' | 'md' | 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons."
+              "description": "Button size: 'xs' | 'sm' | 'md' | 'lg' (default: 'md') | 'inherit'. 'lg' uses larger text and 24px start/end icons. 'inherit' takes the font and line height of the text around it, for a button in a sentence or a name that opens something. It is as high as the line, so the lines stay where they are. A transparent appearance then stands in the text as text does and shows a surface on hover, on press and while `expanded`. It is too low for a button on its own."
             },
             {
               "name": "width",
@@ -55418,6 +55418,36 @@
             },
             {
               "kind": "field",
+              "name": "authorHref",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "author-href",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "authorButton",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "author-button",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "authorInterestfor",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "author-interestfor",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "authorRole",
               "type": {
                 "text": "string"
@@ -55649,6 +55679,10 @@
               "description": "An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading."
             },
             {
+              "name": "author-click",
+              "description": "The name was pressed, with `author-button`; detail: { anchor }, the button, to give as `anchorElement` to the nldd-popover you open"
+            },
+            {
               "name": "edit-save",
               "description": "While `editing`, the user saved changed text, by Enter or \"Bewaar\" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`. Saving without text, on a message without attachments, fires no `edit-save` but `action` with `delete` when the message offers it (in `actions`, and always when `unsent`), so your app asks whether the message goes, as for that button; otherwise nothing happens. With attachments it saves the empty text."
             },
@@ -55695,6 +55729,33 @@
               "default": "''",
               "fieldName": "author",
               "description": "Who wrote the message. Shown above it, and the start of what a screen reader hears for it."
+            },
+            {
+              "name": "author-href",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "authorHref",
+              "description": "Makes the name a link to this URL, such as the profile of the author. Only where the name shows: not on a `continued` message, an `outgoing` bubble or in a list with `hide-authors`. An `href` to another origin than the page adds \"andere website\" for a screen reader."
+            },
+            {
+              "name": "author-button",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "authorButton",
+              "description": "Makes the name a button that fires `author-click`, to open a popover, a sheet or a window with who it is. Ignored when `author-href` is set."
+            },
+            {
+              "name": "author-interestfor",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "authorInterestfor",
+              "description": "Id of an nldd-popover with who the author is, looked up in the tree of the message. It opens when the pointer rests on the name, on keyboard focus and on a long press; a click still does what the name does. For a name with `author-href` or `author-button`: plain text cannot be reached with the keyboard. It shows information only, no links or buttons. One popover can serve every message of the same author."
             },
             {
               "name": "author-role",
@@ -67856,9 +67917,16 @@
               "type": {
                 "text": "string | undefined"
               }
+            },
+            {
+              "name": "element",
+              "default": "null",
+              "type": {
+                "text": "Element | null"
+              }
             }
           ],
-          "description": "The nldd-popover `interestfor` names, looked up in the tree of the host."
+          "description": "The nldd-popover `interestfor` names, looked up in the tree of the host, or\nthe element the host was given, which wins."
         },
         {
           "kind": "class",

@@ -21,6 +21,11 @@ here; consult the commit history if you need that level of detail.
 - **`--components-date-picker-day-is-today-is-selected-border-color` is gone**, without a successor. If today is chosen, it looks like any other chosen day. `nldd lint` reports it as `token-not-found`.
 - **`max-items` on `nldd-collection` only works with `show-load-more`.** Without the button, everything past the first 24 items was hidden with no way to reach it. Now every item shows. If you used `max-items` to show only a few, render fewer items instead: the rule `collection-max-items-no-effect` points out the places.
 
+### Added
+
+- **`size="inherit"` on `nldd-button`**, for a button in a sentence or a name that opens something. It takes the font and line height of the text around it, so the lines stay where they are. With `neutral-transparent`, `accent-transparent` or `critical-transparent` it reads as text and shows a surface on hover, on press and while `expanded`; the other appearances always show theirs.
+- **The name above an `nldd-message` can be a link or a button.** `author-href` makes it a link, such as to a profile. `author-button` makes it a button that fires `author-click`, with the button as `anchor` in its detail, to open a popover or a sheet. It looks like the name it was, with a surface on hover. `author-interestfor` names an `nldd-popover` with who the author is: it opens when the pointer rests on the name, on keyboard focus and on a long press. Three rules go with them: `message-author-button-no-effect`, `message-author-interestfor-no-effect` and `message-author-interestfor-not-found`.
+
 ### Changed
 
 - **A selected `nldd-toggle-button` and `nldd-segmented-control-item` have a 2px border and a light tint in the color of a selection**, with the normal text color on it. This includes the reactions in `nldd-message`. The border is inside the button, so nothing changes size. In a theme with a gray selection the tint is gray too. Your markup stays the same. A checkbox, radio button and switch stay filled, and so does what marks the current place, such as a tab or a page in `nldd-pagination`.

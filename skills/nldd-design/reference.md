@@ -57,7 +57,7 @@ Elk custom element met zijn attributen, slots, events en methoden. Dit is een of
 | Attribute | Type | Description |
 | --- | --- | --- |
 | `appearance` | `'primary'\|'secondary'\|'destructive'\|'accent-filled'\|'accent-transparent'\|'neutral-tinted'\|'neutral-base'\|'neutral-transparent'\|'critical-tinted'\|'critical-transparent'\|'content-filled'\|'content-tinted'` | Visual style, color included: 'primary' \| 'secondary' \| 'destructive' \| 'accent-filled' \| 'accent-transparent' \| 'neutral-tinted' \| 'neutral-base' \| 'neutral-transparent' \| 'critical-tinted' \| 'critical-transparent' \| 'content-filled' \| 'content-tinted'. The content appearances take their colors from --context-content-color, for buttons on colored surfaces; content-filled uses the surface color (--context-background-color) as the label color, so a colored surface of your own sets that variable. |
-| `size` | `'xs'\|'sm'\|'md'\|'lg'` | Button size: 'xs' \| 'sm' \| 'md' \| 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons. |
+| `size` | `'xs'\|'sm'\|'md'\|'lg'\|'inherit'` | Button size: 'xs' \| 'sm' \| 'md' \| 'lg' (default: 'md') \| 'inherit'. 'lg' uses larger text and 24px start/end icons. 'inherit' takes the font and line height of the text around it, for a button in a sentence or a name that opens something. It is as high as the line, so the lines stay where they are. A transparent appearance then stands in the text as text does and shows a surface on hover, on press and while `expanded`. It is too low for a button on its own. |
 | `width` | `string` | Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px') |
 | `max-width` | `string` | Caps the width at this CSS length (e.g. '320px'). Combines with `width="full"`: the button follows its container up to the cap. A label that doesn't fit is truncated with an ellipsis, because a cap only means something if the content respects it. |
 | `horizontal-alignment` | `'left'\|'center'\|'right'` | Horizontal alignment of the button content: 'left' \| 'center' \| 'right' (default: unset, centered). Most visible with width="full" or a fixed width. |
@@ -4472,6 +4472,9 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 
 - `attachment-needs-alt` (hint): Give an image in a message the `alt` its sender wrote: without it a screen reader hears only the file name. Let them write it with `describable` on the attachment in the composer, and send it along.
 - `editor-needs-name`: An editor needs `accessible-label`, `input-id`, a labeled nldd-form-field or a named nldd-message-composer around it, or it has no accessible name (WCAG SC 4.1.2).
+- `message-author-button-no-effect`: The name is a link with `author-href`, so `author-button` does nothing. Remove one.
+- `message-author-interestfor-no-effect`: The name is plain text, which the keyboard cannot reach, so `author-interestfor` opens nothing. Set `author-href` or `author-button`.
+- `message-author-interestfor-not-found`: `author-interestfor` names no nldd-popover in this tree, so nothing opens on interest.
 
 **Attributes**
 
@@ -4481,6 +4484,9 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 | `outgoing` | `boolean` | A message the user sent. As a `bubble` it goes on the end side in a background color of its own, which a theme sets, without an avatar. |
 | `continued` | `boolean` | Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and "Bewerkt" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none. |
 | `author` | `string` | Who wrote the message. Shown above it, and the start of what a screen reader hears for it. |
+| `author-href` | `string` | Makes the name a link to this URL, such as the profile of the author. Only where the name shows: not on a `continued` message, an `outgoing` bubble or in a list with `hide-authors`. An `href` to another origin than the page adds "andere website" for a screen reader. |
+| `author-button` | `boolean` | Makes the name a button that fires `author-click`, to open a popover, a sheet or a window with who it is. Ignored when `author-href` is set. |
+| `author-interestfor` | `string` | Id of an nldd-popover with who the author is, looked up in the tree of the message. It opens when the pointer rests on the name, on keyboard focus and on a long press; a click still does what the name does. For a name with `author-href` or `author-button`: plain text cannot be reached with the keyboard. It shows information only, no links or buttons. One popover can serve every message of the same author. |
 | `author-role` | `string` | The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, before the one of `ai`, and read with it. |
 | `datetime` | `string` | When the message was sent, as an ISO date and time (`2026-12-10T14:32`), or as a `Date` in the property. Shown as the time in the language of the page, and not shown without one: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author. |
 | `ai` | `boolean` | The message was written by an AI. Shows a label beside the author. |
@@ -4518,6 +4524,7 @@ One message in a conversation: who wrote it, when, and what. Put the text in it 
 | Event | Description |
 | --- | --- |
 | `action` | An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading. |
+| `author-click` | The name was pressed, with `author-button`; detail: { anchor }, the button, to give as `anchorElement` to the nldd-popover you open |
 | `edit-save` | While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`. Saving without text, on a message without attachments, fires no `edit-save` but `action` with `delete` when the message offers it (in `actions`, and always when `unsent`), so your app asks whether the message goes, as for that button; otherwise nothing happens. With attachments it saves the empty text. |
 | `edit-cancel` | While `editing`, the user canceled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away. |
 

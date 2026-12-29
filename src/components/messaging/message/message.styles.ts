@@ -262,6 +262,11 @@ export const messageStyles = css`
 		font: var(--_message-author-font);
 	}
 
+	.message__author-button {
+		display: flex;
+		min-width: 0;
+	}
+
 	.message--bubble.is-outgoing .message__author,
 	.message.hides-author .message__author {
 		${visuallyHidden}

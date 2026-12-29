@@ -319,7 +319,7 @@ test('each example of a component stands on a stage, and the first one, on the u
 test('controlFor reads the values of a named type from the source', () => {
 	const file = resolve(repoRoot, 'src/components/actions/button/button.ts');
 	const size = controlFor(file, { name: 'size', type: { text: 'Size' }, default: "'md'" });
-	assert.deepEqual(size, { name: 'size', default: 'md', description: '', kind: 'select', values: ['xs', 'sm', 'md', 'lg'], strict: true });
+	assert.deepEqual(size, { name: 'size', default: 'md', description: '', kind: 'select', values: ['xs', 'sm', 'md', 'lg', 'inherit'], strict: true });
 	assert.equal(controlFor(file, { name: 'disabled', type: { text: 'boolean' } }).kind, 'boolean');
 	// A type the source cannot resolve, such as one imported from a dependency, takes the linter's values.
 	const placement = controlFor(file, { name: 'placement', type: { text: 'Placement' } }, ['bottom', 'top']);

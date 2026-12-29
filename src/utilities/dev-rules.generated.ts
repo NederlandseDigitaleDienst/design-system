@@ -666,6 +666,28 @@ export const devRules: DevRule[] = [
 		"context": "nldd-menu-item:state(late-submenu)"
 	},
 	{
+		"id": "message-author-button-no-effect",
+		"message": "The name is a link with `author-href`, so `author-button` does nothing. Remove one.",
+		"context": "nldd-message[author-button]",
+		"assert": ":not([author-href]:not([author-href=\"\"]))",
+		"properties": []
+	},
+	{
+		"id": "message-author-interestfor-no-effect",
+		"message": "The name is plain text, which the keyboard cannot reach, so `author-interestfor` opens nothing. Set `author-href` or `author-button`.",
+		"context": "nldd-message[author-interestfor]:not([author-interestfor=\"\"])",
+		"assert": ":is([author-href]:not([author-href=\"\"]), [author-button])",
+		"properties": [
+			"authorHref",
+			"authorButton"
+		]
+	},
+	{
+		"id": "message-author-interestfor-not-found",
+		"message": "`author-interestfor` names no nldd-popover in this tree, so nothing opens on interest.",
+		"context": "nldd-message:state(no-interest-target)"
+	},
+	{
 		"id": "message-composer-button-size-no-effect",
 		"message": "A control in `attachment-action`, `start` or `end` has a size of its own, but the composer sets it to `sm`. Leave the size off the control.",
 		"context": "nldd-message-composer:state(own-button-size-overwritten)"
@@ -1517,8 +1539,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "invalid-value-button-size",
-		"message": "`size` on nldd-button takes: lg, md, sm, xs.",
-		"context": "nldd-button[size]:not([size=\"lg\"], [size=\"md\"], [size=\"sm\"], [size=\"xs\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
+		"message": "`size` on nldd-button takes: inherit, lg, md, sm, xs.",
+		"context": "nldd-button[size]:not([size=\"inherit\"], [size=\"lg\"], [size=\"md\"], [size=\"sm\"], [size=\"xs\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
 	},
 	{
 		"id": "invalid-value-button-horizontal-alignment",
