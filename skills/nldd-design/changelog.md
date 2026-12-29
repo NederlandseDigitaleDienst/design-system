@@ -35,6 +35,16 @@ here; consult the commit history if you need that level of detail.
 - **The current page in `nldd-pagination` has the color of the current tab.** You see this in the themes `rood` and `robijnrood`, and in `oranje` in light mode: the page was gray and is now in the theme color.
 - **The current row of a list has its own tokens**, `--semantics-list-items-is-current-*`, beside `--semantics-list-items-is-selected-*`. The colors stay the same.
 
+### Fixed
+
+- **The list behind "+2" of `nldd-avatar-group` shows the names and initials when a framework sets `name` as a property**, as Vue does. The rows had no name and a general icon. `nldd-avatar` now reflects `name`, `initials`, `icon`, `src` and `srcset` to its attributes, so you no longer need `:name.attr`. A name that changes after the list was open shows the next time it opens.
+- **A name with `**` in it is shown as written in that list**, instead of partly in bold.
+- **An icon no longer disappears in a row that is too full.** `nldd-icon-cell` shrank to 0px when the other cells did not fit. It now keeps its width, as `nldd-cell` does. The row then runs wider than its box, which is the sign to hide a cell with `hide-below` or to combine two.
+- **`nldd-box` fills the height of its grid cell**, as `nldd-card` does, so two boxes side by side are the same height. The margin of an element right inside a box now falls inside its surface; with an `nldd-container` in the box nothing changes there.
+- **`nldd-top-title-bar` no longer flickers while you scroll past its title.** Without a back button the bar has no height until it turns compact. Where the document scrolls, as on a phone, the page got 50px longer at that moment, and in a browser without scroll anchoring the bar then kept switching. It now lies over the content, as it already did in a page that scrolls in its pane, and the page keeps its length.
+- **A link to a place in the page, or a field that gets focus, no longer ends up behind the bars where the document scrolls**, as on a phone. `nldd-page` now sets `scroll-padding` on the document for its sticky header and footer and the bars around it, as it already did for a page that scrolls in its pane. If your app has a `scroll-margin-top` for this, you can remove it. A `scroll-padding` of your own on `html` wins.
+- **A closed `nldd-popover` no longer makes the area around it scroll in Safari**, like the menu before it. This also goes for the pickers of `nldd-date-field` and `nldd-time-field`.
+
 ## [0.35.2](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.1...v0.35.2) (2026-12-28)
 
 ### Highlights

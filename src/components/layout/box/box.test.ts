@@ -54,4 +54,15 @@ describe('nldd-box in a cell', () => {
 		const box = el.querySelector('nldd-box') as HTMLElement;
 		expect(box.getBoundingClientRect().width).toBe(320);
 	});
+
+	it('fills the height of its grid row, as a card does (#599)', async () => {
+		el = await fixture(`
+			<div style="display: grid; grid-template-columns: 1fr 1fr">
+				<nldd-box>Kort</nldd-box>
+				<nldd-box><div style="height: 200px"></div></nldd-box>
+			</div>`);
+		await waitForUpdate(el);
+		const surfaces = Array.from(el.querySelectorAll('nldd-box'), (box) => box.shadowRoot!.querySelector('.box')!.getBoundingClientRect().height);
+		expect(surfaces).toEqual([200, 200]);
+	});
 });

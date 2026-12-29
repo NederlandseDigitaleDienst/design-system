@@ -6191,7 +6191,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "name"
+              "attribute": "name",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -6200,7 +6201,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "initials"
+              "attribute": "initials",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -6209,7 +6211,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "icon"
+              "attribute": "icon",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -6218,7 +6221,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "src"
+              "attribute": "src",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -6227,7 +6231,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "srcset"
+              "attribute": "srcset",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -65403,6 +65408,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/document-scroll-padding.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "setDocumentScrollPadding",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "host",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "ScrollPadding"
+              }
+            }
+          ],
+          "description": "Keeps an anchor or a focused field clear of the sticky bars while the document\nscrolls (WCAG 2.4.11). The scroll padding goes on the root element, which the\nstyles of a component cannot reach. More than one host can ask for it; the\nlargest counts. Without specificity, so an app that sets its own wins."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "setDocumentScrollPadding",
+          "declaration": {
+            "name": "setDocumentScrollPadding",
+            "module": "src/utilities/document-scroll-padding.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/element-state.ts",
       "declarations": [
         {
@@ -71095,6 +71140,65 @@
           "declaration": {
             "name": "toPlainText",
             "module": "src/utilities/plain-html-from-nodes.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/popover-scroll-height.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "settleClosedPopover",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "popover",
+              "type": {
+                "text": "HTMLElement"
+              }
+            }
+          ],
+          "description": "Call from `beforetoggle` when a popover with `position: absolute` closes, and\n`clearClosedPopover` when it opens or has closed.\n\nWebKit keeps counting a closed popover in the scroll height of the scroller\nit stands in, unless it was laid out as fixed last."
+        },
+        {
+          "kind": "function",
+          "name": "clearClosedPopover",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "popover",
+              "type": {
+                "text": "HTMLElement"
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "settleClosedPopover",
+          "declaration": {
+            "name": "settleClosedPopover",
+            "module": "src/utilities/popover-scroll-height.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clearClosedPopover",
+          "declaration": {
+            "name": "clearClosedPopover",
+            "module": "src/utilities/popover-scroll-height.ts"
           }
         }
       ]

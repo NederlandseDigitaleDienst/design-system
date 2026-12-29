@@ -13,6 +13,7 @@ import { FocusReturn } from '../../../utilities/focus-return.js';
 import { ancestorsAcross } from '../../../utilities/ancestor-walk.js';
 import { OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
 import { queryBreakpoints } from '../../../utilities/breakpoints.js';
+import { clearClosedPopover, settleClosedPopover } from '../../../utilities/popover-scroll-height.js';
 import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { NLDDMenuItem } from './menu-item.js';
@@ -1945,13 +1946,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 
 	private _handleBeforeToggle = (event: Event): void => {
 		if ((event as ToggleEvent).newState !== 'open') {
-			// WebKit keeps counting a closed menu in the scroll height of the
-			// scroller it stands in, unless it was laid out as fixed last.
-			this.style.position = 'fixed';
-			void this.offsetHeight;
+			settleClosedPopover(this);
 			return;
 		}
-		this.style.removeProperty('position');
+		clearClosedPopover(this);
 		this.removeAttribute('positioned');
 		// A listbox leaves focus on its control, and a submenu hands it to its
 		// parent item, so only a root menu that takes focus gives it back.
@@ -1978,7 +1976,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		this._isOpen = toggleEvent.newState === 'open';
 		if (!this._isOpen) {
 			this._forgetPress();
-			this.style.removeProperty('position');
+			clearClosedPopover(this);
 		}
 
 		// Sync the anchor's "is-expanded" state so an anchor button (or any

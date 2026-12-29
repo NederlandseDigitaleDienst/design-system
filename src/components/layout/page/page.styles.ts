@@ -25,6 +25,7 @@ export const pageStyles = css`
 		--_page-scroll-padding-top: 0px;
 		--_page-scroll-padding-bottom: 0px;
 		--_page-header-full-height: 0px;
+		--_page-header-growth: 0px;
 		/* Set from JS while the page owns the scroller. initial, not a length, so
 		   the fallback stands when the document scrolls instead. */
 		--_page-scroll-height: initial;
@@ -157,13 +158,15 @@ export const pageStyles = css`
 
 	/* Root-scroll mode: sticky against the document instead of absolute-over-a-
 	   nested-scroller. Being in normal flow it reserves its own space, so no
-	   ResizeObserver padding is needed. left/right revert to auto: those insets
+	   ResizeObserver padding is needed. What a title bar grows by lies over the
+	   content. left/right revert to auto: those insets
 	   only mattered for the absolute overlay. */
 	:host([data-scroll="root"][sticky-header]) .page__header {
 		position: sticky;
 		top: var(--context-inset-top, 0px);
 		left: auto;
 		right: auto;
+		margin-bottom: calc(-1 * var(--_page-header-growth));
 	}
 
 	/* The page adds its own bars to the insets it inherited, so sticky content
@@ -229,6 +232,21 @@ export const pageStyles = css`
 		display: flex;
 		flex-direction: column;
 		flex-grow: 1;
+	}
+
+	/* Measured, not seen: the height is the scroll padding the document needs at
+	   the top, the width the one at the bottom. */
+	.page__scroll-padding {
+		display: none;
+		position: absolute;
+		visibility: hidden;
+		pointer-events: none;
+		width: calc(var(--_page-outer-inset-bottom) + var(--_page-footer-height) + var(--_page-scroll-padding-bottom));
+		height: calc(var(--_page-outer-inset-top) + var(--_page-scroll-padding-top));
+	}
+
+	:host([data-scroll="root"]) .page__scroll-padding {
+		display: block;
 	}
 
 	.page__footer {

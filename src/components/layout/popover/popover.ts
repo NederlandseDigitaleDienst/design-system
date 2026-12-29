@@ -106,6 +106,7 @@ import { popoverTemplate } from './popover.template.js';
 import { nlddPopoverTranslations } from './popover.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { queryBreakpoints } from '../../../utilities/breakpoints.js';
+import { clearClosedPopover, settleClosedPopover } from '../../../utilities/popover-scroll-height.js';
 import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { isDismissFromTopTitleBar } from '../../../utilities/top-title-bar-dismiss.js';
@@ -691,7 +692,11 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	// Focus is remembered here too: by the toggle event, an [autofocus] inside
 	// has already taken it.
 	private _handleBeforeToggle = (event: Event): void => {
-		if ((event as ToggleEvent).newState !== 'open') return;
+		if ((event as ToggleEvent).newState !== 'open') {
+			settleClosedPopover(this);
+			return;
+		}
+		clearClosedPopover(this);
 		this.removeAttribute('positioned');
 		if (!this._interestMode) this._focusReturn.remember(this._getAnchorEl());
 	};
@@ -705,6 +710,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 		this._updateAnchorAria(this._isOpen);
 
 		if (toggleEvent.newState !== 'open') {
+			clearClosedPopover(this);
 			// Closed some other way while sliding down (light dismiss, removal).
 			if (this._closing) this._stopClosing();
 			this._syncMode();
