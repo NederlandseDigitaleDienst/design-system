@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { setDocumentScrollPadding } from './document-scroll-padding.js';
 
 describe('setDocumentScrollPadding', () => {
@@ -62,6 +62,31 @@ describe('setDocumentScrollPadding', () => {
 		window.scrollTo(0, 500);
 		await scrolled;
 		expect(padding()).toEqual(['auto', 'auto']);
+	});
+
+	it('goes away by itself when a link does not scroll the page', () => {
+		vi.useFakeTimers();
+		try {
+			setDocumentScrollPadding(hosts[0], { top: 40, bottom: 20 });
+			follow('#plek');
+			vi.advanceTimersByTime(900);
+			expect(padding()).toEqual(['40px', '20px']);
+			vi.advanceTimersByTime(200);
+			expect(padding()).toEqual(['auto', 'auto']);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('stays away from a page that comes in after the load, under an address with a hash', () => {
+		const { href } = location;
+		history.replaceState(history.state, '', '#/aanvragen');
+		try {
+			setDocumentScrollPadding(hosts[0], { top: 40, bottom: 20 });
+			expect(padding()).toEqual(['auto', 'auto']);
+		} finally {
+			history.replaceState(history.state, '', href);
+		}
 	});
 
 	it('goes away on the next key or press when a link leads nowhere', () => {

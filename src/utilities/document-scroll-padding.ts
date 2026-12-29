@@ -8,6 +8,7 @@ interface ScrollPadding {
 
 const claims = new Map<Element, ScrollPadding>();
 let active = false;
+let linkTimer: ReturnType<typeof setTimeout> | undefined;
 let rule: CSSStyleRule | null = null;
 
 /**
@@ -46,13 +47,14 @@ function write(): void {
 }
 
 function setActive(value: boolean): void {
+	clearTimeout(linkTimer);
 	active = value;
 	write();
 }
 
 function watch(on: boolean): void {
 	// The page can load at the place in its address.
-	active = on && location.hash !== '';
+	setActive(on && location.hash !== '' && document.readyState !== 'complete');
 	const method = on ? 'addEventListener' : 'removeEventListener';
 	window[method]('keydown', onKeydown as EventListener, true);
 	window[method]('pointerdown', onPointerdown, true);
@@ -75,11 +77,17 @@ function onPointerdown(): void {
 	setActive(false);
 }
 
-/** Stays until the page has scrolled, or the next key or press: a router can
- *  take its time to scroll. */
+/** How long a router can take to scroll to the place a link leads to. */
+const LINK_SCROLL_WITHIN_MS = 1000;
+
+/** Stays until the page has scrolled, or the next key or press. A place that is
+ *  in view already gives no scroll to wait for. */
 function onClick(event: MouseEvent): void {
 	const link = event.composedPath().find((el): el is HTMLAnchorElement => el instanceof HTMLAnchorElement);
-	if (link?.hash && link.href.split('#')[0] === location.href.split('#')[0]) setActive(true);
+	if (link?.hash && link.href.split('#')[0] === location.href.split('#')[0]) {
+		setActive(true);
+		linkTimer = setTimeout(() => setActive(false), LINK_SCROLL_WITHIN_MS);
+	}
 }
 
 /** While the page loads, the browser can scroll to the place more than once. */
