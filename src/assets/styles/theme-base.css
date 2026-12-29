@@ -1323,6 +1323,7 @@
 	--semantics-controls-sm-corner-radius: var(--primitives-corner-radius-sm);
 	--semantics-controls-md-corner-radius: var(--primitives-corner-radius-md);
 	--semantics-controls-lg-corner-radius: var(--primitives-corner-radius-md);
+	--semantics-controls-inherit-corner-radius: var(--primitives-corner-radius-sm);
 
 	--semantics-controls-is-selected-outlined-background-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-150));
 	--semantics-controls-is-selected-outlined-border-color: var(--semantics-controls-is-selected-filled-background-color);
@@ -1372,11 +1373,13 @@
 	--semantics-buttons-md-gap: var(--primitives-space-6);
 	--semantics-buttons-lg-gap: var(--primitives-space-6);
 	--semantics-buttons-lg-is-stacked-gap: var(--primitives-space-0);
+	--semantics-buttons-inherit-gap: 0.2em;
 
 	--semantics-buttons-xs-icon-size: var(--primitives-space-16);
 	--semantics-buttons-sm-icon-size: var(--primitives-space-18);
 	--semantics-buttons-md-icon-size: var(--primitives-space-20);
 	--semantics-buttons-lg-icon-size: var(--primitives-space-24);
+	--semantics-buttons-inherit-icon-size: 1em;
 
 	--semantics-buttons-xs-has-supporting-text-icon-size: var(--primitives-space-16);
 	--semantics-buttons-sm-has-supporting-text-icon-size: var(--primitives-space-18);
@@ -1392,6 +1395,7 @@
 	--semantics-buttons-sm-inline-padding: calc((var(--semantics-controls-sm-min-size) - var(--semantics-buttons-sm-icon-size)) / 2);
 	--semantics-buttons-md-inline-padding: calc((var(--semantics-controls-md-min-size) - var(--semantics-buttons-md-icon-size)) / 2);
 	--semantics-buttons-lg-inline-padding: calc((var(--semantics-controls-lg-min-size) - var(--semantics-buttons-lg-icon-size)) / 2);
+	--semantics-buttons-inherit-inline-padding: 0.3em;
 
 	--semantics-buttons-xs-text-inline-padding: var(--primitives-space-2);
 	--semantics-buttons-sm-text-inline-padding: var(--primitives-space-2);

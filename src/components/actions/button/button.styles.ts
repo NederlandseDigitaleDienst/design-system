@@ -395,15 +395,15 @@ export const buttonStyles = css`
 	/* In em, so the button follows the text it stands in, as a mention in
 	   nldd-rich-text does. */
 	:host([size="inherit"]) {
-		--_button-corner-radius: var(--primitives-corner-radius-sm);
+		--_button-corner-radius: var(--semantics-controls-inherit-corner-radius);
 		--_button-min-size: 0;
 		--_button-block-padding: 0;
-		--_button-inline-padding: 0.3em;
+		--_button-inline-padding: var(--semantics-buttons-inherit-inline-padding);
 		--_button-text-inline-padding: 0px;
-		--_button-gap: 0.2em;
-		--_button-icon-size: 1em;
-		--_button-disclosure-icon-size: 1em;
-		--_button-hit-area-min-height: var(--primitives-space-24);
+		--_button-gap: var(--semantics-buttons-inherit-gap);
+		--_button-icon-size: var(--semantics-buttons-inherit-icon-size);
+		--_button-disclosure-icon-size: var(--semantics-buttons-inherit-icon-size);
+		--_button-hit-area-min-size: var(--primitives-space-24);
 	}
 
 	:host([size="inherit"][appearance="neutral-transparent"]),
@@ -553,12 +553,12 @@ export const buttonStyles = css`
 		align-self: baseline;
 	}
 
-	/* At least 24px high to press, also in text with a lower line (WCAG 2.5.8). */
+	/* At least 24 by 24px to press, also in small text or with a short name (WCAG 2.5.8). */
 	:host([size="inherit"]) .button__content::before {
 		content: '';
 		position: absolute;
-		inset-block: min(0px, calc((1lh - var(--_button-hit-area-min-height)) / 2));
-		inset-inline: 0;
+		inset-block: min(0px, calc((1lh - var(--_button-hit-area-min-size)) / 2));
+		inset-inline: min(0px, calc((100% - var(--_button-hit-area-min-size)) / 2));
 	}
 
 	/* Loading crossfades the content out (opacity, not visibility, so the button

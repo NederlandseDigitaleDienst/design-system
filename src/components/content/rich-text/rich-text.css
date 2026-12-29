@@ -377,7 +377,8 @@ nldd-rich-text a {
 
 nldd-rich-text [data-mention] {
 	--_rich-text-mention-icon-size: 0.95em;
-	--_rich-text-mention-inline-padding: 0.3em;
+	--_rich-text-mention-inline-padding: var(--semantics-buttons-inherit-inline-padding);
+	--_rich-text-mention-corner-radius: var(--semantics-controls-inherit-corner-radius);
 
 	--context-content-color: var(--semantics-mentions-content-color);
 	color: var(--semantics-mentions-content-color);
@@ -405,7 +406,7 @@ nldd-rich-text [data-mention] {
 nldd-rich-text a[data-mention] {
 	padding-block: max(0em, (1lh - 1.2em) / 2);
 	padding-inline: max(0em, (max(1.2em, 1lh) - var(--_rich-text-mention-icon-size)) / 2) var(--_rich-text-mention-inline-padding);
-	border-radius: var(--primitives-corner-radius-sm);
+	border-radius: var(--_rich-text-mention-corner-radius);
 	box-shadow: inset 0 0 0 var(--semantics-surfaces-highlight-border-width) var(--semantics-mentions-highlight-border-color);
 	background-color: var(--semantics-mentions-background-color);
 	--context-content-color: var(--semantics-mentions-content-color);

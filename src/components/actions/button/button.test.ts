@@ -1395,9 +1395,12 @@ describe('nldd-button – size inherit', () => {
 		expect(getComputedStyle(control).backgroundColor).toBe('rgb(1, 2, 3)');
 	});
 
-	it('is at least 24px high to press in text with a lower line', async () => {
-		const root = await setup('<nldd-button size="inherit" text="Bram"></nldd-button>', STYLE.replace('20px/30px', '14px/18px'));
-		expect(getComputedStyle(root.querySelector('.button__content')!, '::before').height).toBe('24px');
+	it('is at least 24 by 24px to press, in low text and with a short name', async () => {
+		const root = await setup('<nldd-button size="inherit" text="I"></nldd-button>', STYLE.replace('20px/30px', '14px/18px'));
+		const area = getComputedStyle(root.querySelector('.button__content')!, '::before');
+		expect(root.querySelector('.button')!.getBoundingClientRect().width).toBeLessThan(24);
+		expect(parseFloat(area.width)).toBeCloseTo(24, 1);
+		expect(area.height).toBe('24px');
 		expect(el.getBoundingClientRect().height).toBe(18);
 	});
 });

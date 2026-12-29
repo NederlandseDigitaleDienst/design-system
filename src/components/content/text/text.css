@@ -8,8 +8,8 @@ nldd-text {
 	--_text-link-corner-radius: var(--primitives-corner-radius-xxs);
 	--_text-mention-color: var(--semantics-mentions-content-color);
 	--_text-mention-icon-size: 0.95em;
-	--_text-mention-inline-padding: 0.3em;
-	--_text-mention-corner-radius: var(--primitives-corner-radius-sm);
+	--_text-mention-inline-padding: var(--semantics-buttons-inherit-inline-padding);
+	--_text-mention-corner-radius: var(--semantics-controls-inherit-corner-radius);
 	--_text-mention-border-width: var(--semantics-surfaces-highlight-border-width);
 	--_text-mention-border-color: var(--semantics-mentions-highlight-border-color);
 	--_text-mention-background-color: var(--semantics-mentions-background-color);
