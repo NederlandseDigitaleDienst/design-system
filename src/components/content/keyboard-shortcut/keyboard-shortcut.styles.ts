@@ -23,7 +23,7 @@ export const keyboardShortcutStyles = css`
 		--_keyboard-shortcut-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-250));
 		--_keyboard-shortcut-background-color: var(--semantics-surfaces-tinted-background-color);
 		--_keyboard-shortcut-border-width: var(--primitives-border-width-thin);
-		--_keyboard-shortcut-gap: var(--primitives-space-4);
+		--_keyboard-shortcut-gap: var(--primitives-space-3);
 		--_keyboard-shortcut-corner-radius: calc(var(--_keyboard-shortcut-size) * var(--semantics-tiles-corner-ratio));
 
 		${inheritedTextReset}

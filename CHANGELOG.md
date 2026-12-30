@@ -33,6 +33,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **The keys of `nldd-keyboard-shortcut` stand a little closer together.** The space between them is 3px, it was 4px.
 - **A selected `nldd-toggle-button` and `nldd-segmented-control-item` have a 2px border and a light tint in the color of a selection**, with the normal text color on it. This includes the reactions in `nldd-message`. The border is inside the button, so nothing changes size; its width is `--semantics-controls-is-selected-outlined-border-width`, also for a chosen day, time and swatch. In a theme with a gray selection the tint is gray too. Your markup stays the same. A checkbox, radio button and switch stay filled, and so does what marks the current place, such as a tab or a page in `nldd-pagination`.
 - **The chosen day in `nldd-date-picker` and the chosen time in `nldd-time-picker` look the same way.** In a period, the first and last day have the border and the days between them the tint.
 - **Today in `nldd-date-picker` has a thin neutral border and the normal text color.** The border is 1px instead of 2px, so it does not look like a chosen day. In a period it is a tint of the period. If today is chosen, it has the border and tint of a chosen day.
