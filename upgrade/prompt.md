@@ -107,7 +107,8 @@ that, and nvm stops on it. The command is public: use made-up test data and no s
 
 # Where you work
 
-- Your commands run in a sandbox. Of the network they reach the registries of npm, PyPI, RubyGems, Go and Cargo, and GitHub.
+- Your commands run in a sandbox. Of the network they reach the registries of npm, PyPI, RubyGems, Go and Cargo, and
+  the code and releases on GitHub. Its API is out of reach, so do not try to look up an issue there.
 - Commands cannot write to some paths of the project: `scripts/`, `node_modules/`, `package.json`, lockfiles and
   dotfiles. Your Edit and Write tools can. A read-only error in a command is no reason to leave a file as it is.
 - A build or an install that stops on a path in the home directory, such as `~/.config`, goes on with `HOME="$(mktemp -d)"` in
