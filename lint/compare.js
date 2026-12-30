@@ -48,6 +48,7 @@ function boxesInPage() {
 	const lookOf = (element) => {
 		if (!looks.has(element)) {
 			const { backgroundColor, opacity } = getComputedStyle(element);
+			// A picture or a gradient is not looked at: then the frames stay, as they do beyond the height of the window.
 			// A color with an alpha ends on it: `rgba(0, 0, 0, 0.5)`, `color(srgb 0 0 0 / 0.5)`.
 			looks.set(element, { filled: !/^rgba\(|\/|^transparent$/.test(backgroundColor), faded: Number(opacity) < 1 });
 		}
