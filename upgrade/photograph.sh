@@ -54,7 +54,9 @@ runs() { kill -0 "$1" 2> /dev/null || kill -0 -- "-$1" 2> /dev/null; }
 start "$before" "$first"
 start "$after" "$second"
 
-deadline=$((SECONDS + ${NLDD_SERVE_TIMEOUT:-600}))
+# The agent gives this command ten minutes. It has to hear why an app does not start before those are over, and one
+# that starts late still needs time for the pictures. compare.sh has longer.
+deadline=$((SECONDS + ${NLDD_SERVE_TIMEOUT:-420}))
 for index in 0 1; do
 	port=$((first + index * 100))
 	# An answer counts only while something of the app runs: otherwise it is that of another program on the port.

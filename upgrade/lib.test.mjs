@@ -75,6 +75,18 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.doesNotMatch(stdout, /photographed/);
 	});
 
+	it('says why an app does not answer, before the ten minutes of the agent are over', () => {
+		const { stdout, status } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; cp "$ACTION/photograph.sh" "$TOOLS/bin/"
+			jq --null-input --arg serve "$APP" '{serve: $serve, pages: ["/"]}' > "$TOOLS/given.json"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- env SITE_FILE="$TOOLS/given.json" bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '2', PLAYWRIGHT: 'none', APP: 'echo Wacht op de database.; exec sleep 60',
+		});
+		assert.equal(status, 1);
+		assert.match(stdout, /did not answer in time[^]*Wacht op de database\./);
+		const [, limit] = /NLDD_SERVE_TIMEOUT:-(\d+)/.exec(readFileSync(join(import.meta.dirname, 'photograph.sh'), 'utf8'));
+		assert.ok(Number(limit) <= 480, 'and there is time left for the pictures');
+	});
+
 	it('lets a build write settings anywhere in the home directory, next to those of the runner, and keeps none', () => {
 		const { home, stdout, status, stderr } = run(`mkdir -p "$HOME/.config/there" "$HOME/.cargo/bin"; echo theirs > "$HOME/.config/there/x"; echo tool > "$HOME/.cargo/bin/tool"; echo profile > "$HOME/.profile"
 			mkdir "$HOME/full"; touch "$HOME/full/"{1..101}
@@ -118,7 +130,7 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 	});
 
 	it('hides the token of a checkout, also where the name of the repository looks like a key', () => {
-		for (const name of ['app', 'sk-app']) {
+		for (const name of ['app', 'sk-app', 'sk-app2']) {
 			const { stdout, status, stderr } = run(`GITHUB_WORKSPACE="$HOME/work/${name}/${name}"; export GITHUB_WORKSPACE; mkdir -p "$GITHUB_WORKSPACE/.git"; echo secret > "$GITHUB_WORKSPACE/.git/config"
 				source "${join(import.meta.dirname, 'lib.sh')}"
 				confine -- sh -ec 'cat "$1"; echo read' sh "$GITHUB_WORKSPACE/.git/config"`);
@@ -190,6 +202,11 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(stdout, '[][][][][e][f]\n');
 		const values = { DATABASE_URL: 'postgres://app:geheim@db/app', HOOK: 'x', APIKEY: 'x', SLACK_WEBHOOK_URL: 'x', PUSHER: `ghp_${'a'.repeat(36)}`, PEM: '-----BEGIN KEY-----', PAGE: 'https://example.org:8080/a@b', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'a.b', GIT_CONFIG_VALUE_0: 'c' };
 		assert.equal(run(`confine -- sh -c 'echo "[$DATABASE_URL][$APIKEY][$SLACK_WEBHOOK_URL][$PUSHER][$PEM][$GIT_CONFIG_COUNT][$HOOK][$PAGE]"'`, values).stdout, '[][][][][][][x][https://example.org:8080/a@b]\n');
+	});
+
+	it('takes a value for the key of a model by the digits and capitals in it, and keeps the path of a repository that starts the same', () => {
+		const values = { WORK_DIR: '/home/runner/work/sk-app/sk-app', SITE_URL: 'https://team.github.io/sk-gemeente-amsterdam-vergunningenportaal/', ONE: `sk-${'a1'.repeat(24)}`, TWO: `x sk-ant-api03-${'aB3-_'.repeat(18)}`, THREE: `sk-proj-${'a1-_'.repeat(12)}`, FOUR: '{"a":"sk-aB3dE6gH-9jK2mN5pQ8sT1"}' };
+		assert.equal(run(`confine -- sh -c 'echo "[$WORK_DIR][$SITE_URL][$ONE][$TWO][$THREE][$FOUR]"'`, values).stdout, `[${values.WORK_DIR}][${values.SITE_URL}][][][][]\n`);
 	});
 
 	it('lets nothing that code of the project prints be a command for the runner', () => {
