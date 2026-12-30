@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.36.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.5...v0.36.0) (2026-12-30)
+
 ### Highlights
 
 - **What you select has a border and a light tint instead of a solid fill.** A selected button no longer competes with the primary button, and an emoji, a flag or an image keeps its colors. See Changed.
