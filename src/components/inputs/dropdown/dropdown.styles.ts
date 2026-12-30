@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { slottedReset, inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { optionSizer } from '../../../utilities/select-list.js';
 
 export const dropdownStyles = css`
 	:host {
@@ -176,20 +177,13 @@ export const dropdownStyles = css`
 		mask-image: linear-gradient(to left, transparent var(--_dropdown-end-inset), black calc(var(--_dropdown-end-inset) + var(--_dropdown-fade-size))) !important;
 	}
 
-	/* Holds the text of every option, for the width of the longest: a select with
-	   a list the page draws is only as wide as the chosen option. */
 	.dropdown__sizer {
-		box-sizing: border-box;
+		${optionSizer}
 		display: none;
-		grid-area: 1 / 1 / 2 / -1;
-		visibility: hidden;
-		pointer-events: none;
 		min-width: 0;
-		height: 0;
-		overflow: hidden;
 		padding-inline: var(--_dropdown-inline-padding) var(--_dropdown-end-inset);
+		grid-area: 1 / 1 / 2 / -1;
 		font: var(--_dropdown-text-font);
-		white-space: pre;
 	}
 
 	.dropdown__sizer::before {

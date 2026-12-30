@@ -95,9 +95,22 @@ export function selectList(selector: string): CSSResult {
 	`;
 }
 
-/** The text of every option, one per line. As the content of a hidden box it
- *  gives the width of the longest: a select with a list the page draws is only
- *  as wide as the chosen option. */
+/**
+ * A hidden box behind the select with the text of every option, for the width
+ * of the longest: a select with a list the page draws is only as wide as the
+ * chosen option. The component gives it the padding, the font and the grid
+ * area of its select, and `optionTexts` as its content.
+ */
+export const optionSizer = css`
+	box-sizing: border-box;
+	visibility: hidden;
+	pointer-events: none;
+	height: 0;
+	overflow: hidden;
+	white-space: pre;
+`;
+
+/** The text of every option, one per line, as the content of an `optionSizer`. */
 export function optionTexts(select: HTMLSelectElement | null): string {
 	return Array.from(select?.options ?? [], (option) => option.label).join('\n');
 }

@@ -72280,6 +72280,12 @@
           "description": "The open list of a `<select>` in a shadow root, in the look of nldd-menu.\nOnly for a mouse or trackpad: touch keeps the picker of the device, and so\ndoes a browser without `appearance: base-select`.\n\ndropdown.css says the same for the `<select>` an app puts in nldd-dropdown,\nwhich no shadow root reaches. A test in select-list.test.ts compares the two."
         },
         {
+          "kind": "variable",
+          "name": "optionSizer",
+          "default": "css` box-sizing: border-box; visibility: hidden; pointer-events: none; height: 0; overflow: hidden; white-space: pre; `",
+          "description": "A hidden box behind the select with the text of every option, for the width\nof the longest: a select with a list the page draws is only as wide as the\nchosen option. The component gives it the padding, the font and the grid\narea of its select, and `optionTexts` as its content."
+        },
+        {
           "kind": "function",
           "name": "optionTexts",
           "return": {
@@ -72295,7 +72301,7 @@
               }
             }
           ],
-          "description": "The text of every option, one per line. As the content of a hidden box it\ngives the width of the longest: a select with a list the page draws is only\nas wide as the chosen option."
+          "description": "The text of every option, one per line, as the content of an `optionSizer`."
         },
         {
           "kind": "function",
@@ -72376,6 +72382,14 @@
           "name": "selectList",
           "declaration": {
             "name": "selectList",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "optionSizer",
+          "declaration": {
+            "name": "optionSizer",
             "module": "src/utilities/select-list.ts"
           }
         },

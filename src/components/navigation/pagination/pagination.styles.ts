@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
-import { selectList } from '../../../utilities/select-list.js';
+import { optionSizer, selectList } from '../../../utilities/select-list.js';
 
 export const paginationStyles = css`
 	:host {
@@ -13,6 +13,9 @@ export const paginationStyles = css`
 	:host {
 		--_pagination-selected-z-index: 1;
 		--_pagination-focus-z-index: 2;
+		--_pagination-select-inline-padding: var(--primitives-space-12);
+		--_pagination-select-end-inset: calc(var(--primitives-space-24) + var(--primitives-space-12));
+		--_pagination-select-font: var(--semantics-buttons-md-primary-text-font);
 
 		${inheritedTextReset}
 		display: block;
@@ -252,10 +255,9 @@ export const paginationStyles = css`
 		background: transparent;
 		height: var(--semantics-controls-md-min-size);
 		padding-block: var(--primitives-space-8);
-		padding-inline-start: var(--primitives-space-12);
-		padding-inline-end: calc(var(--primitives-space-24) + var(--primitives-space-12));
+		padding-inline: var(--_pagination-select-inline-padding) var(--_pagination-select-end-inset);
 		color: inherit;
-		font: var(--semantics-buttons-md-primary-text-font);
+		font: var(--_pagination-select-font);
 		appearance: none;
 	}
 
@@ -273,7 +275,6 @@ export const paginationStyles = css`
 
 	${selectList('.pagination__select')}
 
-	/* Every option in a hidden box, so the select stays as wide as its longest. */
 	@supports (appearance: base-select) {
 		@media (pointer: fine) {
 			.pagination__select-wrapper {
@@ -281,16 +282,11 @@ export const paginationStyles = css`
 			}
 
 			.pagination__select-wrapper::before {
+				${optionSizer}
 				content: attr(data-option-texts);
-				box-sizing: border-box;
+				padding-inline: var(--_pagination-select-inline-padding) var(--_pagination-select-end-inset);
 				grid-area: 1 / 1;
-				visibility: hidden;
-				pointer-events: none;
-				height: 0;
-				overflow: hidden;
-				padding-inline: var(--primitives-space-12) calc(var(--primitives-space-24) + var(--primitives-space-12));
-				font: var(--semantics-buttons-md-primary-text-font);
-				white-space: pre;
+				font: var(--_pagination-select-font);
 			}
 
 			.pagination__select {
