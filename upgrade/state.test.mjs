@@ -50,7 +50,7 @@ describe('what a pull request of the action remembers', () => {
 		assert.deepEqual(asSite({ serve: './start', pages: ['/', '/a -> text=B', 'x', '/a\n::error::', 3], more: 1 }), { serve: './start', pages: ['/', '/a -> text=B'] });
 		assert.deepEqual(asSite({ serve: './start' }), { serve: './start', pages: ['/'] });
 		assert.deepEqual(asSite({ build: '', site: '', serve: './start' }), { serve: './start', pages: ['/'] });
-		for (const given of [null, 'x', {}, { serve: ' ' }, { serve: ['rm'] }, { build: 'make' }]) assert.equal(asSite(given), null);
+		for (const given of [null, 'x', {}, { serve: ' ' }, { serve: ['rm'] }, { serve: 'x'.repeat(20_001) }, { build: 'make' }]) assert.equal(asSite(given), null);
 		const site = { serve: './start', pages: ['/a'] };
 		assert.deepEqual(readState(stateBlock({ site })), { site });
 	});

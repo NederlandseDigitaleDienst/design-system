@@ -52,6 +52,9 @@ function isGoneThrough(body, more) {
 /** More pages than a comment under a pull request shows. */
 const MAX_PAGES = 40;
 
+/** What a command to start an app may take: it goes in the text of the pull request, which has a limit too. Half a command is none. */
+const MAX_COMMAND = 20_000;
+
 /**
  * How a project shows itself: the command that builds a site and the directory it writes, or the command that
  * starts the app and the pages to photograph. The agent or whoever can edit a pull request wrote it.
@@ -61,7 +64,7 @@ const MAX_PAGES = 40;
  */
 export function asSite(given) {
 	if (isText(given?.build) && given.build.trim() && isText(given.site) && given.site.trim()) return { build: given.build, site: given.site };
-	if (!isText(given?.serve) || !given.serve.trim()) return null;
+	if (!isText(given?.serve) || !given.serve.trim() || given.serve.length > MAX_COMMAND) return null;
 	const pages = Array.isArray(given.pages) ? given.pages.filter((page) => isText(page) && /^\/[^\r\n]*$/.test(page)) : [];
 	return { serve: given.serve, pages: pages.length > 0 ? pages.slice(0, MAX_PAGES) : ['/'] };
 }
@@ -80,12 +83,13 @@ export function readState(written, more = '') {
 	if (!block) return {};
 	try {
 		const { from, to, read, places, site, added, bots, lost, stale, unfinished, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
+		const shows = asSite(site);
 		return {
 			...(VERSION.test(from) && { from }),
 			...(RELEASE.test(to) && { to }),
 			...(RELEASE.test(to) && isGoneThrough(body, withoutReturns(more)) ? { read: to } : RELEASE.test(read) && { read }),
 			...(places && typeof places === 'object' && { places }),
-			...(asSite(site) && { site: asSite(site) }),
+			...(shows && { site: shows }),
 			...(Array.isArray(added) && { added: added.filter((file) => typeof file === 'string').slice(0, MAX_ADDED) }),
 			...(Array.isArray(lost) && { lost: lost.filter((one) => isText(one?.file) && Array.isArray(one.path) && one.path.every(isText)).map(({ file, path }) => ({ file, path })).slice(0, MAX_ADDED) }),
 			...(Array.isArray(bots) && { bots: bots.filter(isText).slice(0, MAX_ADDED) }),
