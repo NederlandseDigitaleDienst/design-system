@@ -67578,6 +67578,11 @@
             },
             {
               "kind": "field",
+              "name": "handlePress",
+              "description": "Keeps a press on the button from moving focus. With delegatesFocus, Safari,\nwhich does not focus a button on click, focuses the text field instead, and\non a phone that opens the keyboard."
+            },
+            {
+              "kind": "field",
               "name": "handleSlotChange"
             },
             {
