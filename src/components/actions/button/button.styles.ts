@@ -25,6 +25,7 @@ export const buttonStyles = css`
 		--_button-gap: var(--semantics-buttons-md-gap);
 		--_button-font: var(--semantics-buttons-md-primary-text-font);
 		--_button-icon-size: var(--semantics-buttons-md-icon-size);
+		--_button-shortcut-font-size: 0.875em;
 		--_button-disclosure-icon-size: var(--primitives-space-20);
 		--_button-supporting-font: var(--semantics-buttons-md-supporting-text-font);
 		--_button-background-color: var(--semantics-buttons-neutral-tinted-background-color);
@@ -671,23 +672,14 @@ export const buttonStyles = css`
 		--_button-block-padding: var(--primitives-space-4);
 	}
 
+	/* The key moves itself up a little to sit in a line of text. In the button it
+	   is centered already, so this takes that back. */
 	.button__shortcut {
 		display: flex;
+		position: relative;
+		top: 0.05em;
 		flex-shrink: 0;
-		--context-content-color: var(--_button-secondary-content-color);
-		color: var(--_button-secondary-content-color);
-	}
-
-	.button:hover .button__shortcut {
-		@media (hover: hover) {
-			--context-content-color: var(--_button-is-hovered-secondary-content-color);
-			color: var(--_button-is-hovered-secondary-content-color);
-		}
-	}
-
-	.button:active .button__shortcut {
-		--context-content-color: var(--_button-is-active-secondary-content-color);
-		color: var(--_button-is-active-secondary-content-color);
+		font-size: var(--_button-shortcut-font-size);
 	}
 
 	@media (any-hover: none) {

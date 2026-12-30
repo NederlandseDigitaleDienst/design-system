@@ -1,8 +1,9 @@
 import { _setOSOverride } from '../../../utilities/os.js';
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi, onTestFinished } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import type { NLDDButton } from './button.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './button.js';
 import '../button-group/button-group.js';
 import '../../../assets/styles/theme-base.css';
@@ -1101,6 +1102,23 @@ describe('nldd-button – on a colored surface', () => {
 			const keys = shortcut.querySelector('nldd-keyboard-shortcut')!;
 			expect(keys.getAttribute('keys')).toBe('Ctrl+S');
 			expect(keys.getAttribute('mac-keys')).toBe('Cmd+S');
+		});
+
+		it('shows it as keycaps in the color of the text, in the middle of the button', async () => {
+			const removeTokens = loadTokens();
+			onTestFinished(removeTokens);
+			for (const attrs of ['', 'size="sm"', 'size="xs"', 'appearance="neutral-transparent"', 'appearance="primary"']) {
+				el = await fixture<NLDDButton>(`<nldd-button text="Opslaan" shortcut="M" ${attrs}></nldd-button>`);
+				await waitForUpdate(el);
+				const keys = el.shadowRoot!.querySelector('nldd-keyboard-shortcut')!;
+				const key = keys.shadowRoot!.querySelector('.keyboard-shortcut__key')!;
+				expect(keys.getAttribute('appearance'), attrs).not.toBe('text');
+				expect(getComputedStyle(key).color, attrs).toBe(getComputedStyle(el.shadowRoot!.querySelector('.button__text')!).color);
+				const [box, button] = [key.getBoundingClientRect(), el.getBoundingClientRect()];
+				expect(Math.abs((box.top + box.bottom) - (button.top + button.bottom)) / 2, attrs).toBeLessThan(0.6);
+				expect(box.height, attrs).toBeLessThan(button.height);
+				cleanup(el);
+			}
 		});
 
 		it('adds the shortcut to an aria-label, which replaces the content as the name', async () => {

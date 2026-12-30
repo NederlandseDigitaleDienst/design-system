@@ -33,7 +33,9 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
-- **The keys of `nldd-keyboard-shortcut` stand a little closer together.** The space between them is 3px, it was 4px.
+- **`nldd-button` shows its `shortcut` as keycaps.** As plain text after the label it read as part of it. The keys take the color of the label, and with `color="content"` on `nldd-keyboard-shortcut` their border does too, so they stand out on any background.
+- **`nldd-tooltip` shows its `shortcut` in parentheses after the text**, as in "Opslaan (Ctrl+S)". A tooltip with only a shortcut has none.
+- **The keys of `nldd-keyboard-shortcut` stand a little closer together.** The space between them is 2px, it was 4px. A letter now also stands in the middle of its key at every size; in a small one it was up to 1px too high.
 - **A selected `nldd-toggle-button` and `nldd-segmented-control-item` have a 2px border and a light tint in the color of a selection**, with the normal text color on it. This includes the reactions in `nldd-message`. The border is inside the button, so nothing changes size; its width is `--semantics-controls-is-selected-outlined-border-width`, also for a chosen day, time and swatch. In a theme with a gray selection the tint is gray too. Your markup stays the same. A checkbox, radio button and switch stay filled, and so does what marks the current place, such as a tab or a page in `nldd-pagination`.
 - **The chosen day in `nldd-date-picker` and the chosen time in `nldd-time-picker` look the same way.** In a period, the first and last day have the border and the days between them the tint.
 - **Today in `nldd-date-picker` has a thin neutral border and the normal text color.** The border is 1px instead of 2px, so it does not look like a chosen day. In a period it is a tint of the period. If today is chosen, it has the border and tint of a chosen day.
@@ -47,6 +49,7 @@ here; consult the commit history if you need that level of detail.
 - **A name with `**` in it is shown as written in that list**, instead of partly in bold.
 - **The track and the dot of `nldd-step-cell` stay visible in a current row, also with focus.** The ring around them took the color of the row since 0.23.0, so in a row with focus the track above the dot disappeared, and in a current row the track to the next step. The ring has the background of the list again.
 - **A long text in `nldd-combo-box` fades out in front of the button on iOS too.** Safari on iOS gives an input room of its own on the right, so the text stopped short of the fade and was cut off.
+- **The button to the latest message in `nldd-message-list` leaves focus where it is.** For someone who was typing, a press on it closed the keyboard of a phone.
 - **A press on the button in `nldd-text-field` and `nldd-multi-line-text-field` leaves focus where it is.** In Safari it moved focus to the field, which opened the keyboard on a phone.
 - **`nldd-list` with `appearance="box-tinted"` or `box-base` passes its background on.** The ring around an avatar or a badge in such a list has the color of the list instead of that of the page around it.
 - **An icon no longer disappears in a row that is too full.** `nldd-icon-cell` shrank to 0px when the other cells did not fit. It now keeps its width, as `nldd-cell` does. The row then runs wider than its box, which is the sign to hide a cell with `hide-below` or to combine two.

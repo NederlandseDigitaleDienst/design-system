@@ -23,7 +23,7 @@ export const keyboardShortcutStyles = css`
 		--_keyboard-shortcut-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-250));
 		--_keyboard-shortcut-background-color: var(--semantics-surfaces-tinted-background-color);
 		--_keyboard-shortcut-border-width: var(--primitives-border-width-thin);
-		--_keyboard-shortcut-gap: var(--primitives-space-3);
+		--_keyboard-shortcut-gap: var(--primitives-space-2);
 		--_keyboard-shortcut-corner-radius: calc(var(--_keyboard-shortcut-size) * var(--semantics-tiles-corner-ratio));
 
 		${inheritedTextReset}
@@ -34,7 +34,7 @@ export const keyboardShortcutStyles = css`
 	:host([color="content"]) {
 		--_keyboard-shortcut-content-color: var(--context-content-color);
 		--_keyboard-shortcut-separator-color: var(--context-content-color);
-		--_keyboard-shortcut-highlight-border-color: color-mix(in oklab, var(--semantics-content-contrast-color) 10%, transparent);
+		--_keyboard-shortcut-highlight-border-color: color-mix(in oklab, var(--context-content-color) 25%, transparent);
 		--_keyboard-shortcut-background-color: color-mix(in oklab, var(--semantics-content-contrast-color) 20%, transparent);
 	}
 
@@ -136,6 +136,12 @@ export const keyboardShortcutStyles = css`
 			border: var(--_keyboard-shortcut-border-width) solid CanvasText;
 			background-color: Canvas;
 		}
+	}
+
+	/* Centers the capital instead of its line box: browsers round the line box
+	   to whole pixels, which leaves a small letter up to 1px too high. */
+	:host(:not([appearance="text"])) .keyboard-shortcut__label {
+		text-box: trim-both cap alphabetic;
 	}
 
 	.keyboard-shortcut__symbol {
