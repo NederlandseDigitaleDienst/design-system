@@ -108,7 +108,7 @@ export function optionTexts(select: HTMLSelectElement | null): string {
 export function focusOptionUnderPointer(event: PointerEvent): void {
 	if (!event.movementX && !event.movementY) return;
 	const option = (event.target as Element).closest('option');
-	if (option && !option.disabled && !option.matches(':focus')) option.focus({ preventScroll: true });
+	if (option && !option.matches(':disabled, :focus')) option.focus({ preventScroll: true });
 }
 
 /** Whether focus is on an option after this focus or blur event, caught on the
@@ -127,8 +127,8 @@ export function keepKeyInList(event: KeyboardEvent): void {
 }
 
 /** Puts focus on an option when none in the open list has it, since the keyboard
- *  works from there. WebKit gives it to none when the chosen option is disabled,
- *  as a placeholder is, and options replaced in an open list lose it. */
+ *  works from there. WebKit gives it to none when the chosen option is hidden,
+ *  as a placeholder can be, and options replaced in an open list lose it. */
 export function focusAnOption(select: HTMLSelectElement): void {
 	if (getComputedStyle(select).appearance !== 'base-select' || !select.matches(':open') || select.querySelector('option:focus')) return;
 	const options = [...select.options].filter((option) => !option.hidden && !option.matches(':disabled'));

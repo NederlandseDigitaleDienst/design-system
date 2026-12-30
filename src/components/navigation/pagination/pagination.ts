@@ -136,6 +136,12 @@ export class NLDDPagination extends withTranslations(LitElement, nlddPaginationT
 		this.toggleAttribute('select-expanded', (e as ToggleEvent).newState === 'open');
 	};
 
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		// The list closes along, which WebKit does not report.
+		this.toggleAttribute('select-expanded', false);
+	}
+
 	override render() {
 		return paginationTemplate(this);
 	}

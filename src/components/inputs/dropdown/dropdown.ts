@@ -144,7 +144,6 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 		this._pendingValue = null;
 	};
 
-
 	/** The name this wrapper wrote onto the select, so it only takes back its own. */
 	private _appliedLabel: string | null = null;
 
@@ -162,7 +161,7 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 			delete (this as { value?: string }).value;
 			this.value = value;
 		}
-		// Back after a move, or with a value set before the select was there.
+		// Back after a move: watch the options again.
 		if (this._select) this._watchOptions(this._select);
 	}
 

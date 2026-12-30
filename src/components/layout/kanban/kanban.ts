@@ -319,7 +319,7 @@ export class NLDDKanban extends withTranslations(LitElement, nlddKanbanTranslati
 		if (this._drag || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
 		if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
 		const origin = event.composedPath()[0];
-		if (origin instanceof HTMLElement && (origin.isContentEditable || origin.matches('input, textarea, select'))) return;
+		if (origin instanceof HTMLElement && (origin.isContentEditable || origin.closest('input, textarea, select'))) return;
 		const item = this._itemFrom(event);
 		const from = item && this._columnOf(item);
 		if (!item || !from) return;
@@ -359,7 +359,7 @@ export class NLDDKanban extends withTranslations(LitElement, nlddKanbanTranslati
 	private _onPointerDown = (event: PointerEvent): void => {
 		if (this._press || this._drag || !event.isPrimary || event.button !== 0) return;
 		const origin = event.composedPath()[0];
-		if (origin instanceof HTMLElement && (origin.isContentEditable || origin.matches('input, textarea, select'))) return;
+		if (origin instanceof HTMLElement && (origin.isContentEditable || origin.closest('input, textarea, select'))) return;
 		const item = this._itemFrom(event);
 		if (!item) return;
 		this._press = {

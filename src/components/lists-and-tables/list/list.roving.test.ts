@@ -129,6 +129,15 @@ describe('ListRoving', () => {
 		outside.remove();
 	});
 
+	it('leaves the controls alone while focus is on its way to another node in the list', async () => {
+		const rows = await setup();
+		const button = rows[0].querySelector('button')!;
+		// From a select to its option Chromium has focus on the body in between.
+		button.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: rows[1] }));
+		await settle();
+		expect(rows.every((row) => row.parked === 0)).toBe(true);
+	});
+
 	it('leaves the controls alone while focus moves within the list', async () => {
 		const rows = await setup();
 		rows[0].querySelector('button')!.focus();
