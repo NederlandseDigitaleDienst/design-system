@@ -72313,11 +72313,11 @@
               }
             }
           ],
-          "description": "Moves the one highlight of a list the page draws along with the pointer, as\nin nldd-menu. A list the browser draws sends no pointer events."
+          "description": "Moves the one highlight of a list the page draws along with the pointer, as\nin nldd-menu. A list the browser draws sends no pointer events. WebKit also\nsends a move of 0 px when an arrow key scrolls the list under the pointer."
         },
         {
           "kind": "function",
-          "name": "movesToOption",
+          "name": "focusIsOnOption",
           "return": {
             "type": {
               "text": "boolean"
@@ -72331,7 +72331,43 @@
               }
             }
           ],
-          "description": "Whether a blur, caught on the select in the capture phase, moves focus to an\noption. A list the page draws has no `toggle` event, but it is open for as\nlong as focus is on one of its options."
+          "description": "Whether focus is on an option after this focus or blur event, caught on the\nselect in the capture phase. A list the page draws has no `toggle` event, but\nit is open for as long as that is so. Both events are needed: a click on a\nselect without focus moves it straight to an option."
+        },
+        {
+          "kind": "function",
+          "name": "keepKeyInList",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "KeyboardEvent"
+              }
+            }
+          ],
+          "description": "Keeps a key pressed in the open list from what is around the select, as a\nlist the browser draws does: Escape would close the popover as well."
+        },
+        {
+          "kind": "function",
+          "name": "focusAnOption",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "select",
+              "type": {
+                "text": "HTMLSelectElement"
+              }
+            }
+          ],
+          "description": "Puts focus on an option when none in the open list has it, since the keyboard\nworks from there. WebKit gives it to none when the chosen option is disabled,\nas a placeholder is, and options replaced in an open list lose it."
         }
       ],
       "exports": [
@@ -72361,9 +72397,25 @@
         },
         {
           "kind": "js",
-          "name": "movesToOption",
+          "name": "focusIsOnOption",
           "declaration": {
-            "name": "movesToOption",
+            "name": "focusIsOnOption",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "keepKeyInList",
+          "declaration": {
+            "name": "keepKeyInList",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusAnOption",
+          "declaration": {
+            "name": "focusAnOption",
             "module": "src/utilities/select-list.ts"
           }
         }

@@ -51,6 +51,17 @@ describe('nldd-just-in-time-education', () => {
 		expect(isCalloutOpen(el)).toBe(true);
 	});
 
+	it('blijft open als hij in de DOM verplaatst wordt', async () => {
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP);
+		el.active = true;
+		await waitForUpdate(el);
+		const elsewhere = document.createElement('div');
+		el.parentElement!.append(elsewhere);
+		elsewhere.append(el);
+		await waitForUpdate(el);
+		expect(isCalloutOpen(el)).toBe(true);
+	});
+
 	it('rendert geen pijl wanneer no-arrow', async () => {
 		el = await fixture<NLDDJustInTimeEducation>('<nldd-just-in-time-education no-arrow text="x"><button>Zoeken</button></nldd-just-in-time-education>');
 		await waitForUpdate(el);
@@ -210,8 +221,11 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 	it('sluit niet door de klik die hem opent', async () => {
 		el = await fixture<NLDDJustInTimeEducation>(MARKUP_LIGHT);
 		const opener = document.createElement('button');
-		opener.onclick = () => { el.active = true; };
+		opener.onpointerup = () => { el.active = true; };
 		document.body.append(opener);
+		// The browser sends the click in the same task, after the tip opened.
+		opener.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }));
+		await el.updateComplete;
 		opener.click();
 		await waitForUpdate(el);
 		await nextTask();

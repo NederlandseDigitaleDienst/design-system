@@ -389,10 +389,13 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		// where people look, by a share of the distance to it. So a control in the
 		// middle keeps the card straight below it, and a narrow screen barely leans.
 		// Never further than the arrow is long, or the arrow gets too flat to point.
-		const toMiddle = window.innerWidth / 2 - (controlRect.left + controlRect.width / 2);
-		const { paddingBlockStart, paddingBlockEnd } = getComputedStyle(container);
-		const maxPull = parseFloat(side === 'top' ? paddingBlockEnd : paddingBlockStart);
-		const pull = Math.max(-maxPull, Math.min(maxPull, toMiddle * parseFloat(styles.getPropertyValue('--_just-in-time-education-pull'))));
+		let pull = 0;
+		if (isVertical) {
+			const toMiddle = window.innerWidth / 2 - (controlRect.left + controlRect.width / 2);
+			const { paddingBlockStart, paddingBlockEnd } = getComputedStyle(container);
+			const maxPull = parseFloat(side === 'top' ? paddingBlockEnd : paddingBlockStart);
+			pull = Math.max(-maxPull, Math.min(maxPull, toMiddle * parseFloat(styles.getPropertyValue('--_just-in-time-education-pull'))));
+		}
 
 		const { x, y } = await computePosition(control, container, {
 			placement: side,
@@ -527,8 +530,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		path.style.strokeDashoffset = `${dash - (path.getTotalLength() % (dash + gap))}px`;
 	}
 
-	/** Route 1: the advised interaction on the slotted control (only when
-	 *  dismissible; otherwise the consumer drives completion via complete()).
+	/** Route 1: the advised interaction on the slotted control (only with
+	 *  `dismissible` or `light-dismiss`; otherwise the app closes the tip).
 	 *  A mouse click fires pointerdown then focusin, both landing here; the
 	 *  !this.active guard makes the second call a no-op so 'completed' fires once. */
 	_handleAdvisedInteraction(): void {
@@ -601,6 +604,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			});
 		}
 		this._attributeObserver.observe(this, { attributes: true });
+		// Moved in the DOM, which closed the popover: `updated` does not come again.
+		if (this.hasUpdated && this.active) this._open();
 	}
 
 	override disconnectedCallback(): void {
