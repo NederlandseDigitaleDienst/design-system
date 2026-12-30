@@ -482,7 +482,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		// The stroke ends arrowLen short of the tip (along dir), inside the head,
 		// which the marker draws around that point. Building the curve to this point
 		// (not the tip) keeps the end tangent pointing INTO the control, so the
-		// arrowhead never flips.
+		// arrowhead never flips. arrowLen is the distance from refX to the point of
+		// the head in the template's marker, at the marker's scale of 1/4.
 		const ex = tipX - arrowLen * dirX;
 		const ey = tipY - arrowLen * dirY;
 
