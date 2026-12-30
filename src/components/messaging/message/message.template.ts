@@ -24,17 +24,19 @@ function renderAuthor(component: NLDDMessage): TemplateResult | typeof nothing {
 	// Plain text until the button is loaded, so the name is there from the start.
 	if (!hidden && (href || component.authorButton) && customElements.get('nldd-button')) {
 		return html`
-			<span class="message__author message__author-button"
-				@pointerenter=${component._findAuthorPopover}
-				@focusin=${{ handleEvent: component._findAuthorPopover, capture: true }}
-			>
-				<nldd-button
-					appearance="neutral-transparent"
-					size="inherit"
-					text=${author}
-					href=${href || nothing}
-					@click=${href ? nothing : component._handleAuthorClick}
-				></nldd-button>
+			<span class="message__author">
+				<span class="message__author-button"
+					@pointerenter=${component._findAuthorPopover}
+					@focusin=${{ handleEvent: component._findAuthorPopover, capture: true }}
+				>
+					<nldd-button
+						appearance="neutral-transparent"
+						size="inherit"
+						text=${author}
+						href=${href || nothing}
+						@click=${href ? nothing : component._handleAuthorClick}
+					></nldd-button>
+				</span>
 			</span>
 		`;
 	}
