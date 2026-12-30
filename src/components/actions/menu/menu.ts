@@ -2047,9 +2047,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * view. Only the menu's own scroller moves: `scrollIntoView` would scroll
 	 * the page behind it as well.
 	 */
-	private _scrollToSelected(): void {
+	_scrollToSelected(selected = this._getVisibleItems().find(item => item.hasAttribute('selected'))): void {
 		const scroller = this.shadowRoot?.querySelector<HTMLElement>('.menu__scroller');
-		const selected = this._getVisibleItems().find(item => item.hasAttribute('selected'));
 		if (!scroller || !selected || scroller.scrollHeight <= scroller.clientHeight) return;
 		const item = selected.getBoundingClientRect();
 		const area = scroller.getBoundingClientRect();
