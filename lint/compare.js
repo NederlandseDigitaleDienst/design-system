@@ -296,6 +296,9 @@ async function clickThrough(opened, clicks) {
 	return clicks.length > 0 ? Object.defineProperty(opened, 'landed', { value: landed }) : opened;
 }
 
+/** How much of a page may be missing from its photograph. */
+const gapsIn = ({ missing, waiting, landed, cut }) => missing.length + waiting.length + landed.length + Number(cut);
+
 /**
  * @param {object} options
  * @param {string} options.root - the project
@@ -350,6 +353,34 @@ export async function compareSites({ root, before, after, paths = [], out, label
 		const address = { before: await addressIn(before), after: await addressIn(after) };
 		const composer = await (await browser.newContext()).newPage();
 		await composer.addScriptTag({ content: coreForPage() });
+		/** Opens a page in both versions and compares them as they are then. */
+		const look = async (start, clicks, size) => {
+			// A context per side: two servers on one host would share their cookies.
+			const contexts = await Promise.all(['before', 'after'].map(() => browser.newContext({
+				viewport: size,
+				reducedMotion: 'reduce',
+				colorScheme: 'light',
+				...(storageState ? { storageState: resolve(root, storageState) } : {}),
+			})));
+			try {
+				const opened = await Promise.all(['before', 'after'].map((version, index) => openSettled(contexts[index], address[version](start)).then((one) => clickThrough(one, clicks)).catch((error) => {
+					throw new Error(`${reasonOf(error)} (${version === 'before' ? labels.before : labels.after})`);
+				})));
+				// Two pages on which the design system did not run look the same, whatever the upgrade changed.
+				const components = await Promise.all(opened.map((one) => one.page.evaluate(componentsInPage)));
+				if (components.some(({ some }) => some) && !components.some(({ alive }) => alive)) throw new Error('the design system did not run here: no nldd element is registered');
+				const missing = await showAll(opened, size);
+				const [old, current] = await Promise.all(opened.map((one) => capture(one.page)));
+				const waiting = [...new Set(opened.flatMap((one) => one.waiting))];
+				const landed = [...new Set(opened.filter((one) => one.landed).map((one) => new URL(one.landed).pathname))];
+				const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
+				// An app without its backend can come up empty on both sides, and a page without a component says nothing about the upgrade.
+				if (drawn.identical && !components.some(({ some }) => some)) throw new Error('no component of the design system on it, in either version');
+				return { drawn, missing, waiting, landed, cut: old.cut || current.cut, messages: opened.map((one) => one.messages) };
+			} finally {
+				await Promise.all(contexts.map((context) => context.close()));
+			}
+		};
 		for (const [pageIndex, page] of pages.entries()) {
 			const path = page ?? (new URL(after).pathname + new URL(after).search);
 			const only = !isIn('after', path) ? 'before' : !isIn('before', path) ? 'after' : undefined;
@@ -360,28 +391,16 @@ export async function compareSites({ root, before, after, paths = [], out, label
 			}
 			const [start, ...clicks] = page?.split(' -> ') ?? [page];
 			for (const [viewport, size] of Object.entries(VIEWPORTS)) {
-				// A context per side: two servers on one host would share their cookies.
-				const contexts = await Promise.all(['before', 'after'].map(() => browser.newContext({
-					viewport: size,
-					reducedMotion: 'reduce',
-					colorScheme: 'light',
-					...(storageState ? { storageState: resolve(root, storageState) } : {}),
-				})));
 				let result;
 				try {
-					const opened = await Promise.all(['before', 'after'].map((version, index) => openSettled(contexts[index], address[version](start)).then((one) => clickThrough(one, clicks)).catch((error) => {
-						throw new Error(`${reasonOf(error)} (${version === 'before' ? labels.before : labels.after})`);
-					})));
-					// Two pages on which the design system did not run look the same, whatever the upgrade changed.
-					const components = await Promise.all(opened.map((one) => one.page.evaluate(componentsInPage)));
-					if (components.some(({ some }) => some) && !components.some(({ alive }) => alive)) throw new Error('the design system did not run here: no nldd element is registered');
-					const missing = await showAll(opened, size);
-					const [old, current] = await Promise.all(opened.map((one) => capture(one.page)));
-					const waiting = [...new Set(opened.flatMap((one) => one.waiting))];
-					const landed = [...new Set(opened.filter((one) => one.landed).map((one) => new URL(one.landed).pathname))];
-					const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
-					// An app without its backend can come up empty on both sides, and a page without a component says nothing about the upgrade.
-					if (drawn.identical && !components.some(({ some }) => some)) throw new Error('no component of the design system on it, in either version');
+					let shown = await look(start, clicks, size);
+					// Chromium does not draw a page the same each time: a letter can come out part of a pixel further. What
+					// the upgrade changed is there again on a second look, so the one with the fewest differences counts.
+					if (!shown.drawn.identical) {
+						const again = await look(start, clicks, size).catch(() => undefined);
+						if (again && gapsIn(again) <= gapsIn(shown) && (again.drawn.identical || again.drawn.marks.length < shown.drawn.marks.length)) shown = again;
+					}
+					const { drawn, missing, waiting, landed, cut, messages } = shown;
 					const file = drawn.identical ? null : freeName(clicks.length > 0 ? `${start}-${pageIndex + 1}` : path, viewport); // By number: a selector is no name for a file.
 					if (file) writeFileSync(join(outDir, file), Buffer.from(drawn.png, 'base64'));
 					const counts = {};
@@ -389,13 +408,11 @@ export async function compareSites({ root, before, after, paths = [], out, label
 						const key = kind === 'pixels' ? 'pixels' : `${tag} ${kind}`;
 						counts[key] = (counts[key] ?? 0) + 1;
 					}
-					result = { path, viewport, identical: drawn.identical, file, marks: drawn.marks.length, counts, replaced: drawn.replaced, heightBefore: drawn.heightBefore, heightAfter: drawn.heightAfter, consoleBefore: opened[0].messages, consoleAfter: opened[1].messages, ...(missing.length > 0 && { missing }), ...(waiting.length > 0 && { waiting }), ...(landed.length > 0 && { landed }), ...((old.cut || current.cut) && { cut: true }) };
+					result = { path, viewport, identical: drawn.identical, file, marks: drawn.marks.length, counts, replaced: drawn.replaced, heightBefore: drawn.heightBefore, heightAfter: drawn.heightAfter, consoleBefore: messages[0], consoleAfter: messages[1], ...(missing.length > 0 && { missing }), ...(waiting.length > 0 && { waiting }), ...(landed.length > 0 && { landed }), ...(cut && { cut }) };
 					onPage(`${path} ${viewport}: ${drawn.identical ? 'identical' : `${drawn.marks.length} marked`}, height ${drawn.heightBefore} -> ${drawn.heightAfter}${drawn.marks.length > 0 ? ` ${JSON.stringify(counts)}` : ''}${missing.length > 0 ? `, did not load completely, without ${missing.join(', ')}` : ''}${waiting.length > 0 ? `, still waiting for ${waiting.join(', ')}` : ''}${landed.length > 0 ? `, led to ${landed.join(', ')}` : ''}${result.cut ? ', only the top was compared' : ''}`);
 				} catch (error) {
 					result = { path, viewport, error: reasonOf(error) };
 					onPage(`${path} ${viewport}: could not be compared: ${result.error}`);
-				} finally {
-					await Promise.all(contexts.map((context) => context.close()));
 				}
 				results.push(result);
 			}

@@ -406,6 +406,37 @@ describe('nldd compare', () => {
 		assert.ok(Date.now() - start < 15_000);
 	});
 
+	it('looks again at a page that differs, and leaves out what is not there the second time', async () => {
+		const [dark, light] = ['#154273', '#b4b4b4'];
+		const visits = {};
+		const server = createServer((request, response) => {
+			const visit = (visits[request.url] = (visits[request.url] ?? 0) + 1);
+			// Per viewport the first look comes at an odd visit and the second at an even one.
+			const isFirst = visit % 2 === 1;
+			const [, version, page] = request.url.split('/');
+			if (page === 'weg' && !isFirst) response.statusCode = 500;
+			const isOther = version === 'na' && (page !== 'toeval' || isFirst);
+			response.setHeader('content-type', 'text/html');
+			response.end(`<!doctype html>${block('nldd-box', isOther && page !== 'deels' ? light : dark)}${block('nldd-button', version === 'na' && page === 'deels' ? light : dark)}${block('nldd-card', version === 'na' && page === 'deels' && isFirst ? light : dark)}${REGISTER}`);
+		});
+		await new Promise((done) => server.listen(0, '127.0.0.1', done));
+		const address = `http://127.0.0.1:${server.address().port}`;
+		try {
+			const results = await compareSites({ root, before: `${address}/voor/`, after: `${address}/na/`, paths: ['/toeval/', '/deels/', '/echt/', '/weg/'], out: join(out, 'again') });
+			const desktop = Object.fromEntries(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, identical, counts, file }) => [path, [identical, counts, Boolean(file)]]));
+			assert.deepEqual(desktop, {
+				'/toeval/': [true, {}, false],
+				'/deels/': [false, { 'nldd-button look': 1 }, true],
+				'/echt/': [false, { 'nldd-box look': 1 }, true],
+				// The second look failed, so the first one counts.
+				'/weg/': [false, { 'nldd-box look': 1 }, true],
+			});
+		} finally {
+			server.close();
+			server.closeAllConnections();
+		}
+	});
+
 	it('marks a component that kept its size and changed color, on each viewport', async () => {
 		const results = await compare(site({ '': block('nldd-button', '#154273') }), site({ '': block('nldd-button', '#b4b4b4') }), 'look');
 		assert.deepEqual(results.map(({ viewport, counts }) => [viewport, counts]), [['desktop', { 'nldd-button look': 1 }], ['mobile', { 'nldd-button look': 1 }]]);
