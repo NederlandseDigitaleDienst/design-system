@@ -88,6 +88,10 @@ jobs:
       # A stylesheet or font that moved without its export fails only in an app.
       - name: Verify every export leads to a file
         run: npm run check:exports
+      # Teams read stylesheets and fonts by path. One that is gone breaks their
+      # site without an error, so the last release says what has to be here.
+      - name: Verify every public path of the last release is still there
+        run: npm run check:public-paths
       # A framework that renders on the server imports the package in Node, where
       # matchMedia and HTMLElement do not exist.
       - name: Verify every export imports on a server

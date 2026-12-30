@@ -103,6 +103,11 @@ export const BUILT_IN_RULES = {
 		severity: 'warn',
 		description: 'The component no longer fires an event with this name, so a listener on it is never called.',
 	},
+	'package-path-not-found': {
+		group: 'api',
+		severity: 'warn',
+		description: 'This version of the package has no file or import with this path. An import of it fails, and a page that reads it misses a stylesheet, a font or a script. If it moved, the changelog says where.',
+	},
 	'translation-key-not-found': {
 		group: 'api',
 		severity: 'warn',
