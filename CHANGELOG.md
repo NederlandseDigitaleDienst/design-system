@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.36.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.0...v0.36.1) (2026-12-30)
+
 ### Added
 
 - **`nldd lint` reports a path that is not in the package (`package-path-not-found`).** For example `node_modules/@nldd/design-system/dist/css/form-section.css`, which went in 0.30.0, or an import of `@nldd/design-system/styles/variables`. A page that reads such a file often misses its styles without an error. Look the old name up in the changelog. The rule also reads files without components, such as a Dockerfile or a shell script. It is a warning. `nldd upgrade` reports it too, where it was the error `import-not-found`. It does not see a path that your code puts together from parts, a CDN address without a version, a file you copied to a folder of your own, or a path in documentation such as Markdown.
