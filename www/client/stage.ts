@@ -30,6 +30,7 @@ import '../../src/components/actions/menu/menu.js';
 import '../../src/components/actions/menu/menu-item.js';
 import { loadStory, mapArgs, mount, sourceOf, type ArgType, type LoadedStory } from './stories.js';
 import { withContext, type StoryContext } from './runtime.js';
+import { tokenValue } from './token-value.js';
 
 interface AttributeControl {
 	name: string;
@@ -851,7 +852,7 @@ export class SiteStage extends HTMLElement {
 				name: control.name,
 				kind: 'field',
 				options: [],
-				written: (value) => `${control.name}: ${value}`,
+				written: (value) => `${control.name}: ${tokenValue(value)}`,
 				isDefault: (value) => [fallback, ''].includes(String(value)),
 				current: start === undefined || start === null ? '' : String(start),
 				initial: start === undefined || start === null ? '' : String(start),
