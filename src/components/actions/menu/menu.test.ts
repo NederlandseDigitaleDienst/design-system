@@ -3848,6 +3848,8 @@ describe('nldd-menu submenu chain, one level back and peers', () => {
 			await waitForUpdate(root);
 			root.showPopover();
 			await waitForUpdate(root);
+			// The pointer has moved since the menu opened, so it counts.
+			root.dispatchEvent(new MouseEvent('mousemove', { movementX: 4 }));
 			const items = [...root.querySelectorAll(':scope > nldd-menu-item')] as HTMLElement[];
 			const isOpen = (item: HTMLElement) => (item.querySelector(':scope > nldd-menu') as HTMLElement).matches(':popover-open');
 			return { root, items, isOpen };
@@ -3936,6 +3938,7 @@ describe('nldd-menu submenu chain, one level back and peers', () => {
 			const { root, item, divider, submenu } = await setupDivider();
 			window.removeEventListener('mouseover', ignore, { capture: true });
 			root._activateItem(item);
+			item.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, composed: true, movementX: 4 }));
 			divider.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, composed: true }));
 			await wait(200);
 			expect(submenu.matches(':popover-open')).toBe(false);
@@ -5104,5 +5107,44 @@ describe('nldd-menu in a scroller', () => {
 		menu.showPopover();
 		expect(menu.style.position).toBe('');
 		expect(getComputedStyle(menu).position).toBe('absolute');
+	});
+});
+
+describe('nldd-menu – a pointer at rest', () => {
+	let el: HTMLElement & { moveHighlight(direction: 'next' | 'prev'): void; filter(query: string): void };
+
+	beforeEach(async () => {
+		_resetInputModalityForTesting();
+		el = await fixture('<nldd-menu variant="listbox"><nldd-menu-item text="Dakisolatie"></nldd-menu-item><nldd-menu-item text="Warmtepomp"></nldd-menu-item><nldd-menu-item text="Zonnepanelen"></nldd-menu-item></nldd-menu>');
+		await waitForUpdate(el);
+		el.showPopover();
+		await waitForUpdate(el);
+	});
+	afterEach(() => cleanup(el));
+
+	const items = () => Array.from(el.querySelectorAll<HTMLElement>('nldd-menu-item'));
+	const enter = (item: HTMLElement) => item.dispatchEvent(new MouseEvent('mouseenter'));
+	const move = (item: HTMLElement, movementX = 4) => item.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, composed: true, movementX }));
+	const highlighted = () => items().filter((item) => item.hasAttribute('highlighted')).map((item) => item.getAttribute('text'));
+
+	it('leaves the highlight alone when the menu opens under it, until it moves', () => {
+		el.moveHighlight('next');
+		enter(items()[2]);
+		expect(highlighted()).toEqual(['Dakisolatie']);
+		move(items()[2]);
+		expect(highlighted()).toEqual(['Zonnepanelen']);
+		enter(items()[1]);
+		expect(highlighted()).toEqual(['Warmtepomp']);
+	});
+
+	it.each([
+		['an arrow key', () => el.moveHighlight('next'), 'Warmtepomp'],
+		['a filter', () => el.filter('dak'), 'Dakisolatie'],
+	])('does not count after %s moved the items under it', (_, act, expected) => {
+		move(items()[0]);
+		act();
+		enter(items()[2]);
+		move(items()[2], 0);
+		expect(highlighted()).toEqual([expected]);
 	});
 });

@@ -7,9 +7,10 @@
  * and keyboard navigation, including `<optgroup>`, `data-*` attributes and
  * dynamic changes to options.
  *
- * The browser draws the open list, outside the reach of the component. The
- * colors of its options come from the global stylesheet, `dist/css/dropdown.css`
- * or `global.css`, which includes it, so the list follows light and dark mode.
+ * With a mouse or trackpad the open list looks like nldd-menu, in the colors of
+ * the theme. Touch keeps the picker of the device, and so does a browser that
+ * does not let a page style the list. The look comes from the global stylesheet,
+ * `dist/css/dropdown.css` or `global.css`, which includes it.
  *
  * A dropdown hides its options, so it is the last resort for a choice from a
  * fixed set. Show a handful of options with nldd-segmented-control,
@@ -47,7 +48,7 @@
  * ```
  */
 import { LitElement } from 'lit';
-import { property } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { dropdownStyles } from './dropdown.styles.js';
@@ -58,6 +59,7 @@ import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
+import { focusAnOption, focusIsOnOption, focusOptionUnderPointer, keepKeyInList, optionTexts } from '../../../utilities/select-list.js';
 
 export type DropdownSize = 'xs' | 'sm' | 'md';
 
@@ -100,14 +102,17 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
 
+	/** @internal The text of every option, one per line. */
+	@state()
+	_optionTexts = '';
+
 	private _select: HTMLSelectElement | null = null;
+
+	private _optionsObserver = new MutationObserver(() => this._handleOptionsChange());
 
 	/** A value set before the select or a matching option was there, kept
 	 *  until one arrives or someone picks an option. */
 	private _pendingValue: string | null = null;
-
-	/** Watches the options of the select while a value is pending. */
-	private _optionsObserver: MutationObserver | null = null;
 
 	/**
 	 * The value of the slotted `<select>`, so a framework can bind to the
@@ -130,24 +135,14 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 		const value = this._pendingValue;
 		if ([...select.options].some((option) => option.value === value)) {
 			select.value = value;
-			this._clearPendingValue();
-		} else if (!this._optionsObserver) {
-			this._optionsObserver = new MutationObserver(() => this._applyPendingValue(this._select));
-			this._optionsObserver.observe(select, { childList: true, subtree: true });
+			this._pendingValue = null;
 		}
-	}
-
-	private _clearPendingValue(): void {
-		this._pendingValue = null;
-		this._optionsObserver?.disconnect();
-		this._optionsObserver = null;
 	}
 
 	/** A choice someone makes wins over a value still waiting for its option. */
 	private _handleSelectChange = (): void => {
-		this._clearPendingValue();
+		this._pendingValue = null;
 	};
-
 
 	/** The name this wrapper wrote onto the select, so it only takes back its own. */
 	private _appliedLabel: string | null = null;
@@ -166,14 +161,15 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 			delete (this as { value?: string }).value;
 			this.value = value;
 		}
-		// Back after a move: watch the options again for a value still pending.
-		this._applyPendingValue(this._select);
+		// Back after a move: watch the options again.
+		if (this._select) this._watchOptions(this._select);
 	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		this._optionsObserver?.disconnect();
-		this._optionsObserver = null;
+		this._optionsObserver.disconnect();
+		// The list closes along, which WebKit does not report.
+		this._expanded = false;
 	}
 
 	override updated(changedProperties: Map<string, unknown>): void {
@@ -207,16 +203,17 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 			.find((el): el is HTMLSelectElement => el.tagName === 'SELECT') ?? null;
 
 		if (this._select && this._select !== select) {
-			this._select.removeEventListener('focus', this._handleSelectFocus);
-			this._select.removeEventListener('blur', this._handleSelectBlur);
+			this._select.removeEventListener('focus', this._handleSelectFocusChange, true);
+			this._select.removeEventListener('blur', this._handleSelectFocusChange, true);
 			this._select.removeEventListener('keydown', this._handleSelectKeydown);
 			this._select.removeEventListener('toggle', this._handleSelectToggle);
+			this._select.removeEventListener('pointerdown', this._focusAnOptionOnOpen);
+			this._select.removeEventListener('pointermove', focusOptionUnderPointer);
 			this._select.removeEventListener('change', this._handleSelectChange);
-			this._optionsObserver?.disconnect();
-			this._optionsObserver = null;
 		}
 
 		this._select = select;
+		this._optionsObserver.disconnect();
 
 		if (!select) {
 			setState(this, 'unnamed-select', false);
@@ -226,19 +223,32 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 
 		setState(this, 'unnamed-select', !this.accessibleLabel && !select.hasAttribute("aria-label") && !select.hasAttribute("aria-labelledby") && !select.labels?.length);
 
-		select.addEventListener('focus', this._handleSelectFocus);
-		select.addEventListener('blur', this._handleSelectBlur);
+		select.addEventListener('focus', this._handleSelectFocusChange, true);
+		select.addEventListener('blur', this._handleSelectFocusChange, true);
 		select.addEventListener('keydown', this._handleSelectKeydown);
 		select.addEventListener('toggle', this._handleSelectToggle);
+		select.addEventListener('pointerdown', this._focusAnOptionOnOpen);
+		select.addEventListener('pointermove', focusOptionUnderPointer);
 		select.addEventListener('change', this._handleSelectChange);
 		this._syncDisabled();
 		this._syncAriaInvalid();
 		this._syncAccessibleLabel();
 		this._syncRequired();
-		this._applyPendingValue(select);
+		this._watchOptions(select);
 	}
 
 	// — Internal helpers ——————————————————————————————————————————————————————
+
+	private _watchOptions(select: HTMLSelectElement): void {
+		this._optionsObserver.observe(select, { childList: true, subtree: true, characterData: true, attributeFilter: ['label'] });
+		this._handleOptionsChange();
+	}
+
+	private _handleOptionsChange(): void {
+		this._applyPendingValue(this._select);
+		this._optionTexts = optionTexts(this._select);
+		if (this._select) focusAnOption(this._select);
+	}
 
 	private _syncDisabled(): void {
 		if (!this._select) return;
@@ -299,18 +309,23 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 	 * input-modality never reports, the attribute stays off and the
 	 * default focus ring shows on every focus (keyboard a11y intact).
 	 */
-	private _handleSelectFocus = (): void => {
-		this.toggleAttribute('is-pointer-focus', isPointerMode());
-	};
-
-	private _handleSelectBlur = (): void => {
-		this.toggleAttribute('is-pointer-focus', false);
-		this._expanded = false;
+	private _handleSelectFocusChange = (e: FocusEvent): void => {
+		this._expanded = focusIsOnOption(e);
+		this.toggleAttribute('is-pointer-focus', (e.type === 'focus' || this._expanded) && isPointerMode());
 	};
 
 	/** Any key press while focused promotes to keyboard mode, so drop the marker. */
-	private _handleSelectKeydown = (): void => {
+	private _handleSelectKeydown = (e: KeyboardEvent): void => {
+		keepKeyInList(e);
 		this.toggleAttribute('is-pointer-focus', false);
+		this._focusAnOptionOnOpen();
+	};
+
+	/** The press or key opens the list after its event, and WebKit has no event for that. */
+	private _focusAnOptionOnOpen = (): void => {
+		requestAnimationFrame(() => {
+			if (this._select) focusAnOption(this._select);
+		});
 	};
 
 	/**

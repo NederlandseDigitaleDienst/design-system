@@ -438,3 +438,69 @@ describe('nldd-top-title-bar – collapse against the bar', () => {
 		}
 	});
 });
+
+
+/* ============================================================
+   Click on the title
+   ============================================================ */
+
+describe('nldd-top-title-bar – click on the title', () => {
+	let page: HTMLElement;
+
+	afterEach(() => {
+		document.getSelection()?.removeAllRanges();
+		vi.restoreAllMocks();
+		if (page) cleanup(page);
+	});
+
+	async function scrolledPage(anchor: string) {
+		page = await fixture<HTMLElement>(`
+			<nldd-page sticky-header style="height: 300px">
+				<nldd-top-title-bar slot="header" text="Aanvraag A-1042" ${anchor}></nldd-top-title-bar>
+				<h1 id="title-click-anchor">Aanvraag A-1042</h1>
+				<div style="height: 2000px"></div>
+			</nldd-page>
+		`);
+		await waitForUpdate(page);
+		const scroller = (page as any).scrollTarget as HTMLElement;
+		scroller.scrollTo({ top: 600, behavior: 'instant' });
+		const bar = page.querySelector('nldd-top-title-bar')!;
+		await vi.waitFor(() => expect(bar.classList.contains('is-compact')).toBe(true));
+		return { bar, scroller, title: bar.shadowRoot!.querySelector<HTMLElement>('.top-title-bar__title')! };
+	}
+
+	it('scrolls the page back to the top', async () => {
+		const { bar, scroller, title } = await scrolledPage('collapse-anchor="title-click-anchor"');
+		title.click();
+		await vi.waitFor(() => expect(scroller.scrollTop).toBe(0), { timeout: 4000 });
+		await vi.waitFor(() => expect(bar.classList.contains('is-compact')).toBe(false));
+	});
+
+	it('does not animate when the reader asks for less motion', async () => {
+		const { scroller, title } = await scrolledPage('collapse-anchor="title-click-anchor"');
+		vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+		title.click();
+		expect(scroller.scrollTop).toBe(0);
+	});
+
+	it('stays put when the click ends a text selection', async () => {
+		const { scroller, title } = await scrolledPage('collapse-anchor="title-click-anchor"');
+		const scrollTo = vi.spyOn(scroller, 'scrollTo');
+		document.getSelection()!.selectAllChildren(page.querySelector('h1')!);
+		title.click();
+		expect(scrollTo).not.toHaveBeenCalled();
+	});
+
+	it('does nothing in a bar that keeps its own title for assistive technology', async () => {
+		const { scroller, title } = await scrolledPage('');
+		const scrollTo = vi.spyOn(scroller, 'scrollTo');
+		title.click();
+		expect(scrollTo).not.toHaveBeenCalled();
+	});
+
+	it('covers the title and not the empty part of the bar', async () => {
+		const { bar } = await scrolledPage('collapse-anchor="title-click-anchor"');
+		const group = bar.shadowRoot!.querySelector<HTMLElement>('.top-title-bar__title-group')!;
+		expect(group.offsetWidth).toBeLessThan(bar.offsetWidth / 2);
+	});
+});

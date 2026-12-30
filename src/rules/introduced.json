@@ -114,6 +114,7 @@
 	"image-width-invalid": {"after":"0.13.2"},
 	"interestfor-no-effect": {"after":"0.23.0"},
 	"interestfor-not-found": {"after":"0.23.0"},
+	"just-in-time-education-dismissable-renamed": {"after":"0.36.4"},
 	"kanban-column-needs-name": {"after":"0.13.2"},
 	"kanban-column-tag-renamed": {"after":"0.16.2"},
 	"kanban-move-item-invalid": {"after":"0.13.2"},

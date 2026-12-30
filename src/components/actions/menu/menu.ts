@@ -613,7 +613,13 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		return false;
 	}
 
+	/** Items came or moved under a pointer that may be lying still: on open, on
+	 *  an arrow key that scrolls, or on a filter. The browser reports that as the
+	 *  pointer entering an item, so until it moves it does not count. */
+	private _pointerAtRest = false;
+
 	private _handleMenuItemMouseenter = (event: MouseEvent): void => {
+		if (this._pointerAtRest) return;
 		// Touch suppress: synthesised mouseenter from touch (e.g. lifting
 		// after a scroll gesture on a long menu) shouldn't paint a highlight.
 		if (isTouchMode()) return;
@@ -693,7 +699,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * mouseleave doesn't fire there: once the pointer is over none of the items,
 	 * drop the highlight, the pending hover-open and the open submenu. */
 	private _handleMouseover = (event: MouseEvent): void => {
-		if (isTouchMode() || this.variant === 'listbox') return;
+		if (this._pointerAtRest || isTouchMode() || this.variant === 'listbox') return;
 		if (event.composedPath().some((node) => node instanceof Element && node.localName === 'nldd-menu-item')) return;
 		// On its way to the open submenu, the pointer may cross padding; the
 		// safe triangle decides when it has turned away (releaseAt).
@@ -730,6 +736,14 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	}
 
 	private _handleHoverMove = (event: MouseEvent): void => {
+		if (this._pointerAtRest) {
+			// WebKit also sends a move of 0 px when the list scrolls under the pointer.
+			if (!event.movementX && !event.movementY) return;
+			this._pointerAtRest = false;
+			// Its mouseenter was passed over, so the item takes over now.
+			const entered = (event.target as Element).closest('nldd-menu-item') as NLDDMenuItem | null;
+			if (entered && !isTouchMode()) this._activateItem(entered);
+		}
 		const item = this._hoverOpenItem;
 		if (!item || !event.composedPath().includes(item)) return;
 		const last = this._lastHoverMove;
@@ -1393,6 +1407,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		setState(this, 'filtered', true);
 		// A space after the last word is someone still typing.
 		query = query.trim();
+		this._pointerAtRest = true;
 		const allItems = Array.from(this.querySelectorAll('nldd-menu-item')) as NLDDMenuItem[];
 		allItems.forEach(item => {
 			const matches = !hide || !query || this.filterFn(query, item);
@@ -1484,6 +1499,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			}
 		}
 
+		this._pointerAtRest = true;
 		items.forEach(item => item.removeAttribute('highlighted'));
 		items[targetIndex].setAttribute('highlighted', '');
 		items[targetIndex].focus();
@@ -1507,6 +1523,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			next = current === -1 ? items.length - 1 : current > 0 ? current - 1 : items.length - 1;
 		}
 
+		this._pointerAtRest = true;
 		items.forEach(item => item.removeAttribute('highlighted'));
 		items[next].setAttribute('highlighted', '');
 		// Focus stays with the consumer here (the combo-box keeps it in the input),
@@ -1515,6 +1532,13 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		// visible, one row when stepping just past an edge, and all the way back
 		// to the other end on wrap-around.
 		items[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+	}
+
+	/** @internal Starts the highlight on this item and opens the list on it, for
+	 *  the chosen option of nldd-combo-box. Like moveHighlight it leaves focus. */
+	_startAt(item: NLDDMenuItem): void {
+		item.setAttribute('highlighted', '');
+		this._scrollToItem(item);
 	}
 
 	/** Returns the currently highlighted item, or null if none. */
@@ -1950,6 +1974,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			return;
 		}
 		clearClosedPopover(this);
+		this._pointerAtRest = true;
 		this.removeAttribute('positioned');
 		// A listbox leaves focus on its control, and a submenu hands it to its
 		// parent item, so only a root menu that takes focus gives it back.
@@ -2023,7 +2048,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		await this.updateComplete;
 		// A listbox is the popup of a field, which leads its scrolling.
 		if (this.variant !== 'listbox') {
-			this._scrollToSelected();
+			this._scrollToItem(this._getVisibleItems().find(item => item.hasAttribute('selected')));
 			const keyboard = isKeyboardMode();
 			const items = this._getVisibleItems();
 			const first = this.variant === 'popover' ? this._popoverStart() : undefined;
@@ -2047,9 +2072,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * view. Only the menu's own scroller moves: `scrollIntoView` would scroll
 	 * the page behind it as well.
 	 */
-	private _scrollToSelected(): void {
+	private _scrollToItem(selected: NLDDMenuItem | undefined): void {
 		const scroller = this.shadowRoot?.querySelector<HTMLElement>('.menu__scroller');
-		const selected = this._getVisibleItems().find(item => item.hasAttribute('selected'));
 		if (!scroller || !selected || scroller.scrollHeight <= scroller.clientHeight) return;
 		const item = selected.getBoundingClientRect();
 		const area = scroller.getBoundingClientRect();

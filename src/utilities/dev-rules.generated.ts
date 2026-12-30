@@ -435,6 +435,11 @@ export const devRules: DevRule[] = [
 		"context": ":is(nldd-button, nldd-icon-button, nldd-toggle-button, nldd-link):state(no-interest-target)"
 	},
 	{
+		"id": "just-in-time-education-dismissable-renamed",
+		"message": "The `dismissable` attribute is now `dismissible`, and a click elsewhere no longer closes the tip. Add `light-dismiss` where it should.",
+		"context": "nldd-just-in-time-education[dismissable]"
+	},
+	{
 		"id": "kanban-column-needs-name",
 		"message": "nldd-kanban-column needs `text` or `accessible-label`; it is what a screen reader hears when an item moves to it.",
 		"context": "nldd-kanban-column",
@@ -958,7 +963,7 @@ export const devRules: DevRule[] = [
 		"id": "section-goes-in-page",
 		"message": "Put this section in an nldd-page: a section lays out by the width of the page, and the page makes its content the main landmark, scrolls it and tells sticky content where the bars are.",
 		"context": ":is(nldd-full-bleed-section, nldd-hero, nldd-one-half-one-half-section, nldd-one-third-two-thirds-section, nldd-sidebar-section, nldd-simple-section, nldd-two-thirds-one-third-section)",
-		"assert": "nldd-page *",
+		"assert": "nldd-page *:not(nldd-shell > *, nldd-shell > :not(nldd-page) > *)",
 		"properties": []
 	},
 	{

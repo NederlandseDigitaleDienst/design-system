@@ -8,24 +8,37 @@
  * No backdrop, non-modal: the background stays interactive. The control itself
  * stays where it is in the flow.
  *
- * With `dismissable` the component manages closing and fires close:
- *  - the user performs the suggested interaction on the control -> close{completed}
- *  - the dismiss button -> close{dismissed}
- *  - a click or key press OUTSIDE the coach mark -> close{ignored}
- * Without `dismissable` nothing closes by itself (no button, no outside or slot
- * click); the consumer then decides when to close through `active` or
- * `complete()`. `complete()` always works and closes with close{completed}, for
- * example only once a real search has been submitted.
+ * Who closes the tip depends on what it is for:
+ *  - Neither `light-dismiss` nor `dismissible`: the app, by unsetting `active`.
+ *    For a tip that waits for something and stands on empty space, such as an
+ *    empty state. The user cannot close it, not even by using the control. Set
+ *    `active` from what the tip waits for (`tip.active = loaded && items.length
+ *    === 0`), not from a click: someone who cancels still has an empty page. Wait
+ *    until the data is loaded, or the tip flashes for someone who has items.
+ *  - `light-dismiss`: for a tip that covers content. One click or tap elsewhere
+ *    closes it -> close{ignored}, and so does Escape -> close{dismissed}.
+ *  - `dismissible`: for a tip that has to be read and waits for nothing. It has a
+ *    dismiss button, and Escape closes it while focus is in the tip
+ *    -> close{dismissed}. A click elsewhere leaves it open.
+ * With either of the two, or both, using the control closes the tip as well
+ * -> close{completed}. `complete()` always closes with close{completed}, for an
+ * action that leaves nothing to set `active` from, such as a first search.
+ *
+ * The component remembers nothing, so the app keeps track of who had a tip that
+ * shows once. Leave the element in place without `active`, since the control is
+ * in it. Keep `supporting-text` to one short sentence. What needs more is a
+ * second tip, or belongs on the page itself.
  *
  * @element nldd-just-in-time-education
- * @keywords coach mark, onboarding, tour, uitleg, rondleiding
+ * @keywords jit, coach mark, onboarding, tour, uitleg, rondleiding
  * @related nldd-tooltip, nldd-popover, nldd-inline-dialog
  * @attr {'auto'|'top'|'bottom'|'left'|'right'} placement - 'auto' | 'top' | 'bottom' | 'left' | 'right' (default 'auto').
  * @attr {string} text - Title of the callout.
  * @attr {string} supporting-text - Supporting text under the title.
  * @attr {boolean} no-arrow - Hide the arrow; the card then sits close against the control.
- * @attr {string} arrow-length - Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped.
- * @attr {boolean} dismissable - Show the dismiss button and allow closing with one click or key press outside the coach mark. False by default: the consumer then manages closing itself.
+ * @attr {string} arrow-length - Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped. On an empty page, `160px` brings the text of a control in a corner closer to where people look.
+ * @attr {boolean} dismissible - Show a dismiss button, so the user can close the coach mark. For a tip that has to be read and waits for nothing. Without it and without `light-dismiss` the app closes the coach mark, through `active`.
+ * @attr {boolean} light-dismiss - One click or tap elsewhere closes the coach mark, and so does Escape. For a tip that covers content. Works with and without `dismissible`.
  * @attr {boolean} active - Show the coach mark. Driven by the app; false by default.
  *
  * @slot - The control the coach mark points at (stays in the normal flow).
@@ -38,14 +51,18 @@
  * strategy) plus `autoUpdate`: the callout sits in the document flow and
  * scrolls along natively with the page, so scrolling needs no repositioning.
  * The side is picked from the available room (the viewport horizontally, the
- * whole document vertically) on open and on window resize.
+ * whole document vertically, or the viewport for a control in a modal dialog or
+ * a fixed bar) on open and on window resize. Above or below the control, the
+ * card leans toward the middle of the screen: by a quarter of the distance to it,
+ * and never further than the arrow is long. A longer arrow so moves the text
+ * further from a corner, and on a narrow screen it barely leans.
  *
- * @note Focus model (dismissable): the callout is a deliberately NON-modal
+ * @note Focus model (`dismissible`): the callout is a deliberately NON-modal
  * dialog (`role="dialog"`, no `aria-modal`, no focus trap). On open, focus moves
  * into it so the dismiss button is reachable and Escape closes. Tab then leaves
  * the callout on purpose, because the coach mark points at a control the user
  * has to be able to reach, so holding focus would defeat the point.
- * Non-dismissable uses a named `role="region"` (aria-label = the title) and
+ * Without `dismissible` it is a named `role="region"` (aria-label = the title) and
  * never moves focus; the polite live region announces the tip.
  */
 
@@ -56,6 +73,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { computePosition, autoUpdate, offset, shift } from '@floating-ui/dom';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { drawnIn, isDrawnIn } from '../../../utilities/ancestor-walk.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { justInTimeEducationStyles } from './just-in-time-education.styles.js';
 import { justInTimeEducationTemplate } from './just-in-time-education.template.js';
@@ -68,6 +86,20 @@ export type JustInTimeEducationCloseReason = 'completed' | 'dismissed' | 'ignore
 
 let jiteCounter = 0;
 
+/**
+ * Whether scrolling the page leaves `control` where it is, as in a modal dialog
+ * or a fixed bar. What sits in the top layer is placed against the page, so
+ * nothing around it counts anymore.
+ */
+function staysOnScroll(control: Element): boolean {
+	for (const around of drawnIn(control)) {
+		if (!(around instanceof Element)) continue;
+		if (getComputedStyle(around).position === 'fixed') return true;
+		if (around.matches(':modal, :popover-open')) return false;
+	}
+	return false;
+}
+
 @customElement('nldd-just-in-time-education')
 export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEducationTranslations>(LitElement, nlddJustInTimeEducationTranslations) {
 	static override styles = justInTimeEducationStyles;
@@ -78,7 +110,7 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 	// direct child). Structural attributes (style/class/id/slot/hidden) and the
 	// internal data-arrow-side deliberately stay on the host.
 	private static readonly _ownAttributes = new Set([
-		'active', 'text', 'supporting-text', 'placement', 'dismissable', 'arrow-length', 'no-arrow', 'translations',
+		'active', 'text', 'supporting-text', 'placement', 'dismissible', 'arrow-length', 'no-arrow', 'light-dismiss', 'translations',
 		'data-arrow-side', 'data-arrow-collapsed', 'style', 'class', 'id', 'role', 'slot', 'hidden',
 	]);
 
@@ -98,7 +130,10 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 	arrowLength = '';
 
 	@property({ type: Boolean, reflect: true })
-	dismissable = false;
+	dismissible = false;
+
+	@property({ type: Boolean, reflect: true, attribute: 'light-dismiss' })
+	lightDismiss = false;
 
 	@property({ type: Boolean, reflect: true })
 	active = false;
@@ -107,7 +142,6 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 	private _attachTimeout: ReturnType<typeof setTimeout> | null = null;
 	private _revealTimeout: ReturnType<typeof setTimeout> | null = null;
 	private _attributeObserver: MutationObserver | null = null;
-	private _boundDocumentInteraction = (e: Event) => this._handleDocumentInteraction(e);
 	private _resolvedSide: 'top' | 'bottom' | 'left' | 'right' | null = null;
 	private _lastViewportWidth = 0;
 	private _lastViewportHeight = 0;
@@ -181,9 +215,10 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		for (const attr of Array.from(this.attributes)) this._forwardAttribute(attr.name);
 	}
 
-	private _open(): void {
+	private _open(takesFocus = true): void {
 		const container = this._containerEl;
-		if (!container) return;
+		// Out of the page a popover cannot open; connectedCallback opens it then.
+		if (!container || !this.isConnected) return;
 		if (!container.matches(':popover-open')) {
 			// Hold it invisible until Floating UI has placed it, so it fades in at the
 			// control instead of flashing at the popover's default position.
@@ -205,29 +240,30 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			}, 200);
 		}
 		// Announce the tip text via a polite live region. Focusing into the callout
-		// (dismissable, below) only makes AT read the dialog label and the focused
+		// (dismissible, below) only makes AT read the dialog label and the focused
 		// element, not the tip body, so the live region carries the actual message;
-		// non-dismissable keeps focus on the control entirely. Cleared on close
+		// non-dismissible keeps focus on the control entirely. Cleared on close
 		// (below) so re-opening re-announces.
 		const announcer = this._announcerEl;
 		if (announcer) announcer.textContent = [this.text, this.supportingText].filter(Boolean).join('. ');
-		// Outside-click/keystroke dismissal only applies when dismissable. Defer
-		// attaching the listeners to the next task so the click or keystroke that
-		// opened the coach-mark isn't itself treated as an "outside" action.
-		if (!this.dismissable) return;
+		// Defer attaching the listeners to the next task so the click or keystroke
+		// that opened the coach-mark isn't itself treated as an "outside" action.
+		if (this._attachTimeout) clearTimeout(this._attachTimeout);
+		this._attachTimeout = setTimeout(() => {
+			this._attachTimeout = null;
+			if (!this.active) return;
+			document.addEventListener('click', this._handleOutsidePress, true);
+			document.addEventListener('pointerup', this._handleOutsidePress, true);
+			document.addEventListener('keydown', this._handleDocumentKeydown);
+		}, 0);
+		if (!this.dismissible || !takesFocus) return;
 		// Move focus into the callout so the dismiss button is keyboard-reachable
 		// (Tab from here lands on it; Shift+Tab returns to the control) and
 		// role="dialog" is announced on focus-enter. Focus returns to the control on
 		// close (see _closePopover). The container has tabindex="-1" for this.
 		container.classList.toggle('is-pointer-focus', isPointerMode());
-		container.focus();
-		if (this._attachTimeout) clearTimeout(this._attachTimeout);
-		this._attachTimeout = setTimeout(() => {
-			this._attachTimeout = null;
-			if (!this.active) return;
-			document.addEventListener('click', this._boundDocumentInteraction, true);
-			document.addEventListener('keydown', this._boundDocumentInteraction, true);
-		}, 0);
+		// Still at its default position here, which the browser would scroll to.
+		container.focus({ preventScroll: true });
 	}
 
 	private _closePopover(): void {
@@ -250,8 +286,9 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			clearTimeout(this._revealTimeout);
 			this._revealTimeout = null;
 		}
-		document.removeEventListener('click', this._boundDocumentInteraction, true);
-		document.removeEventListener('keydown', this._boundDocumentInteraction, true);
+		document.removeEventListener('click', this._handleOutsidePress, true);
+		document.removeEventListener('pointerup', this._handleOutsidePress, true);
+		document.removeEventListener('keydown', this._handleDocumentKeydown);
 	}
 
 	private _startPositioning(): void {
@@ -280,7 +317,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		const pad = parseInt(styles.getPropertyValue('--_just-in-time-education-shift-padding'), 10);
 
 		// The side is chosen by available space, not by scrolling: horizontally
-		// against the viewport, vertically against the whole document. Re-decide
+		// against the viewport, vertically against the whole document, or the
+		// viewport too for a control that does not scroll with it. Re-decide
 		// only when the viewport dimensions change (a window resize); on scroll the
 		// dimensions are unchanged, so the cached side stays put and the callout
 		// merely translates to keep tracking the control.
@@ -303,7 +341,7 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 
 		// Keep the callout inside the room left as it nears an edge. Vertical
 		// (top/bottom): --_just-in-time-education-available-distance is the room for the arrow gap once the
-		// card height is reserved, measured against the whole document; the CSS
+		// card height is reserved, measured like the side; the CSS
 		// lets the gap fall to 0. Horizontal (left/right): --_just-in-time-education-available-distance is the
 		// room to the viewport edge, and the CSS reserves the main width first — so
 		// the arrow gap shrinks to 0 first, then the container cap narrows the main.
@@ -312,9 +350,9 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		const controlRect = control.getBoundingClientRect();
 		let availableDistance = '9999px';
 		if (side === 'top') {
-			availableDistance = `${Math.max(0, controlRect.top + window.scrollY - cardHeight)}px`;
+			availableDistance = `${Math.max(0, this._verticalRoom(control).top - cardHeight)}px`;
 		} else if (side === 'bottom') {
-			availableDistance = `${Math.max(0, document.documentElement.scrollHeight - (controlRect.bottom + window.scrollY) - cardHeight)}px`;
+			availableDistance = `${Math.max(0, this._verticalRoom(control).bottom - cardHeight)}px`;
 		} else if (side === 'left') {
 			availableDistance = `${Math.max(0, controlRect.left)}px`;
 		} else if (side === 'right') {
@@ -342,15 +380,27 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		let gapRoom = parseFloat(availableDistance);
 		if (!isVertical) {
 			const mainReserve = (parseFloat(styles.getPropertyValue('--_just-in-time-education-text-width')) || 320)
-				+ (this.dismissable ? (parseFloat(styles.getPropertyValue('--_just-in-time-education-dismiss-width')) || 44) : 0);
+				+ (this.dismissible ? (parseFloat(styles.getPropertyValue('--_just-in-time-education-dismiss-width')) || 44) : 0);
 			gapRoom -= mainReserve;
 		}
 		const collapsed = !this.noArrow && gapRoom < minArrow;
 		this.toggleAttribute('data-arrow-collapsed', collapsed);
 
+		// Above or below the control, the card leans toward the middle of the screen,
+		// where people look, by a share of the distance to it. So a control in the
+		// middle keeps the card straight below it, and a narrow screen barely leans.
+		// Never further than the arrow is long, or the arrow gets too flat to point.
+		let pull = 0;
+		if (isVertical) {
+			const toMiddle = window.innerWidth / 2 - (controlRect.left + controlRect.width / 2);
+			const { paddingBlockStart, paddingBlockEnd } = getComputedStyle(container);
+			const maxPull = parseFloat(side === 'top' ? paddingBlockEnd : paddingBlockStart);
+			pull = Math.max(-maxPull, Math.min(maxPull, toMiddle * parseFloat(styles.getPropertyValue('--_just-in-time-education-pull-ratio'))));
+		}
+
 		const { x, y } = await computePosition(control, container, {
 			placement: side,
-			middleware: isVertical ? [offset(off), shift({ padding: pad })] : [offset(off)],
+			middleware: isVertical ? [offset({ mainAxis: off, crossAxis: pull }), shift({ padding: pad })] : [offset(off)],
 		});
 		container.style.left = `${x}px`;
 		container.style.top = `${y}px`;
@@ -362,18 +412,27 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		this._updateArrow(control, container, side);
 	}
 
+	/** The room above and below the control: in the document, which scrolls to
+	 *  show it, or in the viewport for a control that stays where it is. */
+	private _verticalRoom(control: HTMLElement): { top: number; bottom: number } {
+		const rect = control.getBoundingClientRect();
+		if (staysOnScroll(control)) return { top: rect.top, bottom: window.innerHeight - rect.bottom };
+		return {
+			top: rect.top + window.scrollY,
+			bottom: document.documentElement.scrollHeight - (rect.bottom + window.scrollY),
+		};
+	}
+
 	// Picks the side the callout sits on from the room around the control:
 	// horizontally against the viewport edges, vertically against the full
-	// document, so scrolling never changes the outcome (only a resize does). A
+	// document (see _verticalRoom), so scrolling never changes the outcome (only a resize does). A
 	// fixed placement is honoured exactly; only 'auto' weighs the room and takes
 	// the side with the most of it (ties fall to 'bottom', the conventional spot).
 	private _chooseSide(control: HTMLElement): 'top' | 'bottom' | 'left' | 'right' {
 		if (this.placement !== 'auto') return this.placement;
 		const rect = control.getBoundingClientRect();
-		const documentHeight = document.documentElement.scrollHeight;
 		const room = {
-			top: rect.top + window.scrollY,
-			bottom: documentHeight - (rect.bottom + window.scrollY),
+			...this._verticalRoom(control),
 			left: rect.left,
 			right: window.innerWidth - rect.right,
 		};
@@ -408,7 +467,7 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		// the control edge; dir is the direction the arrow travels into the control
 		// (perpendicular to that edge).
 		const tipGap = 6;
-		const arrowLen = 10;
+		const arrowLen = 2.5;
 		let sx: number, sy: number, tipX: number, tipY: number, dirX: number, dirY: number;
 		if (side === 'top') {
 			sx = cardCenterX; sy = cardRect.bottom; tipX = controlCenterX; tipY = controlRect.top - tipGap; dirX = 0; dirY = 1;
@@ -420,10 +479,11 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			sx = cardRect.left; sy = cardCenterY; tipX = controlRect.right + tipGap; tipY = controlCenterY; dirX = -1; dirY = 0;
 		}
 
-		// The stroke ends arrowLen short of the tip (along dir), so the dashed line
-		// stops at the arrowhead base; the marker (refX=0) fills from there to the
-		// tip. Building the curve to this point (not the tip) keeps the end tangent
-		// pointing INTO the control, so the arrowhead never flips.
+		// The stroke ends arrowLen short of the tip (along dir), inside the head,
+		// which the marker draws around that point. Building the curve to this point
+		// (not the tip) keeps the end tangent pointing INTO the control, so the
+		// arrowhead never flips. arrowLen is the distance from refX to the point of
+		// the head in the template's marker, at the marker's scale of 1/4.
 		const ex = tipX - arrowLen * dirX;
 		const ey = tipY - arrowLen * dirY;
 
@@ -441,8 +501,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		let c1x: number, c1y: number, c2x: number, c2y: number;
 		let c3x: number, c3y: number, c4x: number, c4y: number;
 		if (vertical) {
-			c1x = sx; c1y = sy + dy * k; c2x = mx; c2y = my - dy * k;
-			c3x = mx; c3y = my + dy * k; c4x = ex; c4y = ey - dy * k;
+			c1x = sx; c1y = sy + dy * k; c2x = mx - dx * k; c2y = my - dy * k;
+			c3x = mx + dx * k; c3y = my + dy * k; c4x = ex; c4y = ey - dy * k;
 		} else {
 			c1x = sx + dx * k; c1y = sy; c2x = mx - dx * k; c2y = my;
 			c3x = mx + dx * k; c3y = my; c4x = ex - dx * k; c4y = ey;
@@ -466,26 +526,45 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			+ ` C ${c1x - minX} ${c1y - minY}, ${c2x - minX} ${c2y - minY}, ${mx - minX} ${my - minY}`
 			+ ` C ${c3x - minX} ${c3y - minY}, ${c4x - minX} ${c4y - minY}, ${ex - minX} ${ey - minY}`,
 		);
+		// The dashes count from the card; shifted so that a whole one ends in the
+		// head, which would otherwise come loose from the line at some lengths.
+		const [dash, gap] = getComputedStyle(path).strokeDasharray.split(',').map(parseFloat);
+		path.style.strokeDashoffset = `${dash - (path.getTotalLength() % (dash + gap))}px`;
 	}
 
-	/** Route 1: the advised interaction on the slotted control (only when
-	 *  dismissable; otherwise the consumer drives completion via complete()).
+	/** Route 1: the advised interaction on the slotted control (only with
+	 *  `dismissible` or `light-dismiss`; otherwise the app closes the tip).
 	 *  A mouse click fires pointerdown then focusin, both landing here; the
 	 *  !this.active guard makes the second call a no-op so 'completed' fires once. */
 	_handleAdvisedInteraction(): void {
-		if (!this.active || !this.dismissable) return;
+		if (!this.active || (!this.dismissible && !this.lightDismiss)) return;
 		this._close('completed');
 	}
 
-	/** Route 2: a click/keystroke outside the coach-mark (only when dismissable). */
-	private _handleDocumentInteraction(e: Event): void {
-		if (!this.active || !this.dismissable) return;
+	/** Route 2: a press outside the coach-mark. iOS sends no click for a tap on
+	 *  plain text, so touch counts on pointerup, which a scroll does not send. */
+	private _handleOutsidePress = (e: Event): void => {
+		if (!this.active || !this.lightDismiss) return;
+		if (e.type === 'pointerup' && (e as PointerEvent).pointerType !== 'touch') return;
 		// Anything inside the coach-mark (the slotted control or the callout) is
 		// not an "outside" action. Interaction on the control is the advised
 		// interaction, handled by route 1.
 		if (e.composedPath().includes(this)) return;
 		this._close('ignored');
-	}
+	};
+
+	/** Escape, wherever focus is, since a tip without a button never takes it.
+	 *  Not in the capture phase: a menu or popover on top answers first and stops
+	 *  the key. A modal dialog the tip is not in keeps its Escape too. */
+	private _handleDocumentKeydown = (e: KeyboardEvent): void => {
+		if (e.key !== 'Escape' || e.defaultPrevented || !this.active || !this.lightDismiss) return;
+		const modal = e.composedPath().find((el): el is Element => el instanceof Element && el.matches(':modal'));
+		if (modal && !isDrawnIn(this, modal)) return;
+		// Keeps a dialog around the tip open: it takes the next one.
+		e.preventDefault();
+		e.stopPropagation();
+		this._close('dismissed');
+	};
 
 	/** Route 3: the dismiss button. */
 	_handleDismiss(): void {
@@ -493,11 +572,11 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 	}
 
 	/** Escape while focus is inside the callout dismisses it (the ARIA non-modal
-	 *  dialog expectation). The document capture listener (route 2) treats inside
-	 *  events as not-outside and bails, so Escape is handled here. stopPropagation
-	 *  keeps it from also closing an ancestor (e.g. a modal the coach-mark sits in). */
+	 *  dialog expectation). It stops here, so it does not also close an ancestor
+	 *  (e.g. a modal the coach-mark sits in). */
 	_handleCalloutKeydown(e: KeyboardEvent): void {
-		if (e.key !== 'Escape' || !this.dismissable) return;
+		if (e.key !== 'Escape' || !this.dismissible) return;
+		e.preventDefault();
 		e.stopPropagation();
 		this._handleDismiss();
 	}
@@ -527,6 +606,9 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			});
 		}
 		this._attributeObserver.observe(this, { attributes: true });
+		// Moved in the DOM, which closed the popover: `updated` does not come again.
+		// Focus stays with someone who is busy elsewhere on the page.
+		if (this.hasUpdated && this.active) this._open(document.activeElement === document.body);
 	}
 
 	override disconnectedCallback(): void {

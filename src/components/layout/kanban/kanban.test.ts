@@ -389,6 +389,23 @@ describe('nldd-kanban', () => {
 			expect(document.querySelectorAll('body > [aria-hidden="true"]')).toHaveLength(0);
 		});
 
+		it('leaves a press on an option in the open list of a select alone', async () => {
+			({ el } = await board());
+			const a = el.querySelector('#a') as HTMLElement;
+			const card = document.createElement('div');
+			card.innerHTML = '<select><option>Dakisolatie</option></select>';
+			a.replaceWith(card);
+			await waitForUpdate(el.columns[0]);
+			const [x, y] = center(card);
+			pointer(card.querySelector('option')!, 'pointerdown', x, y);
+			pointer(window, 'pointermove', x + 10, y);
+			expect(card.hasAttribute('data-kanban-dragging')).toBe(false);
+			pointer(card, 'pointerdown', x, y);
+			pointer(window, 'pointermove', x + 10, y);
+			expect(card.hasAttribute('data-kanban-dragging')).toBe(true);
+			pointer(window, 'pointerup', x, y);
+		});
+
 		it('marks the placeholder instead of a line above or below its own place, and moves nothing there', async () => {
 			let moves: NLDDMoveEventDetail[];
 			({ el, moves } = await board());

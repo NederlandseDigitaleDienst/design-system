@@ -70,6 +70,16 @@ export const radioButtonStyles = css`
 		background-color: var(--_radio-button-background-color);
 		width: var(--semantics-controls-xs-min-size);
 		height: var(--semantics-controls-xs-min-size);
+		transition:
+			background-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default),
+			border-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default)
+		;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.radio-button__outer-shape {
+			transition: none;
+		}
 	}
 
 	.radio-button__inner-shape {

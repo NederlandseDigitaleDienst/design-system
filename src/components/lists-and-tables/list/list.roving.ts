@@ -135,8 +135,11 @@ export class ListRoving<Row extends RovingRow> implements ReactiveController {
 	 * the only reliable answer to "did focus leave" is the one you get after it
 	 * has landed.
 	 */
-	private _onFocusOut = (): void => {
+	private _onFocusOut = (event: FocusEvent): void => {
 		if (!this._options.enabled()) return;
+		// On its way to another node in the list, such as from a select to its
+		// option: Chromium then focuses the first option if the select changes.
+		if (event.relatedTarget instanceof Node && this._host.contains(event.relatedTarget)) return;
 		queueMicrotask(() => {
 			if (!this._host.isConnected || this._containsFocus()) return;
 			for (const row of this._options.rows()) row._parkControls();

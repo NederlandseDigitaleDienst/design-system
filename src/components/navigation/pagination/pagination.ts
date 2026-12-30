@@ -1,7 +1,9 @@
 /**
  * Nederlandse Digitale Dienst Pagination Component (Lit + TypeScript)
  *
- * A pagination control for navigating between pages of content.
+ * A pagination control for navigating between pages of content. Where there is
+ * no room for the page buttons it shows a `<select>`, with the same open list as
+ * nldd-dropdown.
  *
  * @element nldd-pagination
  * @keywords paginering, current
@@ -24,6 +26,7 @@ import { nlddPaginationTranslations } from './pagination.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { focusIsOnOption, keepKeyInList } from '../../../utilities/select-list.js';
 
 @customElement('nldd-pagination')
 export class NLDDPagination extends withTranslations(LitElement, nlddPaginationTranslations) {
@@ -107,17 +110,18 @@ export class NLDDPagination extends withTranslations(LitElement, nlddPaginationT
 	 * input-modality never reports, the attribute stays off and the
 	 * default focus ring shows on every focus (keyboard a11y intact).
 	 */
-	_handleSelectFocus = (): void => {
-		this.toggleAttribute('is-pointer-focus', isPointerMode());
-	};
-
-	_handleSelectBlur = (): void => {
-		this.toggleAttribute('is-pointer-focus', false);
-		this.toggleAttribute('select-expanded', false);
+	_handleSelectFocusChange = {
+		handleEvent: (event: FocusEvent): void => {
+			const expanded = focusIsOnOption(event);
+			this.toggleAttribute('select-expanded', expanded);
+			this.toggleAttribute('is-pointer-focus', (event.type === 'focus' || expanded) && isPointerMode());
+		},
+		capture: true,
 	};
 
 	/** Any key press while focused promotes to keyboard mode, so drop the marker. */
-	_handleSelectKeydown = (): void => {
+	_handleSelectKeydown = (e: KeyboardEvent): void => {
+		keepKeyInList(e);
 		this.toggleAttribute('is-pointer-focus', false);
 	};
 
@@ -131,6 +135,12 @@ export class NLDDPagination extends withTranslations(LitElement, nlddPaginationT
 	_handleSelectToggle = (e: Event): void => {
 		this.toggleAttribute('select-expanded', (e as ToggleEvent).newState === 'open');
 	};
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		// The list closes along, which WebKit does not report.
+		this.toggleAttribute('select-expanded', false);
+	}
 
 	override render() {
 		return paginationTemplate(this);

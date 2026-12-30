@@ -407,15 +407,23 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			this._followAnchor();
 			// However it opened, there is nothing left to open later.
 			this._openPending = false;
-			// The menu clears its highlight on open; seat it on the first option by
-			// default so it's the active descendant and Enter picks it, unless
-			// something is already highlighted.
+			// The menu clears its highlight on open; seat it on the chosen option, or
+			// else on the first, so it's the active descendant and Enter picks it,
+			// unless something is already highlighted.
 			requestAnimationFrame(() => {
+				this._highlightChosen();
 				if (this._menu && !this._menu.getHighlighted()) this._menu.moveHighlight('next');
 				this._activeOption = this._menu?.getHighlighted() ?? null;
 			});
 		}
 	};
+
+	/** What was typed goes before the value: then the best match is next. */
+	private _highlightChosen(): void {
+		if (!this._menu || !this.value || this._typedText !== null || this._menu.getHighlighted()) return;
+		const chosen = this._ownMenuItems().find((item) => !item.hidden && !item.disabled && (item.value || item.text) === this.value);
+		if (chosen) this._menu._startAt(chosen);
+	}
 
 	private _handleMenuSelect = (e: Event): void => {
 		const item = e.target as NLDDMenuItem;

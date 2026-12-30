@@ -15,8 +15,8 @@ export function justInTimeEducationTemplate(component: NLDDJustInTimeEducation):
 		></div>
 		<div class="just-in-time-education"
 			popover="manual"
-			role=${component.dismissable ? 'dialog' : 'region'}
-			tabindex=${component.dismissable ? '-1' : nothing}
+			role=${component.dismissible ? 'dialog' : 'region'}
+			tabindex=${component.dismissible ? '-1' : nothing}
 			aria-label=${component.text || component._t('components.just-in-time-education.accessible-label')}
 			@keydown=${component._handleCalloutKeydown}
 		>
@@ -33,7 +33,7 @@ export function justInTimeEducationTemplate(component: NLDDJustInTimeEducation):
 						</p>
 					` : nothing}
 				</div>
-				${component.dismissable ? html`
+				${component.dismissible ? html`
 					<div class="just-in-time-education__dismiss-button">
 						<nldd-icon-button
 							icon="dismiss"
@@ -52,15 +52,16 @@ export function justInTimeEducationTemplate(component: NLDDJustInTimeEducation):
 					<defs>
 						<marker
 							id=${component._arrowMarkerId}
-							markerWidth="10"
-							markerHeight="12"
-							refX="0"
-							refY="5.78"
+							viewBox="40 14 42 68"
+							markerWidth="10.5"
+							markerHeight="17"
+							refX="70"
+							refY="48"
 							orient="auto"
 							markerUnits="userSpaceOnUse"
 						>
 							<path class="just-in-time-education__arrow-head"
-								d="M0,0 L10,5.78 L0,11.55 Z"
+								d="m48 16 32 32-32 32-5.7-5.7L68.6 48 42.3 21.7z"
 							></path>
 						</marker>
 					</defs>

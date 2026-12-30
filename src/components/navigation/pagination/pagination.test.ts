@@ -322,7 +322,40 @@ describe('nldd-pagination – select expanded state', () => {
 		el._handleSelectToggle(Object.assign(new Event('toggle'), { newState: 'open' }));
 		expect(el.hasAttribute('select-expanded')).toBe(true);
 
-		el._handleSelectBlur();
+		el.shadowRoot!.querySelector('select')!.dispatchEvent(new FocusEvent('blur'));
 		expect(el.hasAttribute('select-expanded')).toBe(false);
+	});
+});
+
+describe('nldd-pagination – a list the page draws', () => {
+	let el: NLDDPagination;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	it('is expanded for as long as focus is on an option', async () => {
+		el = await fixture<NLDDPagination>('<nldd-pagination current="1" total="5"></nldd-pagination>');
+		await waitForUpdate(el);
+		const select = el.shadowRoot!.querySelector('select')!;
+
+		select.dispatchEvent(new FocusEvent('blur', { relatedTarget: select.options[1] }));
+		expect(el.hasAttribute('select-expanded')).toBe(true);
+
+		select.dispatchEvent(new FocusEvent('focus'));
+		expect(el.hasAttribute('select-expanded')).toBe(false);
+	});
+
+	it('keeps the select as wide on every page', async () => {
+		el = await fixture<NLDDPagination>('<div style="width: 300px"><nldd-pagination current="1" total="200"></nldd-pagination></div>');
+		const pagination = el.querySelector('nldd-pagination')!;
+		await waitForUpdate(pagination);
+		const select = pagination.shadowRoot!.querySelector('select')!;
+		const width = select.getBoundingClientRect().width;
+		expect(width).toBeGreaterThan(0);
+
+		pagination.current = 200;
+		await waitForUpdate(pagination);
+		expect(select.getBoundingClientRect().width).toBeCloseTo(width, 1);
 	});
 });

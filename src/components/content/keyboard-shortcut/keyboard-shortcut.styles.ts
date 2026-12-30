@@ -15,7 +15,7 @@ export const keyboardShortcutStyles = css`
 		--_keyboard-shortcut-inline-padding: var(--primitives-space-4);
 		--_keyboard-shortcut-font-family: var(--primitives-font-family-monospace);
 		--_keyboard-shortcut-symbol-font-family: var(--primitives-font-family-body);
-		--_keyboard-shortcut-font-size: var(--primitives-font-size-80);
+		--_keyboard-shortcut-font-size: var(--primitives-font-size-90);
 		--_keyboard-shortcut-font-weight: var(--primitives-font-weight-body-regular);
 		--_keyboard-shortcut-line-height: var(--primitives-line-height-flat);
 		--_keyboard-shortcut-content-color: var(--semantics-content-color);
@@ -40,13 +40,14 @@ export const keyboardShortcutStyles = css`
 
 	:host([size="sm"]) {
 		--_keyboard-shortcut-size: var(--primitives-space-20);
-		--_keyboard-shortcut-font-size: var(--primitives-font-size-70);
+		--_keyboard-shortcut-font-size: var(--primitives-font-size-80);
 	}
 
 	:host([size="inherit"]) {
-		--_keyboard-shortcut-size: 1.5em;
-		--_keyboard-shortcut-inline-padding: 0.35em;
-		--_keyboard-shortcut-font-size: 0.75em;
+		/* An em on the key is its own font size, so this is 1.125 times the text around it. */
+		--_keyboard-shortcut-size: calc(1.125em / 0.8125);
+		--_keyboard-shortcut-inline-padding: 0.3em;
+		--_keyboard-shortcut-font-size: 0.8125em;
 	}
 
 	:host([appearance="text"]) {
@@ -124,6 +125,12 @@ export const keyboardShortcutStyles = css`
 		border-radius: 0;
 		min-width: 0;
 		height: auto;
+		padding: 0;
+	}
+
+	/* One symbol keeps the keycap square, also a wide one such as ⌦. */
+	:host(:not([appearance="text"])) .keyboard-shortcut__key.is-symbol {
+		width: var(--_keyboard-shortcut-size);
 		padding: 0;
 	}
 

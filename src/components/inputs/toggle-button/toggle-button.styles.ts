@@ -181,7 +181,17 @@ export const toggleButtonStyles = css`
 		font: var(--_toggle-button-font);
 		white-space: nowrap;
 		text-decoration: none;
+		transition:
+			background-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default),
+			color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default)
+		;
 		appearance: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.toggle-button {
+			transition: none;
+		}
 	}
 
 	/* An icon side is as far from the edge as the icon is from the top and

@@ -1,9 +1,10 @@
 severity: warn
 context: ':page-section'
-assert: 'nldd-page *'
+# In a component file an nldd-page can still be around what the file renders. Around an nldd-shell it cannot.
+assert: 'nldd-page *:not(nldd-shell > *, nldd-shell > :not(nldd-page) > *)'
 message: 'Put this section in an nldd-page: a section lays out by the width of the page, and the page makes its content the main landmark, scrolls it and tells sticky content where the bars are.'
 see: patronen/page-structure
 examples:
   passed: ['<html><body><nldd-page><nldd-simple-section><nldd-text>Inhoud</nldd-text></nldd-simple-section></nldd-page></body></html>', '<html><body><nldd-page><div slot="header"><nldd-hero></nldd-hero></div></nldd-page></body></html>', '<html><body><nldd-sheet><nldd-page><nldd-simple-section></nldd-simple-section></nldd-page></nldd-sheet></body></html>']
-  failed: ['<html><body><nldd-simple-section><nldd-text>Inhoud</nldd-text></nldd-simple-section></body></html>', '<html><body><nldd-shell><nldd-sidebar-section></nldd-sidebar-section></nldd-shell></body></html>', '<html><body><nldd-sheet><nldd-simple-section></nldd-simple-section></nldd-sheet></body></html>']
-  cantTell: ['<nldd-simple-section></nldd-simple-section>']
+  failed: ['<html><body><nldd-simple-section><nldd-text>Inhoud</nldd-text></nldd-simple-section></body></html>', '<html><body><nldd-shell><nldd-sidebar-section></nldd-sidebar-section></nldd-shell></body></html>', '<html><body><nldd-sheet><nldd-simple-section></nldd-simple-section></nldd-sheet></body></html>', '<nldd-shell><nldd-simple-section></nldd-simple-section></nldd-shell>', '<nldd-shell><nldd-navigation-split-view><nldd-simple-section slot="main"></nldd-simple-section></nldd-navigation-split-view></nldd-shell>']
+  cantTell: ['<nldd-simple-section></nldd-simple-section>', '<nldd-shell><my-page><nldd-simple-section></nldd-simple-section></my-page></nldd-shell>']

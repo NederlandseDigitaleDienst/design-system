@@ -1,5 +1,6 @@
 import { html, nothing } from 'lit';
 import './just-in-time-education.js';
+import '../../actions/button/button.js';
 import '../../inputs/search-field/search-field.js';
 
 /**
@@ -23,7 +24,8 @@ export default {
 		supportingText: 'Markeer een aanvraag als favoriet om die later snel terug te vinden.',
 		noArrow: false,
 		arrowLength: '',
-		dismissable: false,
+		dismissible: false,
+		lightDismiss: false,
 		active: true,
 	},
 	argTypes: {
@@ -54,9 +56,15 @@ export default {
 			description: 'Pijllengte / afstand tussen card en control, als CSS-lengte (bijv. 333px, 30vh); leeg = DS-standaard. Onder 40px wordt geklemd.',
 			table: { defaultValue: { summary: '64px' } },
 		},
-		dismissable: {
+		dismissible: {
 			control: 'boolean',
-			description: 'Toon de dismiss-knop en sta sluiten toe via 1 klik/toets buiten de coach-mark',
+			description: 'Toon een sluitknop; zonder dit en zonder light-dismiss sluit alleen de app de tip',
+			table: { defaultValue: { summary: false } },
+		},
+		lightDismiss: {
+			name: 'light-dismiss',
+			control: 'boolean',
+			description: 'Eén klik ernaast of Escape sluit de tip; voor een tip die over inhoud ligt',
 			table: { defaultValue: { summary: false } },
 		},
 		active: {
@@ -73,7 +81,8 @@ const Template = ({
 	supportingText,
 	noArrow,
 	arrowLength,
-	dismissable,
+	dismissible,
+	lightDismiss,
 	active,
 }: {
 	placement: string;
@@ -81,7 +90,8 @@ const Template = ({
 	supportingText: string;
 	noArrow: boolean;
 	arrowLength: string;
-	dismissable: boolean;
+	dismissible: boolean;
+	lightDismiss: boolean;
 	active: boolean;
 }) => html`
 	<div style="display: flex; justify-content: center; padding-block: 48px; background: var(--semantics-surfaces-tinted-background-color); --context-background-color: var(--semantics-surfaces-tinted-background-color);">
@@ -91,7 +101,8 @@ const Template = ({
 			supporting-text=${supportingText || nothing}
 			?no-arrow=${noArrow}
 			arrow-length=${arrowLength || nothing}
-			?dismissable=${dismissable}
+			?dismissible=${dismissible}
+			?light-dismiss=${lightDismiss}
 			?active=${active}
 		>
 			<nldd-search-field
@@ -103,3 +114,132 @@ const Template = ({
 `;
 
 export const Standaard = Template.bind({});
+
+/** A tip that closes at the first click cannot stand open on this page, so a button opens it. */
+const openTip = (event: Event) => {
+	const tip = (event.currentTarget as HTMLElement).parentElement?.querySelector('nldd-just-in-time-education');
+	if (tip) tip.active = true;
+};
+
+/**
+ * Een tip op een leeg scherm wacht tot er iets is. Koppel `active` aan die
+ * toestand en niet aan de klik: wie annuleert, heeft nog steeds een leeg scherm.
+ * Met een langere `arrow-length` komt de tekst verder uit de hoek.
+ */
+export const TotErInhoudIs = {
+	name: 'Tot er inhoud is',
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			source: {
+				code: `<nldd-just-in-time-education
+	id="tip"
+	text="Hier begin je een aanvraag"
+	supporting-text="Je hebt nog geen aanvragen."
+	placement="bottom"
+	arrow-length="160px"
+>
+	<nldd-button text="Nieuwe aanvraag"></nldd-button>
+</nldd-just-in-time-education>
+
+<script>
+	const tip = document.getElementById('tip');
+	const aanvragen = await haalAanvragenOp();
+	tip.active = aanvragen.length === 0;
+</script>`,
+			},
+		},
+	},
+	render: () => html`
+		<div style="display: flex; justify-content: flex-end; padding-block: 0 260px;">
+			<nldd-just-in-time-education
+				text="Hier begin je een aanvraag"
+				supporting-text="Je hebt nog geen aanvragen."
+				placement="bottom"
+				arrow-length="160px"
+				active
+			>
+				<nldd-button text="Nieuwe aanvraag"></nldd-button>
+			</nldd-just-in-time-education>
+		</div>
+	`,
+};
+
+/** Ligt de tip over inhoud, laat hem dan met `light-dismiss` na één klik ernaast verdwijnen. */
+export const OverInhoudHeen = {
+	name: 'Over inhoud heen',
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			source: {
+				code: `<nldd-just-in-time-education
+	text="Nieuw: filteren"
+	supporting-text="Kies hier een team."
+	light-dismiss
+	active
+>
+	<nldd-button text="Filter"></nldd-button>
+</nldd-just-in-time-education>`,
+			},
+		},
+	},
+	render: () => html`
+		<div style="display: flex; justify-content: space-between; padding-block: 48px;">
+			<nldd-button
+				text="Toon de tip"
+				@click=${openTip}
+			></nldd-button>
+			<nldd-just-in-time-education
+				text="Nieuw: filteren"
+				supporting-text="Kies hier een team."
+				light-dismiss
+			>
+				<nldd-button text="Filter"></nldd-button>
+			</nldd-just-in-time-education>
+		</div>
+	`,
+};
+
+/**
+ * Een tip die nergens op wacht, krijgt met `dismissible` een sluitknop. De app
+ * onthoudt dat iemand hem had, in deze code per browser.
+ */
+export const EenKeerTonen = {
+	name: 'Eén keer tonen',
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			source: {
+				code: `<nldd-just-in-time-education
+	id="tip"
+	text="Nieuw: filteren"
+	supporting-text="Kies hier een team."
+	dismissible
+>
+	<nldd-button text="Filter"></nldd-button>
+</nldd-just-in-time-education>
+
+<script>
+	const tip = document.getElementById('tip');
+	if (!localStorage.getItem('tip-filter')) tip.active = true;
+	tip.addEventListener('close', () => localStorage.setItem('tip-filter', 'gezien'));
+</script>`,
+			},
+		},
+	},
+	render: () => html`
+		<div style="display: flex; justify-content: space-between; padding-block: 48px;">
+			<nldd-button
+				text="Toon de tip"
+				@click=${openTip}
+			></nldd-button>
+			<nldd-just-in-time-education
+				text="Nieuw: filteren"
+				supporting-text="Kies hier een team."
+				dismissible
+			>
+				<nldd-button text="Filter"></nldd-button>
+			</nldd-just-in-time-education>
+		</div>
+	`,
+};

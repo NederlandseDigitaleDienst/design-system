@@ -18146,7 +18146,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A visual wrapper around a native `<select>` element. The consumer provides a native `<select>` as a slotted child. This way the browser retains full control over form submission, accessibility and keyboard navigation, including `<optgroup>`, `data-*` attributes and dynamic changes to options. The browser draws the open list, outside the reach of the component. The colors of its options come from the global stylesheet, `dist/css/dropdown.css` or `global.css`, which includes it, so the list follows light and dark mode. A dropdown hides its options, so it is the last resort for a choice from a fixed set. Show a handful of options with nldd-segmented-control, nldd-toggle-button-group or nldd-radio-button-group, and let the user type in nldd-combo-box when there are many, a list of countries included. The design guidelines explain the order.",
+          "description": "A visual wrapper around a native `<select>` element. The consumer provides a native `<select>` as a slotted child. This way the browser retains full control over form submission, accessibility and keyboard navigation, including `<optgroup>`, `data-*` attributes and dynamic changes to options. With a mouse or trackpad the open list looks like nldd-menu, in the colors of the theme. Touch keeps the picker of the device, and so does a browser that does not let a page style the list. The look comes from the global stylesheet, `dist/css/dropdown.css` or `global.css`, which includes it. A dropdown hides its options, so it is the last resort for a choice from a fixed set. Show a handful of options with nldd-segmented-control, nldd-toggle-button-group or nldd-radio-button-group, and let the user type in nldd-combo-box when there are many, a list of countries included. The design guidelines explain the order.",
           "name": "NLDDDropdown",
           "members": [
             {
@@ -57869,7 +57869,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A pagination control for navigating between pages of content.",
+          "description": "A pagination control for navigating between pages of content. Where there is no room for the page buttons it shows a `<select>`, with the same open list as nldd-dropdown.",
           "name": "NLDDPagination",
           "members": [
             {
@@ -59030,7 +59030,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A toolbar for page and container headings with optional navigation and action buttons. The component has two states: - Default: the back button shows the previous page title as a text button - Compact (class `is-compact`): the back button is an icon button, a divider and the toolbar title are visible When `collapse-anchor` is set, the `is-compact` class is automatically applied as soon as the top of the anchor element reaches this bar's own top edge (the sticky header line). Measuring the bar rather than the page keeps it correct in both nested and root scroll modes; it also re-points at the live scroll target when the page switches mode. Without `collapse-anchor` the bar takes a static state: compact when `text` is set (so the title shows in the title-group), non-compact otherwise (so the `back-text` button stays visible). An anchored bar hides its own title from assistive technology. The anchor is the heading the title swaps in for, so both carry the same words: once you scroll past the heading, a screen reader would otherwise find the same title twice. Sighted readers see one at a time, and this makes that true for everyone. Anchor at the heading, then, and not at some other element that happens to sit at the right height: the bar hands its title over to it. An `nldd-title` anchor without a `heading-level` gets the bar's own, so the title it takes over is a heading of the same level. An anchor that is no heading at all, and holds none, would leave the page without one: the bar then keeps its own title for assistive technology and warns in development. The title stays on one line and is cut off with an ellipsis when it does not fit, which on a narrow screen or at 400% zoom is soon. The bar is therefore not the place for the full title: put that in an `nldd-title` at the top of the content, which wraps and always fits, and point `collapse-anchor` at it. A bar without an anchor holds the only copy of its title, so keep that one to a word or two.",
+          "description": "A toolbar for page and container headings with optional navigation and action buttons. The component has two states: - Default: the back button shows the previous page title as a text button - Compact (class `is-compact`): the back button is an icon button, a divider and the toolbar title are visible When `collapse-anchor` is set, the `is-compact` class is automatically applied as soon as the top of the anchor element reaches this bar's own top edge (the sticky header line). Measuring the bar rather than the page keeps it correct in both nested and root scroll modes; it also re-points at the live scroll target when the page switches mode. Without `collapse-anchor` the bar takes a static state: compact when `text` is set (so the title shows in the title-group), non-compact otherwise (so the `back-text` button stays visible). An anchored bar hides its own title from assistive technology. The anchor is the heading the title swaps in for, so both carry the same words: once you scroll past the heading, a screen reader would otherwise find the same title twice. Sighted readers see one at a time, and this makes that true for everyone. Anchor at the heading, then, and not at some other element that happens to sit at the right height: the bar hands its title over to it. An `nldd-title` anchor without a `heading-level` gets the bar's own, so the title it takes over is a heading of the same level. An anchor that is no heading at all, and holds none, would leave the page without one: the bar then keeps its own title for assistive technology and warns in development. A click or tap on the title of an anchored bar scrolls its page back to the top. It is a shortcut for pointer and touch: the title is hidden from assistive technology there, and a keyboard has Home. A bar that keeps its own title for assistive technology does not have it. The title stays on one line and is cut off with an ellipsis when it does not fit, which on a narrow screen or at 400% zoom is soon. The bar is therefore not the place for the full title: put that in an `nldd-title` at the top of the content, which wraps and always fits, and point `collapse-anchor` at it. A bar without an anchor holds the only copy of its title, so keep that one to a word or two.",
           "name": "NLDDTopTitleBar",
           "members": [
             {
@@ -60201,7 +60201,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A guided-discovery coach mark. Put a control (nldd-search-field, for instance) in the default slot. While `active` is set, the component lifts a callout (title + supporting text + dismiss) into the top layer through the Popover API (`popover=\"manual\"`), anchored to the control with Floating UI. No backdrop, non-modal: the background stays interactive. The control itself stays where it is in the flow. With `dismissable` the component manages closing and fires close: - the user performs the suggested interaction on the control -> close{completed} - the dismiss button -> close{dismissed} - a click or key press OUTSIDE the coach mark -> close{ignored} Without `dismissable` nothing closes by itself (no button, no outside or slot click); the consumer then decides when to close through `active` or `complete()`. `complete()` always works and closes with close{completed}, for example only once a real search has been submitted.",
+          "description": "A guided-discovery coach mark. Put a control (nldd-search-field, for instance) in the default slot. While `active` is set, the component lifts a callout (title + supporting text + dismiss) into the top layer through the Popover API (`popover=\"manual\"`), anchored to the control with Floating UI. No backdrop, non-modal: the background stays interactive. The control itself stays where it is in the flow. Who closes the tip depends on what it is for: - Neither `light-dismiss` nor `dismissible`: the app, by unsetting `active`. For a tip that waits for something and stands on empty space, such as an empty state. The user cannot close it, not even by using the control. Set `active` from what the tip waits for (`tip.active = loaded && items.length === 0`), not from a click: someone who cancels still has an empty page. Wait until the data is loaded, or the tip flashes for someone who has items. - `light-dismiss`: for a tip that covers content. One click or tap elsewhere closes it -> close{ignored}, and so does Escape -> close{dismissed}. - `dismissible`: for a tip that has to be read and waits for nothing. It has a dismiss button, and Escape closes it while focus is in the tip -> close{dismissed}. A click elsewhere leaves it open. With either of the two, or both, using the control closes the tip as well -> close{completed}. `complete()` always closes with close{completed}, for an action that leaves nothing to set `active` from, such as a first search. The component remembers nothing, so the app keeps track of who had a tip that shows once. Leave the element in place without `active`, since the control is in it. Keep `supporting-text` to one short sentence. What needs more is a second tip, or belongs on the page itself.",
           "name": "NLDDJustInTimeEducation",
           "members": [
             {
@@ -60256,12 +60256,22 @@
             },
             {
               "kind": "field",
-              "name": "dismissable",
+              "name": "dismissible",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "attribute": "dismissable",
+              "attribute": "dismissible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "lightDismiss",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "light-dismiss",
               "reflects": true
             },
             {
@@ -60351,16 +60361,25 @@
               },
               "default": "''",
               "fieldName": "arrowLength",
-              "description": "Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped."
+              "description": "Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped. On an empty page, `160px` brings the text of a control in a corner closer to where people look."
             },
             {
-              "name": "dismissable",
+              "name": "dismissible",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "fieldName": "dismissable",
-              "description": "Show the dismiss button and allow closing with one click or key press outside the coach mark. False by default: the consumer then manages closing itself."
+              "fieldName": "dismissible",
+              "description": "Show a dismiss button, so the user can close the coach mark. For a tip that has to be read and waits for nothing. Without it and without `light-dismiss` the app closes the coach mark, through `active`."
+            },
+            {
+              "name": "light-dismiss",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "lightDismiss",
+              "description": "One click or tap elsewhere closes the coach mark, and so does Escape. For a tip that covers content. Works with and without `dismissible`."
             },
             {
               "name": "active",
@@ -60397,6 +60416,7 @@
           "tagName": "nldd-just-in-time-education",
           "customElement": true,
           "keywords": [
+            "jit",
             "coach mark",
             "onboarding",
             "tour",
@@ -72233,6 +72253,184 @@
           "declaration": {
             "name": "overflowsBlock",
             "module": "src/utilities/scroll-overflow.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/select-list.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "selectList",
+          "return": {
+            "type": {
+              "text": "CSSResult"
+            }
+          },
+          "parameters": [
+            {
+              "name": "selector",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The open list of a `<select>` in a shadow root, in the look of nldd-menu.\nOnly for a mouse or trackpad: touch keeps the picker of the device, and so\ndoes a browser without `appearance: base-select`.\n\ndropdown.css says the same for the `<select>` an app puts in nldd-dropdown,\nwhich no shadow root reaches. A test in select-list.test.ts compares the two."
+        },
+        {
+          "kind": "variable",
+          "name": "optionSizer",
+          "default": "css` box-sizing: border-box; visibility: hidden; pointer-events: none; height: 0; overflow: hidden; white-space: pre; `",
+          "description": "A hidden box behind the select with the text of every option, for the width\nof the longest: a select with a list the page draws is only as wide as the\nchosen option. The component gives it the padding, the font and the grid\narea of its select, and `optionTexts` as its content."
+        },
+        {
+          "kind": "function",
+          "name": "optionTexts",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "select",
+              "type": {
+                "text": "HTMLSelectElement | null"
+              }
+            }
+          ],
+          "description": "The text of every option, one per line, as the content of an `optionSizer`."
+        },
+        {
+          "kind": "function",
+          "name": "focusOptionUnderPointer",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "PointerEvent"
+              }
+            }
+          ],
+          "description": "Moves the one highlight of a list the page draws along with the pointer, as\nin nldd-menu. A list the browser draws sends no pointer events. WebKit also\nsends a move of 0 px when an arrow key scrolls the list under the pointer."
+        },
+        {
+          "kind": "function",
+          "name": "focusIsOnOption",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "FocusEvent"
+              }
+            }
+          ],
+          "description": "Whether focus is on an option after this focus or blur event, caught on the\nselect in the capture phase. A list the page draws has no `toggle` event, but\nit is open for as long as that is so. Both events are needed: a click on a\nselect without focus moves it straight to an option."
+        },
+        {
+          "kind": "function",
+          "name": "keepKeyInList",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "KeyboardEvent"
+              }
+            }
+          ],
+          "description": "Keeps a key pressed in the open list from what is around the select, as a\nlist the browser draws does: Escape would close the popover as well."
+        },
+        {
+          "kind": "function",
+          "name": "focusAnOption",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "select",
+              "type": {
+                "text": "HTMLSelectElement"
+              }
+            }
+          ],
+          "description": "Puts focus on an option when none in the open list has it, since the keyboard\nworks from there. WebKit gives it to none when the chosen option is hidden,\nas a placeholder can be, and options replaced in an open list lose it."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "selectList",
+          "declaration": {
+            "name": "selectList",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "optionSizer",
+          "declaration": {
+            "name": "optionSizer",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "optionTexts",
+          "declaration": {
+            "name": "optionTexts",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusOptionUnderPointer",
+          "declaration": {
+            "name": "focusOptionUnderPointer",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusIsOnOption",
+          "declaration": {
+            "name": "focusIsOnOption",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "keepKeyInList",
+          "declaration": {
+            "name": "keepKeyInList",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusAnOption",
+          "declaration": {
+            "name": "focusAnOption",
+            "module": "src/utilities/select-list.ts"
           }
         }
       ]

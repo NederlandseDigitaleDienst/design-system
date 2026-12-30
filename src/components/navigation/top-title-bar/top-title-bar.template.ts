@@ -49,6 +49,7 @@ export function topTitleBarTemplate(component: NLDDTopTitleBar) {
 				` : nothing}
 				<div class="top-title-bar__title-group"
 					aria-hidden=${component._hidesTitle ? 'true' : nothing}
+					@click=${component._hidesTitle ? component._handleTitleClick : nothing}
 				>
 					${staticHtml`<${headingTag} class="top-title-bar__title">${component.text}</${headingTag}>`}
 					${component.supportingText ? html`

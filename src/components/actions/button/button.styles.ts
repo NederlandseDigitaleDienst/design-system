@@ -25,7 +25,6 @@ export const buttonStyles = css`
 		--_button-gap: var(--semantics-buttons-md-gap);
 		--_button-font: var(--semantics-buttons-md-primary-text-font);
 		--_button-icon-size: var(--semantics-buttons-md-icon-size);
-		--_button-shortcut-font-size: 0.875em;
 		--_button-disclosure-icon-size: var(--primitives-space-20);
 		--_button-supporting-font: var(--semantics-buttons-md-supporting-text-font);
 		--_button-background-color: var(--semantics-buttons-neutral-tinted-background-color);
@@ -679,7 +678,6 @@ export const buttonStyles = css`
 		position: relative;
 		top: 0.05em;
 		flex-shrink: 0;
-		font-size: var(--_button-shortcut-font-size);
 	}
 
 	@media (any-hover: none) {

@@ -103,6 +103,24 @@ describe('searching in a field with a list', () => {
 		expect(tag === 'nldd-combo-box' ? value : values[0]).toBe('Guinee');
 	});
 
+	it('opens on the chosen option and brings it into view', async () => {
+		await field(Array.from({ length: 40 }, (_, i) => item(`Gemeente ${i + 1}`, `value="${i + 1}"`)).join(''), 'value="30" max-items="6"');
+		press(el, 'ArrowDown');
+		await nextFrames();
+		await waitForUpdate(el);
+		expect(active(el)!.text).toBe('Gemeente 30');
+		const scroller = el.querySelector('nldd-menu')!.shadowRoot!.querySelector('.menu__scroller')!.getBoundingClientRect();
+		const chosen = active(el)!.getBoundingClientRect();
+		expect(chosen.top).toBeGreaterThanOrEqual(scroller.top);
+		expect(chosen.bottom).toBeLessThanOrEqual(scroller.bottom);
+	});
+
+	it('starts on the best match when you type over a choice', async () => {
+		await field(item('Nederland') + item('Noorwegen') + item('Noord-Macedonië'), 'value="Noord-Macedonië"');
+		await type(el, 'noor');
+		expect(active(el)!.text).toBe('Noorwegen');
+	});
+
 	it('leaves the elements where they are, and goes back to their order', async () => {
 		await field(item('Equatoriaal-Guinee') + item('Guinee'));
 		const before = el.querySelector('nldd-menu')!.innerHTML;

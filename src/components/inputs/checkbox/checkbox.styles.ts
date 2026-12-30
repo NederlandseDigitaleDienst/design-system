@@ -80,6 +80,16 @@ export const checkboxStyles = css`
 		width: var(--semantics-controls-xs-min-size);
 		height: var(--semantics-controls-xs-min-size);
 		color: transparent;
+		transition:
+			background-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default),
+			border-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default)
+		;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.checkbox__box {
+			transition: none;
+		}
 	}
 
 	:host(:is([checked], [indeterminate])) .checkbox__box {

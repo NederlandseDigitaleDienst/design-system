@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import variablesCss from '../../../assets/styles/theme-base.css?raw';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { _setOSOverride, _resetOSDetectionCache } from '../../../utilities/os.js';
 import './keyboard-shortcut.js';
@@ -292,6 +293,25 @@ describe('nldd-keyboard-shortcut size', () => {
 			expect(Math.abs((label.top + label.bottom) - (box.top + box.bottom)) / 2, `${fontSize}px`).toBeLessThan(0.3);
 			cleanup(el);
 		}
+	});
+
+	it('keeps the keycap of a single symbol square', async () => {
+		const theme = document.createElement('style');
+		theme.textContent = variablesCss;
+		document.head.append(theme);
+		for (const [size, height] of [['md', 24], ['sm', 20], ['inherit', 18]] as const) {
+			el = await fixture(`<nldd-keyboard-shortcut style="font-size: 16px" debug-os="mac" size="${size}" keys="Shift+Cmd+Delete" always-visible></nldd-keyboard-shortcut>`);
+			await waitForUpdate(el);
+			for (const key of el.shadowRoot!.querySelectorAll('.keyboard-shortcut__key')) {
+				// Another system has another font for the symbols, with wider ones.
+				key.querySelector<HTMLElement>('.keyboard-shortcut__symbol')!.style.letterSpacing = '8px';
+				const box = key.getBoundingClientRect();
+				expect(box.height, size).toBeCloseTo(height, 1);
+				expect(box.width, size).toBeCloseTo(height, 1);
+			}
+			cleanup(el);
+		}
+		theme.remove();
 	});
 
 	it('size="inherit" on the text appearance takes the container font-size', async () => {

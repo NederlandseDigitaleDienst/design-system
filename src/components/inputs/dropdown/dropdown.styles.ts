@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { slottedReset, inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { optionSizer } from '../../../utilities/select-list.js';
 
 export const dropdownStyles = css`
 	:host {
@@ -174,6 +175,35 @@ export const dropdownStyles = css`
 		/* WebKit lets select text run through its end padding and has no ellipsis
 		   there, so every browser fades the text out before the icons instead. */
 		mask-image: linear-gradient(to left, transparent var(--_dropdown-end-inset), black calc(var(--_dropdown-end-inset) + var(--_dropdown-fade-size))) !important;
+	}
+
+	.dropdown__sizer {
+		${optionSizer}
+		display: none;
+		min-width: 0;
+		padding-inline: var(--_dropdown-inline-padding) var(--_dropdown-end-inset);
+		grid-area: 1 / 1 / 2 / -1;
+		font: var(--_dropdown-text-font);
+	}
+
+	.dropdown__sizer::before {
+		content: attr(data-option-texts);
+	}
+
+	/* dropdown.css styles the open list. Touch keeps the picker of the device. */
+	@supports (appearance: base-select) {
+		@media (pointer: fine) {
+			::slotted(select) {
+				min-width: 0 !important;
+				min-height: 0 !important;
+				align-items: center !important;
+				appearance: base-select !important;
+			}
+
+			.dropdown__sizer {
+				display: block;
+			}
+		}
 	}
 
 	:host([size="xs"]) ::slotted(select) {

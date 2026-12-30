@@ -11,29 +11,29 @@
 	/* ### Neutral */
 
 	--primitives-color-neutral-0: light-dark(#FFFFFF, #000000);
-	--primitives-color-neutral-25: light-dark(#F7F6F6, #0F0C0E);
-	--primitives-color-neutral-50: light-dark(#EFEDEE, #181617);
-	--primitives-color-neutral-75: light-dark(#E8E4E6, #201D1F);
-	--primitives-color-neutral-100: light-dark(#E0DCDF, #272326);
-	--primitives-color-neutral-150: light-dark(#D2CCD0, #342E31);
-	--primitives-color-neutral-200: light-dark(#C5BDC1, #3E383C);
-	--primitives-color-neutral-250: light-dark(#B7AFB4, #494246);
-	--primitives-color-neutral-300: light-dark(#ABA2A7, #534B50);
-	--primitives-color-neutral-350: light-dark(#9F959B, #5E545A);
-	--primitives-color-neutral-400: light-dark(#94898F, #695E64);
-	--primitives-color-neutral-450: light-dark(#897D84, #74686F);
-	--primitives-color-neutral-500: #7F7279;
-	--primitives-color-neutral-550: light-dark(#74686F, #897D84);
-	--primitives-color-neutral-600: light-dark(#695E64, #94898F);
-	--primitives-color-neutral-650: light-dark(#5E545A, #9F959B);
-	--primitives-color-neutral-700: light-dark(#534B50, #ABA2A7);
-	--primitives-color-neutral-750: light-dark(#494246, #B7AFB4);
-	--primitives-color-neutral-800: light-dark(#3E383C, #C5BDC1);
-	--primitives-color-neutral-850: light-dark(#342E31, #D2CCD0);
-	--primitives-color-neutral-900: light-dark(#272326, #E0DCDF);
-	--primitives-color-neutral-925: light-dark(#201D1F, #E8E4E6);
-	--primitives-color-neutral-950: light-dark(#181617, #EFEDEE);
-	--primitives-color-neutral-975: light-dark(#0F0C0E, #F7F6F6);
+	--primitives-color-neutral-25: light-dark(#F7F6F6, #0E0C0D);
+	--primitives-color-neutral-50: light-dark(#EFEDEE, #171617);
+	--primitives-color-neutral-75: light-dark(#E6E5E6, #201D1F);
+	--primitives-color-neutral-100: light-dark(#DFDDDE, #262425);
+	--primitives-color-neutral-150: light-dark(#D0CDCF, #312F30);
+	--primitives-color-neutral-200: light-dark(#C2BEC0, #3C393B);
+	--primitives-color-neutral-250: light-dark(#B4B0B3, #474245);
+	--primitives-color-neutral-300: light-dark(#A8A3A6, #514C4F);
+	--primitives-color-neutral-350: light-dark(#9C9699, #5B5559);
+	--primitives-color-neutral-400: light-dark(#908A8E, #665F63);
+	--primitives-color-neutral-450: light-dark(#867E83, #70696E);
+	--primitives-color-neutral-500: #7B7378;
+	--primitives-color-neutral-550: light-dark(#70696E, #867E83);
+	--primitives-color-neutral-600: light-dark(#665F63, #908A8E);
+	--primitives-color-neutral-650: light-dark(#5B5559, #9C9699);
+	--primitives-color-neutral-700: light-dark(#514C4F, #A8A3A6);
+	--primitives-color-neutral-750: light-dark(#474245, #B4B0B3);
+	--primitives-color-neutral-800: light-dark(#3C393B, #C2BEC0);
+	--primitives-color-neutral-850: light-dark(#312F30, #D0CDCF);
+	--primitives-color-neutral-900: light-dark(#262425, #DFDDDE);
+	--primitives-color-neutral-925: light-dark(#201D1F, #E6E5E6);
+	--primitives-color-neutral-950: light-dark(#171617, #EFEDEE);
+	--primitives-color-neutral-975: light-dark(#0E0C0D, #F7F6F6);
 	--primitives-color-neutral-1000: light-dark(#000000, #FFFFFF);
 
 
@@ -101,14 +101,11 @@
 
 	/* ## Controls */
 
-	--semantics-controls-is-selected-outlined-background-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-150));
-	--semantics-controls-is-selected-outlined-is-hovered-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-200));
-	--semantics-controls-is-selected-outlined-is-active-background-color: light-dark(var(--primitives-color-neutral-200), var(--primitives-color-accent-250));
-	--semantics-controls-is-selected-filled-background-color: light-dark(var(--primitives-color-neutral-650), var(--primitives-color-accent-750));
-	--semantics-controls-is-selected-filled-highlight-border-color: light-dark(var(--primitives-color-neutral-700), var(--primitives-color-accent-800));
+	--semantics-controls-is-selected-filled-background-color: light-dark(var(--primitives-color-accent-550), var(--primitives-color-accent-750));
+	--semantics-controls-is-selected-filled-highlight-border-color: light-dark(var(--primitives-color-accent-600), var(--primitives-color-accent-800));
 	--semantics-controls-is-selected-filled-mark-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-neutral-100));
-	--semantics-controls-is-selected-filled-is-hovered-background-color: light-dark(var(--primitives-color-neutral-700), var(--primitives-color-accent-800));
-	--semantics-controls-is-selected-filled-is-active-background-color: light-dark(var(--primitives-color-neutral-750), var(--primitives-color-accent-850));
+	--semantics-controls-is-selected-filled-is-hovered-background-color: light-dark(var(--primitives-color-accent-600), var(--primitives-color-accent-800));
+	--semantics-controls-is-selected-filled-is-active-background-color: light-dark(var(--primitives-color-accent-650), var(--primitives-color-accent-850));
 	--semantics-controls-is-current-background-color: light-dark(var(--primitives-color-neutral-650), var(--primitives-color-accent-750));
 	--semantics-controls-is-current-highlight-border-color: light-dark(var(--primitives-color-neutral-700), var(--primitives-color-accent-800));
 	--semantics-controls-is-current-content-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-accent-0));
@@ -151,15 +148,15 @@
 
 	/* ## Focus ring */
 
-	--semantics-focus-ring-outline: var(--primitives-border-width-regular) solid light-dark(var(--primitives-color-neutral-650), var(--primitives-color-accent-750));
+	--semantics-focus-ring-outline: var(--primitives-border-width-regular) solid light-dark(var(--primitives-color-accent-500), var(--primitives-color-accent-750));
 
 
 	/* ## List items */
 
-	--semantics-list-items-is-highlighted-background-color: light-dark(var(--primitives-color-neutral-650), var(--primitives-color-accent-750));
-	--semantics-list-items-is-highlighted-is-hovered-background-color: light-dark(var(--primitives-color-neutral-700), var(--primitives-color-accent-800));
-	--semantics-list-items-is-highlighted-is-active-background-color: light-dark(var(--primitives-color-neutral-750), var(--primitives-color-accent-850));
-	--semantics-list-items-is-highlighted-content-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-accent-0));
+	--semantics-list-items-is-highlighted-background-color: light-dark(var(--primitives-color-accent-550), var(--primitives-color-accent-750));
+	--semantics-list-items-is-highlighted-is-hovered-background-color: light-dark(var(--primitives-color-accent-600), var(--primitives-color-accent-800));
+	--semantics-list-items-is-highlighted-is-active-background-color: light-dark(var(--primitives-color-accent-650), var(--primitives-color-accent-850));
+	--semantics-list-items-is-highlighted-content-color: var(--primitives-color-accent-0);
 
 
 	/* ## Steps */
@@ -182,13 +179,6 @@
 	/* ## Banner */
 
 	--components-banner-accent-icon-color: light-dark(var(--primitives-color-accent-450), var(--primitives-color-accent-700));
-
-
-	/* ## Date picker */
-
-	--components-date-picker-day-is-in-range-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
-	--components-date-picker-day-is-in-range-is-hovered-background-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-200));
-	--components-date-picker-day-is-today-is-in-range-border-color: light-dark(var(--primitives-color-neutral-300), var(--primitives-color-accent-450));
 
 
 	/* ## Inline dialog */

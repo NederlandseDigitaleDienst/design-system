@@ -204,6 +204,16 @@ export const segmentedControlItemStyles = css`
 		--context-content-color: var(--_segmented-control-item-content-color);
 		color: var(--_segmented-control-item-content-color);
 		font: var(--_segmented-control-item-font);
+		transition:
+			background-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default),
+			color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default)
+		;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.segmented-control__item {
+			transition: none;
+		}
 	}
 
 	:host(:state(size-lg):state(variant-icon-and-text)) .segmented-control__item {

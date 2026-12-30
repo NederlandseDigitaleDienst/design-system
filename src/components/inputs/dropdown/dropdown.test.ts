@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import variablesCss from '../../../assets/styles/theme-base.css?raw';
 import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
 import dropdownCss from './dropdown.css?raw';
@@ -476,5 +477,100 @@ describe('dropdown.css: the options of the open list', () => {
 		const dark = await measure('dark');
 		expect(dark.option).toEqual(dark.tokens);
 		expect(dark.option[0]).not.toBe(light.option[0]);
+	});
+});
+
+describe('nldd-dropdown – a list the page draws', () => {
+	let el: NLDDDropdown;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const blur = (select: HTMLSelectElement, relatedTarget: Element | null) =>
+		select.dispatchEvent(new FocusEvent('blur', { relatedTarget }));
+	const texts = () => el.shadowRoot!.querySelector<HTMLElement>('.dropdown__sizer')!.dataset.optionTexts;
+
+	it('is expanded for as long as focus is on an option', async () => {
+		el = await fixture<NLDDDropdown>(selectFixture());
+		await waitForUpdate(el);
+		const select = el.querySelector('select')!;
+
+		blur(select, select.options[1]);
+		await waitForUpdate(el);
+		expect(el.hasAttribute('expanded')).toBe(true);
+
+		select.dispatchEvent(new FocusEvent('focus'));
+		await waitForUpdate(el);
+		expect(el.hasAttribute('expanded')).toBe(false);
+	});
+
+	it('keeps the option texts up to date, also after a move in the DOM', async () => {
+		el = await fixture<NLDDDropdown>(selectFixture());
+		await waitForUpdate(el);
+		const select = el.querySelector('select')!;
+		expect(texts()).toBe('Selecteer een land\nNederland\nBelgië');
+
+		select.add(new Option('Luxemburg'));
+		await waitForUpdate(el);
+		expect(texts()).toContain('Luxemburg');
+
+		const parent = el.parentElement!;
+		el.remove();
+		select.options[1].text = 'Nederland (Europees deel)';
+		parent.append(el);
+		await waitForUpdate(el);
+		expect(texts()).toContain('Nederland (Europees deel)');
+
+		select.add(new Option('Duitsland'));
+		await waitForUpdate(el);
+		expect(texts()).toContain('Duitsland');
+	});
+
+	describe('open', () => {
+		const style = document.createElement('style');
+		style.textContent = variablesCss + dropdownCss;
+		beforeAll(() => document.head.append(style));
+		afterAll(() => style.remove());
+
+		const open = async (markup = selectFixture()) => {
+			el = await fixture<NLDDDropdown>(markup);
+			const dropdown = document.querySelector('nldd-dropdown')!;
+			await waitForUpdate(dropdown);
+			await userEvent.click(dropdown.querySelector('select')!);
+			await vi.waitFor(() => expect(document.activeElement).toBeInstanceOf(HTMLOptionElement));
+			return dropdown;
+		};
+
+		it('starts on the first option to choose when the chosen one is a placeholder, and is expanded', async () => {
+			const dropdown = await open();
+			expect((document.activeElement as HTMLOptionElement).value).toBe('nl');
+			expect(dropdown.hasAttribute('expanded')).toBe(true);
+			expect(dropdown.hasAttribute('is-pointer-focus')).toBe(true);
+		});
+
+		it('leaves out a hidden option', async () => {
+			const dropdown = await open(selectFixture().replace('disabled selected', 'disabled selected hidden'));
+			const [placeholder, first] = dropdown.querySelectorAll('option');
+			expect(placeholder.getBoundingClientRect().height).toBe(0);
+			expect(first.getBoundingClientRect().height).toBeGreaterThan(0);
+		});
+
+		it('keeps Escape to itself', async () => {
+			const heard = vi.fn();
+			document.addEventListener('keydown', heard);
+			const dropdown = await open();
+			await userEvent.keyboard('{Escape}');
+			document.removeEventListener('keydown', heard);
+			expect(heard).not.toHaveBeenCalled();
+			expect(dropdown.hasAttribute('expanded')).toBe(false);
+		});
+
+		it('keeps focus on an option when the options are replaced', async () => {
+			const dropdown = await open();
+			const select = dropdown.querySelector('select')!;
+			select.innerHTML = '<option>Frankrijk</option><option>Spanje</option>';
+			await vi.waitFor(() => expect(document.activeElement).toBe(select.options[0]));
+		});
 	});
 });
