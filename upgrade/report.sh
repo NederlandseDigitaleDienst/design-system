@@ -28,5 +28,5 @@ take_report "$reports" "$TOOLS/report"
 
 git -C "$PROJECT" ls-files > "$TOOLS/tracked"
 "$NODE" "$ACTION/findings.mjs" drafts "$WORK/issues" "$REPOSITORY" "$TOOLS/tracked" > "$TOOLS/drafts.json"
-# How the site builds. The agent wrote it, so a file that is no JSON is left out.
-jq '{build, site}' "$WORK/site.json" > "$TOOLS/site.json" 2> /dev/null || echo null > "$TOOLS/site.json"
+# How the site builds or the app starts. The agent wrote it, so what has another form is left out.
+"$NODE" "$ACTION/state.mjs" site "$WORK/site.json" > "$TOOLS/site.json"

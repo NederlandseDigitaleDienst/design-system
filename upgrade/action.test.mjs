@@ -339,7 +339,7 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		run({ drafts: {} });
 		const read = () => JSON.parse(readFileSync(join(root, 'agent.json'), 'utf8'));
 		const { env, prompt, ...rest } = read();
-		assert.deepEqual(rest, { sandbox: [true, true, true], domains: ['registry.npmjs.org', 'pypi.org', 'files.pythonhosted.org'], scrub: '1', git: '/dev/null' });
+		assert.deepEqual(rest, { sandbox: [true, true, true], domains: 'registry.npmjs.org registry.yarnpkg.com nodejs.org pypi.org files.pythonhosted.org releases.astral.sh rubygems.org index.rubygems.org proxy.golang.org sum.golang.org index.crates.io static.crates.io github.com codeload.github.com objects.githubusercontent.com release-assets.githubusercontent.com raw.githubusercontent.com'.split(' '), scrub: '1', git: '/dev/null' });
 		assert.ok(env.includes('CLAUDE_CODE_OAUTH_TOKEN'));
 		assert.deepEqual(env.filter((name) => /^(GH_TOKEN|OAUTH_TOKEN|API_KEY|GITHUB_(ENV|PATH|OUTPUT))$/.test(name)), []);
 		assert.equal(show(BRANCH, 'gemaakt.txt'), 'Van de agent.');
@@ -436,6 +436,16 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		run({ site: true });
 		assert.equal(pictures().length, 1);
 		assert.notEqual(pictures()[0], old[0]);
+	});
+
+	it('photographs an app the way the agent found, and still knows it in the next pull request', () => {
+		const { root, run, state, editState } = world();
+		writeFileSync(join(root, 'site.json'), JSON.stringify({ serve: `exec node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("." + (q.url === "/" ? "/notes.md" : q.url)))).listen(process.env.PORT, "127.0.0.1")'`, pages: ['/page.html', '/notes.md'] }));
+		assert.equal(run({ drafts: {}, script: `cp ${root}/site.json "$WORK/site.json"`, serves: true }).pictures.made, 'true');
+		assert.match(state().prs[0].comments.at(-1).body, /# Voor en na \/page\.html \/notes\.md\nsize="2"\nsize="display-2"/);
+		editState((now) => Object.assign(now.prs[0], { state: 'closed', closedBy: 'github-actions[bot]' }));
+		assert.equal(run({ serves: true }).pictures.made, 'true', 'without an agent');
+		assert.equal(state().prs.length, 2);
 	});
 
 	it('photographs an app that has to run, both versions at once, and stops them', () => {

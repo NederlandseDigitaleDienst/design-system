@@ -53,10 +53,10 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		// Other ports than action.test.mjs, which runs at the same time.
 		const { home, stdout, status, stderr } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; echo oud > "$TOOLS/before/index.html"; echo nieuw > "$TOOLS/after/index.html"
 			printf '#!/bin/sh\\n{ curl --silent --noproxy "*" "$2$4"; curl --silent --noproxy "*" "$3$4"; } > "$6/compare.md"\\n' > "$TOOLS/bin/nldd"; chmod +x "$TOOLS/bin/nldd"
-			cp "$ACTION/photograph.sh" "$TOOLS/bin/"
-			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
-			NLDD_SERVE_PORT: '4500', NLDD_SERVE_TIMEOUT: '20', PAGES: '/', PLAYWRIGHT: 'none',
-			SERVE: `node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("index.html"))).listen(+process.env.PORT + 1, "127.0.0.1")' &
+			cp "$ACTION/photograph.sh" "$TOOLS/bin/"; jq --null-input --arg serve "$APP" '{serve: $serve, pages: ["/"]}' > "$TOOLS/given.json"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- env SITE_FILE="$TOOLS/given.json" bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_PORT: '4500', NLDD_SERVE_TIMEOUT: '20', PLAYWRIGHT: 'none',
+			APP: `node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("index.html"))).listen(+process.env.PORT + 1, "127.0.0.1")' &
 				exec node -e 'require("http").createServer((q, r) => require("http").get("http://127.0.0.1:" + (+process.env.PORT + 1), (a) => a.pipe(r)).on("error", () => r.destroy())).listen(process.env.PORT, "127.0.0.1")'`,
 		});
 		assert.equal(status, 0, stdout + stderr);

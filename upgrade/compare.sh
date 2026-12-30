@@ -3,12 +3,12 @@
 # neither build leaves anything in the other, and photographs both. The builds and the browser
 # run code of the project, or code the agent could have changed, so they run confined: they write
 # only in their own checkout and the directory of the pictures.
-# In: BUILD, SITE (or what the agent found), or `nldd-photograph` for an app that has to run. Out: made.
+# In: BUILD and SITE, or the command that starts an app, from the team or else as the agent found it. Out: made.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
-if [ -e "$TOOLS/bin/nldd-photograph" ]; then
+if [ -f "$TOOLS/given.json" ] || { [ -z "$BUILD" ] && jq --exit-status .serve "$TOOLS/site.json" > /dev/null; }; then
 	git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
-	if PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
+	if NLDD_SITE="$TOOLS/site.json" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
 		nldd-photograph "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" || [ -s "$TOOLS/compare/compare.md" ]; then
 		output made true
 	else
