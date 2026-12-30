@@ -3,6 +3,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDPagination } from './pagination.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
+import { focusOptionUnderPointer } from '../../../utilities/select-list.js';
 
 /** A plain left click; with a modifier the browser opens the link in a new tab or window. */
 const isPlainClick = (e: MouseEvent): boolean =>
@@ -78,7 +79,9 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 				)}
 			</div>
 			<div class="pagination__compact">
-				<div class="pagination__select-wrapper">
+				<div class="pagination__select-wrapper"
+					data-option-texts=${Array.from({ length: component.total }, (_, i) => `${i + 1} / ${component.total}`).join('\n')}
+				>
 					<select class="pagination__select"
 						aria-label=${t('components.pagination.go-to-page-label')}
 						?disabled=${isDisabled}
@@ -87,6 +90,7 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 						@blur=${component._handleSelectBlur}
 						@keydown=${component._handleSelectKeydown}
 						@toggle=${component._handleSelectToggle}
+						@pointermove=${focusOptionUnderPointer}
 					>
 						${Array.from({ length: component.total }, (_, i) => i + 1).map((page) => html`
 							<option value=${page} ?selected=${page === component.current}>${page} / ${component.total}</option>

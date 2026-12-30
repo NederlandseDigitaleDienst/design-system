@@ -1738,7 +1738,7 @@ A calendar for picking a date or a period. The component works on its own (inlin
 
 ### `<nldd-dropdown>`
 
-A visual wrapper around a native `<select>` element. The consumer provides a native `<select>` as a slotted child. This way the browser retains full control over form submission, accessibility and keyboard navigation, including `<optgroup>`, `data-*` attributes and dynamic changes to options. The browser draws the open list, outside the reach of the component. The colors of its options come from the global stylesheet, `dist/css/dropdown.css` or `global.css`, which includes it, so the list follows light and dark mode. A dropdown hides its options, so it is the last resort for a choice from a fixed set. Show a handful of options with nldd-segmented-control, nldd-toggle-button-group or nldd-radio-button-group, and let the user type in nldd-combo-box when there are many, a list of countries included. The design guidelines explain the order.
+A visual wrapper around a native `<select>` element. The consumer provides a native `<select>` as a slotted child. This way the browser retains full control over form submission, accessibility and keyboard navigation, including `<optgroup>`, `data-*` attributes and dynamic changes to options. With a mouse or trackpad the open list looks like nldd-menu, in the colors of the theme. Touch keeps the picker of the device, and so does a browser that does not let a page style the list. The look comes from the global stylesheet, `dist/css/dropdown.css` or `global.css`, which includes it. A dropdown hides its options, so it is the last resort for a choice from a fixed set. Show a handful of options with nldd-segmented-control, nldd-toggle-button-group or nldd-radio-button-group, and let the user type in nldd-combo-box when there are many, a list of countries included. The design guidelines explain the order.
 
 **Keywords:** select, picker, keuzelijst.
 
@@ -4976,7 +4976,7 @@ Interactive building block for use in a menu bar. Renders as an <a> (with href) 
 
 ### `<nldd-pagination>`
 
-A pagination control for navigating between pages of content.
+A pagination control for navigating between pages of content. Where there is no room for the page buttons it shows a `<select>`, with the same open list as nldd-dropdown.
 
 **Keywords:** paginering, current.
 

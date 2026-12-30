@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
+import { selectList } from '../../../utilities/select-list.js';
 
 export const paginationStyles = css`
 	:host {
@@ -268,6 +269,35 @@ export const paginationStyles = css`
 	:host([is-pointer-focus]) .pagination__select:focus {
 		outline: none;
 		box-shadow: none;
+	}
+
+	${selectList('.pagination__select')}
+
+	/* Every option in a hidden box, so the select stays as wide as its longest. */
+	@supports (appearance: base-select) {
+		@media (pointer: fine) {
+			.pagination__select-wrapper {
+				display: inline-grid;
+			}
+
+			.pagination__select-wrapper::before {
+				content: attr(data-option-texts);
+				box-sizing: border-box;
+				grid-area: 1 / 1;
+				visibility: hidden;
+				pointer-events: none;
+				height: 0;
+				overflow: hidden;
+				padding-inline: var(--primitives-space-12) calc(var(--primitives-space-24) + var(--primitives-space-12));
+				font: var(--semantics-buttons-md-primary-text-font);
+				white-space: pre;
+			}
+
+			.pagination__select {
+				grid-area: 1 / 1;
+				width: 100%;
+			}
+		}
 	}
 
 	.pagination__select-picker-icon {

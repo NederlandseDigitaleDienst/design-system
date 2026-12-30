@@ -1,7 +1,9 @@
 /**
  * Nederlandse Digitale Dienst Pagination Component (Lit + TypeScript)
  *
- * A pagination control for navigating between pages of content.
+ * A pagination control for navigating between pages of content. Where there is
+ * no room for the page buttons it shows a `<select>`, with the same open list as
+ * nldd-dropdown.
  *
  * @element nldd-pagination
  * @keywords paginering, current
@@ -24,6 +26,7 @@ import { nlddPaginationTranslations } from './pagination.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { movesToOption } from '../../../utilities/select-list.js';
 
 @customElement('nldd-pagination')
 export class NLDDPagination extends withTranslations(LitElement, nlddPaginationTranslations) {
@@ -109,11 +112,22 @@ export class NLDDPagination extends withTranslations(LitElement, nlddPaginationT
 	 */
 	_handleSelectFocus = (): void => {
 		this.toggleAttribute('is-pointer-focus', isPointerMode());
+		this.toggleAttribute('select-expanded', false);
 	};
 
-	_handleSelectBlur = (): void => {
+	_onSelectBlur(event?: FocusEvent): void {
+		if (event && movesToOption(event)) {
+			this.toggleAttribute('select-expanded', true);
+			return;
+		}
 		this.toggleAttribute('is-pointer-focus', false);
 		this.toggleAttribute('select-expanded', false);
+	}
+
+	/** In the capture phase, to hear the blur of an option as well. */
+	_handleSelectBlur = {
+		handleEvent: (event: FocusEvent): void => this._onSelectBlur(event),
+		capture: true,
 	};
 
 	/** Any key press while focused promotes to keyboard mode, so drop the marker. */

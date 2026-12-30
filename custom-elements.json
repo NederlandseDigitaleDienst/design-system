@@ -18146,7 +18146,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A visual wrapper around a native `<select>` element. The consumer provides a native `<select>` as a slotted child. This way the browser retains full control over form submission, accessibility and keyboard navigation, including `<optgroup>`, `data-*` attributes and dynamic changes to options. The browser draws the open list, outside the reach of the component. The colors of its options come from the global stylesheet, `dist/css/dropdown.css` or `global.css`, which includes it, so the list follows light and dark mode. A dropdown hides its options, so it is the last resort for a choice from a fixed set. Show a handful of options with nldd-segmented-control, nldd-toggle-button-group or nldd-radio-button-group, and let the user type in nldd-combo-box when there are many, a list of countries included. The design guidelines explain the order.",
+          "description": "A visual wrapper around a native `<select>` element. The consumer provides a native `<select>` as a slotted child. This way the browser retains full control over form submission, accessibility and keyboard navigation, including `<optgroup>`, `data-*` attributes and dynamic changes to options. With a mouse or trackpad the open list looks like nldd-menu, in the colors of the theme. Touch keeps the picker of the device, and so does a browser that does not let a page style the list. The look comes from the global stylesheet, `dist/css/dropdown.css` or `global.css`, which includes it. A dropdown hides its options, so it is the last resort for a choice from a fixed set. Show a handful of options with nldd-segmented-control, nldd-toggle-button-group or nldd-radio-button-group, and let the user type in nldd-combo-box when there are many, a list of countries included. The design guidelines explain the order.",
           "name": "NLDDDropdown",
           "members": [
             {
@@ -57869,7 +57869,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A pagination control for navigating between pages of content.",
+          "description": "A pagination control for navigating between pages of content. Where there is no room for the page buttons it shows a `<select>`, with the same open list as nldd-dropdown.",
           "name": "NLDDPagination",
           "members": [
             {
@@ -72233,6 +72233,118 @@
           "declaration": {
             "name": "overflowsBlock",
             "module": "src/utilities/scroll-overflow.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/select-list.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "selectList",
+          "return": {
+            "type": {
+              "text": "CSSResult"
+            }
+          },
+          "parameters": [
+            {
+              "name": "selector",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The open list of a `<select>` in a shadow root, in the look of nldd-menu.\nOnly for a mouse or trackpad: touch keeps the picker of the device, and so\ndoes a browser without `appearance: base-select`.\n\ndropdown.css says the same for the `<select>` an app puts in nldd-dropdown,\nwhich no shadow root reaches. A test in select-list.test.ts compares the two."
+        },
+        {
+          "kind": "function",
+          "name": "optionTexts",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "select",
+              "type": {
+                "text": "HTMLSelectElement | null"
+              }
+            }
+          ],
+          "description": "The text of every option, one per line. As the content of a hidden box it\ngives the width of the longest: a select with a list the page draws is only\nas wide as the chosen option."
+        },
+        {
+          "kind": "function",
+          "name": "focusOptionUnderPointer",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "PointerEvent"
+              }
+            }
+          ],
+          "description": "Moves the one highlight of a list the page draws along with the pointer, as\nin nldd-menu. A list the browser draws sends no pointer events."
+        },
+        {
+          "kind": "function",
+          "name": "movesToOption",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "FocusEvent"
+              }
+            }
+          ],
+          "description": "Whether a blur, caught on the select in the capture phase, moves focus to an\noption. A list the page draws has no `toggle` event, but it is open for as\nlong as focus is on one of its options."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "selectList",
+          "declaration": {
+            "name": "selectList",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "optionTexts",
+          "declaration": {
+            "name": "optionTexts",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "focusOptionUnderPointer",
+          "declaration": {
+            "name": "focusOptionUnderPointer",
+            "module": "src/utilities/select-list.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "movesToOption",
+          "declaration": {
+            "name": "movesToOption",
+            "module": "src/utilities/select-list.ts"
           }
         }
       ]

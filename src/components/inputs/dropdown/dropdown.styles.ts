@@ -176,6 +176,42 @@ export const dropdownStyles = css`
 		mask-image: linear-gradient(to left, transparent var(--_dropdown-end-inset), black calc(var(--_dropdown-end-inset) + var(--_dropdown-fade-size))) !important;
 	}
 
+	/* Holds the text of every option, for the width of the longest: a select with
+	   a list the page draws is only as wide as the chosen option. */
+	.dropdown__sizer {
+		box-sizing: border-box;
+		display: none;
+		grid-area: 1 / 1 / 2 / -1;
+		visibility: hidden;
+		pointer-events: none;
+		min-width: 0;
+		height: 0;
+		overflow: hidden;
+		padding-inline: var(--_dropdown-inline-padding) var(--_dropdown-end-inset);
+		font: var(--_dropdown-text-font);
+		white-space: pre;
+	}
+
+	.dropdown__sizer::before {
+		content: attr(data-option-texts);
+	}
+
+	/* dropdown.css styles the open list. Touch keeps the picker of the device. */
+	@supports (appearance: base-select) {
+		@media (pointer: fine) {
+			::slotted(select) {
+				min-width: 0 !important;
+				min-height: 0 !important;
+				align-items: center !important;
+				appearance: base-select !important;
+			}
+
+			.dropdown__sizer {
+				display: block;
+			}
+		}
+	}
+
 	:host([size="xs"]) ::slotted(select) {
 		/* iOS Safari zooms in on a select below 16px when it gets focus. */
 		@media (pointer: coarse) {

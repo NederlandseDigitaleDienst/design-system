@@ -30,6 +30,10 @@ export function dropdownTemplate(component: NLDDDropdown): TemplateResult {
 	return html`
 		<div class="dropdown">
 			<slot @slotchange=${component._onSlotChange}></slot>
+			<div class="dropdown__sizer"
+				aria-hidden="true"
+				data-option-texts=${component._optionTexts}
+			></div>
 			${renderValidationIcon(component)}
 			<div class="dropdown__picker-icon">
 				<nldd-icon icon="chevron-up-chevron-down"></nldd-icon>
