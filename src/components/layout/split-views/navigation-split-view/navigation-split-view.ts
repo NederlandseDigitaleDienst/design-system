@@ -35,6 +35,9 @@
  * @slot main - Center pane for primary content
  * @slot inspector - Right pane for details or properties
  *
+ * @fires open - A sheet opened: the inspector or the primary sidebar. `detail: { pane: 'inspector' | 'primary-sidebar' }`. Does not bubble. An overlay in a pane, such as an nldd-popover, fires an `open` of its own that does reach the view, without this `pane`.
+ * @fires close - That sheet closed, by Escape, a press on the backdrop, the dismiss button of an nldd-top-title-bar or a method, or because the inspector fits as a column again. `detail: { pane: 'inspector' | 'primary-sidebar' }`. Does not bubble.
+ *
  * @method showInspectorSheet() - Opens the inspector as a sheet (async); only has effect when inspector-auto-hidden or inspector-as-sheet is active
  * @method hideInspectorSheet() - Closes the inspector sheet
  * @method showPrimarySidebarSheet() - Opens the primary sidebar as a sheet (async); only has effect when primary-sidebar-as-sheet is active
@@ -61,6 +64,9 @@ function layOut(views: NLDDNavigationSplitView[]): void {
 	const widths = live.map((view) => view._measureWidth());
 	live.forEach((view, i) => view._applyLayout(widths[i]));
 }
+
+/** A pane that can show as a sheet. */
+type SheetPane = 'inspector' | 'primary-sidebar';
 
 const layoutPass = new LayoutPass<NLDDNavigationSplitView>(layOut);
 const sizeObserver = sharedResizeObserver<NLDDNavigationSplitView>(layOut);
@@ -104,6 +110,8 @@ export class NLDDNavigationSplitView extends LitElement {
 	_showInspector = true;
 
 	private _mode: 'spatial' | 'primary-sidebar-stack' | 'full-stack' = 'spatial';
+	/** The sheets that said they opened and not yet that they closed. */
+	private _openSheets = new Set<SheetPane>();
 	private _paneObserver: MutationObserver | null = null;
 	private _hostObserver: MutationObserver | null = null;
 
@@ -179,6 +187,11 @@ export class NLDDNavigationSplitView extends LitElement {
 		this._hostObserver?.disconnect();
 		this._hostObserver = null;
 		this.removeEventListener('dismiss', this._handleDismiss);
+		// Out of the page a dialog stays open but is no longer modal.
+		for (const pane of this._openSheets) {
+			this._closeSheetImmediate(this._sheetOf(pane));
+			this._sheetClosed(pane);
+		}
 	}
 
 	private _observePanes() {
@@ -233,6 +246,10 @@ export class NLDDNavigationSplitView extends LitElement {
 		// Close inspector sheet immediately when inspector-auto-hidden clears and inspector-as-sheet is not set
 		if (changed.has('inspectorAutoHidden') && !this.inspectorAutoHidden && !this.inspectorAsSheet) {
 			this._closeSheetImmediate(this._inspectorSheet);
+		}
+		// A pane that is a column again takes its dialog along, without a close event.
+		for (const pane of this._openSheets) {
+			if (!this._sheetOf(pane)?.open) this._sheetClosed(pane);
 		}
 	}
 
@@ -331,12 +348,11 @@ export class NLDDNavigationSplitView extends LitElement {
 	async showPrimarySidebarSheet(): Promise<void> {
 		if (!this.primarySidebarAsSheet) return;
 		await this.updateComplete;
-		this._primarySidebarSheet?.showModal();
-		this._managePrimarySidebarSheetFocus();
+		if (this._openSheet('primary-sidebar')) this._managePrimarySidebarSheetFocus();
 	}
 
 	hidePrimarySidebarSheet() {
-		this._hideSheet(this._primarySidebarSheet);
+		this._hideSheet('primary-sidebar');
 	}
 
 	private _managePrimarySidebarSheetFocus() {
@@ -370,12 +386,11 @@ export class NLDDNavigationSplitView extends LitElement {
 	async showInspectorSheet(): Promise<void> {
 		if (!this.inspectorAutoHidden && !this.inspectorAsSheet) return;
 		await this.updateComplete;
-		this._inspectorSheet?.showModal();
-		this._manageInspectorSheetFocus();
+		if (this._openSheet('inspector')) this._manageInspectorSheetFocus();
 	}
 
 	hideInspectorSheet() {
-		this._hideSheet(this._inspectorSheet);
+		this._hideSheet('inspector');
 	}
 
 	private _manageInspectorSheetFocus() {
@@ -424,7 +439,50 @@ export class NLDDNavigationSplitView extends LitElement {
 		}
 	};
 
-	private _hideSheet(dialog: HTMLDialogElement | null) {
+	private _sheetOf(pane: SheetPane): HTMLDialogElement | null {
+		return pane === 'inspector' ? this._inspectorSheet : this._primarySidebarSheet;
+	}
+
+	/** Opens the dialog and says so. False when there is nothing to open. */
+	private _openSheet(pane: SheetPane): boolean {
+		const dialog = this._sheetOf(pane);
+		if (!dialog) return false;
+		if (dialog.open) {
+			// Shown again while it closes: call the close off.
+			this._settleSheet(dialog);
+			return false;
+		}
+		dialog.showModal();
+		this._openSheets.add(pane);
+		this._emitSheet('open', pane);
+		return true;
+	}
+
+	/** Says a sheet closed, once, whichever route closed it. */
+	private _sheetClosed(pane: SheetPane) {
+		if (this._openSheets.delete(pane)) this._emitSheet('close', pane);
+	}
+
+	private _emitSheet(type: 'open' | 'close', pane: SheetPane) {
+		this.dispatchEvent(new CustomEvent<{ pane: SheetPane }>(type, { bubbles: false, composed: true, detail: { pane } }));
+	}
+
+	/** @internal A close that skips the view, such as a `<form method="dialog">`. */
+	_handleSheetClose(e: Event) {
+		const dialog = e.currentTarget as HTMLDialogElement;
+		// Not the close of an overlay in the pane, nor of a sheet that opened again since.
+		if (e.target !== dialog || dialog.open) return;
+		this._settleSheet(dialog);
+		this._sheetClosed(dialog === this._inspectorSheet ? 'inspector' : 'primary-sidebar');
+	}
+
+	private _settleSheet(dialog: HTMLDialogElement) {
+		dialog.classList.remove('is-closing');
+		delete dialog.dataset['closing'];
+	}
+
+	private _hideSheet(pane: SheetPane) {
+		const dialog = this._sheetOf(pane);
 		if (!dialog?.open) return;
 
 		// Guard against double close event dispatch
@@ -432,25 +490,24 @@ export class NLDDNavigationSplitView extends LitElement {
 		dialog.dataset['closing'] = 'true';
 
 		dialog.classList.add('is-closing');
-		dialog.addEventListener('animationend', () => {
-			dialog.classList.remove('is-closing');
-			delete dialog.dataset['closing'];
+		const finish = () => {
+			// Called off, or closed already.
+			if (dialog.dataset['closing'] !== 'true') return;
+			this._settleSheet(dialog);
 			dialog.close();
-		}, { once: true });
+			this._sheetClosed(pane);
+		};
+		dialog.addEventListener('animationend', finish, { once: true });
 
 		// Fallback for prefers-reduced-motion — no animation fires
 		requestAnimationFrame(() => {
-			if (dialog.dataset['closing'] === 'true' && getComputedStyle(dialog).animationName === 'none') {
-				dialog.classList.remove('is-closing');
-				delete dialog.dataset['closing'];
-				dialog.close();
-			}
+			if (getComputedStyle(dialog).animationName === 'none') finish();
 		});
 	}
 
 	private _closeSheetImmediate(dialog: HTMLDialogElement | null) {
 		if (!dialog?.open) return;
-		dialog.classList.remove('is-closing');
+		this._settleSheet(dialog);
 		dialog.close();
 	}
 

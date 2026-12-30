@@ -66,7 +66,10 @@ export function multiLineTextFieldTemplate(component: NLDDMultiLineTextField): T
 			${renderValidationIcon(component)}
 			<div class="multi-line-text-field__end" ?hidden=${!component._button.hasButton && !component._count.counting}>
 				${component._count.counting ? renderCounter(component) : nothing}
-				<slot name="button" @slotchange=${component._button.handleSlotChange}></slot>
+				<slot name="button"
+					@slotchange=${component._button.handleSlotChange}
+					@mousedown=${component._button.handlePress}
+				></slot>
 			</div>
 		</div>
 		${component._count.counting

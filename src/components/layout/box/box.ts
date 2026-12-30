@@ -23,6 +23,9 @@
  * same way nldd-card has none. Put an nldd-container inside it and let that set
  * the inset, so one component owns spacing wherever it is used.
  *
+ * Side by side in a grid or a row, boxes are as high as the highest one, as
+ * cards are.
+ *
  * @slot - Place components inside the box, usually wrapped in an nldd-container
  * that carries the padding
  */

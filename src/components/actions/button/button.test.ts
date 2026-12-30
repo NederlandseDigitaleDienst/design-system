@@ -1,8 +1,9 @@
 import { _setOSOverride } from '../../../utilities/os.js';
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi, onTestFinished } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import type { NLDDButton } from './button.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './button.js';
 import '../button-group/button-group.js';
 import '../../../assets/styles/theme-base.css';
@@ -1103,6 +1104,23 @@ describe('nldd-button – on a colored surface', () => {
 			expect(keys.getAttribute('mac-keys')).toBe('Cmd+S');
 		});
 
+		it('shows it as keycaps in the color of the text, in the middle of the button', async () => {
+			const removeTokens = loadTokens();
+			onTestFinished(removeTokens);
+			for (const attrs of ['', 'size="sm"', 'size="xs"', 'appearance="neutral-transparent"', 'appearance="primary"']) {
+				el = await fixture<NLDDButton>(`<nldd-button text="Opslaan" shortcut="M" ${attrs}></nldd-button>`);
+				await waitForUpdate(el);
+				const keys = el.shadowRoot!.querySelector('nldd-keyboard-shortcut')!;
+				const key = keys.shadowRoot!.querySelector('.keyboard-shortcut__key')!;
+				expect(keys.getAttribute('appearance'), attrs).not.toBe('text');
+				expect(getComputedStyle(key).color, attrs).toBe(getComputedStyle(el.shadowRoot!.querySelector('.button__text')!).color);
+				const [box, button] = [key.getBoundingClientRect(), el.getBoundingClientRect()];
+				expect(Math.abs((box.top + box.bottom) - (button.top + button.bottom)) / 2, attrs).toBeLessThan(0.6);
+				expect(box.height, attrs).toBeLessThan(button.height);
+				cleanup(el);
+			}
+		});
+
 		it('adds the shortcut to an aria-label, which replaces the content as the name', async () => {
 			_setOSOverride('windows');
 			el = await fixture<NLDDButton>('<nldd-button text="Opslaan" accessible-label="Aanvraag opslaan" shortcut="Ctrl+S"></nldd-button>');
@@ -1328,5 +1346,79 @@ describe('nldd-button – long press on iOS', () => {
 		await waitForUpdate(el);
 		// Looked up again: without the popover, the tooltip may wrap a new control.
 		expect(control().classList.contains('has-interest')).toBe(false);
+	});
+});
+
+describe('nldd-button – size inherit', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const STYLE = 'width: 600px; font: 600 20px/30px sans-serif; --semantics-buttons-neutral-tinted-background-color: rgb(1, 2, 3); --primitives-space-24: 24px';
+	const setup = async (button: string, style = STYLE) => {
+		el = await fixture(`<p style="${style}">Naam ${button} erachter</p>`);
+		await waitForUpdate(el);
+		return el.querySelector('nldd-button')!.shadowRoot!;
+	};
+	const textLeft = (node: Node) => {
+		const range = document.createRange();
+		range.selectNodeContents(node);
+		return range.getBoundingClientRect().left;
+	};
+
+	it('takes the font of the text and leaves the line as high as it was', async () => {
+		const root = await setup('<nldd-button size="inherit" text="Bram" start-icon="plus"></nldd-button>');
+		const style = getComputedStyle(root.querySelector('.button__text')!);
+		expect([style.fontSize, style.fontWeight, style.lineHeight]).toEqual(['20px', '600', '30px']);
+		expect(root.querySelector('.button')!.getBoundingClientRect().height).toBe(30);
+		expect(el.getBoundingClientRect().height).toBe(30);
+		el.querySelector('nldd-button')!.expandable = true;
+		await waitForUpdate(el);
+		expect(el.getBoundingClientRect().height).toBe(30);
+	});
+
+	it('has the color of the text around it when it is neutral and transparent', async () => {
+		const root = await setup('<nldd-button size="inherit" appearance="neutral-transparent" text="Bram"></nldd-button>', `${STYLE}; --context-content-color: rgb(4, 5, 6)`);
+		expect(getComputedStyle(root.querySelector('.button__text')!).color).toBe('rgb(4, 5, 6)');
+	});
+
+	it('stands on the baseline of the text', async () => {
+		const root = await setup('<nldd-button size="inherit" text="Naam"></nldd-button>');
+		const range = document.createRange();
+		range.selectNodeContents(el.firstChild!);
+		const own = document.createRange();
+		own.selectNodeContents(root.querySelector('.button__text')!);
+		expect(Math.abs(own.getBoundingClientRect().bottom - range.getBoundingClientRect().bottom)).toBeLessThan(1);
+	});
+
+	it('puts a transparent one in the text as text, with its surface sticking out', async () => {
+		el = await fixture(`<div style="${STYLE}"><nldd-button size="inherit" appearance="neutral-transparent" text="Bram"></nldd-button></div>`);
+		await waitForUpdate(el);
+		const button = el.querySelector('nldd-button')!;
+		const { left } = el.getBoundingClientRect();
+		expect(textLeft(button.shadowRoot!.querySelector('.button__text')!)).toBeCloseTo(left, 0);
+		expect(button.shadowRoot!.querySelector('.button')!.getBoundingClientRect().left).toBeCloseTo(left - 4, 0);
+	});
+
+	it('gives a transparent one a surface while it is expanded', async () => {
+		const root = await setup('<nldd-button size="inherit" appearance="neutral-transparent" text="Bram"></nldd-button>');
+		const button = el.querySelector('nldd-button')!;
+		const control = root.querySelector<HTMLElement>('.button')!;
+		control.style.transition = 'none';
+		expect(getComputedStyle(control).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+		button.expanded = true;
+		await waitForUpdate(button);
+		expect(getComputedStyle(control).backgroundColor).toBe('rgb(1, 2, 3)');
+	});
+
+	it('is at least 24 by 24px to press, in low text and with a short name', async () => {
+		const root = await setup('<nldd-button size="inherit" text="I"></nldd-button>', STYLE.replace('20px/30px', '14px/18px'));
+		const area = getComputedStyle(root.querySelector('.button__content')!, '::before');
+		expect(root.querySelector('.button')!.getBoundingClientRect().width).toBeLessThan(24);
+		expect(parseFloat(area.width)).toBeCloseTo(24, 1);
+		expect(area.height).toBe('24px');
+		expect(el.getBoundingClientRect().height).toBe(18);
 	});
 });

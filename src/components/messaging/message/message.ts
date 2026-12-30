@@ -184,6 +184,9 @@
  * @attr {boolean} outgoing - A message the user sent. As a `bubble` it goes on the end side in a background color of its own, which a theme sets, without an avatar.
  * @attr {boolean} continued - Follows a message of the same author. Set by nldd-message-list: the avatar and the line with the name and the time step aside. A `plain` one shows its time, and "Bewerkt" when it was `edited`, over its top corner on hover and focus, with its actions, also when it has none.
  * @attr {string} author - Who wrote the message. Shown above it, and the start of what a screen reader hears for it.
+ * @attr {string} author-href - Makes the name a link to this URL, such as the profile of the author. Only where the name shows: not on a `continued` message, an `outgoing` bubble or in a list with `hide-authors`. An `href` to another origin than the page adds "andere website" for a screen reader.
+ * @attr {boolean} author-button - Makes the name a button that fires `author-click`, to open a popover, a sheet or a window with who it is. Ignored when `author-href` is set.
+ * @attr {string} author-interestfor - Id of an nldd-popover with who the author is, looked up in the tree of the message. It opens when the pointer rests on the name, on keyboard focus and on a long press; a click still does what the name does. For a name with `author-href` or `author-button`: plain text cannot be reached with the keyboard. It shows information only, no links or buttons. One popover can serve every message of the same author.
  * @attr {string} author-role - The role of the author, such as `Beheerder` or `Medewerker`. Shown as a tag beside the name, before the one of `ai`, and read with it.
  * @attr {string} datetime - When the message was sent, as an ISO date and time (`2026-12-10T14:32`), or as a `Date` in the property. Shown as the time in the language of the page, and not shown without one: in a bubble at its bottom, on the last line where it fits and on a line of its own where it does not; in a `plain` message in the header, after the author.
  * @attr {boolean} ai - The message was written by an AI. Shows a label beside the author.
@@ -216,6 +219,7 @@
  * @method focus(options) - Puts the focus on the message itself, so Tab goes on to its actions. For when what had the focus went with an action, such as the button that opened the menu after deleting the message.
  *
  * @fires action - An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading.
+ * @fires author-click - The name was pressed, with `author-button`; detail: { anchor }, the button, to give as `anchorElement` to the nldd-popover you open
  * @fires edit-save - While `editing`, the user saved changed text, by Enter or "Bewaar" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`. Saving without text, on a message without attachments, fires no `edit-save` but `action` with `delete` when the message offers it (in `actions`, and always when `unsent`), so your app asks whether the message goes, as for that button; otherwise nothing happens. With attachments it saves the empty text.
  * @fires edit-cancel - While `editing`, the user canceled, by Escape or "Annuleer", or saved the text unchanged. `editing` goes away.
  */
@@ -235,8 +239,9 @@ import { deepActiveElement } from '../../../utilities/focus-deep-active-element.
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { EmbeddedEditorController, sendsOnEnter } from '../../../utilities/embedded-editor.js';
 import { slottedNodes } from '../../../utilities/slot-content.js';
+import { interestTargetOf } from '../../../utilities/interest-invoker.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
-import { styleState } from '../../../utilities/element-state.js';
+import { setState, styleState } from '../../../utilities/element-state.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { hasMarkup, toMarkdown } from '../../../utilities/markdown-from-html.js';
 import { toPlainHtml, toPlainText } from '../../../utilities/plain-html-from-nodes.js';
@@ -245,6 +250,7 @@ import { nlddMessageTranslations } from './message.i18n.js';
 import { BUTTON_ACTIONS, MESSAGE_ACTIONS, PLACES, RATINGS, REACTION_EMOJI, type MessageAction, type MessageActionDetail, type MessageActionLayout, type MessageRating, type MessageReaction, type TranslationKey, reactionsConverter, toggleReaction } from './message.actions.js';
 import { messageStyles } from './message.styles.js';
 import type { NLDDPopover } from '../../layout/popover/popover.js';
+import type { NLDDButton } from '../../actions/button/button.js';
 import type { NLDDMenu } from '../../actions/menu/menu.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 import type { NLDDMultiLineTextField } from '../../inputs/multi-line-text-field/multi-line-text-field.js';
@@ -489,6 +495,15 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 	@property({ type: String, reflect: true })
 	author = '';
 
+	@property({ type: String, reflect: true, attribute: 'author-href' })
+	authorHref = '';
+
+	@property({ type: Boolean, reflect: true, attribute: 'author-button' })
+	authorButton = false;
+
+	@property({ type: String, reflect: true, attribute: 'author-interestfor' })
+	authorInterestfor = '';
+
 	@property({ type: String, reflect: true, attribute: 'author-role' })
 	authorRole = '';
 
@@ -678,6 +693,7 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		// Only when it turns on: one that loads editing takes no focus from the page.
 		if (changed.get('editing') === false && this.editing) this._focusField();
 		if (['variant', '_listVariant', '_listOnTinted', 'outgoing'].some((key) => changed.has(key))) this._paintTiles();
+		this._findAuthorPopover();
 		this._overflow?.anchorTo(this._moreButton);
 		for (const react of this.renderRoot.querySelectorAll<HTMLElement & { popoverTargetElement: Element | null }>('.message__react-button nldd-icon-button, .message__add-reaction-button nldd-icon-button')) {
 			react.popoverTargetElement = this._emojiTarget;
@@ -1474,8 +1490,8 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 
 	/** @internal Whether it draws more than the button to copy: a menu, a reaction, a rating. */
 	get _needsParts(): boolean {
-		// A long text needs the button to show the rest.
-		return this._isUnsent || this.editing || this._long || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._appMenuItems.length > 0;
+		// A long text needs the button to show the rest, and a name can be one.
+		return this._isUnsent || this.editing || this._long || (Boolean(this.author) && (this.authorButton || Boolean(this.authorHref))) || this._actionList.some((action) => action !== 'copy') || this._reactions.length > 0 || this._appMenuItems.length > 0;
 	}
 
 	/** @internal The name of a button, with whose message it is, as every message has it. */
@@ -1720,6 +1736,25 @@ export class NLDDMessage extends withTranslations(LitElement, nlddMessageTransla
 		if (this.reactionPopover) return this._appPopover;
 		return this._emojiMenu.value ?? null;
 	}
+
+	/** The button that is the name, with `author-href` or `author-button`. */
+	private get _authorButton(): NLDDButton | null {
+		return this.renderRoot.querySelector<NLDDButton>('.message__author-button nldd-button');
+	}
+
+	/** @internal Looks up the popover of `author-interestfor`, also before the
+	 *  name opens it: one rendered after the message is not there at first. */
+	_findAuthorPopover = (): void => {
+		const button = this._authorButton;
+		const popover = button && interestTargetOf(this, this.authorInterestfor);
+		setState(this, 'no-interest-target', Boolean(button && this.authorInterestfor) && !popover);
+		if (button) button.interestForElement = popover;
+	};
+
+	/** @internal */
+	_handleAuthorClick = (event: Event): void => {
+		this.dispatchEvent(new CustomEvent('author-click', { bubbles: true, composed: true, detail: { anchor: event.currentTarget as HTMLElement } }));
+	};
 
 	/** Gives or takes back an emoji, unless the app cancels `action`; says whether it did. */
 	private _react(event: CustomEvent<{ selected: boolean; value: string }>): boolean {

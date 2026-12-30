@@ -1,0 +1,7 @@
+severity: warn
+context: 'nldd-message[author-button]'
+assert: ':not([author-href])'
+message: 'The name is a link with `author-href`, so `author-button` does nothing. Remove one.'
+examples:
+  passed: ['<nldd-message author="Anouk de Vries" author-button><nldd-text><p>Dag</p></nldd-text></nldd-message>']
+  failed: ['<nldd-message author="Anouk de Vries" author-href="/anouk" author-button><nldd-text><p>Dag</p></nldd-text></nldd-message>']

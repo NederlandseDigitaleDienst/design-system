@@ -11,6 +11,16 @@ describe('nldd-text-field', () => {
 		if (el) cleanup(el);
 	});
 
+	// With delegatesFocus, Safari focuses the text field on that press. The
+	// tests run in Chromium, which focuses the button, so this checks the press.
+	it('leaves focus where it is when its button is pressed', async () => {
+		el = await fixture('<nldd-text-field accessible-label="E-mailadres"><button slot="button">Verstuur</button></nldd-text-field>');
+		await waitForUpdate(el);
+		const press = new MouseEvent('mousedown', { bubbles: true, composed: true, cancelable: true });
+		el.querySelector('button')!.dispatchEvent(press);
+		expect(press.defaultPrevented).toBe(true);
+	});
+
 	it('renders without error', async () => {
 		el = await fixture('<nldd-text-field></nldd-text-field>');
 		await waitForUpdate(el);

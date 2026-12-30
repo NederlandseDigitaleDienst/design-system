@@ -41,12 +41,16 @@ Hoe je ze in Cursor zet en waar hun kennis vandaan komt, staat bij [werken met e
 
 ## Zonder bundler
 
-Heb je geen buildstap, zoals bij een statische sitegenerator, neem dan drie dingen uit het pakket en serveer ze zelf: `dist/nldd.min.js`, `dist/css/` en `dist/fonts/`.
+Heb je geen buildstap, zoals bij een statische sitegenerator, neem dan drie dingen uit het pakket en serveer ze zelf, in dezelfde map naast elkaar: `dist/nldd.min.js`, `dist/css/` en `dist/fonts/`.
 
 ```html
 <link rel="stylesheet" href="/nldd/css/global.css">
 <script src="/nldd/nldd.min.js"></script>
 ```
+
+In `global.css` zit alles behalve de thema's. Een thema link je erna, zoals `/nldd/css/themes/geel.css`. De lettertypen vindt hij in `fonts/`.
+
+De namen in `dist/css/` en `dist/fonts/` veranderen niet als wij intern iets verplaatsen. Lees geen bestanden uit `dist/components/` of `dist/utilities/`: die mappen volgen onze broncode en kunnen in elke versie anders zijn. Verwijs je naar een bestand dat er niet is, dan meldt [`nldd lint`](/handleidingen/linter/) dat.
 
 Dat ene scriptbestand bevat alle componenten: ruim 2 MB, gzipped rond de 580 kB. Voor een applicatie is de npm-route met losse imports daarom de betere keuze.
 

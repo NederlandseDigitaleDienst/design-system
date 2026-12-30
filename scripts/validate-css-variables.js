@@ -330,6 +330,29 @@ function validate() {
     }
   }
 
+  // A token that reads one that is gone: the browser drops the declaration
+  // without a word, also in every component that reads the first one.
+  const stylesheets = [];
+  const walkStylesheets = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) walkStylesheets(fullPath);
+      else if (entry.name.endsWith('.css')) stylesheets.push(fullPath);
+    }
+  };
+  walkStylesheets(path.join(ROOT_DIR, 'src/assets/styles'));
+  const defined = new Set(stylesheets.flatMap((file) => [...parseStylesFile(file)]));
+  for (const file of stylesheets) {
+    for (const varName of parseComponentFile(file).usages) {
+      if (defined.has(varName)) continue;
+      errors.push({
+        file: path.relative(ROOT_DIR, file),
+        variable: varName,
+        message: `Variable "${varName}" is not defined in any stylesheet of the package`,
+      });
+    }
+  }
+
   // Print statistics
   console.log('📊 Statistics:');
   console.log(`   Total variable usages: ${stats.totalUsages}`);

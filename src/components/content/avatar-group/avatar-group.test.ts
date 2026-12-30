@@ -83,7 +83,7 @@ describe('nldd-avatar-group', () => {
 
 		// The names behind the button are exactly those past max, in the same order.
 		const namen = Array.from(el.shadowRoot!.querySelectorAll('nldd-text-cell'))
-			.map(cel => cel.getAttribute('text'));
+			.map(cel => cel.textContent!.trim());
 		expect(namen).toEqual(['Fatima Ahmadi', 'Sanne de Vries']);
 
 		// And the rule that hides the rest counts from the first one that no longer fits.
@@ -333,5 +333,54 @@ describe('nldd-avatar-group', () => {
 		el.setAttribute('accessible-label', 'Redactie');
 		await waitForUpdate(el);
 		expect(replace).not.toHaveBeenCalled();
+	});
+
+	/** A group whose avatars get their name as a property, as Vue does (#607). */
+	const groupFromProperties = async (names: string[]) => {
+		const group = await fixture('<nldd-avatar-group max="1"></nldd-avatar-group>');
+		for (const name of names) {
+			const avatar = document.createElement('nldd-avatar');
+			avatar.name = name;
+			group.append(avatar);
+		}
+		await waitForUpdate(group);
+		return group;
+	};
+	const openList = async (group: HTMLElement) => {
+		const popover = group.shadowRoot!.querySelector('nldd-popover') as HTMLElement;
+		popover.showPopover();
+		await waitForUpdate(group);
+		const rows = Array.from(group.shadowRoot!.querySelectorAll('nldd-list-item'));
+		return {
+			popover,
+			names: rows.map((row) => row.querySelector('nldd-text-cell')!.textContent!.trim()),
+			initials: rows.map((row) => row.querySelector('nldd-avatar')!.resolvedInitials),
+		};
+	};
+
+	it('toont naam en initialen in de lijst als name een property is', async () => {
+		el = await groupFromProperties(['Sam van der Berg', 'Noor Dijkstra', 'Daan Visser']);
+		const { names, initials } = await openList(el);
+		expect(names).toEqual(['Noor Dijkstra', 'Daan Visser']);
+		expect(initials).toEqual(['ND', 'DV']);
+	});
+
+	it('toont een naam die veranderde terwijl de lijst dicht was', async () => {
+		el = await groupFromProperties(['Sam van der Berg', 'Noor Dijkstra']);
+		const { popover } = await openList(el);
+		popover.hidePopover();
+		el.querySelectorAll('nldd-avatar')[1].name = 'Fatima Aydin';
+		await waitForUpdate(el);
+		const { names, initials } = await openList(el);
+		expect(names).toEqual(['Fatima Aydin']);
+		expect(initials).toEqual(['FA']);
+	});
+
+	it('toont sterretjes in een naam letterlijk', async () => {
+		el = await groupFromProperties(['Sam van der Berg', 'Daan **Vet** Visser']);
+		const { names } = await openList(el);
+		expect(names).toEqual(['Daan **Vet** Visser']);
+		const cell = el.shadowRoot!.querySelector('nldd-text-cell')!;
+		expect(cell.querySelector('b') ?? cell.shadowRoot!.querySelector('b')).toBeNull();
 	});
 });

@@ -101,11 +101,11 @@ export function openProject(root, exclude = []) {
 	const sources = new Map();
 	let all;
 	return {
-		/** @param {string[]} extensions @param {string[]} [paths] - only these; none is the whole project */
+		/** @param {string[] | null} extensions - null is every file @param {string[]} [paths] - only these; none is the whole project */
 		files(extensions, paths = []) {
 			if (paths.length > 0) return findFiles(paths, root, exclude, extensions);
 			all ??= findFiles([], root, exclude, null);
-			return all.filter((file) => extensions.includes(extname(file)));
+			return extensions ? all.filter((file) => extensions.includes(extname(file))) : all;
 		},
 		read(filename) {
 			if (!sources.has(filename)) sources.set(filename, readFileSync(filename, 'utf8'));
@@ -261,13 +261,18 @@ const countFindings = (findings) => {
 	return counts;
 };
 
+/** Which rules ran on a result: some files are read for one rule only, and what another found there before is not gone. */
+const ranOn = ({ only }, ran) => (only ? (rule) => only.includes(rule) && ran(rule) : ran);
+
 /** How many accepted findings of the rules that ran are gone from the files that were read. */
 export function looseInBaseline(results, baseline, root, ran) {
 	let loose = 0;
-	for (const { filename, findings } of results) {
+	for (const result of results) {
+		const { filename, findings } = result;
+		const ranHere = ranOn(result, ran);
 		const found = countFindings(findings);
 		for (const [entry, count] of Object.entries(baseline[relativePath(root, filename)] ?? {})) {
-			if (ran(entry.split('|')[0])) loose += Math.max(0, count - (found[entry] ?? 0));
+			if (ranHere(entry.split('|')[0])) loose += Math.max(0, count - (found[entry] ?? 0));
 		}
 	}
 	return loose;
@@ -288,6 +293,7 @@ export function tightenBaseline(results, root, canonical, ran) {
 	if (!existsSync(join(root, BASELINE_FILE))) return undefined;
 	const baseline = readBaseline(root, canonical);
 	const read = new Map(results.map(({ filename, findings }) => [relativePath(root, filename), countFindings(findings)]));
+	const ranIn = new Map(results.map((result) => [relativePath(root, result.filename), ranOn(result, ran)]));
 	// Only the rules that ran can be compared; what the others accepted moves along as it is.
 	const ranOnly = (entries) => Object.fromEntries(Object.entries(entries).filter(([entry]) => ran(entry.split('|')[0])));
 	const sameCounts = (a, b) => {
@@ -312,7 +318,7 @@ export function tightenBaseline(results, root, canonical, ran) {
 		const found = read.get(file);
 		if (!found) continue;
 		for (const [entry, count] of Object.entries(entries)) {
-			if (!ran(entry.split('|')[0])) continue;
+			if (!ranIn.get(file)(entry.split('|')[0])) continue;
 			const kept = Math.min(count, found[entry] ?? 0);
 			dropped += count - kept;
 			if (kept === 0) delete entries[entry];
@@ -327,9 +333,11 @@ export function tightenBaseline(results, root, canonical, ran) {
 /** `ran` says which rules this run checked: what another rule accepted stays accepted. */
 export function writeBaseline(results, root, canonical, ran = () => true) {
 	const baseline = readBaseline(root, canonical);
-	for (const { filename, findings } of results) {
+	for (const result of results) {
+		const { filename, findings } = result;
+		const ranHere = ranOn(result, ran);
 		const key = relativePath(root, filename);
-		const kept = Object.entries(baseline[key] ?? {}).filter(([entry]) => !ran(entry.split('|')[0]));
+		const kept = Object.entries(baseline[key] ?? {}).filter(([entry]) => !ranHere(entry.split('|')[0]));
 		delete baseline[key];
 		if (kept.length === 0 && findings.every(({ severity }) => severity === 'hint')) continue;
 		baseline[key] = Object.fromEntries(kept);

@@ -5,7 +5,7 @@
  * @keywords knop
  * @related nldd-icon-button, nldd-link, nldd-split-button, nldd-toggle-button
  * @attr {'primary'|'secondary'|'destructive'|'accent-filled'|'accent-transparent'|'neutral-tinted'|'neutral-base'|'neutral-transparent'|'critical-tinted'|'critical-transparent'|'content-filled'|'content-tinted'} appearance - Visual style, color included: 'primary' | 'secondary' | 'destructive' | 'accent-filled' | 'accent-transparent' | 'neutral-tinted' | 'neutral-base' | 'neutral-transparent' | 'critical-tinted' | 'critical-transparent' | 'content-filled' | 'content-tinted'. The content appearances take their colors from --context-content-color, for buttons on colored surfaces; content-filled uses the surface color (--context-background-color) as the label color, so a colored surface of your own sets that variable.
- * @attr {'xs'|'sm'|'md'|'lg'} size - Button size: 'xs' | 'sm' | 'md' | 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons.
+ * @attr {'inherit'|'xs'|'sm'|'md'|'lg'} size - Button size: 'inherit' | 'xs' | 'sm' | 'md' | 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons. 'inherit' takes the font and line height of the text around it, for a button in a sentence or a name that opens something. It is as high as the line, so the lines stay where they are. A transparent appearance then stands in the text as text does and shows a surface on hover, on press and while `expanded`. It is too low for a button on its own.
  * @attr {string} width - Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px')
  * @attr {string} max-width - Caps the width at this CSS length (e.g. '320px'). Combines with `width="full"`: the button follows its container up to the cap. A label that doesn't fit is truncated with an ellipsis, because a cap only means something if the content respects it.
  * @attr {'left'|'center'|'right'} horizontal-alignment - Horizontal alignment of the button content: 'left' | 'center' | 'right' (default: unset, centered). Most visible with width="full" or a fixed width.
@@ -19,7 +19,7 @@
  * @attr {string} interestfor - ID of an nldd-popover that describes this button and opens on interest, as the `interest` slot does, for a popover that stands elsewhere: one shared by several controls, or a button in a `<p>`, where markup of your own in the button would break the paragraph. Looked up in the tree of this button. A popover in the `interest` slot wins. Keep `accessible-label` on that popover: it names the popover where it stands, and is left out while it describes this button.
  * @attr {string} accessible-label - Accessible label for the button, overrides text for screen readers
  * @attr {string} loading-text - What the screen reader announces while `loading` is on, for a button that does more than load: "Aan het bewaren". Leave it out and the activity indicator says its translated "Laden".
- * @attr {string} shortcut - Keyboard shortcut hint shown right after the text, e.g. 'Cmd+S'. Display only (rendered via nldd-keyboard-shortcut): it does not bind the key, wire up the handling in your app. Part of the accessible name, as in nldd-menu-item. Hidden on touch-only devices, where it isn't invokable. Keep it for the few main actions of a screen (save, search); a hint on every button is noise.
+ * @attr {string} shortcut - Keyboard shortcut hint shown as keycaps right after the text, e.g. 'Cmd+S'. Display only (rendered via nldd-keyboard-shortcut): it does not bind the key, wire up the handling in your app. Part of the accessible name, as in nldd-menu-item. Hidden on touch-only devices, where it isn't invokable. Keep it for the few main actions of a screen (save, search); a hint on every button is noise.
  * @attr {string} shortcut-mac - Override of `shortcut` on macOS, where the keys differ (falls back to `shortcut`).
  * @attr {string} shortcut-windows - Override of `shortcut` on Windows (falls back to `shortcut`).
  * @attr {string} shortcut-linux - Override of `shortcut` on Linux (falls back to `shortcut`).
@@ -80,7 +80,7 @@ type Appearance =
 	| 'critical-transparent'
 	| 'content-filled'
 	| 'content-tinted';
-type Size = 'xs' | 'sm' | 'md' | 'lg';
+type Size = 'inherit' | 'xs' | 'sm' | 'md' | 'lg';
 type ButtonType = 'button' | 'submit' | 'reset';
 type PopupType = 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid';
 
@@ -171,6 +171,11 @@ export class NLDDButton extends DescribedBy(withTranslations(LitElement, nlddBut
 
 	@property({ type: String, reflect: true })
 	interestfor: string | undefined = undefined;
+
+	/** @internal The popover of `interestfor` as an element, for a component
+	 *  that has this button in its shadow root, where an id does not reach. */
+	@property({ attribute: false })
+	interestForElement: Element | null = null;
 
 	/** Accessible label forwarded to the inner <button> or <a>. Use when visible text alone lacks context. */
 	@property({ type: String, attribute: 'accessible-label' })
@@ -280,7 +285,7 @@ export class NLDDButton extends DescribedBy(withTranslations(LitElement, nlddBut
 	override updated(changedProperties: Map<string, unknown>): void {
 		if (changedProperties.has('noHighlightBorder')) styleState(this, 'no-highlight-border', this.noHighlightBorder);
 		anchorPopoverTarget(this, popoverTargetOf(this, this.popovertarget, this.popoverTargetElement));
-		if (changedProperties.has('interestfor')) this._interest.refresh();
+		if (changedProperties.has('interestfor') || changedProperties.has('interestForElement')) this._interest.refresh();
 		if (changedProperties.has('maxWidth')) {
 			// The cap lands on the host; the inner button is already max-width: 100%
 			// of it, so it follows without a variable of its own. Invalid values do

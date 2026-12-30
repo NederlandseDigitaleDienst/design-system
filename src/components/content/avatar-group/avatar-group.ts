@@ -41,6 +41,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { avatarGroupStyles } from './avatar-group.styles.js';
 import { avatarGroupTemplate } from './avatar-group.template.js';
 import '../avatar/avatar.js';
+import type { NLDDAvatar } from '../avatar/avatar.js';
 import '../icon/icon.js';
 import '../../layout/popover/popover.js';
 import '../../layout/container/container.js';
@@ -177,7 +178,7 @@ export class NLDDAvatarGroup extends withTranslations(LitElement, nlddAvatarGrou
 	/** Not guaranteed: a decorative avatar beside a name in the text carries
 	 *  none, and then the row simply has no name to show. */
 	_nameOf(el: Element): string {
-		return el.getAttribute('name') || '';
+		return (el as NLDDAvatar).name?.trim() ?? '';
 	}
 
 	/** The copies in the list, with the markup each was made from. */
@@ -207,7 +208,10 @@ export class NLDDAvatarGroup extends withTranslations(LitElement, nlddAvatarGrou
 	}
 
 	_onOverflowToggle = (e: Event): void => {
-		if ((e as ToggleEvent).newState === 'open') this._overflowOpened = true;
+		if ((e as ToggleEvent).newState !== 'open') return;
+		this._overflowOpened = true;
+		// An avatar can have changed since the list was last open.
+		this.requestUpdate();
 	};
 
 	/** The avatars as slotted, kept so a change to `max` can recompute without

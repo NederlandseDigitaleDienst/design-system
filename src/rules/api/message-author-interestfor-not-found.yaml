@@ -1,0 +1,4 @@
+severity: warn
+runtime: true
+context: 'nldd-message:state(no-interest-target)'
+message: '`author-interestfor` names no nldd-popover in this tree, so nothing opens on interest.'
