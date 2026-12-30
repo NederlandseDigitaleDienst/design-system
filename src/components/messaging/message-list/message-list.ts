@@ -1307,6 +1307,12 @@ export class NLDDMessageList extends withTranslations(LitElement, nlddMessageLis
 		this._scrollToMessage(first, scroller, this._behavior(), true);
 	}
 
+	/** @internal Keeps a press on the button to the latest from moving focus. For
+	 *  someone who is typing, it would close the keyboard of a phone. */
+	_handleLatestPress(event: MouseEvent): void {
+		event.preventDefault();
+	}
+
 	private _clearNew(): void {
 		this._newCount = 0;
 		this._firstNew = null;
