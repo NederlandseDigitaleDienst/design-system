@@ -145,8 +145,8 @@ Soms kan een upgrade niet goed binnen wat het designsysteem biedt: na de upgrade
 
 Komt het probleem terug in een versie van na het sluiten, dan blokkeert de bevinding weer. Is het issue gesloten als dubbel, dan telt het issue waar het naar verwijst.
 
-Per bevinding krijg je een link die het issue ingevuld opent. Lees het na en open het.
+Per bevinding krijg je een link die het issue ingevuld opent. Lees het na en open het. Draait de vloot de action voor je, dan opent zij het issue zelf, behalve als de bevinding je app noemt.
 
 ## Na een release, zonder eigen workflow
 
-Is je repository openbaar, dan kan [de vloot van het designsysteem](https://github.com/NederlandseDigitaleDienst/design-system-fleet#aanmelden) de action voor je draaien. De eerste rondes starten we met de hand; daarna krijg je de pull request vanzelf na een release. Een eigenaar van je organisatie installeert daarvoor de app **NLDD Designsysteem**, en je meldt de repository aan met een formulier. Wat de app mag, welke repositories meedoen en hoe je je afmeldt, staat in de README van de vloot. Een besloten repository gebruikt de action in een eigen workflow, want de logs van de vloot zijn openbaar.
+Is je repository openbaar, dan kan [de vloot van het designsysteem](https://github.com/NederlandseDigitaleDienst/design-system-fleet#aanmelden) de action voor je draaien. Je krijgt de pull request dan vanzelf: na een release die iets kan breken dezelfde dag, en anders op maandag. Een eigenaar van je organisatie installeert daarvoor de app **NLDD Designsysteem**, en je meldt de repository aan met een formulier. Wat de app mag, welke repositories meedoen en hoe je je afmeldt, staat in de README van de vloot. Een besloten repository gebruikt de action in een eigen workflow, want de logs van de vloot zijn openbaar.
