@@ -732,6 +732,8 @@ describe('nldd-segmented-control – appearance', () => {
 
 	it('draws a border of 2px inside the selected item only, without changing its size', async () => {
 		el = await fixture<NLDDSegmentedControl>(markup());
+		// The pointer of the test browser can rest on an item, and hover has a color of its own.
+		el.style.pointerEvents = 'none';
 		await waitForUpdate(el);
 		const [selected, other] = Array.from(el.querySelectorAll('nldd-segmented-control-item'), (item) => item.shadowRoot!.querySelector('.segmented-control__item')!);
 		expect(getComputedStyle(selected, '::after').borderTopWidth).toBe('2px');
