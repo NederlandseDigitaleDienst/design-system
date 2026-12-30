@@ -139,7 +139,7 @@ const spread = (word) => [...word].join(TAGS);
 /** The words that make GitHub close an issue when a pull request is merged, before anything that names one, also on the next line. */
 const CLOSES = new RegExp(
 	`(?<![A-Za-z0-9])(?:${['clos', 'fix', 'resolv'].map(spread).join('|')})(?:${TAGS}(?:e(?:${TAGS}[sd])?))?` +
-		String.raw`(?=(?:[*_:]|<[^<>\n]{0,100}>){0,8}(?:[ \t]*\r?\n|(?:\s|&nbsp;?|\\|<[^<>\n]{0,100}>)+(?:[*_[(<]{0,8}(?:#\d|gh-\d|[\w.-]{1,100}\/[\w.-]{1,100}#\d|https?:)|\[[^\]\n]{0,300}\]\()))`,
+		String.raw`(?=(?:[*_~:]|<[^<>\n]{0,100}>){0,8}(?:(?:[ \t*_~:\\]|&nbsp;?|<[^<>\n]{0,100}>)*\r?\n|(?:\s|&nbsp;?|\\|<[^<>\n]{0,100}>)+(?:(?:[*_~[(<]|<[^<>\n]{0,100}>){0,8}(?:#\d|gh-\d|[\w.-]{1,100}\/[\w.-]{1,100}#\d|https?:)|\[[^\]\n]{0,300}\]\()))`,
 	'gi',
 );
 
