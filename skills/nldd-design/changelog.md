@@ -15,10 +15,6 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
-### Added
-
-- **The agent of the upgrade action finds out how an app starts.** Without `serve`, it reads the Dockerfile, the compose file and the CI of the project as a recipe, starts the app with its test data and without Docker, and leaves the command for the pictures under the pull request. The next pull request uses it again. For this its commands also reach GitHub and the registries of RubyGems, Go and Cargo.
-
 ### Fixed
 
 - **`nldd compare` marks nothing behind a window.** The page behind an open window or menu got frames that ran across it. What lies behind a modal dialog or a popover in both versions is now left out, and a frame stops where the window starts. A window an app builds itself, without `<dialog>` or `popover`, is not recognized.
@@ -28,6 +24,12 @@ here; consult the commit history if you need that level of detail.
 - **`nldd compare` waits until every image is drawn.** A photo that had loaded could still be a gap in the picture, because the browser decodes it later.
 - **`nldd compare` looks twice at a page with a few differences.** Chromium does not always draw a page the same: in a real app the W of an avatar came out part of a pixel further, and that avatar was marked. What is not there on a second look is left out now.
 - **The report of `nldd upgrade` does not say a workaround can go when the agent explains why it stays.** It names that one with a reference to the choices.
+
+## [0.36.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.2...v0.36.3) (2026-12-30)
+
+### Added
+
+- **The agent of the upgrade action finds out how an app starts.** Without `serve`, it reads the Dockerfile, the compose file and the CI of the project as a recipe, starts the app with its test data and without Docker, and leaves the command for the pictures under the pull request. The next pull request uses it again. For this its commands also reach GitHub and the registries of RubyGems, Go and Cargo.
 
 ## [0.36.2](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.1...v0.36.2) (2026-12-30)
 
