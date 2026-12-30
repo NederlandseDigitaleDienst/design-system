@@ -431,6 +431,28 @@ describe('nldd compare', () => {
 		});
 	});
 
+	it('knows an open menu and tooltip of the design system as a window, whose background sits deeper', async () => {
+		// The components themselves: a stand-in has its background where the test puts it.
+		const { build } = await import('vite');
+		const entry = join(mkdtempSync(join(tmpdir(), 'nldd-entry-')), 'entry.js');
+		writeFileSync(entry, ['actions/menu/menu', 'actions/menu/menu-item', 'content/tooltip/tooltip'].map((path) => `import ${JSON.stringify(join(root, `src/components/${path}.ts`))};`).join('\n'));
+		const [{ output }] = await build({ root, configFile: false, logLevel: 'error', build: { write: false, minify: false, lib: { entry, formats: ['iife'], name: 'nldd' } } });
+		const register = `<script>customElements.define('nldd-box', class extends HTMLElement {});</script><style>${readFileSync(join(root, 'src/assets/styles/theme-base.css'), 'utf8').replace(/@import [^;]+;/g, '')}</style><script>${output[0].code.replaceAll('</script', '<\\/script')}</script>`;
+		/** What is behind the window gets another color and size, and a button in sight changes too, or the pictures would be equal. */
+		const behind = (color, width) => block('nldd-button', color, 'position:absolute;right:0;bottom:0;width:60px;height:40px') + block('nldd-box', color, `position:absolute;left:30px;top:44px;width:${width}px;height:12px`);
+		const versions = {
+			menu: (...change) => `${behind(...change)}<nldd-menu style="left:20px;top:20px"><nldd-menu-item text="Openen"></nldd-menu-item><nldd-menu-item text="Verwijderen"></nldd-menu-item></nldd-menu>`,
+			tooltip: (...change) => `${behind(...change)}<nldd-tooltip timing="instant" text="Een uitleg die lang genoeg is om over het vlak heen te vallen"><button>Uitleg</button></nldd-tooltip>`,
+		};
+		const open = `<script>
+			document.querySelector('nldd-menu')?.showPopover();
+			document.querySelector('nldd-tooltip')?.updateComplete.then(() => document.querySelector('nldd-tooltip').shadowRoot.querySelector('slot').dispatchEvent(new MouseEvent('mouseenter')));
+		</script>`;
+		const sites = [['#154273', 60], ['#d52b1e', 40]].map((change) => site(Object.fromEntries(Object.entries(versions).map(([name, html]) => [name, html(...change)])), { register: register + open }));
+		const results = await compare(...sites, 'menu');
+		assert.deepEqual(results.map(({ path, viewport, counts, error }) => [path, viewport, counts ?? error]), ['/menu/', '/tooltip/'].flatMap((path) => ['desktop', 'mobile'].map((viewport) => [path, viewport, { 'nldd-button look': 1 }])));
+	});
+
 	it('marks what changed and not what only moved down because of it', async () => {
 		const before = block('nldd-banner', '#154273') + block('nldd-box', '#39870c');
 		const after = block('nldd-banner', '#154273', 'width:200px;height:120px') + block('nldd-box', '#39870c');

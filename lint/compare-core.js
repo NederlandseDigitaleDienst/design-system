@@ -25,7 +25,7 @@ export const ROW_SHIFTS = [0, 1, -1, 2, -2, 3, -3, 4, -4];
 export const isDrawn = (box) => box.w > 0 && box.h > 0;
 
 /** Whether a window lies over the box at this place on the page. */
-export const isUnder = (box, x, y) => (box.under ?? []).some((over) => x >= over.x && x < over.x + over.w && y >= over.y && y < over.y + over.h);
+const isUnder = (box, x, y) => (box.under ?? []).some((over) => x >= over.x && x < over.x + over.w && y >= over.y && y < over.y + over.h);
 
 /** Whether nothing of the box is left to see: a window lies over all of it. */
 const isBehind = (box) => (box.under ?? []).some((over) => box.x >= over.x && box.y >= over.y && box.x + box.w <= over.x + over.w && box.y + box.h <= over.y + over.h);

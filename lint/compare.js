@@ -38,12 +38,23 @@ function boxesInPage() {
 	const parentOf = (element) => element.assignedSlot ?? element.parentElement ?? element.getRootNode().host;
 	const isWindow = (element) => element.matches(':modal, :popover-open');
 	const inWindow = (element) => Boolean(element) && (isWindow(element) || inWindow(parentOf(element)));
-	// One with a see-through background hides nothing.
+	const isFilled = (element) => !/^rgba\(|\/|^transparent$/.test(getComputedStyle(element).backgroundColor) && element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+	/** What a window is painted on: itself, or the first filled element in it, as in an nldd-menu. A window without one hides nothing. */
+	const surfaceOf = (element) => {
+		if (isFilled(element)) return element;
+		const inside = element.localName === 'slot' ? element.assignedElements() : (element.shadowRoot ?? element).children;
+		for (const child of inside) {
+			const surface = surfaceOf(child);
+			if (surface) return surface;
+		}
+		return null;
+	};
 	const windows = [];
 	const look = (root) => {
 		for (const element of root.querySelectorAll('*')) {
-			if (isWindow(element) && !/^rgba\(|\/|^transparent$/.test(getComputedStyle(element).backgroundColor)) {
-				const rect = element.getBoundingClientRect();
+			const surface = isWindow(element) && surfaceOf(element);
+			if (surface) {
+				const rect = surface.getBoundingClientRect();
 				windows.push({ x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height) });
 			}
 			if (element.shadowRoot) look(element.shadowRoot);
