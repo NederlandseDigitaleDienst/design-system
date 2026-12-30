@@ -15,6 +15,10 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **The open list of `nldd-dropdown` looks like `nldd-menu`, in the colors of the theme.** The browser drew it in the colors of the system, such as the blue of macOS. This goes for a mouse or trackpad, in a browser that lets a page style the list. Touch keeps the picker of the device. It is still a native `<select>`, so your markup stays the same. A narrow `nldd-pagination` has the same list.
+- **The characters in the keycaps of `nldd-keyboard-shortcut` are larger.** The keycap itself stays the same size.
+- **The keycaps in `nldd-button` are larger.** They are as large again as `size="inherit"` makes them in text of that size.
+- **The gray of most themes has a different tint.** In `groen`, `donkergroen`, `mintgroen`, `roze`, `violet` and `paars` it has less of the theme color, which showed most in dark mode. In the themes from `robijnrood` to `mosgroen` it now has a light tint, where it had none. The blue themes stay the same, and so does every contrast.
 - **In the themes `lichtblauw`, `roze` and `mintgroen` what you select is in the theme color in light mode.** It was gray. This goes for a checkbox, radio button, switch and slider, for the border and tint of `nldd-toggle-button`, `nldd-segmented-control`, `nldd-date-picker`, `nldd-time-picker` and `nldd-swatch-picker`, and for the highlighted row of a menu or list and the focus ring. In `mintgroen` that row and the focus ring already were. The current tab and the current page in `nldd-pagination` stay gray.
 
 ### Fixed
