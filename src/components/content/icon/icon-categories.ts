@@ -1,6 +1,6 @@
-// The categories of the icon gallery, in the order of the Figma library. Every
-// icon file is in exactly one of them (icon-categories.test.ts), so a new icon
-// gets a category when it is added.
+// The categories of the icon gallery, in the order of the Figma library, with
+// 'Overig' always last. Every icon file is in exactly one of them
+// (icon-categories.test.ts), so a new icon gets a category when it is added.
 
 export const ICON_CATEGORIES: Record<string, string[]> = {
 	'Pijlen en richting': [
@@ -470,9 +470,6 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'business-suitcase-light',
 		'desk-with-screen',
 	],
-	'Overig': [
-		'sparkles',
-	],
 	'Vervoer': [
 		'person-walking',
 		'bicycle',
@@ -485,5 +482,8 @@ export const ICON_CATEGORIES: Record<string, string[]> = {
 		'ship',
 		'ticket',
 		'bus-stop',
+	],
+	'Overig': [
+		'sparkles',
 	],
 };
