@@ -16,7 +16,9 @@ export const stepCellStyles = css`
 		--_step-cell-future-fill-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-200));
 		--_step-cell-marker-z-index: 1;
 		--_step-cell-ring-thickness: var(--semantics-surfaces-ring-thickness);
-		--_step-cell-ring-color: var(--context-background-color);
+		/* The background of the list, not of the row: a highlighted row has the
+		   color of the track. */
+		--_step-cell-ring-color: var(--context-list-background-color, var(--context-background-color));
 		--_step-cell-past-fill-color: var(--semantics-steps-is-past-background-color);
 		--_step-cell-marker-content-color: var(--semantics-steps-is-past-content-color);
 		--_step-cell-future-content-color: var(--semantics-content-secondary-color);
@@ -101,8 +103,8 @@ export const stepCellStyles = css`
 		width: var(--_step-cell-line-width);
 	}
 
-	/* Bridges the divider band to the next row, without the ring, which would
-	   show past a highlighted row. The pixel of room covers a light seam: the
+	/* Bridges the divider band to the next row, without the ring: past the
+	   row there is no fill to stand apart from. The pixel of room covers a light seam: the
 	   browser snaps the fill to whole pixels, but not the clip. */
 	.step-cell__full-line,
 	.step-cell__bottom-line {
