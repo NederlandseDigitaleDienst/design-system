@@ -409,6 +409,29 @@ describe('nldd compare', () => {
 		assert.deepEqual(await counts({ backdrop, width: '0' }, { ...next, backdrop, width: '0' }, 'through'), { 'nldd-box look': 1, 'nldd-button look': 1 });
 	});
 
+	it('names what went out of sight, and what changed next to what lies over it, also on a page that grew', async () => {
+		const at = (tag, style, content = '') => `<${tag} style="position:absolute;${style}">${content}</${tag}>`;
+		const button = at('nldd-button', 'left:20px;top:60px;width:100px;height:40px;background:#154273');
+		const foot = (height) => at('div', `top:1000px;width:1px;height:${height}px`);
+		const cards = [0, 200, 400].map((left) => at('div', `left:${left + 10}px;top:5px;width:180px;height:90px;background:#fff`)).join('');
+		const toast = (color) => `<dialog style="width:500px;height:300px;margin:0;border:0;background:#fff">Venster</dialog><nldd-toast popover="manual" style="margin:0;inset:20px auto auto 20px;border:0;width:200px;height:60px;background:${color}"></nldd-toast>
+			<script>document.querySelector('dialog').showModal(); document.querySelector('nldd-toast').showPopover();</script>`;
+		const versions = {
+			card: ['300px', '10px'].map((left) => button + at('nldd-card', `left:${left};top:50px;width:200px;height:100px;background:#eee`)),
+			bar: [40, 120].map((height) => button + at('div', `inset:0 0 auto 0;height:${height}px;background:#eee`) + foot(height)),
+			gaps: ['#39870c', '#d52b1e'].map((color, index) => at('nldd-box', `left:0;top:0;width:600px;height:100px;background:${color}`) + cards + foot(20 + 40 * index)),
+			toast: ['#154273', '#d52b1e'].map(toast),
+		};
+		const sites = [0, 1].map((index) => site(Object.fromEntries(Object.entries(versions).map(([name, pair]) => [name, pair[index]]))));
+		const results = await compare(...sites, 'out-of-sight');
+		assert.deepEqual(Object.fromEntries(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, counts }) => [path, counts])), {
+			'/bar/': { 'nldd-button gone': 1 },
+			'/card/': { 'nldd-button gone': 1 },
+			'/gaps/': { 'nldd-box look': 1 },
+			'/toast/': { 'nldd-toast look': 1 },
+		});
+	});
+
 	it('marks what changed and not what only moved down because of it', async () => {
 		const before = block('nldd-banner', '#154273') + block('nldd-box', '#39870c');
 		const after = block('nldd-banner', '#154273', 'width:200px;height:120px') + block('nldd-box', '#39870c');

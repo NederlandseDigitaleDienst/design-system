@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { alignBoxes, changeOf, changedElements, comparePages, differingPixels, looseBlocks, sameLook } from './compare-core.js';
+import { alignBoxes, changeOf, changedElements, comparePages, differingPixels, isUnder, looseBlocks, sameLook } from './compare-core.js';
 
 const WHITE = [255, 255, 255];
 const BLUE = [20, 60, 160];
@@ -181,7 +181,26 @@ describe('comparePages', () => {
 		assert.deepEqual(kinds(wide, wide), ['look', 'pixels']);
 		assert.deepEqual(kinds(wide, { ...wide, under: [over] }), ['pixels'], 'the window itself is still named');
 		const small = box('nldd-box', 10, 10, 30, 30);
-		assert.deepEqual(kinds(small, { ...small, w: 20, under: [over], hidden: true }), ['pixels']);
+		const behind = { ...small, under: [{ ...over, of: 1 }], hidden: true };
+		assert.deepEqual(kinds(behind, behind), ['pixels'], 'behind it in both');
+		assert.deepEqual(kinds(small, behind), ['gone', 'pixels'], 'out of sight only after the upgrade, and nothing else says so');
+		assert.deepEqual(kinds(behind, small), ['new', 'pixels']);
+	});
+
+	it('leaves what went behind a window to the mark of that window, when it has one', () => {
+		const small = box('nldd-box', 10, 10, 30, 30);
+		const bar = (h) => ({ ...box('div', 0, 0, 100, h), app: true });
+		const before = paint(paint(page(100, 100), 10, 10, 30, 30, BLUE), 0, 0, 100, 5, INK);
+		const after = paint(page(100, 100), 0, 0, 100, 60, INK);
+		const { marks } = comparePages(before, [small, bar(5)], after, [{ ...small, under: [{ x: 0, y: 0, w: 100, h: 60, of: 1 }], hidden: true }, bar(60)]);
+		assert.deepEqual(marks.map((mark) => `${mark.tag} ${mark.kind}`), ['div size']);
+	});
+
+	it('sees a change in the corner next to a round element that lies over another', () => {
+		const wide = { ...box('nldd-box', 0, 0, 100, 100), hidden: true, under: [{ x: 0, y: 0, w: 100, h: 100, rx: 50, ry: 50, of: 1 }] };
+		assert.equal(isUnder(wide, 50, 50), true);
+		assert.equal(isUnder(wide, 0, 0), false);
+		assert.equal(changeOf(page(100, 100), wide, paint(page(100, 100), 0, 0, 14, 14, INK), wide), 'look');
 	});
 
 	it('reports a block of pixels when nothing else explains a difference', () => {

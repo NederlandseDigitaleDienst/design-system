@@ -10,8 +10,10 @@
  * An image is `{ width, height, data }` with four bytes per pixel, as a canvas
  * gives it. A box is `{ tag, depth, x, y, w, h }`: an element in document
  * order, with how deep it sits and where it is on the page. What lies over it,
- * such as a window, is in `under`, a list of `{ x, y, w, h }`, and `hidden`
- * says that nothing of it is left to see.
+ * such as a window, is in `under`: a list of `{ x, y, w, h, rx, ry, of }`, with
+ * the radii of its corners and its place among the boxes. `hidden` says that
+ * something lies over it wherever we looked. What lies over an element and is
+ * itself none of the design system is a box as well, with `app`.
  */
 
 /**
@@ -26,7 +28,14 @@ export const ROW_SHIFTS = [0, 1, -1, 2, -2, 3, -3, 4, -4];
 export const isDrawn = (box) => box.w > 0 && box.h > 0;
 
 /** Whether something else lies over the box at this place on the page. */
-export const isUnder = (box, x, y) => (box.under ?? []).some((over) => x >= over.x && x < over.x + over.w && y >= over.y && y < over.y + over.h);
+export const isUnder = (box, x, y) => (box.under ?? []).some((over) => {
+	if (x < over.x || x >= over.x + over.w || y < over.y || y >= over.y + over.h) return false;
+	// How far into a corner this is, from where its curve starts.
+	const { rx = 0, ry = 0 } = over;
+	const dx = Math.max(over.x + rx - x, x + 1 - (over.x + over.w - rx), 0);
+	const dy = Math.max(over.y + ry - y, y + 1 - (over.y + over.h - ry), 0);
+	return dx === 0 || dy === 0 || (dx / rx) ** 2 + (dy / ry) ** 2 <= 1;
+});
 
 /** Whether the pixel at byte `i` of one image differs from the one at byte `j` of the other. */
 export function pixelsDiffer(a, i, b, j) {
@@ -132,8 +141,10 @@ export function emptyBeyond(image, box, w, h) {
 /** What happened to one element that is on both pages: '' for nothing to see. */
 export function changeOf(a, box, b, other) {
 	if (!isDrawn(box) && !isDrawn(other)) return '';
-	// Behind a window in one of the two: what is to see there is the window, and that has its own mark.
-	if (box.hidden || other.hidden) return '';
+	// Behind something in both: only what is to see past it counts, and a size is not.
+	if (box.hidden && other.hidden) return sameLook(a, box, b, other) ? '' : 'look';
+	if (box.hidden) return isDrawn(other) ? 'new' : '';
+	if (other.hidden) return isDrawn(box) ? 'gone' : '';
 	if (!isDrawn(other)) return 'gone';
 	if (!isDrawn(box)) return 'new';
 	if (Math.abs(box.w - other.w) > 1 || Math.abs(box.h - other.h) > 1) {
@@ -158,13 +169,14 @@ export function changeOf(a, box, b, other) {
 export function changedElements(a, before, b, after) {
 	const NONE = { x: 0, y: 0, w: 0, h: 0 };
 	const { pairs, gone, added } = alignBoxes(before, after);
-	const drawnGone = gone.filter((box) => isDrawn(box) && !box.hidden);
+	const isShown = (box) => isDrawn(box) && !box.hidden && !box.app;
+	const drawnGone = gone.filter(isShown);
 	const taken = new Set();
 	const marks = [];
 	let replaced = 0;
 	for (const box of drawnGone) {
 		const twin = added.find((other) =>
-			isDrawn(other) && !taken.has(other)
+			isDrawn(other) && !other.app && !taken.has(other)
 			&& Math.abs(other.w - box.w) <= 2 && Math.abs(other.h - box.h) <= 2 && Math.abs(other.x - box.x) <= 2
 			&& sameLook(a, box, b, other));
 		if (twin) {
@@ -174,11 +186,22 @@ export function changedElements(a, before, b, after) {
 			marks.push({ tag: box.tag, kind: 'gone', before: box, after: NONE });
 		}
 	}
-	for (const box of added) if (isDrawn(box) && !box.hidden && !taken.has(box)) marks.push({ tag: box.tag, kind: 'new', before: NONE, after: box });
+	for (const box of added) if (isShown(box) && !taken.has(box)) marks.push({ tag: box.tag, kind: 'new', before: NONE, after: box });
 
-	const kinds = pairs.map(([box, other]) => changeOf(a, box, b, other));
+	const kinds = pairs.map(([box, other]) => {
+		const kind = changeOf(a, box, b, other);
+		// Of an element of the app only the size counts here. Another look of it is for looseBlocks.
+		return box.app && kind !== 'size' ? '' : kind;
+	});
+	// A window that came or grew tells what went out of sight behind it. One that only moved has no mark, and tells nothing.
+	const telling = new Set(marks.flatMap((mark) => [mark.before, mark.after]));
+	pairs.forEach((pair, index) => kinds[index] === 'size' && pair.forEach((box) => telling.add(box)));
+	const isTold = (box, boxes) => box.hidden && box.under.some(({ of }) => telling.has(boxes[of]));
+	pairs.forEach(([box, other], index) => {
+		if (Boolean(box.hidden) !== Boolean(other.hidden) && (isTold(box, before) || isTold(other, after))) kinds[index] = '';
+	});
 	const moved = pairs
-		.filter(([box, other], index) => !kinds[index] && isDrawn(box) && !box.hidden && !other.hidden && (box.x !== other.x || box.y !== other.y))
+		.filter(([box, other], index) => !kinds[index] && isShown(box) && isShown(other) && (box.x !== other.x || box.y !== other.y))
 		.flatMap((pair) => pair);
 	for (let index = 0; index < kinds.length; index++) {
 		if (!kinds[index]) continue;
@@ -189,7 +212,8 @@ export function changedElements(a, before, b, after) {
 				break;
 			}
 		}
-		if (!inner) marks.push({ tag: pairs[index][0].tag, kind: kinds[index], before: pairs[index][0], after: pairs[index][1] });
+		const [box, other] = pairs[index];
+		if (!inner) marks.push({ tag: box.tag, kind: kinds[index], before: kinds[index] === 'new' ? NONE : box, after: kinds[index] === 'gone' ? NONE : other });
 	}
 	return { marks, replaced, moved };
 }
