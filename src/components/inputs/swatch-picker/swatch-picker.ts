@@ -5,8 +5,9 @@
  * material. The row wraps onto the next line when the swatches do not fit.
  *
  * It is a radio group: Tab enters and leaves it in one stop, the arrow keys
- * choose, and the value goes with a form under `name`. The chosen swatch shows
- * a check mark. Put it in an `nldd-form-field`, which names the group.
+ * choose, and the value goes with a form under `name`. The chosen swatch gets a
+ * border in the accent color and a check mark in its corner, so the color or
+ * the image stays in view. Put it in an `nldd-form-field`, which names the group.
  *
  * Every swatch needs a name, since a color or an image says nothing to a screen
  * reader. A swatch with a category `color` takes the name of that color from
@@ -16,7 +17,7 @@
  * Exports both NLDDSwatchPicker and NLDDSwatchPickerItem.
  *
  * @element nldd-swatch-picker
- * @keywords color, color picker, kleur, kleurkiezer
+ * @keywords color, color picker, kleur, kleurkiezer, selected
  * @related nldd-radio-button-group
  * @attr {'xs'|'sm'|'md'} size - Swatch size, on the control scale: 'xs' (24px) | 'sm' (34px) | 'md' (44px) (default: 'md')
  * @attr {string} accessible-label - Accessible name for the group, set as aria-label. In an nldd-form-field the field names it.

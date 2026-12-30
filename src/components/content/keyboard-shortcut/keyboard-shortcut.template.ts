@@ -29,7 +29,7 @@ export function template(component: NLDDKeyboardShortcut) {
 				${joined(index) ? html`<span class="keyboard-shortcut__separator"
 					aria-hidden="true"
 				>+</span>` : ''}
-				<kbd class="keyboard-shortcut__key">${keyContent(key)}</kbd>
+				<kbd class="keyboard-shortcut__key"><span class="keyboard-shortcut__label">${keyContent(key)}</span></kbd>
 			`)}
 		</kbd>
 	`;

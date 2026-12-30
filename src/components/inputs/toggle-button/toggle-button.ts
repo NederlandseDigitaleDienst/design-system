@@ -5,7 +5,7 @@
  * Available as a button (aria-pressed), a checkbox, or a radio.
  *
  * The label stays the same in both states: the state is in aria-pressed (or
- * checked) and in the fill, so a screen reader says "Favoriet, pressed". A label
+ * checked) and in the border and tint, so a screen reader says "Favoriet, pressed". A label
  * that changes with the state ("Volgen", then "Ontvolgen") says what the
  * button does next; that is an nldd-button whose text you change, not a toggle.
  *
@@ -14,16 +14,16 @@
  * be a group of one, counted as "1 of 1" and stopped at by Tab.
  *
  * @element nldd-toggle-button
- * @keywords toggle, aan-uitknop
+ * @keywords toggle, aan-uitknop, selected
  * @related nldd-switch, nldd-button
  *
  * @attr {'text' | 'icon' | 'icon-and-text'} variant - What renders: text, icon, or both. Unset → auto-detect from text/icon attributes.
- * @attr {'neutral-tinted' | 'neutral-base' | 'neutral-transparent' | 'accent-transparent'} appearance - Visual style, color included (default: 'neutral-tinted'). Selected is filled in each of them; the transparent ones are for a toggle among transparent buttons, and with a selected-icon they stay quiet when on.
+ * @attr {'neutral-tinted' | 'neutral-base' | 'neutral-transparent' | 'accent-transparent'} appearance - Visual style, color included (default: 'neutral-tinted'). Selected has a border and a light tint in each of them, which leaves the colors of an emoji or a flag as they are; the transparent ones are for a toggle among transparent buttons, and with a selected-icon they stay quiet when on.
  * @attr {'xs' | 'sm' | 'md' | 'lg'} size - Button size (default: 'md')
  * @attr {string} width - Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px')
  * @attr {string} text - Button text
  * @attr {string} icon - Icon name for nldd-icon
- * @attr {string} selected-icon - Icon shown instead of `icon` while selected, such as `check-mark` for `plus` or `heart-filled` for `heart`. The appearances with a surface fill it when on, as without one. The transparent appearances have no surface to fill: with a selected-icon they stay quiet when on and the change of shape says it is on; without one, or with `variant="text"` where the icon does not render, they fill, so the state always shows.
+ * @attr {string} selected-icon - Icon shown instead of `icon` while selected, such as `check-mark` for `plus` or `heart-filled` for `heart`. The appearances with a surface get their border and tint when on, as without one. The transparent appearances stay quiet when on with a selected-icon: the change of shape says it is on. Without one, or with `variant="text"` where the icon does not render, they get the border and tint too, so the state always shows.
  * @attr {string} interestfor - ID of an nldd-popover that describes this button and opens on interest, as the `interest` slot does, for a popover that stands elsewhere: one shared by several buttons, such as who reacted in a row of reactions. Looked up in the tree of this button. A popover in the `interest` slot wins. Keep `accessible-label` on that popover: it names the popover where it stands, and is left out while it describes this button.
  * @attr {string} accessible-label - Accessible label; required for icon-only usage
  * @attr {string} shortcut - Keyboard shortcut hint shown in the tooltip, e.g. 'Cmd+B'. Display only (rendered via nldd-keyboard-shortcut): it does not bind the key, wire up the handling in your app. Part of the accessible name ("Vet Cmd B"), as in nldd-menu-item. Hidden on touch-only devices, where it isn't invokable.

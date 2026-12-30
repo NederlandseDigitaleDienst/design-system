@@ -4,7 +4,7 @@
  * A pagination control for navigating between pages of content.
  *
  * @element nldd-pagination
- * @keywords paginering
+ * @keywords paginering, current
  * @attr {boolean} centered - Centers the pagination in the container (host fills row, items grouped in the middle)
  * @attr {string} href-pattern - URL pattern with a {page} placeholder, renders links instead of buttons
  * @attr {number} current - Currently active page (1-based)

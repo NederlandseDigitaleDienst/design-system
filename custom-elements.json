@@ -733,9 +733,9 @@
               "default": "'md'",
               "fieldName": "size",
               "expandedType": {
-                "text": "'lg' | 'md' | 'sm' | 'xs'"
+                "text": "'inherit' | 'lg' | 'md' | 'sm' | 'xs'"
               },
-              "description": "Button size: 'xs' | 'sm' | 'md' | 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons."
+              "description": "Button size: 'inherit' | 'xs' | 'sm' | 'md' | 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons. 'inherit' takes the font and line height of the text around it, for a button in a sentence or a name that opens something. It is as high as the line, so the lines stay where they are. A transparent appearance then stands in the text as text does and shows a surface on hover, on press and while `expanded`. It is too low for a button on its own."
             },
             {
               "name": "width",
@@ -866,7 +866,7 @@
               },
               "default": "''",
               "fieldName": "shortcut",
-              "description": "Keyboard shortcut hint shown right after the text, e.g. 'Cmd+S'. Display only (rendered via nldd-keyboard-shortcut): it does not bind the key, wire up the handling in your app. Part of the accessible name, as in nldd-menu-item. Hidden on touch-only devices, where it isn't invokable. Keep it for the few main actions of a screen (save, search); a hint on every button is noise."
+              "description": "Keyboard shortcut hint shown as keycaps right after the text, e.g. 'Cmd+S'. Display only (rendered via nldd-keyboard-shortcut): it does not bind the key, wire up the handling in your app. Part of the accessible name, as in nldd-menu-item. Hidden on touch-only devices, where it isn't invokable. Keep it for the few main actions of a screen (save, search); a hint on every button is noise."
             },
             {
               "name": "shortcut-mac",
@@ -3876,7 +3876,9 @@
           "customElement": true,
           "keywords": [
             "context menu",
-            "dropdown menu"
+            "dropdown menu",
+            "selected",
+            "current"
           ],
           "related": [
             "nldd-popover",
@@ -6189,7 +6191,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "name"
+              "attribute": "name",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -6198,7 +6201,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "initials"
+              "attribute": "initials",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -6207,7 +6211,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "icon"
+              "attribute": "icon",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -6216,7 +6221,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "src"
+              "attribute": "src",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -6225,7 +6231,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "srcset"
+              "attribute": "srcset",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -7108,7 +7115,7 @@
           "type": {
             "text": "Record<string, string[]>"
           },
-          "default": "{ 'Pijlen en richting': [ 'arrow-2-counter-clockwise', 'arrow-clockwise', 'arrow-down', 'arrow-down-in-bucket', 'arrow-down-left-arrow-up-right', 'arrow-left', 'arrow-left-right', 'arrow-left-to-line', 'arrow-right', 'arrow-right-in-bucket', 'arrow-right-out-bucket', 'arrow-right-to-line', 'arrow-turn-up-left', 'arrow-turn-up-right', 'arrow-u-turn-backward', 'arrow-u-turn-forward', 'arrow-up', 'arrow-up-arrow-down', 'arrow-up-circle', 'arrow-up-out-bucket', 'arrow-up-right-arrow-down-left', 'rectangle-split-2x3-badge-arrow-down', 'square-arrow-down', 'square-arrow-right-top', 'square-arrow-up', ], 'Chevrons': [ 'chevron-double-left', 'chevron-double-left-small', 'chevron-double-left-extra-small', 'chevron-double-right', 'chevron-double-right-small', 'chevron-double-right-extra-small', 'chevron-down', 'chevron-down-small', 'chevron-down-extra-small', 'chevron-left', 'chevron-left-small', 'chevron-left-extra-small', 'chevron-left-to-line', 'chevron-left-to-line-small', 'chevron-left-to-line-extra-small', 'chevron-right', 'chevron-right-small', 'chevron-right-extra-small', 'chevron-right-to-line', 'chevron-right-to-line-small', 'chevron-right-to-line-extra-small', 'chevron-up', 'chevron-up-small', 'chevron-up-extra-small', 'chevron-up-chevron-down', ], 'Carets': [ 'caret-down', 'caret-down-small', 'caret-down-extra-small', 'caret-left', 'caret-left-small', 'caret-left-extra-small', 'caret-right', 'caret-right-small', 'caret-right-extra-small', 'caret-up', 'caret-up-small', 'caret-up-extra-small', ], 'Status en feedback': [ 'check-mark', 'check-mark-small', 'check-mark-extra-small', 'check-mark-circle', 'check-mark-circle-filled', 'check-mark-circle-light', 'check-mark-square', 'dismiss', 'dismiss-small', 'dismiss-extra-small', 'dismiss-circle', 'dismiss-circle-filled', 'exclamation-circle', 'exclamation-circle-filled', 'exclamation-2-circle', 'exclamation-2-circle-filled', 'exclamation-3-circle', 'exclamation-3-circle-filled', 'exclamation-triangle', 'exclamation-triangle-filled', 'info-circle', 'info-circle-filled', 'question-mark-circle', 'slash-circle', 'slash-circle-light', ], 'Vormen en rekenen': [ 'circle', 'circle-light', 'circle-circle', 'circle-circle-light', 'circle-dashed', 'circle-filled', 'circle-filled-small', 'circle-filled-extra-small', 'circle-grid-2x2-top-left-check-mark', 'ellipsis', 'minus', 'minus-small', 'minus-extra-small', 'minus-circle', 'plus', 'plus-small', 'square', 'square-1', ], 'Zoeken en ontdekken': [ 'binoculars', 'magnifier', 'radar', 'viewfinder', 'viewfinder-line', ], 'Mensen': [ 'accessibility', 'brain', 'ear', 'ear-slash', 'eye', 'eye-slash', 'eyeglasses', 'face-frowning', 'face-smiling', 'face-smiling-badge-plus', 'hand', 'hand-thumbs-down', 'hand-thumbs-up', 'handshake', 'head-profile-with-brain', 'lips', 'person', 'person-2', 'person-badge-gear', 'person-badge-minus', 'person-badge-plus', 'person-circle', 'person-circle-badge-plus', 'person-rolling-in-wheelchair', 'person-text-rectangle', ], 'Favorieten en markeringen': [ 'bell', 'bookmark', 'bookmark-filled', 'certificate', 'flag', 'flag-filled', 'heart', 'heart-filled', 'megaphone', 'seal-check-mark', 'seal', 'seal-filled', 'seal-star', 'star', 'star-filled', 'starburst-filled', 'tag', 'tag-on-tag', ], 'Communicatie': [ 'languages', 'at', 'envelope', 'phone-horn', 'link', 'link-badge-lock', 'message-rectangle-text', 'paper-plane', 'paperclip', 'tray', ], 'Documenten en mappen': [ 'file', 'file-badge-arrow-down', 'file-badge-arrow-up', 'file-badge-minus', 'file-badge-plus', 'file-box', 'file-on-file', 'file-text', 'file-text-badge-check-mark', 'file-text-badge-check-plus', 'file-text-on-file-text', 'file-text-pencil', 'markdown-rectangle', 'folder', 'folder-badge-plus', 'folder-on-folder', 'folder-open', 'note', 'file-markdown', 'file-pdf', 'file-odt', 'file-ods', 'file-csv', 'file-odp', 'file-odg', 'file-odf', 'file-jpg', 'file-png', 'file-gif', 'file-heic', 'file-svg', 'file-tiff', 'file-webp', ], 'Boeken': [ 'book', 'book-badge-play', 'book-badge-plus', 'book-with-bookmark', 'books-vertical', ], 'Tekstopmaak': [ 'bold', 'heading-1', 'heading-2', 'heading-3', 'heading-4', 'heading-5', 'heading-6', 'highlighter', 'indent-decrease', 'indent-increase', 'italic', 'paragraph-sign', 'strikethrough', 'text-format-size', 'text-quote', 'underlined', 'superscript', 'subscript', ], 'Lijsten en sorteren': [ 'bullet-list', 'checkbox-list', 'task-list', 'list', 'list-decreasing-lines', 'numbered-list', 'list-arrow-up', 'list-arrow-down', ], 'Objecten en gereedschap': [ 'triangle-square-circle', 'clipboard', 'clipboard-bullet-list', 'clipboard-pencil', 'clipboard-square', 'gear', 'paintbrush', 'pencil', 'pencil-on-square', 'pencil-ruler', 'scissor', 'slider-horizontal-3', 'square-on-square', 'square-plus-on-square', 'trash', 'boxes-3', 'screwdriver-wrench', 'erlenmeyer-flask', 'erlenmeyer-flask-light', 'microscope', 'wrench', 'color-chart', 'diamond', 'lifebuoy', 'lightbulb', 'lightbulb-circle', 'lightbulb-circle-filled', ], 'Indeling': [ 'rectangle', 'rectangle-split-2x1', 'rectangle-split-2x3', 'rectangle-split-3x1', 'rectangle-stack', 'rectangle-stack-text', 'sidebar-left', 'sidebar-right', 'square-grid-2x2', 'square-grid-2x2-pencil', 'square-grid-3x3', 'blocks-9', 'kanban-columns', ], 'Data en structuur': [ 'chart-line-x-y-axis', 'chart-bar-x-axis', 'score-meter', 'centralized-structure', 'tree-structure', 'share-network', 'network-structure', ], 'Media': [ 'media-backward', 'media-backward-filled', 'media-backward-end', 'media-backward-end-filled', 'media-backward-frame', 'media-backward-frame-filled', 'media-forward', 'media-forward-filled', 'media-forward-end', 'media-forward-end-filled', 'media-forward-frame', 'media-forward-frame-filled', 'media-pause', 'media-pause-filled', 'media-play', 'media-play-filled', 'media-play-pause', 'media-play-pause-filled', 'media-stop', 'media-stop-filled', 'microphone', 'microphone-filled', 'microphone-slash', 'photo', 'photo-camera', 'photo-on-photo-angled', 'photo-slash', 'photo-stack', 'speaker', 'speaker-slash', 'speaker-volume-low', 'speaker-volume-medium', 'speaker-volume-high', 'video-camera', 'projection-screen', ], 'Tijd en agenda': [ 'calendar-event', 'clock', 'clock-light', 'clock-arrow-clockwise', 'clock-arrow-counter-clockwise', 'timer', ], 'Privacy en beveiliging': [ 'cookie', 'key', 'lock-closed', 'lock-open', 'shield', 'shield-check-mark', 'shield-lock', 'shield-arrow-right-arrow-left', ], 'Natuur': [ 'cloud', 'leaf', 'lightning', 'lightning-filled', 'moon', 'snowflake', 'sun', 'wheat', 'tulip', 'tulip-light', 'bug', 'flower', 'bird', 'bird-light', ], 'Kaarten en plaatsen': [ 'apartment-building', 'apartment-building-2', 'brick-wall', 'foundation', 'foundation-light', 'globe', 'house', 'house-apartment-building', 'map', 'map-pin', 'map-pin-badge-minus', 'map-pin-badge-plus', 'map-pin-oval', 'parking-sign-square', 'point-bottom-left-to-point-top-right-s-curve-path', 'signpost', ], 'Software en ontwikkeling': [ 'component', 'app-window', 'puzzle-piece', 'puzzle-piece-badge-plus', 'puzzle-piece-filled', 'brackets-ellipsis', 'brackets-ellipsis-badge-plus', 'git-branch', 'git-commit', 'git-compare', 'git-fork', 'git-merge', 'git-pull-request', 'git-pull-request-closed', 'git-pull-request-draft', 'terminal', 'chevron-left-chevron-right', 'chevron-left-forward-slash-chevron-right', 'chevron-left-forward-slash-chevron-right-rectangle', 'rectangle-stack-chevron-left-forward-slash-chevron-right', ], 'Infrastructuur en hardware': [ 'laptop', 'laptop-mobile', 'mobile', 'cpu', 'cylinder-split', 'cylinder-split-badge-lock', 'cylinder-split-slash', 'cylinder-2-big-small-split', 'display', 'external-hard-drive', 'external-hard-drives', 'globe-rack-server', 'gpu', 'printer', 'memory-chip', 'waving-crossing-lines', 'pipeline-corner-2', 'pipeline-machine-gear', 'pipeline-valve', 'power-plug', 'power-plug-socket', 'pci-card', 'ssd-hard-drive', 'rack-server', 'rack-servers', 'psu', 'network-switch', 'transceiver-module', 'kvm-switch', 'ship-wheel', 'ship-wheel-badge-plus', ], 'Verbinding': [ 'wi-fi', 'cloud-arrow-up', 'cloud-arrow-down', 'antenna-radio-waves', 'rss', ], 'Handel': [ 'euro-sign', 'shopping-cart', 'creditcard', ], 'Kantoor': [ 'business-suitcase', 'business-suitcase-light', 'desk-with-screen', ], 'Overig': [ 'sparkles', ], }"
+          "default": "{ 'Pijlen en richting': [ 'arrow-2-counter-clockwise', 'arrow-clockwise', 'arrow-down', 'arrow-down-in-bucket', 'arrow-down-left-arrow-up-right', 'arrow-left', 'arrow-left-right', 'arrow-left-to-line', 'arrow-right', 'arrow-right-in-bucket', 'arrow-right-out-bucket', 'arrow-right-to-line', 'arrow-turn-up-left', 'arrow-turn-up-right', 'arrow-u-turn-backward', 'arrow-u-turn-forward', 'arrow-up', 'arrow-up-arrow-down', 'arrow-up-circle', 'arrow-up-out-bucket', 'arrow-up-right-arrow-down-left', 'rectangle-split-2x3-badge-arrow-down', 'square-arrow-down', 'square-arrow-right-top', 'square-arrow-up', ], 'Chevrons': [ 'chevron-double-left', 'chevron-double-left-small', 'chevron-double-left-extra-small', 'chevron-double-right', 'chevron-double-right-small', 'chevron-double-right-extra-small', 'chevron-down', 'chevron-down-small', 'chevron-down-extra-small', 'chevron-left', 'chevron-left-small', 'chevron-left-extra-small', 'chevron-left-to-line', 'chevron-left-to-line-small', 'chevron-left-to-line-extra-small', 'chevron-right', 'chevron-right-small', 'chevron-right-extra-small', 'chevron-right-to-line', 'chevron-right-to-line-small', 'chevron-right-to-line-extra-small', 'chevron-up', 'chevron-up-small', 'chevron-up-extra-small', 'chevron-up-chevron-down', ], 'Carets': [ 'caret-down', 'caret-down-small', 'caret-down-extra-small', 'caret-left', 'caret-left-small', 'caret-left-extra-small', 'caret-right', 'caret-right-small', 'caret-right-extra-small', 'caret-up', 'caret-up-small', 'caret-up-extra-small', ], 'Status en feedback': [ 'check-mark', 'check-mark-small', 'check-mark-extra-small', 'check-mark-circle', 'check-mark-circle-filled', 'check-mark-circle-light', 'check-mark-square', 'dismiss', 'dismiss-small', 'dismiss-extra-small', 'dismiss-circle', 'dismiss-circle-filled', 'exclamation-circle', 'exclamation-circle-filled', 'exclamation-2-circle', 'exclamation-2-circle-filled', 'exclamation-3-circle', 'exclamation-3-circle-filled', 'exclamation-triangle', 'exclamation-triangle-filled', 'info-circle', 'info-circle-filled', 'question-mark-circle', 'slash-circle', 'slash-circle-light', ], 'Vormen en rekenen': [ 'circle', 'circle-light', 'circle-circle', 'circle-circle-light', 'circle-dashed', 'circle-filled', 'circle-filled-small', 'circle-filled-extra-small', 'circle-grid-2x2-top-left-check-mark', 'ellipsis', 'minus', 'minus-small', 'minus-extra-small', 'minus-circle', 'plus', 'plus-small', 'square', 'square-1', ], 'Zoeken en ontdekken': [ 'binoculars', 'magnifier', 'radar', 'viewfinder', 'viewfinder-line', ], 'Mensen': [ 'accessibility', 'brain', 'ear', 'ear-slash', 'eye', 'eye-slash', 'eyeglasses', 'face-frowning', 'face-smiling', 'face-smiling-badge-plus', 'hand', 'hand-thumbs-down', 'hand-thumbs-up', 'handshake', 'head-profile-with-brain', 'lips', 'person', 'person-2', 'person-badge-gear', 'person-badge-minus', 'person-badge-plus', 'person-circle', 'person-circle-badge-plus', 'person-rolling-in-wheelchair', 'person-text-rectangle', ], 'Favorieten en markeringen': [ 'bell', 'bookmark', 'bookmark-filled', 'certificate', 'flag', 'flag-filled', 'heart', 'heart-filled', 'megaphone', 'seal-check-mark', 'seal', 'seal-filled', 'seal-star', 'star', 'star-filled', 'starburst-filled', 'tag', 'tag-on-tag', ], 'Communicatie': [ 'languages', 'at', 'envelope', 'phone-horn', 'link', 'link-badge-lock', 'message-rectangle-text', 'paper-plane', 'paperclip', 'tray', ], 'Documenten en mappen': [ 'file', 'file-badge-arrow-down', 'file-badge-arrow-up', 'file-badge-minus', 'file-badge-plus', 'file-box', 'file-on-file', 'file-text', 'file-text-badge-check-mark', 'file-text-badge-check-plus', 'file-text-on-file-text', 'file-text-pencil', 'markdown-rectangle', 'folder', 'folder-badge-plus', 'folder-on-folder', 'folder-open', 'note', 'file-markdown', 'file-pdf', 'file-odt', 'file-ods', 'file-csv', 'file-odp', 'file-odg', 'file-odf', 'file-jpg', 'file-png', 'file-gif', 'file-heic', 'file-svg', 'file-tiff', 'file-webp', ], 'Boeken': [ 'book', 'book-badge-play', 'book-badge-plus', 'book-with-bookmark', 'books-vertical', ], 'Tekstopmaak': [ 'bold', 'heading-1', 'heading-2', 'heading-3', 'heading-4', 'heading-5', 'heading-6', 'highlighter', 'indent-decrease', 'indent-increase', 'italic', 'paragraph-sign', 'strikethrough', 'text-format-size', 'text-quote', 'underlined', 'superscript', 'subscript', ], 'Lijsten en sorteren': [ 'bullet-list', 'checkbox-list', 'task-list', 'list', 'list-decreasing-lines', 'numbered-list', 'list-arrow-up', 'list-arrow-down', ], 'Objecten en gereedschap': [ 'triangle-square-circle', 'clipboard', 'clipboard-bullet-list', 'clipboard-pencil', 'clipboard-square', 'gear', 'paintbrush', 'pencil', 'pencil-on-square', 'pencil-ruler', 'scissor', 'slider-horizontal-3', 'square-on-square', 'square-plus-on-square', 'trash', 'boxes-3', 'screwdriver-wrench', 'erlenmeyer-flask', 'erlenmeyer-flask-light', 'microscope', 'wrench', 'color-chart', 'diamond', 'lifebuoy', 'lightbulb', 'lightbulb-circle', 'lightbulb-circle-filled', ], 'Indeling': [ 'rectangle', 'rectangle-split-2x1', 'rectangle-split-2x3', 'rectangle-split-3x1', 'rectangle-stack', 'rectangle-stack-text', 'sidebar-left', 'sidebar-right', 'square-grid-2x2', 'square-grid-2x2-pencil', 'square-grid-3x3', 'blocks-9', 'kanban-columns', ], 'Data en structuur': [ 'chart-line-x-y-axis', 'chart-bar-x-axis', 'score-meter', 'centralized-structure', 'tree-structure', 'share-network', 'network-structure', ], 'Media': [ 'media-backward', 'media-backward-filled', 'media-backward-end', 'media-backward-end-filled', 'media-backward-frame', 'media-backward-frame-filled', 'media-forward', 'media-forward-filled', 'media-forward-end', 'media-forward-end-filled', 'media-forward-frame', 'media-forward-frame-filled', 'media-pause', 'media-pause-filled', 'media-play', 'media-play-filled', 'media-play-pause', 'media-play-pause-filled', 'media-stop', 'media-stop-filled', 'microphone', 'microphone-filled', 'microphone-slash', 'photo', 'photo-camera', 'photo-on-photo-angled', 'photo-slash', 'photo-stack', 'speaker', 'speaker-slash', 'speaker-volume-low', 'speaker-volume-medium', 'speaker-volume-high', 'video-camera', 'projection-screen', ], 'Tijd en agenda': [ 'calendar-event', 'clock', 'clock-light', 'clock-arrow-clockwise', 'clock-arrow-counter-clockwise', 'timer', ], 'Privacy en beveiliging': [ 'cookie', 'key', 'lock-closed', 'lock-open', 'shield', 'shield-check-mark', 'shield-lock', 'shield-arrow-right-arrow-left', ], 'Natuur': [ 'cloud', 'leaf', 'lightning', 'lightning-filled', 'moon', 'snowflake', 'sun', 'wheat', 'tulip', 'tulip-light', 'bug', 'flower', 'bird', 'bird-light', ], 'Kaarten en plaatsen': [ 'apartment-building', 'apartment-building-2', 'brick-wall', 'foundation', 'foundation-light', 'globe', 'house', 'house-apartment-building', 'map', 'map-pin', 'map-pin-badge-minus', 'map-pin-badge-plus', 'map-pin-oval', 'parking-sign-square', 'point-bottom-left-to-point-top-right-s-curve-path', 'signpost', ], 'Software en ontwikkeling': [ 'component', 'app-window', 'puzzle-piece', 'puzzle-piece-badge-plus', 'puzzle-piece-filled', 'brackets-ellipsis', 'brackets-ellipsis-badge-plus', 'git-branch', 'git-commit', 'git-compare', 'git-fork', 'git-merge', 'git-pull-request', 'git-pull-request-closed', 'git-pull-request-draft', 'terminal', 'chevron-left-chevron-right', 'chevron-left-forward-slash-chevron-right', 'chevron-left-forward-slash-chevron-right-rectangle', 'rectangle-stack-chevron-left-forward-slash-chevron-right', ], 'Infrastructuur en hardware': [ 'laptop', 'laptop-mobile', 'mobile', 'cpu', 'cylinder-split', 'cylinder-split-badge-lock', 'cylinder-split-slash', 'cylinder-2-big-small-split', 'display', 'external-hard-drive', 'external-hard-drives', 'globe-rack-server', 'gpu', 'printer', 'memory-chip', 'waving-crossing-lines', 'pipeline-corner-2', 'pipeline-machine-gear', 'pipeline-valve', 'power-plug', 'power-plug-socket', 'pci-card', 'ssd-hard-drive', 'rack-server', 'rack-servers', 'psu', 'network-switch', 'transceiver-module', 'kvm-switch', 'ship-wheel', 'ship-wheel-badge-plus', ], 'Verbinding': [ 'wi-fi', 'cloud-arrow-up', 'cloud-arrow-down', 'antenna-radio-waves', 'rss', ], 'Handel': [ 'euro-sign', 'shopping-cart', 'creditcard', ], 'Kantoor': [ 'business-suitcase', 'business-suitcase-light', 'desk-with-screen', ], 'Vervoer': [ 'person-walking', 'bicycle', 'tram', 'train', 'metro', 'bus', 'car', 'taxi', 'ship', 'ticket', 'bus-stop', ], 'Overig': [ 'sparkles', ], }"
         }
       ],
       "exports": [
@@ -9678,7 +9685,7 @@
               },
               "default": "''",
               "fieldName": "shortcut",
-              "description": "Keyboard shortcut hint shown after the text, e.g. 'Cmd+P'. Display only (rendered via nldd-keyboard-shortcut): it does not bind the key. Joins the description of a light-DOM trigger. Hidden on touch-only devices, where it isn't invokable."
+              "description": "Keyboard shortcut hint shown in parentheses after the text, e.g. 'Cmd+P'. Display only (rendered via nldd-keyboard-shortcut): it does not bind the key. Joins the description of a light-DOM trigger. Hidden on touch-only devices, where it isn't invokable."
             },
             {
               "name": "shortcut-mac",
@@ -18105,7 +18112,9 @@
             "datum",
             "time",
             "tijd",
-            "datetime"
+            "datetime",
+            "selected",
+            "current"
           ],
           "related": [
             "nldd-date-field"
@@ -32062,6 +32071,9 @@
               "description": "When selection changes; detail: { value: string } for radio, detail: { values: string[] } for checkbox"
             }
           ],
+          "keywords": [
+            "selected"
+          ],
           "related": [
             "nldd-radio-button-group",
             "nldd-toggle-button-group",
@@ -33974,7 +33986,7 @@
         },
         {
           "kind": "class",
-          "description": "A row of swatches to choose one from: a color, or an image of a pattern or a material. The row wraps onto the next line when the swatches do not fit. It is a radio group: Tab enters and leaves it in one stop, the arrow keys choose, and the value goes with a form under `name`. The chosen swatch shows a check mark. Put it in an `nldd-form-field`, which names the group. Every swatch needs a name, since a color or an image says nothing to a screen reader. A swatch with a category `color` takes the name of that color from the translations (\"Rood\"); one with a `custom-color` or an `image` has to say it in `text`. The name shows as a tooltip. Exports both NLDDSwatchPicker and NLDDSwatchPickerItem.",
+          "description": "A row of swatches to choose one from: a color, or an image of a pattern or a material. The row wraps onto the next line when the swatches do not fit. It is a radio group: Tab enters and leaves it in one stop, the arrow keys choose, and the value goes with a form under `name`. The chosen swatch gets a border in the accent color and a check mark in its corner, so the color or the image stays in view. Put it in an `nldd-form-field`, which names the group. Every swatch needs a name, since a color or an image says nothing to a screen reader. A swatch with a category `color` takes the name of that color from the translations (\"Rood\"); one with a `custom-color` or an `image` has to say it in `text`. The name shows as a tooltip. Exports both NLDDSwatchPicker and NLDDSwatchPickerItem.",
           "name": "NLDDSwatchPicker",
           "members": [
             {
@@ -34554,7 +34566,8 @@
             "color",
             "color picker",
             "kleur",
-            "kleurkiezer"
+            "kleurkiezer",
+            "selected"
           ],
           "related": [
             "nldd-radio-button-group"
@@ -39152,7 +39165,8 @@
             "tijd",
             "date",
             "datum",
-            "datetime"
+            "datetime",
+            "selected"
           ],
           "related": [
             "nldd-time-field"
@@ -39428,6 +39442,9 @@
               "description": "Bubbles up from the changed button; detail: { selected: boolean, value: string }"
             }
           ],
+          "keywords": [
+            "selected"
+          ],
           "related": [
             "nldd-segmented-control",
             "nldd-button-bar"
@@ -39465,7 +39482,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A selectable button that toggles between selected and unselected. Available as a button (aria-pressed), a checkbox, or a radio. The label stays the same in both states: the state is in aria-pressed (or checked) and in the fill, so a screen reader says \"Favoriet, pressed\". A label that changes with the state (\"Volgen\", then \"Ontvolgen\") says what the button does next; that is an nldd-button whose text you change, not a toggle. In radio mode the button itself is the radio: it carries the role, the state and its place in the group. A native radio in a shadow root of its own would be a group of one, counted as \"1 of 1\" and stopped at by Tab.",
+          "description": "A selectable button that toggles between selected and unselected. Available as a button (aria-pressed), a checkbox, or a radio. The label stays the same in both states: the state is in aria-pressed (or checked) and in the border and tint, so a screen reader says \"Favoriet, pressed\". A label that changes with the state (\"Volgen\", then \"Ontvolgen\") says what the button does next; that is an nldd-button whose text you change, not a toggle. In radio mode the button itself is the radio: it carries the role, the state and its place in the group. A native radio in a shadow root of its own would be a group of one, counted as \"1 of 1\" and stopped at by Tab.",
           "name": "NLDDToggleButton",
           "members": [
             {
@@ -40183,7 +40200,7 @@
               "expandedType": {
                 "text": "'accent-transparent' | 'neutral-base' | 'neutral-tinted' | 'neutral-transparent'"
               },
-              "description": "Visual style, color included (default: 'neutral-tinted'). Selected is filled in each of them; the transparent ones are for a toggle among transparent buttons, and with a selected-icon they stay quiet when on."
+              "description": "Visual style, color included (default: 'neutral-tinted'). Selected has a border and a light tint in each of them, which leaves the colors of an emoji or a flag as they are; the transparent ones are for a toggle among transparent buttons, and with a selected-icon they stay quiet when on."
             },
             {
               "name": "size",
@@ -40230,7 +40247,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Icon shown instead of `icon` while selected, such as `check-mark` for `plus` or `heart-filled` for `heart`. The appearances with a surface fill it when on, as without one. The transparent appearances have no surface to fill: with a selected-icon they stay quiet when on and the change of shape says it is on; without one, or with `variant=\"text\"` where the icon does not render, they fill, so the state always shows.",
+              "description": "Icon shown instead of `icon` while selected, such as `check-mark` for `plus` or `heart-filled` for `heart`. The appearances with a surface get their border and tint when on, as without one. The transparent appearances stay quiet when on with a selected-icon: the change of shape says it is on. Without one, or with `variant=\"text\"` where the icon does not render, they get the border and tint too, so the state always shows.",
               "fieldName": "selectedIcon"
             },
             {
@@ -40413,7 +40430,8 @@
           ],
           "keywords": [
             "toggle",
-            "aan-uitknop"
+            "aan-uitknop",
+            "selected"
           ],
           "related": [
             "nldd-switch",
@@ -41667,7 +41685,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A container for displaying collections of items. Supports grid, stack, lanes and horizontal scroll layouts. Use it for a set of equal blocks, usually `nldd-card`s, instead of a CSS grid of your own: the collection sets the columns from `item-min-width` and the available width, and the gap per breakpoint. A grid keeps as many columns as fit, also when there are fewer items, so a page of results lines up with the next. For a fixed set of a few cards without paging, such as three points on a landing page, use `nldd-container layout=\"grid\"` instead: its empty columns collapse, so the cards fill the row. In grid and stack modes, items are paginated via a load-more button. In horizontal scroll, the prev/next controls and the edge fade appear only when the items overflow the container. Use horizontal scroll for items that together serve one purpose, such as the events of one agenda; it is not a carousel for unrelated highlights, which the design guidelines advise against. With `lazy-load`, the next items are automatically loaded when the load-more button comes into view.",
+          "description": "A container for displaying collections of items. Supports grid, stack, lanes and horizontal scroll layouts. Use it for a set of equal blocks, usually `nldd-card`s, instead of a CSS grid of your own: the collection sets the columns from `item-min-width` and the available width, and the gap per breakpoint. A grid keeps as many columns as fit, also when there are fewer items, so a page of results lines up with the next. For a fixed set of a few cards without paging, such as three points on a landing page, use `nldd-container layout=\"grid\"` instead: its empty columns collapse, so the cards fill the row. With `show-load-more`, a grid, lanes or stack shows `max-items` items and a button for the next ones. Without it every item shows, so an app that pages itself, with its own button in the `footer` slot, needs neither. In horizontal scroll, the prev/next controls and the edge fade appear only when the items overflow the container. Use horizontal scroll for items that together serve one purpose, such as the events of one agenda; it is not a carousel for unrelated highlights, which the design guidelines advise against. With `lazy-load` beside `show-load-more`, the next items load as soon as the load-more button comes into view.",
           "name": "NLDDCollection",
           "members": [
             {
@@ -41738,11 +41756,11 @@
             {
               "kind": "field",
               "name": "maxItems",
+              "default": "24",
+              "attribute": "max-items",
               "type": {
                 "text": "number"
-              },
-              "default": "24",
-              "attribute": "max-items"
+              }
             },
             {
               "kind": "field",
@@ -41781,7 +41799,7 @@
           "events": [
             {
               "name": "load-more",
-              "description": "When the load-more button is clicked"
+              "description": "When the load-more button is clicked, or `lazy-load` loads the next items"
             }
           ],
           "attributes": [
@@ -41859,12 +41877,12 @@
             },
             {
               "name": "max-items",
+              "default": "DEFAULT_MAX_ITEMS",
+              "fieldName": "maxItems",
+              "description": "Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise. 0 or less counts as the default. An item that the app hides itself counts too, so render only the items that should show",
               "type": {
                 "text": "number"
-              },
-              "default": "24",
-              "fieldName": "maxItems",
-              "description": "Number of visible items per page (default: 24)"
+              }
             },
             {
               "name": "show-load-more",
@@ -41882,7 +41900,7 @@
               },
               "default": "false",
               "fieldName": "lazyLoad",
-              "description": "Automatically load more items when the button becomes visible"
+              "description": "Load the next items as soon as the load-more button comes into view. Needs `show-load-more`"
             },
             {
               "name": "translations",
@@ -49113,7 +49131,16 @@
               "name": "hideInspectorSheet"
             }
           ],
-          "events": [],
+          "events": [
+            {
+              "name": "open",
+              "description": "A sheet opened: the inspector or the primary sidebar. `detail: { pane: 'inspector' | 'primary-sidebar' }`. Does not bubble. An overlay in a pane, such as an nldd-popover, fires an `open` of its own that does reach the view, without this `pane`."
+            },
+            {
+              "name": "close",
+              "description": "That sheet closed, by Escape, a press on the backdrop, the dismiss button of an nldd-top-title-bar or a method, or because the inspector fits as a column again. `detail: { pane: 'inspector' | 'primary-sidebar' }`. Does not bubble."
+            }
+          ],
           "attributes": [
             {
               "name": "inspector-as-sheet",
@@ -51259,6 +51286,9 @@
           },
           "tagName": "nldd-step-cell",
           "customElement": true,
+          "keywords": [
+            "current"
+          ],
           "related": [
             "nldd-step-bar"
           ],
@@ -52627,7 +52657,10 @@
             "package": "lit"
           },
           "tagName": "nldd-list-item-segment",
-          "customElement": true
+          "customElement": true,
+          "keywords": [
+            "current"
+          ]
         }
       ],
       "exports": [
@@ -53074,7 +53107,9 @@
           "keywords": [
             "disclosure",
             "rij",
-            "uitklappen"
+            "uitklappen",
+            "selected",
+            "current"
           ],
           "slots": [
             {
@@ -53431,7 +53466,9 @@
             "disclosure",
             "tree",
             "lijst",
-            "uitklappen"
+            "uitklappen",
+            "selected",
+            "current"
           ],
           "related": [
             "nldd-table",
@@ -53650,7 +53687,8 @@
           "tagName": "nldd-table",
           "customElement": true,
           "keywords": [
-            "tabel"
+            "tabel",
+            "selected"
           ],
           "related": [
             "nldd-list"
@@ -55389,6 +55427,36 @@
             },
             {
               "kind": "field",
+              "name": "authorHref",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "author-href",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "authorButton",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "author-button",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "authorInterestfor",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "author-interestfor",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "authorRole",
               "type": {
                 "text": "string"
@@ -55620,6 +55688,10 @@
               "description": "An action of `actions` was chosen; detail: { action }, with `rating` for `rate` and `reaction` and `selected` for an emoji of `react`. Cancelable for those two: `preventDefault()` keeps `rating` and `reactions` as they were. Cancelable for `read-aloud` too, before the message reads its text with the voice of the browser: `preventDefault()` leaves it to your app. Not for `copy`, which the message does itself, nor for stopping a reading."
             },
             {
+              "name": "author-click",
+              "description": "The name was pressed, with `author-button`; detail: { anchor }, the button, to give as `anchorElement` to the nldd-popover you open"
+            },
+            {
               "name": "edit-save",
               "description": "While `editing`, the user saved changed text, by Enter or \"Bewaar\" (detail: { value }). Put the new text in the message. Cancelable: cancel it to stay `editing`. Saving without text, on a message without attachments, fires no `edit-save` but `action` with `delete` when the message offers it (in `actions`, and always when `unsent`), so your app asks whether the message goes, as for that button; otherwise nothing happens. With attachments it saves the empty text."
             },
@@ -55666,6 +55738,33 @@
               "default": "''",
               "fieldName": "author",
               "description": "Who wrote the message. Shown above it, and the start of what a screen reader hears for it."
+            },
+            {
+              "name": "author-href",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "authorHref",
+              "description": "Makes the name a link to this URL, such as the profile of the author. Only where the name shows: not on a `continued` message, an `outgoing` bubble or in a list with `hide-authors`. An `href` to another origin than the page adds \"andere website\" for a screen reader."
+            },
+            {
+              "name": "author-button",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "authorButton",
+              "description": "Makes the name a button that fires `author-click`, to open a popover, a sheet or a window with who it is. Ignored when `author-href` is set."
+            },
+            {
+              "name": "author-interestfor",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "authorInterestfor",
+              "description": "Id of an nldd-popover with who the author is, looked up in the tree of the message. It opens when the pointer rests on the name, on keyboard focus and on a long press; a click still does what the name does. For a name with `author-href` or `author-button`: plain text cannot be reached with the keyboard. It shows information only, no links or buttons. One popover can serve every message of the same author."
             },
             {
               "name": "author-role",
@@ -56353,7 +56452,8 @@
           "customElement": true,
           "keywords": [
             "breadcrumb",
-            "kruimelpad"
+            "kruimelpad",
+            "current"
           ],
           "slots": [
             {
@@ -56660,7 +56760,9 @@
           "tagName": "nldd-document-tab-bar",
           "customElement": true,
           "keywords": [
-            "tabbladen"
+            "tabbladen",
+            "selected",
+            "current"
           ],
           "related": [
             "nldd-tab-bar"
@@ -57577,6 +57679,9 @@
               "description": "On a click on a non-expandable button item (bubbles, composed)"
             }
           ],
+          "keywords": [
+            "current"
+          ],
           "slots": [
             {
               "name": "icon",
@@ -57724,7 +57829,8 @@
           "tagName": "nldd-menu-bar",
           "customElement": true,
           "keywords": [
-            "menubalk"
+            "menubalk",
+            "current"
           ],
           "related": [
             "nldd-tab-bar",
@@ -57909,7 +58015,8 @@
             }
           ],
           "keywords": [
-            "paginering"
+            "paginering",
+            "current"
           ]
         }
       ],
@@ -58433,7 +58540,8 @@
           "customElement": true,
           "keywords": [
             "tabs",
-            "tabbladen"
+            "tabbladen",
+            "current"
           ],
           "related": [
             "nldd-document-tab-bar",
@@ -62158,7 +62266,8 @@
           "tagName": "nldd-step-bar",
           "customElement": true,
           "keywords": [
-            "stappen"
+            "stappen",
+            "current"
           ],
           "related": [
             "nldd-progress-bar",
@@ -65369,6 +65478,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/document-scroll-padding.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "setDocumentScrollPadding",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "host",
+              "type": {
+                "text": "Element"
+              }
+            },
+            {
+              "name": "padding",
+              "type": {
+                "text": "ScrollPadding"
+              }
+            }
+          ],
+          "description": "Keeps what you reach with Tab, or with a link to a place in the page, clear of\nthe sticky bars while the document scrolls (WCAG 2.4.11). The scroll padding\ngoes on the root element, which the styles of a component cannot reach. More\nthan one host can ask for it; the largest counts. Without specificity, so an\napp that sets its own wins.\n\nIt is there only at those two moments. A bar lies in the strip it keeps clear,\nso with it the browser takes a field in a bar for hidden, and scrolls the page\nwhen that gets focus and on every key."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "setDocumentScrollPadding",
+          "declaration": {
+            "name": "setDocumentScrollPadding",
+            "module": "src/utilities/document-scroll-padding.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/element-state.ts",
       "declarations": [
         {
@@ -67429,6 +67578,11 @@
             },
             {
               "kind": "field",
+              "name": "handlePress",
+              "description": "Keeps a press on the button from moving focus. With delegatesFocus, Safari,\nwhich does not focus a button on click, focuses the text field instead, and\non a phone that opens the keyboard."
+            },
+            {
+              "kind": "field",
               "name": "handleSlotChange"
             },
             {
@@ -67777,9 +67931,16 @@
               "type": {
                 "text": "string | undefined"
               }
+            },
+            {
+              "name": "element",
+              "default": "null",
+              "type": {
+                "text": "Element | null"
+              }
             }
           ],
-          "description": "The nldd-popover `interestfor` names, looked up in the tree of the host."
+          "description": "The nldd-popover `interestfor` names, looked up in the tree of the host, or\nthe element the host was given, which wins."
         },
         {
           "kind": "class",
@@ -71061,6 +71222,65 @@
           "declaration": {
             "name": "toPlainText",
             "module": "src/utilities/plain-html-from-nodes.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/popover-scroll-height.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "settleClosedPopover",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "popover",
+              "type": {
+                "text": "HTMLElement"
+              }
+            }
+          ],
+          "description": "Call from `beforetoggle` when a popover with `position: absolute` closes, and\n`clearClosedPopover` when it opens or has closed.\n\nWebKit keeps counting a closed popover in the scroll height of the scroller\nit stands in, unless it was laid out as fixed last."
+        },
+        {
+          "kind": "function",
+          "name": "clearClosedPopover",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "popover",
+              "type": {
+                "text": "HTMLElement"
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "settleClosedPopover",
+          "declaration": {
+            "name": "settleClosedPopover",
+            "module": "src/utilities/popover-scroll-height.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clearClosedPopover",
+          "declaration": {
+            "name": "clearClosedPopover",
+            "module": "src/utilities/popover-scroll-height.ts"
           }
         }
       ]

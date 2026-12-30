@@ -99,7 +99,7 @@ export const comboBoxStyles = css`
 		background: transparent;
 		min-width: 0;
 		width: 100%;
-		padding-left: var(--_combo-box-inline-padding);
+		padding: 0 0 0 var(--_combo-box-inline-padding);
 		flex-grow: 1;
 		flex-shrink: 1;
 		flex-basis: 0;

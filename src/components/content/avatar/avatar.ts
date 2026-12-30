@@ -169,19 +169,21 @@ export class NLDDAvatar extends withTranslations(LitElement, nlddAvatarTranslati
 	@property({ type: Boolean, reflect: true, attribute: 'icon-aligned' })
 	iconAligned = false;
 
-	@property({ type: String })
+	// What the avatar shows is reflected, so a copy of it (the list of
+	// nldd-avatar-group) shows the same when a framework sets properties.
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	name = '';
 
-	@property({ type: String })
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	initials = '';
 
-	@property({ type: String })
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	icon = '';
 
-	@property({ type: String })
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	src = '';
 
-	@property({ type: String })
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	srcset = '';
 
 	/** Makes the avatar a button. Ignored once `href` is set: one avatar is one

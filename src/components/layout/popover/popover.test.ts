@@ -799,6 +799,39 @@ describe('nldd-popover', () => {
 	});
 });
 
+// WebKit counts a closed popover in the scroll height around it, unless it was
+// laid out as fixed last. Chromium does not, so this tests what is left behind.
+describe('nldd-popover in een element dat scrolt', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	it('laat na het sluiten geen positie achter en opent weer op zijn eigen plek', async () => {
+		el = await fixture('<div style="overflow: auto"><nldd-popover accessible-label="Test"><div style="height: 300px">Tekst</div></nldd-popover></div>');
+		await waitForUpdate(el);
+		const popover = el.querySelector<NLDDPopover>('nldd-popover')!;
+		const before = el.scrollHeight;
+		popover.showPopover();
+		await vi.waitFor(() => expect(popover.open).toBe(true));
+		const position = getComputedStyle(popover).position;
+		let closing = '';
+		popover.addEventListener('beforetoggle', () => { closing = popover.style.position; }, { once: true });
+		popover.hidePopover();
+		expect(closing).toBe('fixed');
+		await vi.waitFor(() => expect(popover.open).toBe(false));
+		expect(popover.style.position).toBe('');
+		expect(el.scrollHeight).toBe(before);
+
+		popover.showPopover();
+		popover.hidePopover();
+		popover.showPopover();
+		expect(popover.style.position).toBe('');
+		expect(getComputedStyle(popover).position).toBe(position);
+	});
+});
+
 describe('nldd-popover verplaatst focus zelf met Tab', () => {
 	let elTab: HTMLElement;
 

@@ -33,6 +33,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 				<div class="message-list__go-to-latest-button-anchor">
 					<div class="message-list__go-to-latest-button"
 						?hidden=${component._atEnd || component._latestInView}
+						@mousedown=${component._handleLatestPress}
 					>
 						${component._newCount ? html`
 							<nldd-button

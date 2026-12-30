@@ -26,17 +26,15 @@ export function tooltipTemplate(component: NLDDTooltip): TemplateResult {
 			<div class="tooltip__body">
 				${component._shownText ? html`<span class="tooltip__text">${component._shownText}</span>` : nothing}
 				${hasShortcut(component) ? html`
-					<span class="tooltip__shortcut">
-						<nldd-keyboard-shortcut
-							size="inherit"
-							appearance="text"
-							color="content"
-							keys=${component.shortcut || nothing}
-							mac-keys=${component.shortcutMac || nothing}
-							windows-keys=${component.shortcutWindows || nothing}
-							linux-keys=${component.shortcutLinux || nothing}
-						></nldd-keyboard-shortcut>
-					</span>
+					<span class="tooltip__shortcut">${component._shownText ? '(' : nothing}<nldd-keyboard-shortcut
+						size="inherit"
+						appearance="text"
+						color="content"
+						keys=${component.shortcut || nothing}
+						mac-keys=${component.shortcutMac || nothing}
+						windows-keys=${component.shortcutWindows || nothing}
+						linux-keys=${component.shortcutLinux || nothing}
+					></nldd-keyboard-shortcut>${component._shownText ? ')' : nothing}</span>
 				` : nothing}
 			</div>
 		</div>
