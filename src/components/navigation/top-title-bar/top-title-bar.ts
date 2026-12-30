@@ -29,6 +29,11 @@
  * heading at all, and holds none, would leave the page without one: the bar
  * then keeps its own title for assistive technology and warns in development.
  *
+ * A click or tap on the title of an anchored bar scrolls its page back to the
+ * top. It is a shortcut for pointer and touch: the title is hidden from
+ * assistive technology there, and a keyboard has Home. A bar that keeps its own
+ * title for assistive technology does not have it.
+ *
  * The title stays on one line and is cut off with an ellipsis when it does not
  * fit, which on a narrow screen or at 400% zoom is soon. The bar is therefore
  * not the place for the full title: put that in an `nldd-title` at the top of
@@ -441,6 +446,13 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 		const slot = e.target as HTMLSlotElement;
 		this._hasToolbarItems = slot.assignedElements().length > 0;
 	};
+
+	/** Scrolls the page to the top, unless the click ended a text selection. */
+	_handleTitleClick(): void {
+		if (document.getSelection()?.type === 'Range') return;
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		(this._pageElement as NLDDPage | null)?.scrollTarget?.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+	}
 
 	_handleBack(): void {
 		if (this.backHref) return;

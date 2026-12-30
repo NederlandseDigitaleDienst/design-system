@@ -108,7 +108,7 @@ export const topTitleBarStyles = css`
 		overflow: hidden;
 		padding-inline: var(--primitives-space-10);
 		flex-direction: column;
-		flex-grow: 1;
+		flex-grow: 0;
 		flex-shrink: 1;
 		justify-content: center;
 	}
