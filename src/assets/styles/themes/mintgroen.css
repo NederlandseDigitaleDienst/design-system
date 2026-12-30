@@ -94,14 +94,11 @@
 
 	/* ## Controls */
 
-	--semantics-controls-is-selected-outlined-background-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-150));
-	--semantics-controls-is-selected-outlined-is-hovered-background-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-accent-200));
-	--semantics-controls-is-selected-outlined-is-active-background-color: light-dark(var(--primitives-color-neutral-200), var(--primitives-color-accent-250));
-	--semantics-controls-is-selected-filled-background-color: light-dark(var(--primitives-color-neutral-650), var(--primitives-color-accent-800));
-	--semantics-controls-is-selected-filled-highlight-border-color: light-dark(var(--primitives-color-neutral-700), var(--primitives-color-accent-850));
+	--semantics-controls-is-selected-filled-background-color: light-dark(var(--primitives-color-accent-550), var(--primitives-color-accent-800));
+	--semantics-controls-is-selected-filled-highlight-border-color: light-dark(var(--primitives-color-accent-600), var(--primitives-color-accent-850));
 	--semantics-controls-is-selected-filled-mark-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-neutral-100));
-	--semantics-controls-is-selected-filled-is-hovered-background-color: light-dark(var(--primitives-color-neutral-700), var(--primitives-color-accent-750));
-	--semantics-controls-is-selected-filled-is-active-background-color: light-dark(var(--primitives-color-neutral-750), var(--primitives-color-accent-700));
+	--semantics-controls-is-selected-filled-is-hovered-background-color: light-dark(var(--primitives-color-accent-600), var(--primitives-color-accent-750));
+	--semantics-controls-is-selected-filled-is-active-background-color: light-dark(var(--primitives-color-accent-650), var(--primitives-color-accent-700));
 	--semantics-controls-is-current-background-color: light-dark(var(--primitives-color-neutral-650), var(--primitives-color-accent-800));
 	--semantics-controls-is-current-highlight-border-color: light-dark(var(--primitives-color-neutral-700), var(--primitives-color-accent-850));
 	--semantics-controls-is-current-content-color: light-dark(var(--primitives-color-neutral-0), var(--primitives-color-accent-0));
@@ -175,13 +172,6 @@
 	/* ## Banner */
 
 	--components-banner-accent-icon-color: light-dark(var(--primitives-color-accent-450), var(--primitives-color-accent-800));
-
-
-	/* ## Date picker */
-
-	--components-date-picker-day-is-in-range-background-color: light-dark(var(--primitives-color-neutral-75), var(--primitives-color-accent-150));
-	--components-date-picker-day-is-in-range-is-hovered-background-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-accent-200));
-	--components-date-picker-day-is-today-is-in-range-border-color: light-dark(var(--primitives-color-neutral-300), var(--primitives-color-accent-450));
 
 
 	/* ## Inline dialog */

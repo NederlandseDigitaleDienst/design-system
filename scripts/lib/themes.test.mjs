@@ -142,12 +142,12 @@ for (const { name, hex } of themes) {
 		}
 	});
 
-	test(`${name}: the selection is the button or a gray, and a gray reaches 3:1 on every ground`, () => {
+	test(`${name}: the selection is the button, a darker step or a gray, and a gray reaches 3:1 on every ground`, () => {
 		const steps = selectionSteps(palette, hex, grounds, name);
 		const button = buttonSteps(palette, hex, grounds, name);
 		for (const mode of ['light', 'dark']) {
 			if (steps[mode].color === 'neutral') assertSelectedFill(neutral, mode, SELECTED_OFFSETS.map(steps[mode].at));
-			else assert.equal(steps[mode].step, button[mode].step, mode);
+			else if (mode === 'dark' || !theme.darkerSelection) assert.equal(steps[mode].step, button[mode].step, mode);
 		}
 		assertSelection(palette, steps);
 	});
@@ -307,14 +307,22 @@ for (const { name, hex } of themes) {
 		});
 	}
 
-	test(`${name}: a tint of the selection is gray where the selection is`, () => {
+	test(`${name}: a tint of the selection is gray where the border around it is`, () => {
 		const modes = modesOf(themeCss(name, palette, hex, { grounds, defaults }));
-		const selected = modes('--semantics-controls-is-selected-filled-background-color');
+		const border = modes('--semantics-controls-is-selected-filled-background-color');
 		for (const token of ['--components-date-picker-day-is-in-range-background-color', '--components-date-picker-day-is-in-range-is-hovered-background-color', '--components-date-picker-day-is-today-is-in-range-border-color', '--semantics-controls-is-selected-outlined-background-color', '--semantics-controls-is-selected-outlined-is-hovered-background-color', '--semantics-controls-is-selected-outlined-is-active-background-color']) {
 			const tint = modes(token);
 			for (const i of [0, 1]) {
-				assert.equal(tint[i].includes('-neutral-'), selected[i].includes('-neutral-'), `${token} ${i ? 'dark' : 'light'}: selected ${selected[i]}, tint ${tint[i]}`);
+				assert.equal(tint[i].includes('-neutral-'), border[i].includes('-neutral-'), `${token} ${i ? 'dark' : 'light'}: border ${border[i]}, tint ${tint[i]}`);
 			}
+		}
+	});
+
+	test(`${name}: the border of a selected control stands out 3:1 from the page`, () => {
+		const steps = selectionSteps(palette, hex, grounds, name);
+		for (const mode of ['light', 'dark']) {
+			const scale = steps[mode].color === 'neutral' ? neutral : palette;
+			for (const ground of grounds.page[mode]) assert.ok(contrast(scale.get(steps[mode].step)[mode], ground) >= 3, `${mode} on ${ground}`);
 		}
 	});
 
@@ -326,6 +334,19 @@ for (const { name, hex } of themes) {
 			for (const i of [0, 1]) assert.notEqual(selected[i], off[i], `${state || 'rest'} ${i ? 'dark' : 'light'}`);
 		}
 	});
+
+	if (theme.darkerSelection) {
+		test(`${name}: the darker selection keeps 3:1 on a neutral-tinted button and on its own tint, and carries 4.5:1 text, in every state`, () => {
+			const { light } = selectionSteps(palette, hex, grounds, name);
+			assert.notEqual(light.color, 'neutral');
+			for (const offset of [0, 50, 100]) {
+				const fill = palette.get(light.at(offset)).light;
+				for (const ground of grounds.control.light) assert.ok(contrast(fill, ground) >= 3, `${offset} on ${ground}`);
+				assert.ok(contrast(fill, palette.get(100 + offset).light) >= 3, `${offset} on its own tint`);
+				assert.ok(contrast(fill, '#FFFFFF') >= 4.5, `${offset} text`);
+			}
+		});
+	}
 
 	if (theme.bannerIcon) {
 		test(`${name}: the accent banner icon reaches 3:1 on the accent-tinted surface`, () => {

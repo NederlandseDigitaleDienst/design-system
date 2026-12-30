@@ -36,21 +36,22 @@ Een schakelaar in je app zet het attribuut of haalt het weg, en de pagina wissel
 
 ## Elke rol volgt zijn eigen contrastregel
 
-Een thema kleurt niet alles op dezelfde manier. Voor elke rol kiest het designsysteem de kleurstap die het dichtst bij de themakleur ligt en aan de contrastregel voldoet. Dit zijn de 9 rollen:
+Een thema kleurt niet alles op dezelfde manier. Voor elke rol kiest het designsysteem de kleurstap die het dichtst bij de themakleur ligt en aan de contrastregel voldoet. Dit zijn de 10 rollen:
 
 1. **Knop** (`appearance="primary"`): de tekst heeft een contrast van minstens 4,5:1. De tekst is wit als dat kan, anders zwart. In de donkere weergave heeft ook het knopvlak minstens 3:1 contrast met de pagina.
 2. **Badge en statusbalk** (`color="accent"` en `variant="accent"`): volgen dezelfde regel als de knop, want je leest ze aan hun tekst. Een gele badge is daarom felgeel met zwarte tekst.
 3. **Vlak**: het accentvlak van de hero ligt in beide weergaven zo dicht mogelijk bij de themakleur. Witte of zwarte tekst erop heeft minstens 4,5:1 contrast. Je kunt `nldd-box` en `nldd-card` de achtergrond `background="accent-tinted"` geven. Die krijgt een tint van de themakleur, met hetzelfde contrast als `tinted`.
-4. **Selectie** (het vlak van een checkbox, radio en switch, en de rand van een gekozen segment, toggle, dag of tijd): gebruikt de knopkleur als die minstens 3:1 contrast heeft met de pagina. Is de knopkleur te licht, dan is de selectie bijna zwart. Bij rood en robijnrood is de selectie altijd neutraal: bijna zwart in de lichte weergave en lichtgrijs in de donkere. Bij oranje alleen in de lichte weergave. Het huidige tabblad en de huidige pagina in de paginering houden in deze drie thema's wel de themakleur. Binnen de rand ligt een lichte tint van dezelfde kleur, dus die is grijs waar de selectie neutraal is.
-5. **Markering** (het item waar je staat in een menu, mentionlijst of andere lijst): heeft minstens 3:1 contrast met de achtergrond. De tekst erop heeft minstens 4,5:1 contrast. De kleur begint bij die van de selectie, maar een thema kan de markering een eigen kleur geven. Bij mintgroen is de markering in de lichte weergave een donkere tint van de themakleur in plaats van bijna zwart.
-6. **Accenttekst** (`color="accent"` op tekst en in de menubalk): heeft minstens 4,5:1 contrast.
-7. **Link** (`nldd-link` en links in rich text): heeft minstens 4,5:1 contrast en is altijd onderstreept. Soms lijkt de kleur die aan die eis voldoet niet genoeg op de themakleur. Dan gebruikt de link lintblauw: in de lichte weergave bij geel, donkergeel (olijf) en oranje (bruin).
-8. **Focusring**: heeft minstens 4,5:1 contrast met de basisachtergrond. In de donkere weergave krijgt de ring de knopkleur als die dat contrast haalt. Een lichte themakleur blijft daardoor even fel.
-9. **Categorie** (tag en voortgang met `color="accent"`): volgt de categorie van de themakleur.
+4. **Selectie** (het vlak van een checkbox, radio, switch en slider, en de rand van een gekozen segment, toggle, dag, tijd of kleurstaal): gebruikt de knopkleur als die minstens 3:1 contrast heeft met de pagina. Is de knopkleur te licht, zoals in de lichte weergave bij lichtblauw, roze en mintgroen, dan krijgt de selectie een donkerdere stap van de themakleur. Bij geel en donkergeel is ze daar donkergrijs. Bij rood en robijnrood is de selectie altijd neutraal: donkergrijs in de lichte weergave en lichtgrijs in de donkere. Bij oranje alleen in de lichte weergave. Binnen de rand ligt een lichte tint van dezelfde kleur, dus die is grijs waar de selectie neutraal is.
+5. **Markering** (het item waar je staat in een menu, mentionlijst of andere lijst): heeft minstens 3:1 contrast met de achtergrond. De tekst erop heeft minstens 4,5:1 contrast. De kleur is die van de selectie. Alleen bij rood, robijnrood en oranje is de markering in de kleur van de knop.
+6. **Huidige plek** (het huidige tabblad en de huidige pagina in de paginering): gebruikt de knopkleur als die minstens 3:1 contrast heeft met de pagina, ook bij rood, robijnrood en oranje. Is de knopkleur te licht, dan is de huidige plek grijs. Dat geldt in de lichte weergave voor lichtblauw, roze, mintgroen, geel en donkergeel. In een donkerdere stap van de themakleur zou zo'n groot vlak meer opvallen dan de primaire knop.
+7. **Accenttekst** (`color="accent"` op tekst en in de menubalk): heeft minstens 4,5:1 contrast.
+8. **Link** (`nldd-link` en links in rich text): heeft minstens 4,5:1 contrast en is altijd onderstreept. Soms lijkt de kleur die aan die eis voldoet niet genoeg op de themakleur. Dan gebruikt de link lintblauw: in de lichte weergave bij geel, donkergeel (olijf) en oranje (bruin).
+9. **Focusring**: heeft minstens 4,5:1 contrast met de basisachtergrond. In de donkere weergave krijgt de ring de knopkleur als die dat contrast haalt. Een lichte themakleur blijft daardoor even fel.
+10. **Categorie** (tag en voortgang met `color="accent"`): volgt de categorie van de themakleur.
 
 Bij hover en active schuift de kleur één stap verder, weg van de tekstkleur. Een test controleert bij elke wijziging aan het pakket of elk thema aan deze contrastregels voldoet.
 
-Bij een knop is de tekst het belangrijkste herkenningspunt. Daarom kan de knopkleur dicht bij de themakleur blijven, ook als het vlak weinig contrast met de pagina heeft. Een selectie moet zelf goed zichtbaar zijn. Een gele knop blijft in de lichte weergave dus geel, terwijl een aangevinkte checkbox bijna zwart is.
+Bij een knop is de tekst het belangrijkste herkenningspunt. Daarom kan de knopkleur dicht bij de themakleur blijven, ook als het vlak weinig contrast met de pagina heeft. Een selectie moet zelf goed zichtbaar zijn. Een gele knop blijft in de lichte weergave dus geel, terwijl een aangevinkte checkbox donkergrijs is.
 
 Op een geselecteerde rij neemt een aangevinkte control de tekstkleur van die rij over. Op de grijze achtergrond kan de themakleur namelijk minder dan 3:1 contrast hebben. Op het accentvlak van de hero kun je `color="content"` instellen op een checkbox, radio of switch. De control neemt dan de tekstkleur van het vlak over en gebruikt de kleur van het vlak voor het vinkje.
 
@@ -75,7 +76,7 @@ In het designsysteem staat rood voor een fout of een onomkeerbare actie. Oranje 
 Onderdelen die je leest als merk, plaats of hoeveelheid, behouden bij rood, robijnrood en oranje wel de themakleur. Dat geldt voor de knop, hero, badge, statusbalk, het huidige tabblad, de voortgangsbalk en de tag.
 
 - **Rood en robijnrood**: de selectie is bijna zwart in de lichte weergave en lichtgrijs in de donkere. Markeringen in menu's en lijsten, links, accenttekst en de focusring blijven in beide weergaven rood. Accenttekst heeft daarmee dezelfde kleur als een foutmelding.
-- **Oranje**: de selectie is bijna zwart in de lichte weergave en oranje in de donkere. Een lichtoranje vinkje op een donkere achtergrond leest niet als een waarschuwing. Markeringen in menu's en lijsten zijn in beide weergaven oranje, net als de knop. Links zijn lintblauw in de lichte weergave en oranje in de donkere. Accenttekst en de focusring zijn bijna zwart in de lichte weergave en oranje in de donkere. De accenttekst heeft daar dezelfde kleur als een waarschuwing.
+- **Oranje**: de selectie is bijna zwart in de lichte weergave en oranje in de donkere. Een lichtoranje vinkje op een donkere achtergrond leest niet als een waarschuwing. Markeringen in menu's en lijsten zijn in beide weergaven oranje, net als de knop. Links zijn lintblauw in de lichte weergave en oranje in de donkere. Accenttekst is bijna zwart in de lichte weergave en oranje in de donkere. De focusring is in beide weergaven oranje. De accenttekst heeft in de donkere weergave dezelfde kleur als een waarschuwing.
 
 Banners zijn bij deze drie thema's neutraal. Een tag met `color="accent"` heeft wel de themakleur. Mag hij niet als melding lezen, kies dan `color="neutral"`.
 
