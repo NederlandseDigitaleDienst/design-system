@@ -70,7 +70,7 @@ const withoutSlash = (url) => url.replace(/#.*$/, '').replace(/\/$/, '');
  *
  * A page that is not there throws, as an address where nothing runs does: an
  * error page has nothing wrong with it, and would count as a page that is fine.
- * @returns {Promise<{ page: import('playwright').Page, missing: string[], messages: string[], landed?: string, settle: () => Promise<string[]> }>}
+ * @returns {Promise<{ page: import('playwright').Page, missing: string[], messages: string[], landed?: string, settle: (options?: { again?: boolean }) => Promise<string[]> }>}
  *   `missing` holds the scripts and stylesheets of the site that did not load, so what is on the page is not what
  *   the site shows; `landed` the page this one led to, such as that of a login. `settle` waits again, for
  *   what a taller window or a later script brings in, and gives `missing` as it is then, with what was still loading
@@ -85,7 +85,8 @@ export async function openSettled(context, url) {
 	page.on('request', (request) => !['eventsource', 'ping'].includes(request.resourceType()) && loading.add(request));
 	for (const event of ['requestfinished', 'requestfailed']) page.on(event, (request) => loading.delete(request));
 	let deadline;
-	const settle = async () => {
+	const settle = async ({ again = false } = {}) => {
+		if (again) deadline = undefined;
 		deadline ??= Date.now() + LONGEST_WAIT;
 		let before;
 		let quiet = 0;

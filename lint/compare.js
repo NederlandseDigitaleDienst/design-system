@@ -247,7 +247,8 @@ async function clickThrough(opened, clicks) {
 	const { landed } = opened;
 	for (const selector of clicks) {
 		await opened.page.locator(selector).filter({ visible: true }).first().click({ timeout: 10_000 });
-		await opened.settle();
+		// What opens has as long to load as a page.
+		await opened.settle({ again: true });
 	}
 	return clicks.length > 0 ? Object.defineProperty(opened, 'landed', { value: landed }) : opened;
 }

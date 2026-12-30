@@ -134,7 +134,7 @@ Laat je app zonder backend niets zien, geef dan met `serve` het commando dat hem
             /aanvragen -> text=Aanvraag A-1042
 ```
 
-- Het commando draait vanuit een schone checkout, zonder Docker, en installeert zelf wat het nodig heeft. Het blijft draaien tot de action het stopt.
+- Het commando draait vanuit een schone checkout, zonder Docker, en installeert zelf wat het nodig heeft. Gebruikt het `nvm`, zet daar dan `unset npm_config_prefix` voor, want nvm stopt op die instelling van de action. Dat geldt ook voor `build`. Het blijft draaien tot de action het stopt.
 - De app antwoordt op `127.0.0.1`, op de poort in `PORT`, en pas als hij klaar is: elk antwoord telt, ook een foutmelding. De poort is elke keer een andere.
 - Beide versies draaien tegelijk. Gebruik voor een database of een backend dus de poorten `PORT+1` tot en met `PORT+99`, en geen vast nummer.
 - Zet elke pagina op een eigen regel. Een venster, een menu of een tab zet je achter zijn pagina, als [selector van Playwright](https://playwright.dev/docs/other-locators): de action klikt erop en fotografeert wat er opengaat. Neem die ook mee, want een venster dat niemand opent, mist iedereen.
