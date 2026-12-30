@@ -318,8 +318,8 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		execFileSync('git', ['clone', '--quiet', join(root, 'github', 'team', 'app'), work]);
 		symlinkSync('/proc/self/environ', join(work, 'lek.md'));
 		for (const args of [['add', '.'], ['-c', 'user.name=T', '-c', 'user.email=t@example.org', 'commit', '--quiet', '-m', 'Een link'], ['push', '--quiet']]) execFileSync('git', args, { cwd: work });
-		run({ plant: { 'upgrade.2.md': 'Deel twee.', 'upgrade.2\nlek.md': 'x', 'upgrade.x.md': 'Verzonnen.' } });
-		assert.deepEqual(state().prs[0].comments.map(({ body }) => body), ['<!-- nldd-upgrade -->\nDeel twee.']);
+		run({ plant: { 'upgrade.2.md': 'Deel twee. Closes #1 voor @iemand.', 'upgrade.2\nlek.md': 'x', 'upgrade.x.md': 'Verzonnen.' } });
+		assert.deepEqual(state().prs[0].comments.map(({ body }) => body), ['<!-- nldd-upgrade -->\nDeel twee. C\u200bloses #1 voor @\u200biemand.']);
 	});
 
 	it('refuses a private repository in a run anyone can read', () => {
@@ -460,7 +460,9 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 	it('says it under the pull request when every page is the same', () => {
 		const { run, state } = world();
 		run({ site: true, noPictures: true });
-		assert.match(state().prs[0].comments.at(-1).body, /Geen verschil gevonden/);
+		const { body } = state().prs[0].comments.at(-1);
+		assert.match(body, /Geen verschil gevonden/);
+		assert.match(body, /C\u200bloses #1 voor @\u200biemand/, 'cleaned as the text of an agent');
 	});
 
 	it('leaves a version in a workflow to the team where the token may not raise it, and delivers the rest', () => {

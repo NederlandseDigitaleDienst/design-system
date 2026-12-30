@@ -32,12 +32,26 @@ describe('what a comparison found, as text for under a pull request', () => {
 		assert.doesNotMatch(text, /verschil/i);
 	});
 
+	it('does not call a page whole that still waited for an answer', () => {
+		const text = formatComparison([{ ...page('/', 'desktop', 0), waiting: ['/updates'] }]);
+		assert.match(text, /Geen verschil gevonden op wat vergeleken is\./);
+		assert.match(text, /Had nog een verzoek openstaan[^\n]*:\n\n- `\/` \(bureau\): `\/updates`/);
+		assert.doesNotMatch(text, /Niet helemaal geladen/);
+	});
+
+	it('writes a page as code, whatever its name holds', () => {
+		const text = formatComparison([{ ...page('/a`b]<i>/', 'desktop', 2), file: 'a_b_i-desktop.png', missing: ['/x`y.js'] }]);
+		assert.match(text, /^### `\/ab\]<i>\/` \(bureau/m);
+		assert.match(text, /^!\[\/abi\/, voor en na\]\(\.\/a_b_i-desktop\.png\)$/m);
+		assert.match(text, /zonder `\/xy\.js`/);
+	});
+
 	it('shows one image per page, the pages with most marks first, and lists the rest', () => {
 		const results = [page('/', 'desktop', 0), page('/aanvraag/', 'mobile', 2), page('/aanvraag/', 'desktop', 2), page('/dossier/', 'mobile', 5), { path: '/weg/', viewport: 'desktop', error: 'Error: 404' }];
 		const text = formatComparison(results, 2);
 		assert.match(text, /3 pagina's voor en na[^\n]*3 van de 4 beelden verschillen; hier staan de pagina's waar het meeste verschilt\./);
 		assert.deepEqual(text.match(/!\[[^\]]*\]\(([^)]*)\)/g), ['![/dossier/, voor en na](./_dossier_mobile.png)', '![/aanvraag/, voor en na](./_aanvraag_desktop.png)']);
 		assert.match(text, /<summary>Verschilt ook \(1\)<\/summary>\n\n- `\/aanvraag\/` \(telefoon\): 2 verschillen/);
-		assert.match(text, /Niet vergeleken:\n\n- `\/weg\/` \(bureau\): Error: 404/);
+		assert.match(text, /Niet vergeleken:\n\n- `\/weg\/` \(bureau\): `Error: 404`/);
 	});
 });

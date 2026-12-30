@@ -112,7 +112,7 @@ export function world(extra = {}) {
 		const photographs = (upgrade.changed === 'true' || agent.ran === 'true' || prepare.pictured !== 'true') && deliver.number !== '';
 		if (site && photographs) {
 			// In place of the browser: what stands on each side, and one picture.
-			const found = noPictures ? 'Geen verschil gevonden.' : '![Start](./start.png)';
+			const found = noPictures ? 'Geen verschil gevonden. Closes #1 voor @iemand.' : '![Start](./start.png)';
 			stub(join(tools, 'bin'), 'nldd', `#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "${found}"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n`);
 			pictures = step('compare.sh', { BUILD: siteBuild, SITE: '.' });
 			assert.equal(pictures.made, siteBuild === 'true' ? 'true' : undefined);

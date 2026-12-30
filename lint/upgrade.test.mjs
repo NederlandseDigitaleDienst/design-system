@@ -356,6 +356,15 @@ describe('nldd upgrade', () => {
 		assert.match(report, /`dist\/index\.html:1`: `0\.20\.0` is niet aangepast, want dit bestand komt uit een build/);
 	});
 
+	it('writes what the project named itself as code, whatever is in it', async () => {
+		const { result } = await upgrade(project({ ...files, 'page.html': '<nldd-icon name="a` <img src=x>"></nldd-icon>\n<nldd-title size="2" heading-level="2" text="x" bestaat`niet="x"></nldd-title>\n' }));
+		const report = formatReport(result);
+		assert.match(report, /There is no icon named `a <img src=x>`\./);
+		const rendered = { pages: 1, failed: [{ url: 'http://localhost/?q=`*a*', error: 'did not load completely, without /a_`b`_c.js' }], landed: [], bare: ['http://localhost/[a](b)'], left: 0, work: [], standing: [] };
+		assert.match(formatReport({ ...result, rendered }), /gelezen: `http:\/\/localhost\/\?q=\*a\*` \(`did not load completely, without \/a_b_c\.js`\)[^]*beoordeeld: `http:\/\/localhost\/\[a\]\(b\)`/);
+		for (const line of report.split('\n')) assert.equal((line.match(/`/g) ?? []).length % 2, 0, line);
+	});
+
 	it('is not ready while a version has to be raised by hand', async () => {
 		const { result } = await upgrade(project({ ...files, 'page.html': '' }), { breaking: {} });
 		assert.match(formatReport(result), /Klaar om te mergen/);
@@ -538,11 +547,11 @@ describe('nldd upgrade', () => {
 		assert.match(with_({}), /Klaar om te mergen/);
 		const failed = with_({ failed: [{ url: 'http://localhost/weg', error: 'HTTP 404' }] });
 		assert.match(failed, /1 pagina is niet gelezen in de draaiende app/);
-		assert.match(failed, /http:\/\/localhost\/weg \(HTTP 404\)/);
+		assert.match(failed, /`http:\/\/localhost\/weg` \(`HTTP 404`\)/);
 		assert.doesNotMatch(failed, /Klaar om te mergen/);
 		assert.doesNotMatch(with_({ left: 3 }), /Klaar om te mergen/);
 		const login = with_({ landed: [{ url: 'http://localhost/', end: 'http://localhost/login' }] });
-		assert.match(login, /http:\/\/localhost\/ leidde naar http:\/\/localhost\/login/);
+		assert.match(login, /`http:\/\/localhost\/` leidde naar `http:\/\/localhost\/login`/);
 		assert.doesNotMatch(login, /Klaar om te mergen/);
 		assert.doesNotMatch(with_({ bare: ['http://localhost/'] }), /Klaar om te mergen|Niets wat/);
 	});

@@ -11,7 +11,8 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { findingsSection, isWaiting } from './findings.mjs';
+import { code } from '../lint/code.js';
+import { findingsSection, isWaiting, pullText } from './findings.mjs';
 import { MAX_ADDED, perRule, placesBefore, placesOf, readState, stateBlock } from './state.mjs';
 
 /** What GitHub takes as the text of a pull request. */
@@ -33,9 +34,6 @@ function cutTo(text, length) {
 	const open = lines.filter((line) => line.startsWith('<details>')).length - lines.filter((line) => line.startsWith('</details>')).length;
 	return [...lines, '', 'De lijst gaat verder, maar past hier niet. `npx nldd lint` noemt alles.', ...Array(open).fill('\n</details>')].join('\n');
 }
-
-/** A name from the project as code, so nothing in it does anything. */
-const code = (text) => `\`${text.replace(/[`\p{Cc}]/gu, '')}\``;
 
 /** The first lines of a list, and how many more there are. */
 const atMost = (lines, count = 20) => (lines.length > count ? [...lines.slice(0, count), `- en nog ${lines.length - count}`] : lines);
@@ -121,7 +119,9 @@ function botsSection(bots, duplicates) {
  * @param {object[]} given.bots
  * @param {{ build: string, site: string } | null} given.site
  */
-export function bodyOf({ text: { title, ready, attention, background }, report, run, findings, read, seen, parts = [], bots, site }) {
+export function bodyOf({ text, report, run, findings, read, seen, parts = [], bots, site }) {
+	// The report holds names and values of the project, so it goes in as the text of an agent does.
+	const [title, ready, attention] = [text.title, text.ready ?? '', text.attention].map(pullText);
 	const held = run.held ?? [];
 	// One that waits for the design system, that holds a conflict or that leaves a workflow behind is not ready, whatever the linter says.
 	const isReady = ready && !isWaiting(findings.judged) && ['', 'resolved'].includes(run.merge) && held.length === 0 && !run.stale?.length && !run.unfinished;
@@ -130,13 +130,13 @@ export function bodyOf({ text: { title, ready, attention, background }, report, 
 	const places = seen ? placesBefore(placesOf(report), seen) : placesOf(report);
 	// What was done says these lines were raised.
 	const raised = held.map(({ file, line }) => `- ${code(`${file}:${line}`)}:`);
-	const done = background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n');
+	const done = pullText(text.background.split('\n').filter((line) => !raised.some((start) => line.startsWith(start))).join('\n'));
 	const given = bots.filter(({ written }) => written).map(({ file }) => file);
 	const state = { from: report.from, to: report.to, ...(read && { read }), places, ...(site && { site }), ...(run.added?.length > 0 && { added: run.added.slice(0, MAX_ADDED) }), ...(run.lost?.length > 0 && { lost: run.lost }), ...(run.stale?.length > 0 && { stale: run.stale.map(({ file }) => file) }), ...(run.unfinished && { unfinished: true }), ...(given.length > 0 && { bots: given }), pending: findings.pending };
 	const compose = ({ short = false, asks: shown = asks, done: background = done } = {}) => {
 		const sections = [title, mergeNote(run), shown, heldNote(run), addedNote(run), findingsSection(findings.judged, { ...run, short }), botsSection(bots, run.duplicates), background].map((part) => part.trimEnd()).filter(Boolean);
-		const text = createHash('sha256').update(JSON.stringify([sections, state, parts])).digest('hex').slice(0, 16);
-		return `${[...sections, stateBlock({ ...state, text })].join('\n\n')}\n`;
+		const hash = createHash('sha256').update(JSON.stringify([sections, state, parts])).digest('hex').slice(0, 16);
+		return `${[...sections, stateBlock({ ...state, text: hash })].join('\n\n')}\n`;
 	};
 	const fits = (body) => body.length <= MAX_LENGTH;
 	if (fits(compose())) return compose();

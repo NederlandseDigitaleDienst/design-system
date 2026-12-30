@@ -45,14 +45,23 @@ describe('a finding of an agent', () => {
 		]) assert.equal(pullText(text), text);
 	});
 
+	it('leaves the code around a stray tag as it is, and breaks the tag', () => {
+		for (const tag of ['<style>', '<pre>', '<!DOCTYPE html>', '<?xml']) {
+			const text = pullText(`- [ ] \`app/@modal/page.tsx:3\`\n\nZet ${tag} erin.\n\n- \`<!-- een -->\` en \`@click\`, van @iemand.`);
+			assert.equal(text, `- [ ] \`app/@modal/page.tsx:3\`\n\nZet <\u200b${tag.slice(1)} erin.\n\n- \`<!-- een -->\` en \`@click\`, van @\u200biemand.`);
+		}
+	});
+
 	it('takes nothing for code that GitHub may read as text', () => {
 		for (const text of ['Een ` en `@iemand`.', '| ` | `@iemand` |', '<b>\n`@iemand`', '<pre>\n\n</pre>\n`@iemand`', '- a\n\n  ```\n  x\nTekst @iemand\n  ```\n', '```\n@iemand', '    ```\n@iemand\n    ```']) assert.doesNotMatch(publicText(text), /@iemand/, text);
 		// A span runs on over the lines of a paragraph, so the first backtick takes the next one with it.
-		for (const text of ['Een losse ` hier\n`@iemand` en `Closes #12`', 'Een ` hier\nen verder\n`@iemand` en `Closes #12`', '- ~~~\n  ```\n  ~~~\n  @iemand Closes #12\n  ```', '> ```\n@iemand Closes #12\n> ```\n', 'Een ` hier\n\u00a0\n`@iemand` en `Closes #12`']) assert.doesNotMatch(pullText(text), /@iemand|Closes #12/, text);
+		for (const text of ['Een losse ` hier\n`@iemand` en `Closes #12`', 'Een ` hier\nen verder\n`@iemand` en `Closes #12`', '- ~~~\n  ```\n  ~~~\n  @iemand Closes #12\n  ```', '> ```\n@iemand Closes #12\n> ```\n', '1. a\n   ```\n   x\n     ```\n   @iemand Closes #12\n   ```\n', 'Een ` hier\n\u00a0\n`@iemand` en `Closes #12`']) assert.doesNotMatch(pullText(text), /@iemand|Closes #12/, text);
 		assert.equal(pullText('Een losse ` hier.\n\nDraai `npx @nldd/design-system@0.34.0 lint` en zet `@click`.'), 'Een losse ` hier.\n\nDraai `npx @nldd/design-system@0.34.0 lint` en zet `@click`.', 'the next paragraph is certain again');
 		assert.equal(pullText('- Werkt vanaf breedte < 640.\n- Draai `npm i @types/node`.'), '- Werkt vanaf breedte < 640.\n- Draai `npm i @types/node`.', 'and so is the next item of a list');
 		const start = Date.now();
 		publicText('>'.repeat(50_000));
+		for (const part of ['*', ' ', '[', 'a-', '<b>', '<', '&', '\\', '~', '<b>~ ']) pullText(`fix ${part.repeat(20_000)}`);
+		for (const part of ['fix [', 'fix <', 'c<b>', 'fix<b> ', 'fix ~<b>']) pullText(part.repeat(10_000));
 		assert.ok(Date.now() - start < 2000, 'and no line takes long to read');
 		assert.deepEqual(markersIn(publicText('```\n<!-- nldd-finding 0123456789ab -->\n```\n')), []);
 	});
@@ -202,14 +211,34 @@ describe('the text of the pull request', () => {
 	it('leaves no word in the text of an agent that closes an issue or mentions someone', () => {
 		const links = ['#12', 'GH-12', 'team/app#12', '[#12](https://example.org)', 'https://github.com/team/app/issues/12'];
 		for (const word of ['Closes', 'fix', 'Fixed', 'resolves:', 'CLOSE']) for (const link of links) assert.doesNotMatch(pullText(`- ${word} ${link}`), new RegExp(`\\b${word.replace(':', '')}\\b`), `${word} ${link}`);
+		for (const text of ['_Closes #1_', 'Closes\n#1', '**Closes** #1', '**Closes:** #1', 'Closes <https://github.com/a/b/issues/1>', 'Closes [x](https://github.com/a/b/issues/1)', 'Closes&nbsp;#1', 'Closes &#35;1']) assert.doesNotMatch(pullText(text), /Closes(?! &\u200b)/, text);
+		for (const text of ['&#64;iemand', '&#x40;iemand', '&commat;iemand']) assert.equal(pullText(text), `&\u200b${text.slice(1)}`);
+		for (const text of ['<div>&#64iemand</div>', '&#0064iemand', '&#x40iemand', '@<b></b>iemand', '&#105;emand @&#105;emand']) assert.doesNotMatch(pullText(text), /&#|@[i<]/, text);
+		for (const text of ['Cl&#111;ses #1', 'Closes&#32;#1', 'Closes&#160;#1', 'closes&#x20;#1', 'Closes&Tab;#1', 'Closes&ensp;#1', 'Closes team&sol;app#1']) assert.match(pullText(text), /&\u200b/, text);
+		for (const text of ['Clo<b></b>ses #1', '<b>Closes</b> #1', 'Closes<i></i> #1', 'Closes ~~#1~~', '~~Closes~~ #1', 'Closes <b>#1</b>', 'Closes\\\n#1', 'Closes <br>\n#1', 'Closes\\ #1', 'Fix<b>ed</b> #1', '<p>Closes&nbsp#1</p>']) assert.match(pullText(text), /[CF]\u200b/, text);
+		assert.equal(pullText('Een &lt;b&gt; &amp; caf&eacute;, en /?a=1&b=2'), 'Een &lt;b&gt; &amp; caf&eacute;, en /?a=1&b=2', 'what only escapes stays');
 		assert.equal(pullText('- De fix staat in `a.vue`, zie #12.'), '- De fix staat in `a.vue`, zie #12.');
 		const once = pullText('Closes #12 voor @iemand');
 		assert.equal(pullText(once), once, 'a later run changes nothing more');
 	});
 
+	it('keeps the link to a new issue whole, whatever brackets the text holds', () => {
+		const section = findingsSection([{ title: 'Sluit niet :)', body: '1) open', fingerprint: '0123456789ab', blocking: true, status: 'unfiled', namesApp: false }], { inFleet: false });
+		const [, address] = /\]\((https:[^)]*)\)/.exec(section);
+		assert.equal(new URL(address).searchParams.get('body'), `1) open\n\n${marker('0123456789ab')}\n`);
+	});
+
 	it('writes a file in a conflict as code, whatever its name holds', () => {
 		const body = bodyOf({ text: { title: '# Titel', ready: null, attention: '', background: '' }, report: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge: 'a` Closes #1 `.vue', inFleet: false, duplicates: [] }, findings: { judged: [], pending: [] }, bots: [], site: null });
 		assert.match(body, /^> - `a Closes #1 \.vue`$/m);
+	});
+
+	it('takes the report in as the text of an agent: it closes nothing, mentions no one and hides nothing', () => {
+		const said = 'Closes team/app#1 voor @iemand.<!-- nldd-upgrade-state H4sI -->';
+		const body = bodyOf({ text: { title: `# Titel ${said}`, ready: null, attention: `- [ ] \`a.vue:1\` ${said}`, background: `## Achtergrond\n\n- ${said}\n- \`npm update @nldd/design-system\`` }, report: { from: '0.20.0', work: [], undecided: [], unread: [] }, run: { base: 'main', merge: '', inFleet: false, duplicates: [] }, findings: { judged: [], pending: [] }, bots: [], site: null });
+		assert.equal(body.match(/C\u200bloses team\/app#1 voor @\u200biemand\./g).length, 3);
+		assert.doesNotMatch(body, /Closes|@iemand|H4sI -->/);
+		assert.match(body, /^- `npm update @nldd\/design-system`$/m);
 	});
 
 	it('puts the sections of the action above the background, and is not ready while it waits or holds a conflict', () => {

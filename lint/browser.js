@@ -61,6 +61,12 @@ function progressInPage() {
 	return { elements, images };
 }
 
+/**
+ * What a script asks for. A request that the server holds until there is news looks like one that is late, so a page
+ * is not incomplete because one is open: that is told apart, for whoever knows the app.
+ */
+const ASKS = ['fetch', 'xhr'];
+
 /** An address to compare: `/over` and `/over/` are one page. */
 const withoutSlash = (url) => url.replace(/#.*$/, '').replace(/\/$/, '');
 
@@ -70,9 +76,9 @@ const withoutSlash = (url) => url.replace(/#.*$/, '').replace(/\/$/, '');
  *
  * A page that is not there throws, as an address where nothing runs does: an
  * error page has nothing wrong with it, and would count as a page that is fine.
- * @returns {Promise<{ page: import('playwright').Page, missing: string[], messages: string[], landed?: string, settle: (options?: { again?: boolean }) => Promise<string[]> }>}
+ * @returns {Promise<{ page: import('playwright').Page, missing: string[], waiting: string[], messages: string[], landed?: string, settle: (options?: { again?: boolean }) => Promise<string[]> }>}
  *   `missing` holds the scripts and stylesheets of the site that did not load, so what is on the page is not what
- *   the site shows; `landed` the page this one led to, such as that of a login. `settle` waits again, for
+ *   the site shows; `waiting` what a script asked for and has no answer to yet; `landed` the page this one led to, such as that of a login. `settle` waits again, for
  *   what a taller window or a later script brings in, and gives `missing` as it is then, with what was still loading
  */
 export async function openSettled(context, url) {
@@ -84,6 +90,11 @@ export async function openSettled(context, url) {
 	const loading = new Set();
 	page.on('request', (request) => !['eventsource', 'ping'].includes(request.resourceType()) && loading.add(request));
 	for (const event of ['requestfinished', 'requestfailed']) page.on(event, (request) => loading.delete(request));
+	const pathOf = (request) => new URL(request.url()).pathname;
+	const open = (isAsked) => [...new Set([...loading].filter((request) => ASKS.includes(request.resourceType()) === isAsked).map(pathOf))];
+	// What was still open after the longest wait: a connection for live updates, which asks again after each answer.
+	let live = [];
+	const isLoading = () => open(false).length > 0 || open(true).some((path) => !live.includes(path));
 	let deadline;
 	const settle = async ({ again = false } = {}) => {
 		if (again) deadline = undefined;
@@ -96,11 +107,11 @@ export async function openSettled(context, url) {
 		while (quiet < 2 && idle < 10 && Date.now() < deadline) {
 			if (before !== undefined) await page.waitForTimeout(200);
 			const { elements, images } = await page.evaluate(progressInPage);
-			idle = images === 0 && loading.size === 0 ? idle + 1 : 0;
+			idle = images === 0 && !isLoading() ? idle + 1 : 0;
 			quiet = idle > 0 && elements === before ? quiet + 1 : 0;
 			before = elements;
 		}
-		return [...new Set([...missing, ...[...loading].map((request) => new URL(request.url()).pathname)])];
+		return [...new Set([...missing, ...open(false)])];
 	};
 	const miss = (request) => {
 		const address = new URL(request.url());
@@ -114,9 +125,13 @@ export async function openSettled(context, url) {
 		if (['error', 'warning'].includes(message.type())) messages.push(`${message.type()}: ${message.text().slice(0, 200)}`);
 	});
 	try {
-		const response = await page.goto(url, { waitUntil: 'networkidle' });
+		const response = await page.goto(url, { waitUntil: 'load' });
 		if (response && response.status() >= 400) throw new Error(`HTTP ${response.status()}`);
 		if (!/html/.test(response?.headers()['content-type'] ?? 'text/html')) throw new NoPage('not an HTML page');
+		await page.waitForLoadState('networkidle', { timeout: LONGEST_WAIT }).catch((error) => {
+			if (error.name !== 'TimeoutError') throw error;
+			live = open(true);
+		});
 		await page.evaluate(() => document.fonts.ready);
 		await page.waitForTimeout(400);
 		if (new URL(page.url()).origin !== origin) throw new Error(`leads to another site, ${new URL(page.url()).origin}`);
@@ -125,6 +140,9 @@ export async function openSettled(context, url) {
 			missing: [...missing],
 			messages,
 			settle,
+			get waiting() {
+				return open(true);
+			},
 			// Read when it is asked for: a page can lead on while it settles.
 			get landed() {
 				return withoutSlash(page.url()) === withoutSlash(url) ? undefined : page.url();

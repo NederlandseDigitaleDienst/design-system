@@ -25,6 +25,14 @@ here; consult the commit history if you need that level of detail.
 - **The upgrade action builds a site whose tools write in the home directory.** Astro stopped on `~/.config/astro`, so an Astro site got no pictures. A build can now add files anywhere in the home directory, and they are gone after it. `npm install --global` and `bundle install` work there too.
 - **The upgrade action makes pictures that failed before.** When the site did not build, a later run made none as long as nothing else changed. It now tries again until the pictures are of the last commit of the pull request.
 
+## [0.35.5](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.4...v0.35.5) (2026-12-30)
+
+### Fixed
+
+- **`nldd compare` and `nldd lint --url` open a page with a live connection.** An app that keeps a request open for live updates from the start was not opened at all, and one that asked for it later was listed under "Niet helemaal geladen". Such a page is now read as it stands, after at most 15 seconds. The report of `nldd compare` names the open request apart, because it can also be a slow answer, and `nldd lint --url` still counts the page as not completely read.
+- **The report of `nldd upgrade` and the text of `nldd compare` write the names of your project as code.** A backtick or a tag in a file name, an address or an attribute value could break the layout. The messages of `nldd lint` about an unknown icon or slot now put its name in backticks instead of quotes.
+- **The upgrade action keeps the settings of a repository whose name starts with `sk-`.** Before it builds your site it leaves out variables that hold a key, and it took the path of such a repository for one, so a build could miss a setting. The report in the pull request now also mentions no one and closes no issue, and a link that opens an issue filled in works when the text has a bracket in it.
+
 ## [0.35.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.3...v0.35.4) (2026-12-29)
 
 ## [0.35.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.2...v0.35.3) (2026-12-29)
