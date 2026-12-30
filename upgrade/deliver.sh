@@ -91,7 +91,7 @@ if ! push; then
 		git checkout --quiet "$start" -- .github/workflows
 		if git diff --cached --quiet "$start"; then git reset --quiet --soft "$start"; else git commit --quiet --no-verify --amend --no-edit; fi
 		echo "::warning::This token may not change a workflow, so the version there stays as it was: $(jq --raw-output 'map("\(.file):\(.line)") | join(", ") | gsub("[\r\n]"; " ")' "$TOOLS/held.json"). Raise it by hand, or give the action an app or a token with the right to write workflows."
-		finish_empty "Alleen een versie in een workflow staat nog niet op $VERSION, en die mag het token van de action niet wijzigen: $(jq --raw-output 'map("`\(.file):\(.line)`") | join(", ")' "$TOOLS/held.json"). Hoog haar zelf op."
+		finish_empty "Alleen een versie in een workflow staat nog niet op $VERSION, en die mag het token van de action niet wijzigen: $(jq --raw-output 'map("`\(.file | gsub("[`[:cntrl:]]"; "")):\(.line)`") | join(", ")' "$TOOLS/held.json"). Hoog haar zelf op."
 	fi
 	if ! push; then
 		echo "::error::This token may not push a change to a workflow that came from $BASE. Merge $BASE into $BRANCH yourself, or give the action an app or a token with the right to write workflows."
@@ -153,6 +153,6 @@ part_mark='<!-- nldd-upgrade -->'
 drop_comments "$number" "$part_mark"
 for part in {2..20}; do
 	[ -f "$TOOLS/report/upgrade.$part.md" ] || break
-	{ echo "$part_mark"; cat "$TOOLS/report/upgrade.$part.md"; } | gh pr comment "$number" --repo "$REPOSITORY" --body-file -
+	{ echo "$part_mark"; "$NODE" "$ACTION/findings.mjs" text "$TOOLS/report/upgrade.$part.md"; } | gh pr comment "$number" --repo "$REPOSITORY" --body-file -
 done
 echo "$REPOSITORY naar $VERSION: https://github.com/$REPOSITORY/pull/$number" >> "$GITHUB_STEP_SUMMARY"

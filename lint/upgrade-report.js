@@ -5,6 +5,7 @@
  * gives it.
  */
 
+import { code } from './code.js';
 import { choicesIn, countPlaces } from './places.js';
 
 const SITE = 'https://design.digitaledienst.overheid.nl';
@@ -16,9 +17,6 @@ const MAX_PLACES = 12;
 const BACKGROUND = '## Achtergrond';
 
 const plural = (count, one, more) => `${count} ${count === 1 ? one : more}`;
-
-/** What the project writes itself, such as the name of a file, as code: a backtick or a line break in it would end that. */
-const code = (text) => `\`${text.replace(/[`\p{Cc}]/gu, '')}\``;
 
 const KINDS = { manifest: 'afhankelijkheid', record: 'vastgelegde versie', reference: 'verwijzing' };
 
@@ -79,7 +77,7 @@ function doneBlock({ to, pinned, lockfiles, fixed, earlier, work, undecided }) {
 }
 
 /** A place says what stands there: the element, or the message where a rule words one per place, as for an event or a token. */
-const placeLine = ({ file, line, tag, message }) => `- [ ] ${code(`${file}:${line}`)}${message ? ` ${message}` : tag ? ` \`<${tag}>\`` : ''}`;
+const placeLine = ({ file, line, tag, message }) => `- [ ] ${code(`${file}:${line}`)}${message ? ` ${message}` : tag ? ` ${code(`<${tag}>`)}` : ''}`;
 
 /** `all` lists every place: for what no command can list again. */
 const placeLines = ({ rule, places }, all = false) => [
@@ -184,15 +182,15 @@ function byComponent(places) {
 function renderedSection({ rendered }) {
 	if (!rendered) return [];
 	const lines = ['## Op de draaiende pagina', '', `${plural(rendered.pages, 'pagina', "pagina's")} gelezen zoals de browser ze bouwt. Hier staat ook wat een expressie of een variabele invult, en dat laat de bron niet zien.`];
-	for (const { url, error } of rendered.failed) lines.push('', `Niet of niet helemaal gelezen: ${url}${error ? ` (${error})` : ''}`);
-	for (const { url, end } of rendered.landed ?? []) lines.push('', `${url} leidde naar ${end}, en die pagina is gelezen. Is dat een inlog, geef dan een sessie mee met \`--storage-state\`; is het de pagina zelf, geef dan dat adres.`);
-	for (const url of rendered.bare ?? []) lines.push('', `Zonder component van het designsysteem, dus niet beoordeeld: ${url}`);
+	for (const { url, error } of rendered.failed) lines.push('', `Niet of niet helemaal gelezen: ${code(url)}${error ? ` (${code(error)})` : ''}`);
+	for (const { url, end } of rendered.landed ?? []) lines.push('', `${code(url)} leidde naar ${code(end)}, en die pagina is gelezen. Is dat een inlog, geef dan een sessie mee met \`--storage-state\`; is het de pagina zelf, geef dan dat adres.`);
+	for (const url of rendered.bare ?? []) lines.push('', `Zonder component van het designsysteem, dus niet beoordeeld: ${code(url)}`);
 	if (rendered.left > 0) lines.push('', `Nog ${plural(rendered.left, 'pagina is', "pagina's zijn")} gevonden en niet geopend. Met \`--max\` opent de opdracht er meer.`);
 	if (rendered.work.length === 0 && rendered.pages > 0) lines.push('', notOpened({ rendered }) > 0 ? 'Op wat wel gelezen is, vraagt niets om een keuze.' : 'Niets wat om een keuze vraagt.');
 	for (const { rule, severity, message, places } of rendered.work) {
 		lines.push('', `### \`${rule}\` (${places.length}${severity === 'error' ? ', fout' : ''})`, '', ...(message ? [message, ''] : []));
 		const components = byComponent(places);
-		for (const [name, count] of components.slice(0, MAX_PLACES)) lines.push(`- [ ] \`${name}\`: ${count}`);
+		for (const [name, count] of components.slice(0, MAX_PLACES)) lines.push(`- [ ] ${code(name)}: ${count}`);
 		if (components.length === 0) lines.push(...places.slice(0, MAX_PLACES).map(placeLine));
 	}
 	if (rendered.standing.length > 0) lines.push('', `Daarnaast ${plural(countPlaces(rendered.standing), 'waarschuwing', 'waarschuwingen')} van regels die er al waren. Die horen niet bij deze upgrade.`);

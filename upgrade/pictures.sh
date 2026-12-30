@@ -14,7 +14,7 @@ mkdir "$TOOLS/comment"
 cd "$TOOLS/comment"
 {
 	echo "$mark"
-	cat "$pictures/compare.md"
+	"$NODE" "$ACTION/findings.mjs" text "$pictures/compare.md"
 	# A later run whose site does not build leaves this comment standing.
 	printf '\nGemaakt van commit %s. Alle beelden: %s\n' "$(git -C "$PROJECT" rev-parse --short HEAD)" "$ALL"
 } > comment.md

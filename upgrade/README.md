@@ -80,7 +80,7 @@ Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare`
 
 Wat het designsysteem zelf niet kan, schrijft de agent als bevinding (`findings.mjs`): een titel, of hij de upgrade blokkeert, en de tekst van een issue zonder de app. Een bevinding die blokkeert, zet de pull request op concept.
 
-In wat de agent onder "Keuzes" schrijft, maakt `findings.mjs` een vermelding (`@naam`) en een woord dat een issue sluit (`Closes #12`) onschadelijk.
+In wat de agent onder "Keuzes" schrijft, in het verslag en in de tekst bij de beelden maakt `findings.mjs` een vermelding (`@naam`) en een woord dat een issue sluit (`Closes #12`) onschadelijk.
 
 De stand onthoudt elke bevinding tot er een issue voor is, en een blokkerende tot dat issue is opgelost. Een bevinding draagt een vingerafdruk van haar titel, en het issue dat ervoor staat een verborgen marker met die vingerafdruk, in zijn tekst of in een reactie. Zo vindt elke run het issue terug. Wie als dubbel gesloten is, telt als het issue waar hij naar verwijst.
 

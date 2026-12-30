@@ -191,9 +191,10 @@ export async function lintRendered(data, { root, url, paths = [], crawl = false,
 		const { left } = await walkPages({ origin, paths: paths.length > 0 ? paths : [pathname + search], crawl, max }, async (address, linked) => {
 			let snapshot;
 			try {
-				const { page, missing, landed: end } = await openSettled(context, address);
+				const { page, missing, waiting, landed: end } = await openSettled(context, address);
 				if (end) landed.push({ url: address, end });
 				if (missing.length > 0) failed.push({ url: address, error: `did not load completely, without ${missing.join(', ')}` });
+				else if (waiting.length > 0) failed.push({ url: address, error: `was read while ${waiting.join(', ')} had no answer yet` });
 				snapshot = await page.evaluate(snapshotInPage, { properties });
 				await page.close();
 				pages++;
