@@ -129,16 +129,7 @@ export const timePickerStyles = css`
 		font: var(--_time-picker-list-item-font);
 		font-variant-numeric: tabular-nums;
 		cursor: default;
-		transition:
-			background-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default)
-		;
 		scroll-snap-align: center;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.time-picker__list-item {
-			transition: none;
-		}
 	}
 
 	/* Touch reports a hover after a tap and keeps it until you touch something

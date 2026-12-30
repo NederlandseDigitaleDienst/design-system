@@ -21,7 +21,7 @@ here; consult the commit history if you need that level of detail.
 ### Changed
 
 - **The open list of `nldd-dropdown` looks like `nldd-menu`, in the colors of the theme.** The browser drew it in the colors of the system, such as the blue of macOS. This goes for a mouse or trackpad, in a browser that lets a page style the list. Touch keeps the picker of the device. It is still a native `<select>`, so your markup stays the same. A narrow `nldd-pagination` has the same list.
-- **`nldd-toggle-button`, `nldd-segmented-control`, `nldd-tab-bar`, `nldd-checkbox`, `nldd-radio-button`, `nldd-date-picker` and `nldd-time-picker` fade between colors on hover,** as `nldd-button` does. They change at once for someone who asks for less motion.
+- **`nldd-toggle-button`, `nldd-segmented-control`, `nldd-tab-bar`, `nldd-checkbox`, `nldd-radio-button` and `nldd-date-picker` fade between colors on hover,** as `nldd-button` does. They change at once for someone who asks for less motion.
 - **The text of `nldd-just-in-time-education` leans toward the middle of the screen** when it is above or below its control. For a control in a corner the text was in that corner too, where few people look. A longer `arrow-length` moves it further. On a narrow screen it barely leans.
 - **The text of `nldd-just-in-time-education` is upright.** It was italic, so a page with a tip loaded the italic font for two lines. Its lines are also about as long as each other, so no word stands alone on the last one.
 - **The arrow of `nldd-just-in-time-education` has the head of the arrow icon.** It was a solid triangle.
