@@ -536,7 +536,7 @@ describe('nldd-just-in-time-education – opschuiven naar het midden', () => {
 
 	it('schuift nooit verder op dan de pijl lang is', async () => {
 		// A share this large would go past any arrow, so only the length holds it back.
-		const { lean: moved, toMiddle } = await lean('70%', 'placement="bottom" arrow-length="40px" style="--_just-in-time-education-pull: 1"');
+		const { lean: moved, toMiddle } = await lean('70%', 'placement="bottom" arrow-length="40px" style="--_just-in-time-education-pull-ratio: 1"');
 		expect(Math.abs(toMiddle)).toBeGreaterThan(41);
 		expect(moved).toBeCloseTo(-40, 0);
 	});

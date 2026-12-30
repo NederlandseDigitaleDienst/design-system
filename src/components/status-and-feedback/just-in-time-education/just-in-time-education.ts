@@ -395,7 +395,7 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			const toMiddle = window.innerWidth / 2 - (controlRect.left + controlRect.width / 2);
 			const { paddingBlockStart, paddingBlockEnd } = getComputedStyle(container);
 			const maxPull = parseFloat(side === 'top' ? paddingBlockEnd : paddingBlockStart);
-			pull = Math.max(-maxPull, Math.min(maxPull, toMiddle * parseFloat(styles.getPropertyValue('--_just-in-time-education-pull'))));
+			pull = Math.max(-maxPull, Math.min(maxPull, toMiddle * parseFloat(styles.getPropertyValue('--_just-in-time-education-pull-ratio'))));
 		}
 
 		const { x, y } = await computePosition(control, container, {
