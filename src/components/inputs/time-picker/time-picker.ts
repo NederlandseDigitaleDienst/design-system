@@ -13,7 +13,7 @@
  * same values are not read out twice.
  *
  * @element nldd-time-picker
- * @keywords tijd, date, datum, datetime
+ * @keywords tijd, date, datum, datetime, selected
  * @related nldd-time-field
  *
  * @attr {number} rows - Height of the columns in rows (default 7, minimum 3). The chosen value always sits in the middle, so an odd number shows whole rows and an even number cuts off half a row at the top and bottom.

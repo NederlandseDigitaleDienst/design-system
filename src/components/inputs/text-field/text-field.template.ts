@@ -56,7 +56,10 @@ export function textFieldTemplate(component: NLDDTextField): TemplateResult {
 			${renderValidationIcon(component)}
 			<div class="text-field__end" ?hidden=${!component._button.hasButton}>
 				<div class="text-field__button">
-					<slot name="button" @slotchange=${component._button.handleSlotChange}></slot>
+					<slot name="button"
+						@slotchange=${component._button.handleSlotChange}
+						@mousedown=${component._button.handlePress}
+					></slot>
 				</div>
 			</div>
 		</div>

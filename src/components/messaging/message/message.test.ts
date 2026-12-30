@@ -14,6 +14,7 @@ import '../../layout/popover/popover.js';
 import '../../actions/menu/menu.js';
 import '../../inputs/rich-text-editor/rich-text-editor.js';
 import type { NLDDMessage } from './message.js';
+import type { NLDDButton } from '../../actions/button/button.js';
 import type { NLDDRichTextEditor } from '../../inputs/rich-text-editor/rich-text-editor.js';
 
 /** Whether the time stands in the last line of the text, beside it. */
@@ -53,6 +54,111 @@ describe('nldd-message', () => {
 		await waitForUpdate(el);
 		expect(el.shadowRoot).not.toBeNull();
 		expect(frame().classList.contains('message--bubble')).toBe(true);
+	});
+
+	describe('the name as a control', () => {
+		const POPOVER = '<nldd-popover id="over-anouk"><p>Team Uitvoering</p></nldd-popover>';
+		const name = (message: Element = el): HTMLElement => message.shadowRoot!.querySelector('.message__author')!;
+		const button = (message: Element = el): NLDDButton | null => name(message).querySelector('nldd-button');
+		const control = (message: Element = el): HTMLElement => button(message)!.shadowRoot!.querySelector('.button')!;
+		let wrapper: HTMLElement | undefined;
+
+		afterEach(() => {
+			if (wrapper) cleanup(wrapper);
+			wrapper = undefined;
+		});
+
+		it('is text without them, a link with `author-href` and a button with `author-button`', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk">Hallo</nldd-message>');
+			expect(button()).toBeNull();
+			expect(name().textContent).toBe('Anouk');
+			el.authorButton = true;
+			await waitForUpdate(el);
+			expect(control().localName).toBe('button');
+			el.authorHref = '/anouk';
+			await waitForUpdate(el);
+			expect(control().localName).toBe('a');
+			expect(control().getAttribute('href')).toBe('/anouk');
+			expect(button()!.text).toBe('Anouk');
+		});
+
+		it('drops an unsafe link', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" author-href="javascript:alert(1)">Hallo</nldd-message>');
+			expect(button()).toBeNull();
+			expect(name().textContent).toBe('Anouk');
+		});
+
+		it.each(['continued', 'outgoing'])('takes no focus where it is hidden: %s', async (attribute) => {
+			el = await fixture<NLDDMessage>(`<nldd-message author="Anouk" author-href="/anouk" ${attribute}>Hallo</nldd-message>`);
+			expect(button()).toBeNull();
+			expect(name().textContent).toBe('Anouk');
+		});
+
+		it('fires `author-click` with the name as anchor', async () => {
+			el = await fixture<NLDDMessage>('<nldd-message author="Anouk" author-button>Hallo</nldd-message>');
+			const anchors: unknown[] = [];
+			el.addEventListener('author-click', (event) => anchors.push((event as CustomEvent).detail.anchor));
+			control().click();
+			expect(anchors).toEqual([button()]);
+		});
+
+		it('opens the popover for the name, not for the rest of the message', async () => {
+			wrapper = await fixture<HTMLElement>(`<div><nldd-message author="Anouk" author-href="/anouk" author-interestfor="over-anouk">Hallo</nldd-message>${POPOVER}</div>`);
+			const message = wrapper.querySelector('nldd-message')!;
+			const popover = wrapper.querySelector('nldd-popover')!;
+			await waitForUpdate(message);
+			expect(control(message).ariaDescribedByElements).toEqual([popover]);
+			const enter = (target: Element) => target.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+			vi.useFakeTimers();
+			try {
+				enter(message);
+				vi.advanceTimersByTime(1000);
+				expect(popover.matches(':popover-open')).toBe(false);
+				enter(button(message)!);
+				vi.advanceTimersByTime(1000);
+				expect(popover.matches(':popover-open')).toBe(true);
+				expect(popover.anchorElement).toBe(button(message));
+			} finally {
+				vi.useRealTimers();
+			}
+		});
+
+		it('follows the name to a new control, and lets go of the popover without one', async () => {
+			wrapper = await fixture<HTMLElement>(`<div><nldd-message author="Anouk" author-href="/anouk" author-interestfor="over-anouk">Hallo</nldd-message>${POPOVER}</div>`);
+			const message = wrapper.querySelector('nldd-message')!;
+			const popover = wrapper.querySelector('nldd-popover')!;
+			await waitForUpdate(message);
+			message.authorHref = '';
+			message.authorButton = true;
+			await waitForUpdate(message);
+			expect(control(message).localName).toBe('button');
+			expect(popover.anchorElement).toBe(button(message));
+			expect(control(message).ariaDescribedByElements).toEqual([popover]);
+			message.authorButton = false;
+			await waitForUpdate(message);
+			expect(popover.anchorElement).toBeNull();
+		});
+
+		it('finds a popover that comes later, once the name is pointed at', async () => {
+			wrapper = await fixture<HTMLElement>('<div><nldd-message author="Anouk" author-button author-interestfor="over-anouk">Hallo</nldd-message></div>');
+			const message = wrapper.querySelector('nldd-message')!;
+			await waitForUpdate(message);
+			wrapper.insertAdjacentHTML('beforeend', POPOVER);
+			await waitForUpdate(message);
+			name(message).querySelector('.message__author-button')!.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }));
+			await waitForUpdate(message);
+			expect(wrapper.querySelector('nldd-popover')!.anchorElement).toBe(button(message));
+		});
+
+		it('works again after a move', async () => {
+			wrapper = await fixture<HTMLElement>(`<div><nldd-message author="Anouk" author-href="/anouk" author-interestfor="over-anouk">Hallo</nldd-message>${POPOVER}</div>`);
+			const message = wrapper.querySelector('nldd-message')!;
+			const popover = wrapper.querySelector('nldd-popover')!;
+			await waitForUpdate(message);
+			wrapper.append(message);
+			await waitForUpdate(message);
+			expect(popover.anchorElement).toBe(button(message));
+		});
 	});
 
 	it('keeps its layout to itself, so a new message in a long list lays out only that message', async () => {

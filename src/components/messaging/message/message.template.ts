@@ -4,6 +4,7 @@ import { ref } from 'lit/directives/ref.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { NLDDMessage } from './message.js';
+import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 import { dateTimeValue } from '../../../utilities/language-format.js';
 import { MAX_ROWS } from '../../../utilities/embedded-editor.js';
 import { MESSAGE_ACTIONS, RATINGS, REACTION_EMOJI, type MessageAction, type MessageActionLayout, type MessageReaction } from './message.actions.js';
@@ -13,12 +14,41 @@ function appearanceOf(component: NLDDMessage): 'neutral-base' | 'neutral-transpa
 	return component.showActions ? 'neutral-base' : 'neutral-transparent';
 }
 
+/** The name, as a link or a button where it shows: a hidden one takes no focus. */
+function renderAuthor(component: NLDDMessage): TemplateResult | typeof nothing {
+	const { author } = component;
+	if (!author) return nothing;
+	const bubble = component._shownVariant !== 'plain';
+	const hidden = component.continued || (bubble && (component.outgoing || component._hidesAuthor));
+	const href = sanitizeUrl(component.authorHref);
+	// Plain text until the button is loaded, so the name is there from the start.
+	if (!hidden && (href || component.authorButton) && customElements.get('nldd-button')) {
+		return html`
+			<span class="message__author">
+				<span class="message__author-button"
+					@pointerenter=${component._findAuthorPopover}
+					@focusin=${{ handleEvent: component._findAuthorPopover, capture: true }}
+				>
+					<nldd-button
+						appearance="neutral-transparent"
+						size="inherit"
+						text=${author}
+						href=${href || nothing}
+						@click=${href ? nothing : component._handleAuthorClick}
+					></nldd-button>
+				</span>
+			</span>
+		`;
+	}
+	return html`<span class="message__author">${author}</span>`;
+}
+
 function renderHeader(component: NLDDMessage, time: string): TemplateResult {
 	return html`
 		<div class="message__header"
 			id="header"
 		>
-			${component.author ? html`<span class="message__author">${component.author}</span>` : nothing}
+			${renderAuthor(component)}
 			${component.authorRole ? html`
 				<span class="message__author-tag">
 					<nldd-tag

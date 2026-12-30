@@ -512,6 +512,16 @@ describe('nldd-tooltip – aria-describedby', () => {
 			expect(glyphBottom(key)).toBeCloseTo(glyphBottom(text), 1);
 		});
 
+		it('puts the shortcut in parentheses after a text, and not on its own', async () => {
+			el = await fixture<NLDDTooltip>('<nldd-tooltip text="Opslaan" shortcut="Ctrl+S"><button>Opslaan</button></nldd-tooltip>');
+			await waitForUpdate(el);
+			const shown = () => el.shadowRoot!.querySelector('.tooltip__shortcut')!.textContent;
+			expect(shown()).toBe('()');
+			el.removeAttribute('text');
+			await waitForUpdate(el);
+			expect(shown()).toBe('');
+		});
+
 		it('adds the shortcut to the description of a light-DOM trigger', async () => {
 			_setOSOverride('windows');
 			el = await fixture<NLDDTooltip>('<nldd-tooltip text="Opslaan" shortcut="Ctrl+S"><button>Opslaan</button></nldd-tooltip>');

@@ -6,7 +6,7 @@
  * Exports both NLDDDocumentTabBar and NLDDDocumentTabBarItem.
  *
  * @element nldd-document-tab-bar
- * @keywords tabbladen
+ * @keywords tabbladen, selected, current
  * @related nldd-tab-bar
  * @attr {boolean} navigation - Renders a nav landmark instead of tablist; use when items have hrefs
  * @attr {string} accessible-label - Accessible name for the navigation landmark

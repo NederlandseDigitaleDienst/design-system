@@ -44,7 +44,7 @@
  * external control (e.g. a dropdown).
  *
  * @element nldd-table
- * @keywords tabel
+ * @keywords tabel, selected
  * @related nldd-list
  *
  * @attr {'base'|'tinted'} background - Surface fill of the box (default 'base')

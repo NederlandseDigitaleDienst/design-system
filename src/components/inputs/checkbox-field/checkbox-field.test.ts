@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, deepActiveElement } from '../../../test-utils.js';
 import type { NLDDCheckboxField } from './checkbox-field.js';
 import './checkbox-field.js';
@@ -326,5 +327,21 @@ describe('nldd-checkbox-field: one change per click', () => {
 		form.addEventListener('change', log);
 		el.shadowRoot!.querySelector<HTMLElement>('nldd-checkbox')!.click();
 		expect(seen).toEqual([['input', true, 'aan'], ['change', true, 'aan']]);
+	});
+});
+
+describe('nldd-checkbox-field with a pointer that moves', () => {
+	let el: HTMLElement;
+
+	afterEach(() => cleanup(el));
+
+	it('still toggles when the pointer moves over the text between press and release', async () => {
+		el = await fixture('<nldd-checkbox-field label="Stuur mij een bericht over deze aanvraag"></nldd-checkbox-field>');
+		await waitForUpdate(el);
+		const text = el.shadowRoot!.querySelector<HTMLElement>('.checkbox-field__label')!;
+		const y = text.getBoundingClientRect().height / 2;
+		await userEvent.dragAndDrop(text, text, { sourcePosition: { x: 20, y }, targetPosition: { x: 60, y } });
+		await waitForUpdate(el);
+		expect((el as HTMLElement & { checked: boolean }).checked).toBe(true);
 	});
 });

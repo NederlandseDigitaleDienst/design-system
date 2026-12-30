@@ -25,7 +25,7 @@ export const tooltipStyles = css`
 		--_tooltip-padding-block: var(--semantics-tooltips-padding-block);
 		--_tooltip-padding-inline: var(--semantics-tooltips-padding-inline);
 		--_tooltip-font: var(--semantics-tooltips-font);
-		--_tooltip-shortcut-gap: var(--primitives-space-8);
+		--_tooltip-shortcut-gap: var(--primitives-space-4);
 		--_tooltip-hide-delay: 50; /* unitless ms, read by JavaScript */
 		--_tooltip-offset: 4; /* px, unitless — read by JS */
 		--_tooltip-shift-padding: 8; /* px, unitless — read by JS */
@@ -136,6 +136,13 @@ export const tooltipStyles = css`
 
 	.tooltip__shortcut {
 		white-space: nowrap;
+	}
+
+	/* The shortcut hides itself here, and its parentheses go with it. */
+	@media (any-hover: none) {
+		.tooltip__shortcut {
+			display: none;
+		}
 	}
 
 	@media (forced-colors: active) {

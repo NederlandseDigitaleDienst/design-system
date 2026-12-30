@@ -257,9 +257,14 @@ export const messageStyles = css`
 	}
 
 	.message__author {
+		min-width: 0;
 		color: var(--_message-author-color);
 		--context-content-color: var(--_message-author-color);
 		font: var(--_message-author-font);
+	}
+
+	.message__author-button {
+		display: flex;
 	}
 
 	.message--bubble.is-outgoing .message__author,

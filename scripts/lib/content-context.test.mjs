@@ -18,7 +18,7 @@ test('the context of another rule does not count', () => {
 });
 
 test('any color needs the context, not only a content color', () => {
-	assert.equal(findContentColorWithoutContext('.a {\n\tcolor: var(--semantics-tabs-is-current-content-color);\n}').length, 1);
+	assert.equal(findContentColorWithoutContext('.a {\n\tcolor: var(--semantics-controls-is-current-content-color);\n}').length, 1);
 	assert.equal(findContentColorWithoutContext('.a {\n\tcolor: var(--_a-icon-color);\n}').length, 1);
 });
 

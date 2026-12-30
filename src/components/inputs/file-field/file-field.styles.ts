@@ -37,7 +37,7 @@ export const fileFieldStyles = css`
 		--_file-field-file-icon-gap: var(--primitives-space-8);
 		--_file-field-button-group-gap: var(--primitives-space-6);
 		--_file-field-text-block-padding: var(--primitives-space-10);
-		--_file-field-choose-text-color: var(--semantics-controls-is-selected-indicator-color);
+		--_file-field-choose-text-color: var(--semantics-buttons-accent-transparent-content-color);
 		--_file-field-choose-button-is-hovered-highlight-border-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-250));
 		--_file-field-choose-button-is-active-highlight-border-color: light-dark(var(--primitives-color-neutral-150), var(--primitives-color-neutral-300));
 		--_file-field-choose-button-is-hovered-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-100));

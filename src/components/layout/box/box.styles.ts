@@ -16,8 +16,9 @@ export const boxStyles = css`
 		--_box-highlight-border-color: var(--semantics-surfaces-tinted-highlight-border-color);
 		--_box-highlight-border: inset 0 0 0 var(--_box-highlight-border-width) var(--_box-highlight-border-color);
 
-		display: block;
+		display: flex;
 		width: 100%;
+		flex-direction: column;
 	}
 
 	:host([hidden]) {
@@ -52,6 +53,7 @@ export const boxStyles = css`
 		border-radius: var(--_box-corner-radius);
 		box-shadow: var(--_box-highlight-border);
 		background-color: var(--_box-background-color);
+		flex-grow: 1;
 	}
 
 

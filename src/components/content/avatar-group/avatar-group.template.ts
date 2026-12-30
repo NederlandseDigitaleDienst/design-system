@@ -65,10 +65,11 @@ export function avatarGroupTemplate(component: NLDDAvatarGroup) {
 										${component._copyOf(node)}
 									</nldd-cell>
 									<nldd-spacer-cell size="8"></nldd-spacer-cell>
-									<nldd-text-cell
-										width="full"
-										text=${component._nameOf(node)}
-									></nldd-text-cell>
+									<nldd-text-cell width="full">
+										<p>
+											${component._nameOf(node)}
+										</p>
+									</nldd-text-cell>
 								</nldd-list-item>
 							`) : nothing}
 						</nldd-list>

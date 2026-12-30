@@ -11,6 +11,7 @@
  * Run with `npm run generate:cem`. The result is committed, so a change to a
  * component's public API shows up in the diff of a pull request.
  */
+import { readFileSync } from 'node:fs';
 import { nlddFileLevelJsdoc } from './scripts/lib/cem-nldd-jsdoc.js';
 
 /** An event that components send each other is dispatched under a constant, which
@@ -24,6 +25,15 @@ function withoutInternalEvents() {
 			}
 		},
 	};
+}
+
+const isBase = (file) => /-(base|mixin)\.ts$/.test(file);
+
+/** The files in a fixed order, with what others inherit from first. The analyzer
+ *  reads them as the disk returns them, and which class it names in
+ *  `inheritedFrom` depends on that order. */
+export function inReadingOrder(files) {
+	return [...files].sort((a, b) => isBase(b) - isBase(a) || (a < b ? -1 : 1));
 }
 
 export default {
@@ -68,5 +78,6 @@ export default {
 	outdir: '.',
 	litelement: true,
 	dev: false,
+	overrideModuleCreation: ({ ts, globs }) => inReadingOrder(globs).map((file) => ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2015, true)),
 	plugins: [nlddFileLevelJsdoc(), withoutInternalEvents()],
 };

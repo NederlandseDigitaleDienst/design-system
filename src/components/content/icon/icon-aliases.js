@@ -911,4 +911,29 @@ export const aliases = {
 	'play-pause': 'media-play-pause',
 	'play-pause-filled': 'media-play-pause-filled',
 
+	// bicycle
+	'bike': 'bicycle',
+	'cycling': 'bicycle',
+
+	// bus-stop
+	'public-transport-stop': 'bus-stop',
+
+	// metro
+	'subway': 'metro',
+	'underground': 'metro',
+
+	// person-walking
+	'walking': 'person-walking',
+
+	// ship
+	'ferry': 'ship',
+	'boat': 'ship',
+
+	// ticket
+	'public-transport-ticket': 'ticket',
+	'transit-ticket': 'ticket',
+
+	// train
+	'public-transport': 'train',
+
 };

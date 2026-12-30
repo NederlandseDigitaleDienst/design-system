@@ -46,6 +46,7 @@ export function navigationSplitViewTemplate(component: NLDDNavigationSplitView):
 					aria-modal="true"
 					@click=${component._handleInspectorSheetClick}
 					@cancel=${component._handleInspectorSheetCancel}
+					@close=${component._handleSheetClose}
 				>
 					<div class="navigation-split-view__inspector-sheet-body">
 						<slot name="inspector"></slot>
@@ -58,6 +59,7 @@ export function navigationSplitViewTemplate(component: NLDDNavigationSplitView):
 					aria-modal="true"
 					@click=${component._handlePrimarySidebarSheetClick}
 					@cancel=${component._handlePrimarySidebarSheetCancel}
+					@close=${component._handleSheetClose}
 				>
 					<div class="navigation-split-view__primary-sidebar-sheet-body">
 						${component._hasSecondarySidebar && component._paneHasContent('secondary-sidebar') ? html`

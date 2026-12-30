@@ -226,8 +226,13 @@ function buildBadges(view: EditorView, label: OpenInNewTabLabel): DecorationSet 
 	// to the RIGHT of the badge — text typed there lands after it, not wedged
 	// between the link and the badge.
 	const tooltips = view.state.facet(linkBadgeTooltip);
-	const badge = (to: number, href: string, tooltip = false): void =>
+	// Hidden text splits the visible ranges, so a link around it comes by twice.
+	let last = -1;
+	const badge = (to: number, href: string, tooltip = false): void => {
+		if (to === last) return;
+		last = to;
 		builder.add(to, to, Decoration.widget({ widget: new LinkOpenWidget(href, label, tooltip), side: -1 }));
+	};
 	for (const { from, to } of view.visibleRanges) {
 		tree.iterate({
 			from,
