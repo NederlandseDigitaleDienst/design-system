@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.36.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.3...v0.36.4) (2026-12-30)
+
 ### Fixed
 
 - **`nldd compare` marks nothing behind a window.** The page behind an open window or menu got frames that ran across it. What lies behind a modal dialog or a popover in both versions is now left out, and a frame stops where the window starts. A window an app builds itself, without `<dialog>` or `popover`, is not recognized.
