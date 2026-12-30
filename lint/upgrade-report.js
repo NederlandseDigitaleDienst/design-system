@@ -113,17 +113,33 @@ function notesUnder(notes) {
 	return lines.map((line) => (/^#{1,6} /.test(line) ? deeper + line : line)).join('\n').trim();
 }
 
-/** Workarounds that link an issue of the design system: those this release solved may go. */
-function workaroundSection({ workarounds = [], to }) {
-	if (workarounds.length === 0) return [];
+/**
+ * The workarounds this release solved the issue of: those that may go, and those that whoever worked the list left
+ * and says why. That one is known by a choice that names both the issue and the file: a report that says
+ * a workaround may go, above a reason to keep it, contradicts itself.
+ */
+function solvedWorkarounds({ workarounds = [], notes = '' }) {
+	const choices = notes.split(/^(?=[-*] )/m);
+	const isExplained = ({ file, issue }) => choices.some((choice) => new RegExp(`(?:#|/issues/)${issue}(?!\\d)`).test(choice) && choice.includes(file.split('/').pop()));
 	const solved = workarounds.filter(({ status }) => status === 'solved');
+	return { solved: solved.filter((place) => !isExplained(place)), kept: solved.filter(isExplained) };
+}
+
+const issueLink = (issue) => `[#${issue}](https://github.com/NederlandseDigitaleDienst/design-system/issues/${issue})`;
+
+/** Workarounds that link an issue of the design system: those this release solved may go. */
+function workaroundSection(result) {
+	const { workarounds = [], to } = result;
+	if (workarounds.length === 0) return [];
+	const { solved, kept } = solvedWorkarounds(result);
 	const unknown = workarounds.filter(({ status }) => status === 'unknown');
 	const lines = ['## Workarounds', '', `${plural(workarounds.length, 'plek verwijst', 'plekken verwijzen')} naar een issue van het designsysteem.`];
 	if (solved.length > 0) {
 		lines.push(`${plural(solved.length, 'issue is', 'issues zijn')} opgelost in ${to} of eerder, dus de workaround daar kan weg: gebruik het component zoals het nu is, en kijk na of de oplossing dekt wat de workaround deed.`, '');
-		for (const { file, line, issue } of solved) lines.push(`- [ ] ${code(`${file}:${line}`)}: [#${issue}](https://github.com/NederlandseDigitaleDienst/design-system/issues/${issue}) is opgelost`);
+		for (const { file, line, issue } of solved) lines.push(`- [ ] ${code(`${file}:${line}`)}: ${issueLink(issue)} is opgelost`);
 	}
-	if (unknown.length > 0) lines.push('', `Van ${plural(unknown.length, 'plek', 'plekken')} kon de stand van het issue niet worden opgevraagd.`);
+	if (kept.length > 0) lines.push('', `Van ${plural(kept.length, 'plek', 'plekken')} is het issue opgelost en staat de workaround er nog. Waarom, staat onder "Keuzes": ${kept.map(({ file, line, issue }) => `${code(`${file}:${line}`)} (${issueLink(issue)})`).join(', ')}.`);
+	if (unknown.length > 0) lines.push('', `Van ${plural(unknown.length, 'plek', 'plekken')} kon de stand van het issue niet worden opgevraagd. Kijk zelf of het is opgelost: ${[...new Set(unknown.map(({ issue }) => issue))].map(issueLink).join(', ')}.`);
 	return lines;
 }
 
@@ -229,7 +245,7 @@ function readyLine(result) {
  * merged as it is, and where a choice waits. The sections below say the rest.
  */
 function summaryLines(result) {
-	const { undecided, breaking, fixed, workarounds = [] } = result;
+	const { undecided, breaking, fixed } = result;
 	const choices = choicesIn(result);
 	const open = countPlaces(undecided);
 	const lines = [];
@@ -251,7 +267,7 @@ function summaryLines(result) {
 	const closed = notOpened(result);
 	if (closed > 0) lines.push(`- **${plural(closed, 'pagina is', "pagina's zijn")} niet gelezen in de draaiende app.** Zie "Op de draaiende pagina".`);
 	if (open > 0) lines.push(`- **${plural(open, 'plek', 'plekken')} kan de linter niet beslissen in de bron.** Kijk dat na in de draaiende app.`);
-	const solved = workarounds.filter(({ status }) => status === 'solved').length;
+	const solved = solvedWorkarounds(result).solved.length;
 	if (solved > 0) lines.push(`- **${plural(solved, 'workaround kan', 'workarounds kunnen')} weg:** het issue waar ${solved === 1 ? 'hij' : 'ze'} op wachtte${solved === 1 ? '' : 'n'}, is opgelost.`);
 	if (fixed.stillNamed.length > 0) lines.push(`- **${plural(fixed.stillNamed.length, 'plek noemt', 'plekken noemen')} nog een oude naam.** ${standsOf(fixed.stillNamed.length)} onder "Nog te doen".`);
 	if (unread > 0) lines.push(`- **${plural(unread, 'brekende wijziging', 'brekende wijzigingen')} kan de linter niet vinden.** Zoek ${unread === 1 ? 'hem' : 'ze'} na, ook in scripts en stijlen. ${unread === 1 ? 'Hij staat' : 'Ze staan'} met een vakje onder "Achtergrond": vink ${unread === 1 ? 'hem' : 'ze'} daar af.`);

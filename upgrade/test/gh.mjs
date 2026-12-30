@@ -62,6 +62,13 @@ if (group === 'api') {
 		// In pages, and --jq runs on each page, as gh does it.
 		const pages = [[{ event: 'closed', actor: { login: 'eerder' } }], p.closedBy ? [{ event: 'closed', actor: { login: p.closedBy } }] : []];
 		for (const page of args.includes('--paginate') ? pages : pages.slice(0, 1)) out(page);
+	} else if (/^repos\/NederlandseDigitaleDienst\/design-system\/issues\/\d+$/.test(route)) {
+		const issue = state.cited?.[route.split('/').pop()];
+		if (!issue) {
+			console.error('gh: Not Found (HTTP 404)');
+			process.exit(1);
+		}
+		out(issue);
 	} else if (/\/issues\/\d+\/comments$/.test(route)) out(pr(route.split('/')[4]).comments.map((comment) => ({ user: { login: 'github-actions[bot]' }, ...comment })));
 	else if (/\/issues\/comments\/\d+$/.test(route)) {
 		for (const p of state.prs) p.comments = p.comments.filter(({ id }) => String(id) !== route.split('/').pop());

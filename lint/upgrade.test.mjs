@@ -785,6 +785,28 @@ describe('nldd upgrade', () => {
 		assert.match(report, /## Workarounds\n\n5 plekken verwijzen naar een issue van het designsysteem\.\n1 issue is opgelost in 0\.27\.1 of eerder[^\n]*\n\n- \[ \] `page\.html:1`: \[#101\]\(https:\/\/github\.com\/NederlandseDigitaleDienst\/design-system\/issues\/101\) is opgelost/);
 	});
 
+	it('does not say that a workaround may go when a choice names it and its file', async () => {
+		const place = (file, issue, status = 'solved') => ({ file, line: 3, issue, status });
+		const { result: upgraded } = await upgrade(project(files));
+		const result = { ...upgraded, workarounds: [place('src/menu.vue', 101), place('src/lijst.vue', 101), place('src/kop.vue', 10)] };
+		assert.match(formatReport(result), /\*\*3 workarounds kunnen weg:/);
+		const report = formatReport({ ...result, notes: '- De workaround voor design-system#101 blijft in `src/menu.vue`:\n  het menu sluit anders niet.\n- In `kop.vue` en `lijst.vue` is een label veranderd.\n' });
+		assert.match(report, /\*\*2 workarounds kunnen weg:/);
+		assert.match(report, /- \[ \] `src\/lijst\.vue:3`/, 'the same issue in another file');
+		assert.match(report, /- \[ \] `src\/kop\.vue:3`/, '#10 is not #101');
+		assert.doesNotMatch(report, /- \[ \] `src\/menu\.vue/);
+		assert.match(report, /Van 1 plek is het issue opgelost en staat de workaround er nog\. Waarom, staat onder "Keuzes": `src\/menu\.vue:3` \(\[#101\]/);
+	});
+
+	it('takes what GitHub said before, asks only the rest, and names the issues without an answer', async () => {
+		const asked = [];
+		const root = project({ ...files, 'static/side.js': '// NLDD #101, NLDD #102 and NLDD #103.\n' });
+		const result = await upgradeProject(DATA, { root, target: '0.27.1', breaking: {}, config: {}, severities, run: () => ({ ok: true, output: '' }), issues: { 101: { state: 'closed', reason: 'completed', closedAt: '2026-11-01T00:00:00Z' }, 102: { state: 'open' } }, askIssue: async (number) => void asked.push(number) });
+		assert.deepEqual(asked, [103]);
+		assert.deepEqual(result.workarounds.map(({ status }) => status), ['solved', 'open', 'unknown']);
+		assert.match(formatReport(result), /Van 1 plek kon de stand van het issue niet worden opgevraagd\. Kijk zelf of het is opgelost: \[#103\]\(/);
+	});
+
 	it('installs what the lockfile lists when asked to, so the types of the project can be read', async () => {
 		const { ran } = await upgrade(project(files), { install: 'full' });
 		assert.deepEqual(ran, ['npm install --ignore-scripts --no-audit --no-fund']);

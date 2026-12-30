@@ -25,6 +25,8 @@ here; consult the commit history if you need that level of detail.
 
 - **The upgrade action builds a site whose tools write in the home directory.** Astro stopped on `~/.config/astro`, so an Astro site got no pictures. A build can now add files anywhere in the home directory, and they are gone after it. `npm install --global` and `bundle install` work there too.
 - **The upgrade action makes pictures that failed before.** When the site did not build, a later run made none as long as nothing else changed. It now tries again until the pictures are of the last commit of the pull request.
+- **The upgrade action knows how the issues behind your workarounds stand.** It asked GitHub without a token, which answers 60 questions an hour for each address, and a runner shares its address. When there was no answer, the lines about solved workarounds were missing. The action now asks with its token, and `nldd upgrade` takes the answers with `--issues <file>`. An issue without an answer is named, so you can look yourself.
+- **The report of `nldd upgrade` does not say a workaround can go when the agent explains why it stays.** It names that one with a reference to the choices.
 
 ## [0.36.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.0...v0.36.1) (2026-12-30)
 

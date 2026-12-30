@@ -10,7 +10,7 @@ De action staat in deze repository omdat ze code uit `lint/` deelt en bij dezelf
 
 | Script | Wat het doet | Token |
 |---|---|---|
-| `prepare.sh` | Kiest de versie, zoekt de open pull request, installeert het gereedschap, kloont | ja |
+| `prepare.sh` | Kiest de versie, zoekt de open pull request, installeert het gereedschap, kloont, vraagt op hoe de issues bij de workarounds staan (`issues.mjs`) | ja |
 | `upgrade.sh` | Draait `nldd upgrade --install full` en zet de uitzondering voor Dependabot en Renovate | nee |
 | `agent.sh` | Laat een agent de lijst afwerken, volgens `prompt.md` | alleen de sleutel van het model |
 | `report.sh` | Leest het project opnieuw met `nldd upgrade --since` | nee |
