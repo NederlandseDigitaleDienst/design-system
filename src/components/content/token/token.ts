@@ -190,8 +190,7 @@ export class NLDDToken extends withTranslations(LitElement, nlddTokenTranslation
 	 *  mark a tabindex=-1 host :focus-visible on a scripted focus, so ask for it
 	 *  explicitly; Chrome ignores the option and relies on its own keyboard heuristic. */
 	override focus(options?: FocusOptions): void {
-		// focusVisible isn't in lib.dom's FocusOptions yet; cast keeps the runtime option.
-		super.focus({ ...options, focusVisible: true } as FocusOptions);
+		super.focus({ ...options, focusVisible: true });
 	}
 
 	override render() {

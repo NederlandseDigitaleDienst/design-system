@@ -60,7 +60,7 @@ export type { Keyboard, EnterKey } from '../text-field/text-field.js';
 @customElement('nldd-multi-line-text-field')
 export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTranslations(LitElement, nlddMultiLineTextFieldTranslations))) {
 
-	static override shadowRootOptions = {
+	static override shadowRootOptions: ShadowRootInit = {
 		...LitElement.shadowRootOptions,
 		delegatesFocus: true,
 	};

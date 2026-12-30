@@ -94,7 +94,7 @@ function stems(word: string): string[] {
  * it works in a sidebar that came in with a page change.
  */
 function wireFilter(): void {
-	document.addEventListener('input', (event) => {
+	document.addEventListener('input', (event: Event) => {
 		const field = event
 			.composedPath()
 			.find((node): node is Element => node instanceof Element && node.hasAttribute('data-site-filter'));

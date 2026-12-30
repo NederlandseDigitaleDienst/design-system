@@ -155,7 +155,7 @@ describe('nldd-message-composer', () => {
 		el = await fixture('<nldd-message-composer></nldd-message-composer>');
 		// As v-model in Vue: the model follows input, and a render writes it back.
 		let model = '';
-		el.addEventListener('input', (event) => { model = (event as CustomEvent).detail.value; });
+		el.addEventListener('input', (event: Event) => { model = (event as CustomEvent).detail.value; });
 		el.addEventListener('send', () => { el.value = model; });
 		type(el, 'Hallo');
 		await el.updateComplete;
@@ -170,7 +170,7 @@ describe('nldd-message-composer', () => {
 	it('says the field is empty with input also when a listener of send empties it itself', async () => {
 		el = await fixture('<nldd-message-composer></nldd-message-composer>');
 		const heard: string[] = [];
-		el.addEventListener('input', (event) => heard.push((event as CustomEvent).detail.value));
+		el.addEventListener('input', (event: Event) => heard.push((event as CustomEvent).detail.value));
 		el.addEventListener('send', () => { el.value = ''; });
 		type(el, 'Hallo');
 		await el.updateComplete;
@@ -2020,7 +2020,6 @@ describe('nldd-message-composer', () => {
 			el = await fixture('<nldd-message-composer><button slot="top">Vraag</button></nldd-message-composer>');
 			await waitForUpdate(el);
 			const button = el.querySelector('button')!;
-			// @ts-expect-error lib.dom lacks focusVisible
 			button.focus({ focusVisible: true });
 			const wrapper = el.parentElement!;
 			const elsewhere = document.createElement('div');

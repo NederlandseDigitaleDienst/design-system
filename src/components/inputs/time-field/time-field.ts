@@ -89,7 +89,7 @@ const MIN_PICKER_ROWS = 3;
 @customElement('nldd-time-field')
 export class NLDDTimeField extends DescribedBy(FormAssociated(withTranslations(LitElement, nlddTimeFieldTranslations))) {
 
-	static override shadowRootOptions = {
+	static override shadowRootOptions: ShadowRootInit = {
 		...LitElement.shadowRootOptions,
 		delegatesFocus: true,
 	};

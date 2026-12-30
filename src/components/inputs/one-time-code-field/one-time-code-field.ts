@@ -152,7 +152,7 @@ const IN_CODE: Record<OneTimeCodeType, string> = {
 
 @customElement('nldd-one-time-code-field')
 export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)) {
-	static override shadowRootOptions = {
+	static override shadowRootOptions: ShadowRootInit = {
 		...LitElement.shadowRootOptions,
 		delegatesFocus: true,
 	};
