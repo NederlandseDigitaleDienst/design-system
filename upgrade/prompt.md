@@ -90,7 +90,8 @@ For an app that needs a backend:
 
 The action runs the command from a clean checkout of both versions, on a runner with network and with nothing of what you
 installed. So it installs what it needs, in a directory from `mktemp -d`. Run it once in a clean clone. The checkout is
-thrown away, so the command may change files in it. It is public: use made-up test data and no secret.
+thrown away, so the command may change files in it. With nvm, put `unset npm_config_prefix` in front of it: the action sets
+that, and nvm stops on it. The command is public: use made-up test data and no secret.
 
 `serve` starts with `set -e;` and keeps running until it is stopped:
 

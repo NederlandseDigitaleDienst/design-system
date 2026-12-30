@@ -11,7 +11,7 @@ set -uo pipefail
 
 SERVE="$(jq --raw-output '.serve // empty' "${SITE_FILE:-/dev/null}" 2> /dev/null)"
 if [ -z "$SERVE" ]; then
-	echo "Nothing says how the app starts: write {\"serve\": \"<command>\", \"pages\": [\"/\"]} in site.json."
+	echo "Nothing says how the app starts: write {\"serve\": \"<command>\", \"pages\": [\"/\"]} in site.json. A static site needs no command: build it and give both to nldd compare."
 	exit 1
 fi
 before="$(realpath "$1")" after="$(realpath "$2")" out="$(realpath --canonicalize-missing "$3")"
