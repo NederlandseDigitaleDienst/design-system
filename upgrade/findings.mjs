@@ -17,7 +17,7 @@
  *   node findings.mjs drafts <issues dir> <repository> <tracked files>
  *       the drafts as JSON: title, text, blocking, fingerprint, and whether they name the app
  *   node findings.mjs text <file>
- *       a text of the agent as it goes in the pull request
+ *       a text of the agent, a part of the report or the comparison as it goes in the pull request
  *   node findings.mjs weigh <tools dir> <fleet|link> <when the version was released>
  *       reads drafts.json and state.json there; writes findings.json, and in the fleet findings/,
  *       a file for each finding the job of the fleet files
@@ -45,12 +45,15 @@ export function namesApp(text, repository, tracked) {
 	return plain.includes(name) || plain.includes(owner) || tracked.some((file) => file.includes('/') && plain.includes(file.toLowerCase()));
 }
 
+/** What starts HTML that holds on past an empty line. */
+const OPENS = /<(?=(?:pre|script|style|textarea|!|\?))/i;
+
 /**
  * The text in pieces, each with whether it is code on GitHub. Only what is certain counts: a fence at the margin
  * or in a list, and a span between two backticks on one line. HTML around it, a table, a backslash or an odd
  * backtick can make GitHub read it in another way, up to the end of the paragraph, and then it is no code here.
  */
-function piecesOf(text) {
+function readPieces(text) {
 	const pieces = [];
 	const add = (part, isCode) => pieces.push({ part, isCode });
 	let fence;
@@ -63,6 +66,8 @@ function piecesOf(text) {
 		if (fence) {
 			// The end of its list item ends a fence too, and what is a fence after that is not to say.
 			if (!isEmpty && /^ */.exec(line)[0].length < fence.indent) return [{ part: text, isCode: false }];
+			// In a list the mark that ends it can stand further in.
+			if (fence.indent > 0 && /^ {4,}(`{3,}|~{3,})\s*$/.test(line)) return [{ part: text, isCode: false }];
 			add(line, true);
 			if (mark?.startsWith(fence.mark) && !rest) fence = undefined;
 			continue;
@@ -82,10 +87,18 @@ function piecesOf(text) {
 		if (isUnsure) add(line, false);
 		else for (const part of line.split(/(`[^`]*`)/)) add(part, part.startsWith('`'));
 	}
-	const outside = pieces.filter(({ isCode }) => !isCode).map(({ part }) => part).join('');
-	// These hold on past an empty line, and an open fence may not be one.
-	return fence || /<(?:pre|script|style|textarea|!|\?)/i.test(outside) ? [{ part: text, isCode: false }] : pieces;
+	// An open fence may not be one.
+	return fence ? [{ part: text, isCode: false }] : pieces;
 }
+
+/** The same, and nothing is code where HTML outside it holds on past an empty line. */
+function piecesOf(text) {
+	const pieces = readPieces(text);
+	return OPENS.test(pieces.filter(({ isCode }) => !isCode).map(({ part }) => part).join('')) ? [{ part: text, isCode: false }] : pieces;
+}
+
+/** Such HTML as the text it reads as, so one tag in a note takes nothing below it along. A comment is taken out whole. */
+const withoutOpeners = (text) => readPieces(text).map(({ part, isCode }) => (isCode ? part : part.replace(/<(?=(?:pre|script|style|textarea|!(?!--)|\?))/gi, '<\u200b'))).join('');
 
 /** Without the comments that start outside code. */
 function withoutComments(text) {
@@ -101,6 +114,12 @@ function withoutComments(text) {
 const changePieces = (text, inText, inCode) => piecesOf(text).map(({ part, isCode }) => (isCode ? inCode : inText)(part)).join('');
 
 /**
+ * A character written as an entity: each can be part of a name or of a word that closes an issue. In HTML a number
+ * needs no semicolon after it. What only escapes, and a letter with an accent, stays.
+ */
+const ENTITIES = /&(?=#\d|#x[\da-f]|(?!(?:amp|lt|gt|quot|apos|nbsp|[a-z](?:acute|grave|circ|uml|cedil|tilde));)[a-z][a-z\d]{1,40};)/gi;
+
+/**
  * A text of an agent as it may stand in public: no hidden comment, which could be the marker of another
  * finding, and no mention, which sends mail to whoever has that name. A character without a width breaks
  * both. An `@` behind a letter or a digit, as in a version, mentions no one, and a line of code has to work
@@ -108,13 +127,21 @@ const changePieces = (text, inText, inCode) => piecesOf(text).map(({ part, isCod
  */
 export const publicText = (text) =>
 	changePieces(
-		withoutComments(text),
-		(part) => part.replaceAll('<!--', '<\u200b!--').replace(/(?<![A-Za-z0-9])@(?=[\w-])(?!nldd\/design-system\b)/g, '@\u200b'),
+		withoutComments(withoutOpeners(text)),
+		(part) => part.replaceAll('<!--', '<\u200b!--').replace(ENTITIES, '&\u200b').replace(/(?<![A-Za-z0-9])@(?=[\w<-])(?!nldd\/design-system\b)/g, '@\u200b'),
 		(part) => part.replace(/<!--(?=\s*nldd-(?!lint-))/g, '<\u200b!--'),
 	);
 
-/** The words that make GitHub close an issue when a pull request is merged, before anything that names one. */
-const CLOSES = /\b(clos|fix|resolv)(e[sd]?|ed|es)?(?=:?\s+[*_[(]*(?:#\d|gh-\d|[\w.-]+\/[\w.-]+#\d|https?:))/gi;
+/** Tags inside a word, which a reader does not see. */
+const TAGS = '(?:<[^<>\\n]{0,100}>)*';
+const spread = (word) => [...word].join(TAGS);
+
+/** The words that make GitHub close an issue when a pull request is merged, before anything that names one, also on the next line. */
+const CLOSES = new RegExp(
+	`(?<![A-Za-z0-9])(?:${['clos', 'fix', 'resolv'].map(spread).join('|')})(?:${TAGS}(?:e(?:${TAGS}[sd])?))?` +
+		String.raw`(?=(?:[*_~:]|<[^<>\n]{0,100}>){0,8}(?:(?:[ \t*_~:\\]|&nbsp;?|<[^<>\n]{0,100}>)*\r?\n|(?:\s|&nbsp;?|\\|<[^<>\n]{0,100}>)+(?:(?:[*_~[(<]|<[^<>\n]{0,100}>){0,8}(?:#\d|gh-\d|[\w.-]{1,100}\/[\w.-]{1,100}#\d|https?:)|\[[^\]\n]{0,300}\]\()))`,
+	'gi',
+);
 
 /** A text of an agent as it goes in the pull request: also without a word that closes an issue of someone when it is merged. */
 export const pullText = (text) => changePieces(publicText(text), (part) => part.replace(CLOSES, (word) => `${word[0]}\u200b${word.slice(1)}`), (part) => part);
@@ -252,12 +279,15 @@ export function weigh(drafts, pending, lookUp, released) {
 /** An address longer than this is refused, so a longer text stops short in the form of the issue. */
 const MAX_BODY_IN_LINK = 6000;
 
+/** A bracket ends a link in Markdown, and encodeURIComponent leaves it as it is. */
+const inLink = (text) => encodeURIComponent(text).replace(/[()]/g, (bracket) => (bracket === '(' ? '%28' : '%29'));
+
 /** A link that opens the issue filled in, marker and all. Without the text where there is no room for it. */
 function issueLink({ title, body = '', fingerprint, blocking }, short) {
 	let text = short ? '' : publicText(body);
 	// Half of a character in two parts does not encode, so the cut takes the other half too.
 	while (encodeURIComponent(text).length > MAX_BODY_IN_LINK) text = text.slice(0, Math.floor(text.length * 0.9)).replace(/[\uD800-\uDBFF]$/, '');
-	return `https://github.com/${DESIGN}/issues/new?labels=${blocking ? 'uit-upgrade,blocking' : 'uit-upgrade'}&title=${encodeURIComponent(publicText(title))}&body=${encodeURIComponent(`${text}\n\n${marker(fingerprint)}\n`)}`;
+	return `https://github.com/${DESIGN}/issues/new?labels=${blocking ? 'uit-upgrade,blocking' : 'uit-upgrade'}&title=${inLink(publicText(title))}&body=${inLink(`${text}\n\n${marker(fingerprint)}\n`)}`;
 }
 
 /** Whether the pull request waits for the design system. */

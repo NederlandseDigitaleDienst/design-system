@@ -294,6 +294,25 @@ describe('nldd compare', () => {
 		}
 	});
 
+	it('does not call a page incomplete for a request the server holds until there is news, and does for an image that stays out', async () => {
+		const html = (more) => `<!doctype html><body style="margin:0">${block('nldd-box', '#154273')}${more}${REGISTER}`;
+		const pages = { '/nieuws/': html(`<script>fetch('/wacht');</script>`), '/later/': html(`<script>setTimeout(() => fetch('/wacht'), 700);</script>`), '/beeld/': html(`<script>setTimeout(() => document.body.append(Object.assign(new Image(), { src: '/wacht' })), 700);</script>`) };
+		const server = createServer((request, response) => {
+			if (!pages[request.url]) return;
+			response.writeHead(200, { 'content-type': 'text/html' });
+			response.end(pages[request.url]);
+		});
+		await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
+		const origin = `http://127.0.0.1:${server.address().port}`;
+		try {
+			const results = await compareSites({ root, before: origin, after: origin, paths: Object.keys(pages), out: join(out, 'held') });
+			assert.deepEqual(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, missing, waiting, error }) => [path, missing, waiting, error]), [['/nieuws/', undefined, ['/wacht'], undefined], ['/later/', undefined, ['/wacht'], undefined], ['/beeld/', ['/wacht'], undefined, undefined]]);
+		} finally {
+			server.closeAllConnections();
+			server.close();
+		}
+	});
+
 	it('does not take an animation that runs on for a change', async () => {
 		const pages = { '': `<style>@keyframes slide { to { margin-left: 900px } } nldd-box { animation: slide 7s linear infinite }</style>${block('nldd-box', '#154273')}<script>document.querySelector('nldd-box').style.animationDelay = '-' + Math.random() * 7 + 's';</script>` };
 		assert.deepEqual((await compare(site(pages), site(pages), 'animation')).map(({ identical }) => identical), [true, true]);
