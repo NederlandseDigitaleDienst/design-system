@@ -5321,11 +5321,15 @@ An inline status component for empty state, confirmations and feedback. Fills th
 
 ### `<nldd-just-in-time-education>`
 
-A guided-discovery coach mark. Put a control (nldd-search-field, for instance) in the default slot. While `active` is set, the component lifts a callout (title + supporting text + dismiss) into the top layer through the Popover API (`popover="manual"`), anchored to the control with Floating UI. No backdrop, non-modal: the background stays interactive. The control itself stays where it is in the flow. With `dismissable` the component manages closing and fires close: - the user performs the suggested interaction on the control -> close{completed} - the dismiss button -> close{dismissed} - a click or key press OUTSIDE the coach mark -> close{ignored} Without `dismissable` nothing closes by itself (no button, no outside or slot click); the consumer then decides when to close through `active` or `complete()`. `complete()` always works and closes with close{completed}, for example only once a real search has been submitted.
+A guided-discovery coach mark. Put a control (nldd-search-field, for instance) in the default slot. While `active` is set, the component lifts a callout (title + supporting text + dismiss) into the top layer through the Popover API (`popover="manual"`), anchored to the control with Floating UI. No backdrop, non-modal: the background stays interactive. The control itself stays where it is in the flow. Who closes the tip depends on what it is for: - Neither `light-dismiss` nor `dismissible`: the app, by unsetting `active`. For a tip that waits for something and stands on empty space, such as an empty state. The user cannot close it, not even by using the control. Set `active` from what the tip waits for (`tip.active = loaded && items.length === 0`), not from a click: someone who cancels still has an empty page. Wait until the data is loaded, or the tip flashes for someone who has items. - `light-dismiss`: for a tip that covers content. One click or tap elsewhere closes it -> close{ignored}, and so does Escape -> close{dismissed}. - `dismissible`: for a tip that has to be read and waits for nothing. It has a dismiss button, and Escape closes it while focus is in the tip -> close{dismissed}. A click elsewhere leaves it open. With either of the two, or both, using the control closes the tip as well -> close{completed}. `complete()` always closes with close{completed}, for an action that leaves nothing to set `active` from, such as a first search. The component remembers nothing, so the app keeps track of who had a tip that shows once. Leave the element in place without `active`, since the control is in it. Keep `supporting-text` to one short sentence. What needs more is a second tip, or belongs on the page itself.
 
 **Keywords:** jit, coach mark, onboarding, tour, uitleg, rondleiding.
 
 **Related:** `<nldd-tooltip>`, `<nldd-popover>`, `<nldd-inline-dialog>`.
+
+**Rules** (`nldd lint`)
+
+- `just-in-time-education-dismissable-renamed`: The `dismissable` attribute is now `dismissible`, and a click elsewhere no longer closes the tip. Add `light-dismiss` where it should.
 
 **Attributes**
 
@@ -5336,7 +5340,8 @@ A guided-discovery coach mark. Put a control (nldd-search-field, for instance) i
 | `supporting-text` | `string` | Supporting text under the title. |
 | `no-arrow` | `boolean` | Hide the arrow; the card then sits close against the control. |
 | `arrow-length` | `string` | Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped. |
-| `dismissable` | `boolean` | Show the dismiss button and allow closing with one click or key press outside the coach mark. False by default: the consumer then manages closing itself. |
+| `dismissible` | `boolean` | Show a dismiss button, so the user can close the coach mark. For a tip that has to be read and waits for nothing. Without it and without `light-dismiss` the app closes the coach mark, through `active`. |
+| `light-dismiss` | `boolean` | One click or tap elsewhere closes the coach mark, and so does Escape. For a tip that covers content. Works with and without `dismissible`. |
 | `active` | `boolean` | Show the coach mark. Driven by the app; false by default. |
 | `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
 

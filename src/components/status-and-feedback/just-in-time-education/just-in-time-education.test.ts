@@ -5,7 +5,8 @@ import './just-in-time-education.js';
 import { justInTimeEducationStyles } from './just-in-time-education.styles.js';
 
 const MARKUP = '<nldd-just-in-time-education text="Begin hier" supporting-text="Typ een trefwoord"><button>Zoeken</button></nldd-just-in-time-education>';
-const MARKUP_DISMISSABLE = '<nldd-just-in-time-education dismissable text="Begin hier" supporting-text="Typ een trefwoord"><button>Zoeken</button></nldd-just-in-time-education>';
+const MARKUP_LIGHT = MARKUP.replace('<nldd-just-in-time-education', '<nldd-just-in-time-education light-dismiss');
+const MARKUP_DISMISSIBLE = '<nldd-just-in-time-education dismissible text="Begin hier" supporting-text="Typ een trefwoord"><button>Zoeken</button></nldd-just-in-time-education>';
 
 function isCalloutOpen(el: NLDDJustInTimeEducation): boolean {
 	const container = el.shadowRoot!.querySelector<HTMLElement>('.just-in-time-education');
@@ -119,6 +120,18 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		await waitForUpdate(el);
 	}
 
+	function closeReasons(): string[] {
+		const reasons: string[] = [];
+		el.addEventListener('close', e => reasons.push((e as CustomEvent).detail.reason));
+		return reasons;
+	}
+
+	function press(target: Element, key: string): KeyboardEvent {
+		const event = new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true });
+		target.dispatchEvent(event);
+		return event;
+	}
+
 	it('complete() sluit met reason "completed"', async () => {
 		await openCoachMark();
 
@@ -147,31 +160,16 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		expect(announcer.textContent).toBe('');
 	});
 
-	it('de geadviseerde interactie op het control sluit met "completed" wanneer dismissable', async () => {
-		await openCoachMark(MARKUP_DISMISSABLE);
-
-		let reason: string | undefined;
-		el.addEventListener('close', (e: Event) => { reason = (e as CustomEvent).detail.reason; });
+	it.each([['light-dismiss', MARKUP_LIGHT], ['dismissible', MARKUP_DISMISSIBLE]])('het control gebruiken sluit met "completed": %s', async (_, markup) => {
+		await openCoachMark(markup);
+		const reasons = closeReasons();
 		el.querySelector('button')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 		await waitForUpdate(el);
-
-		expect(reason).toBe('completed');
+		expect(reasons).toEqual(['completed']);
 	});
 
-	it('de geadviseerde interactie (slot-klik) sluit NIET wanneer niet dismissable', async () => {
-		await openCoachMark();
-
-		let reason: string | undefined;
-		el.addEventListener('close', (e: Event) => { reason = (e as CustomEvent).detail.reason; });
-		el.querySelector('button')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-		await waitForUpdate(el);
-
-		expect(reason).toBeUndefined();
-		expect(el.active).toBe(true);
-	});
-
-	it('toont en sluit via de dismiss-knop met "dismissed" wanneer dismissable', async () => {
-		await openCoachMark(MARKUP_DISMISSABLE);
+	it('toont en sluit via de dismiss-knop met "dismissed" wanneer dismissible', async () => {
+		await openCoachMark(MARKUP_DISMISSIBLE);
 
 		const button = el.shadowRoot!.querySelector<HTMLElement>('nldd-icon-button');
 		expect(button).not.toBeNull();
@@ -184,39 +182,112 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		expect(reason).toBe('dismissed');
 	});
 
-	it('toont geen dismiss-knop wanneer niet dismissable', async () => {
+	it('toont geen dismiss-knop wanneer niet dismissible', async () => {
 		await openCoachMark();
 		expect(el.shadowRoot!.querySelector('nldd-icon-button')).toBeNull();
 	});
 
-	it('sluit met "ignored" bij één klik buiten de coach-mark wanneer dismissable', async () => {
-		await openCoachMark(MARKUP_DISMISSABLE);
+	it('sluit met light-dismiss bij een klik ernaast met "ignored"', async () => {
+		await openCoachMark(MARKUP_LIGHT);
 		await nextTask(); // outside-listeners attach on the next task
-
-		let reason: string | undefined;
-		el.addEventListener('close', (e: Event) => { reason = (e as CustomEvent).detail.reason; });
-
+		const reasons = closeReasons();
 		document.body.click();
 		await waitForUpdate(el);
-		expect(reason).toBe('ignored');
+		expect(reasons).toEqual(['ignored']);
 	});
 
-	it('sluit NIET bij klikken buiten wanneer niet dismissable', async () => {
-		await openCoachMark();
+	it('sluit met light-dismiss bij een tik ernaast, maar niet als de muis loslaat', async () => {
+		await openCoachMark(MARKUP_LIGHT);
 		await nextTask();
+		const reasons = closeReasons();
+		document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse' }));
+		expect(reasons).toEqual([]);
+		document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
+		expect(reasons).toEqual(['ignored']);
+	});
 
-		let reason: string | undefined;
-		el.addEventListener('close', (e: Event) => { reason = (e as CustomEvent).detail.reason; });
-
-		document.body.click();
-		document.body.click();
+	it('sluit niet door de klik die hem opent', async () => {
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP_LIGHT);
+		const opener = document.createElement('button');
+		opener.onclick = () => { el.active = true; };
+		document.body.append(opener);
+		opener.click();
 		await waitForUpdate(el);
-		expect(reason).toBeUndefined();
+		await nextTask();
+		expect(el.active).toBe(true);
+		opener.remove();
+	});
+
+	it('sluit met light-dismiss met Escape waar de focus ook is, en houdt de toets voor zich', async () => {
+		await openCoachMark(MARKUP_LIGHT);
+		await nextTask();
+		const reasons = closeReasons();
+		press(document.body, 'a');
+		expect(reasons).toEqual([]);
+		expect(press(document.body, 'Escape').defaultPrevented).toBe(true);
+		expect(reasons).toEqual(['dismissed']);
+		expect(press(document.body, 'Escape').defaultPrevented).toBe(false);
+	});
+
+	it('laat Escape aan een overlay die hem al afhandelt', async () => {
+		await openCoachMark(MARKUP_LIGHT);
+		await nextTask();
+		const reasons = closeReasons();
+		const overlay = document.createElement('div');
+		overlay.addEventListener('keydown', e => e.preventDefault());
+		document.body.append(overlay);
+		press(overlay, 'Escape');
+		expect(reasons).toEqual([]);
+		overlay.remove();
+	});
+
+	it('laat Escape aan een modale dialoog waar de tip niet in staat', async () => {
+		await openCoachMark(MARKUP_LIGHT);
+		await nextTask();
+		const reasons = closeReasons();
+		const dialog = document.createElement('dialog');
+		document.body.append(dialog);
+		dialog.showModal();
+		expect(press(dialog, 'Escape').defaultPrevented).toBe(false);
+		expect(reasons).toEqual([]);
+		dialog.remove();
+	});
+
+	it.each([
+		['standaard', MARKUP],
+		['dismissible', MARKUP_DISMISSIBLE],
+	])('blijft staan bij een klik, tik of toets ernaast: %s', async (_, markup) => {
+		await openCoachMark(markup);
+		await nextTask();
+		const reasons = closeReasons();
+		document.body.click();
+		document.body.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
+		press(document.body, 'a');
+		press(document.body, 'Escape');
+		expect(reasons).toEqual([]);
 		expect(el.active).toBe(true);
 	});
 
-	it('klikken binnen de coach-mark sluit niet, ook niet wanneer dismissable', async () => {
-		await openCoachMark(MARKUP_DISMISSABLE);
+	it('combineert de sluitknop met light-dismiss', async () => {
+		await openCoachMark(MARKUP_DISMISSIBLE.replace('dismissible', 'dismissible light-dismiss'));
+		await nextTask();
+		const reasons = closeReasons();
+		expect(el.shadowRoot!.querySelector('nldd-icon-button')).not.toBeNull();
+		document.body.click();
+		expect(reasons).toEqual(['ignored']);
+	});
+
+	it('laat het sluiten standaard aan de app, ook als iemand het control gebruikt', async () => {
+		await openCoachMark();
+		const reasons = closeReasons();
+		el.querySelector('button')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+		expect(reasons).toEqual([]);
+		el.complete();
+		expect(reasons).toEqual(['completed']);
+	});
+
+	it('klikken binnen de coach-mark sluit niet', async () => {
+		await openCoachMark(MARKUP_LIGHT);
 		await nextTask();
 
 		let reason: string | undefined;
@@ -231,7 +302,7 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 	});
 
 	it('sluit met "ignored" bij een klik in een ANDERE shadow root (composed-path is shadow-aware)', async () => {
-		await openCoachMark(MARKUP_DISMISSABLE);
+		await openCoachMark(MARKUP_LIGHT);
 		await nextTask();
 
 		// A click whose origin sits in a different shadow tree: its composedPath
@@ -252,8 +323,8 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		sibling.remove();
 	});
 
-	it('verplaatst focus naar de callout bij openen (dismissable) en terug naar het control bij sluiten', async () => {
-		await openCoachMark(MARKUP_DISMISSABLE);
+	it('verplaatst focus naar de callout bij openen (dismissible) en terug naar het control bij sluiten', async () => {
+		await openCoachMark(MARKUP_DISMISSIBLE);
 		const container = el.shadowRoot!.querySelector('.just-in-time-education')!;
 		expect(el.shadowRoot!.activeElement).toBe(container);
 
@@ -263,12 +334,12 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		expect(document.activeElement).toBe(el.querySelector('button'));
 	});
 
-	it('laat de pagina staan bij openen (dismissable)', async () => {
+	it('laat de pagina staan bij openen (dismissible)', async () => {
 		const above = document.createElement('div');
 		const below = document.createElement('div');
 		above.style.height = below.style.height = '3000px';
 		document.body.prepend(above);
-		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSABLE);
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSIBLE);
 		document.body.append(below);
 		window.scrollTo(0, 2900);
 		el.active = true;
@@ -285,7 +356,7 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		below.style.height = '4000px';
 		const dialog = document.createElement(open ? 'dialog' : 'div');
 		dialog.style.cssText = 'height: 80vh; box-sizing: border-box;';
-		dialog.innerHTML = `<div style="height: 100%; display: flex; align-items: flex-end">${MARKUP_DISMISSABLE}</div>`;
+		dialog.innerHTML = `<div style="height: 100%; display: flex; align-items: flex-end">${MARKUP_DISMISSIBLE}</div>`;
 		document.body.prepend(dialog, below);
 		(dialog as HTMLDialogElement).showModal?.();
 		el = dialog.querySelector<NLDDJustInTimeEducation>('nldd-just-in-time-education')!;
@@ -297,13 +368,13 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		below.remove();
 	});
 
-	it('laat focus met rust bij openen wanneer niet dismissable', async () => {
+	it('laat focus met rust bij openen wanneer niet dismissible', async () => {
 		await openCoachMark();
 		expect(el.shadowRoot!.activeElement).toBeNull();
 	});
 
-	it('gebruikt role="dialog" + tabindex bij dismissable, role="region" zonder tabindex bij niet, titel als aria-label', async () => {
-		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSABLE);
+	it('gebruikt role="dialog" + tabindex bij dismissible, role="region" zonder tabindex bij niet, titel als aria-label', async () => {
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSIBLE);
 		await waitForUpdate(el);
 		const dialog = el.shadowRoot!.querySelector('.just-in-time-education')!;
 		expect(dialog.getAttribute('role')).toBe('dialog');
@@ -322,8 +393,8 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		expect(region.getAttribute('aria-label')).toBe('Begin hier');
 	});
 
-	it('sluit met "dismissed" bij Escape terwijl focus in de callout zit (dismissable)', async () => {
-		await openCoachMark(MARKUP_DISMISSABLE);
+	it('sluit met "dismissed" bij Escape terwijl focus in de callout zit (dismissible)', async () => {
+		await openCoachMark(MARKUP_DISMISSIBLE);
 		const container = el.shadowRoot!.querySelector<HTMLElement>('.just-in-time-education')!;
 		expect(el.shadowRoot!.activeElement).toBe(container);
 
@@ -365,7 +436,7 @@ describe('nldd-just-in-time-education focusindicator op de callout', () => {
 	// Opened with the mouse, the component marks the container so the rule above
 	// leaves the ring off. A keyboard user still gets it.
 	it('markeert de callout als met de muis geopend', async () => {
-		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSABLE);
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSIBLE);
 		await waitForUpdate(el);
 		document.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'mouse', bubbles: true }));
 		el.active = true;
@@ -374,7 +445,7 @@ describe('nldd-just-in-time-education focusindicator op de callout', () => {
 	});
 
 	it('markeert de callout niet als met het toetsenbord geopend', async () => {
-		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSABLE);
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSIBLE);
 		await waitForUpdate(el);
 		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
 		el.active = true;

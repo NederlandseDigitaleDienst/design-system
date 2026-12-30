@@ -1,0 +1,8 @@
+severity: warn
+context: 'nldd-just-in-time-education[dismissable]'
+removed: ['dismissable']
+fix: { rename: { dismissable: dismissible } }
+message: 'The `dismissable` attribute is now `dismissible`, and a click elsewhere no longer closes the tip. Add `light-dismiss` where it should.'
+examples:
+  passed: ['<nldd-just-in-time-education dismissible text="Nieuw: filteren"><nldd-button text="Filter"></nldd-button></nldd-just-in-time-education>']
+  failed: ['<nldd-just-in-time-education dismissable text="Nieuw: filteren"><nldd-button text="Filter"></nldd-button></nldd-just-in-time-education>']

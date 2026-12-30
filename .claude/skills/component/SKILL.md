@@ -465,7 +465,7 @@ rowHeader, currentType
 [8. Elements: welke onderdelen er zijn]
 showSearchButton, searchButton, noPicker, noFilter,
 actions, reactionPopover, showActions, noCopy, lineNumbers, weekNumbers, histogram, hasDragHandle, reorderHandle,
-hideAuthors, noAvatars, noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, dismissable, describable, retryable,
+hideAuthors, noAvatars, noArrow, arrowLength, noBackdrop, mdTitleBar, dismissible, describable, retryable,
 tokenControl, hideLgText, maxItems, counter
 
 [9. Elements content]
@@ -479,7 +479,7 @@ showAccessibleLabel, hideAccessibleLabel
 [11. Behavior]
 modeless, movable, hasContent, alwaysVisible,
 showLoadMore, lazyLoad, collapseAnchor, contentPriority, priority, anchor,
-noTab, roving, timing, tooltipPlacement, tooltipTiming, duration, noLightDismiss, noCollapse,
+noTab, roving, timing, tooltipPlacement, tooltipTiming, duration, lightDismiss, noLightDismiss, noCollapse,
 wrap, singleLine, uppercase, syntax, annotatable, enterSends, sendKey, query,
 queryMarkMode, aliases, filterFn, firstDayOfWeek, hrefPattern,
 richTextEditorFor, richTextEditorCommand, sidebarSectionOnly, parent

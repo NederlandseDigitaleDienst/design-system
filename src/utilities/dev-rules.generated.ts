@@ -435,6 +435,11 @@ export const devRules: DevRule[] = [
 		"context": ":is(nldd-button, nldd-icon-button, nldd-toggle-button, nldd-link):state(no-interest-target)"
 	},
 	{
+		"id": "just-in-time-education-dismissable-renamed",
+		"message": "The `dismissable` attribute is now `dismissible`, and a click elsewhere no longer closes the tip. Add `light-dismiss` where it should.",
+		"context": "nldd-just-in-time-education[dismissable]"
+	},
+	{
 		"id": "kanban-column-needs-name",
 		"message": "nldd-kanban-column needs `text` or `accessible-label`; it is what a screen reader hears when an item moves to it.",
 		"context": "nldd-kanban-column",

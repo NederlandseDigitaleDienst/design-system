@@ -15,8 +15,8 @@ export function justInTimeEducationTemplate(component: NLDDJustInTimeEducation):
 		></div>
 		<div class="just-in-time-education"
 			popover="manual"
-			role=${component.dismissable ? 'dialog' : 'region'}
-			tabindex=${component.dismissable ? '-1' : nothing}
+			role=${component.dismissible ? 'dialog' : 'region'}
+			tabindex=${component.dismissible ? '-1' : nothing}
 			aria-label=${component.text || component._t('components.just-in-time-education.accessible-label')}
 			@keydown=${component._handleCalloutKeydown}
 		>
@@ -33,7 +33,7 @@ export function justInTimeEducationTemplate(component: NLDDJustInTimeEducation):
 						</p>
 					` : nothing}
 				</div>
-				${component.dismissable ? html`
+				${component.dismissible ? html`
 					<div class="just-in-time-education__dismiss-button">
 						<nldd-icon-button
 							icon="dismiss"

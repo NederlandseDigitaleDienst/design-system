@@ -9,14 +9,20 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Breaking
+
+- **`dismissable` on `nldd-just-in-time-education` is now `dismissible`, and a click or key press elsewhere no longer closes the tip.** `dismissible` is the name `nldd-banner` has for its dismiss button. The button, Escape in the tip and using the control still close it. Add `light-dismiss` where a click elsewhere should close it too. Code that opens the tip again after `ignored` can go. `nldd lint` reports it as `just-in-time-education-dismissable-renamed`, and `--fix` renames it. A tip without the attribute works as before.
+
 ### Added
 
+- **`light-dismiss` on `nldd-just-in-time-education`** closes the tip on one click or tap elsewhere, or on Escape. Use it for a tip that covers content. It works with and without `dismissible`.
 - **A click or tap on the title in `nldd-top-title-bar` scrolls the page back to the top.** It works in a bar with `collapse-anchor`, once the title shows there. The keyboard has Home for this. The page scrolls at once for someone who asks for less motion.
 
 ### Changed
 
 - **The open list of `nldd-dropdown` looks like `nldd-menu`, in the colors of the theme.** The browser drew it in the colors of the system, such as the blue of macOS. This goes for a mouse or trackpad, in a browser that lets a page style the list. Touch keeps the picker of the device. It is still a native `<select>`, so your markup stays the same. A narrow `nldd-pagination` has the same list.
 - **`nldd-toggle-button`, `nldd-segmented-control`, `nldd-tab-bar`, `nldd-checkbox`, `nldd-radio-button`, `nldd-date-picker` and `nldd-time-picker` fade between colors on hover,** as `nldd-button` does. They change at once for someone who asks for less motion.
+- **The text of `nldd-just-in-time-education` is upright.** It was italic, so a page with a tip loaded the italic font for two lines. Its lines are also about as long as each other, so no word stands alone on the last one.
 - **The arrow of `nldd-just-in-time-education` has the head of the arrow icon.** It was a solid triangle.
 - **The characters in the keycaps of `nldd-keyboard-shortcut` are larger.** The keycap itself stays the same size.
 - **The keycaps in `nldd-button` are larger.** They are as large again as `size="inherit"` makes them in text of that size.
@@ -25,7 +31,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
-- **The page stays where it is when an `nldd-just-in-time-education` with `dismissable` opens.** In Chromium and Firefox it scrolled to the top, so the control and the callout were out of view. A workaround that scrolls back can go.
+- **The page stays where it is when an `nldd-just-in-time-education` with a dismiss button opens.** In Chromium and Firefox it scrolled to the top, so the control and the callout were out of view. A workaround that scrolls back can go.
 - **`placement="auto"` on `nldd-just-in-time-education` picks a side that is in view in a modal dialog or a fixed bar.** It weighed the room on the page behind it, so the callout could end up below the edge of the screen.
 - **`nldd-combo-box` opens on the option you chose.** It opened on the first one, so in a long list you had to look for your choice again, and Enter picked the first option. Once you type, it still starts on the best match.
 - **`nldd lint` reports a section right in an `nldd-shell` in a component file too (`section-goes-in-page`).** In JSX or a Vue component it said nothing, because an `nldd-page` could be in another file. Around an `nldd-shell` it cannot. It also reports a section one element deeper, such as in an `nldd-navigation-split-view` without an `nldd-page`. ([#623](https://github.com/NederlandseDigitaleDienst/design-system/issues/623))
