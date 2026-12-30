@@ -23,7 +23,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
-- **`nldd compare` marks nothing behind a window.** The page behind a window or a menu got frames that ran across that window. What is out of sight is now left out, and a frame stops where the window starts. What shows through a backdrop is still compared.
+- **`nldd compare` marks nothing behind a window.** The page behind an open window or menu got frames that ran across it. What lies behind a modal dialog or a popover in both versions is now left out, and a frame stops where the window starts. A window an app builds itself, without `<dialog>` or `popover`, is not recognized.
 - **The upgrade action builds a site whose tools write in the home directory.** Astro stopped on `~/.config/astro`, so an Astro site got no pictures. A build can now add files anywhere in the home directory, and they are gone after it. `npm install --global` and `bundle install` work there too.
 - **The upgrade action makes pictures that failed before.** When the site did not build, a later run made none as long as nothing else changed. It now tries again until the pictures are of the last commit of the pull request.
 

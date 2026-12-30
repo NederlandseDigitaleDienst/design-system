@@ -9,11 +9,8 @@
  *
  * An image is `{ width, height, data }` with four bytes per pixel, as a canvas
  * gives it. A box is `{ tag, depth, x, y, w, h }`: an element in document
- * order, with how deep it sits and where it is on the page. What lies over it,
- * such as a window, is in `under`: a list of `{ x, y, w, h, rx, ry, of }`, with
- * the radii of its corners and its place among the boxes. `hidden` says that
- * something lies over it wherever we looked. What lies over an element and is
- * itself none of the design system is a box as well, with `app`.
+ * order, with how deep it sits and where it is on the page. `under` has the
+ * windows that lie over it, as `{ x, y, w, h }`.
  */
 
 /**
@@ -27,15 +24,11 @@ export const ROW_SHIFTS = [0, 1, -1, 2, -2, 3, -3, 4, -4];
 
 export const isDrawn = (box) => box.w > 0 && box.h > 0;
 
-/** Whether something else lies over the box at this place on the page. */
-export const isUnder = (box, x, y) => (box.under ?? []).some((over) => {
-	if (x < over.x || x >= over.x + over.w || y < over.y || y >= over.y + over.h) return false;
-	// How far into a corner this is, from where its curve starts.
-	const { rx = 0, ry = 0 } = over;
-	const dx = Math.max(over.x + rx - x, x + 1 - (over.x + over.w - rx), 0);
-	const dy = Math.max(over.y + ry - y, y + 1 - (over.y + over.h - ry), 0);
-	return dx === 0 || dy === 0 || (dx / rx) ** 2 + (dy / ry) ** 2 <= 1;
-});
+/** Whether a window lies over the box at this place on the page. */
+export const isUnder = (box, x, y) => (box.under ?? []).some((over) => x >= over.x && x < over.x + over.w && y >= over.y && y < over.y + over.h);
+
+/** Whether nothing of the box is left to see: a window lies over all of it. */
+const isBehind = (box) => (box.under ?? []).some((over) => box.x >= over.x && box.y >= over.y && box.x + box.w <= over.x + over.w && box.y + box.h <= over.y + over.h);
 
 /** Whether the pixel at byte `i` of one image differs from the one at byte `j` of the other. */
 export function pixelsDiffer(a, i, b, j) {
@@ -79,15 +72,14 @@ export function alignBoxes(before, after) {
  * Lines of text inside an element may each sit a pixel or two higher or lower
  * after an upgrade, and not all by the same amount. That is not a different
  * look. So every row of pixels looks for its match a few rows up or down. A
- * color that changed has no match at any row. What lies over an element is not
- * part of its look.
+ * color that changed has no match at any row. What a window hides in both is
+ * not looked at.
  */
 export function sameLook(a, box, b, other) {
 	const w = Math.min(box.w, other.w, a.width - box.x, b.width - other.x);
 	const h = Math.min(box.h, other.h, a.height - box.y, b.height - other.y);
 	if (w <= 2 || h <= 4 || box.x < 0 || other.x < 0 || box.y < 0 || other.y < 0) return true;
 	const rowLimit = Math.max(3, w * 0.015);
-	const hasOver = Boolean(box.under || other.under);
 	let unmatched = 0;
 	for (let y = 2; y < h - 2; y++) {
 		let found = false;
@@ -97,9 +89,7 @@ export function sameLook(a, box, b, other) {
 			let count = 0;
 			let i = ((box.y + y) * a.width + box.x + 1) * 4;
 			let j = ((other.y + row) * b.width + other.x + 1) * 4;
-			for (let x = 1; x < w - 1 && count <= rowLimit; x++, i += 4, j += 4) {
-				if (pixelsDiffer(a, i, b, j) && !(hasOver && (isUnder(box, box.x + x, box.y + y) || isUnder(other, other.x + x, other.y + row)))) count++;
-			}
+			for (let x = 1; x < w - 1 && count <= rowLimit; x++, i += 4, j += 4) if (pixelsDiffer(a, i, b, j) && !(isUnder(box, box.x + x, box.y + y) && isUnder(other, other.x + x, other.y + row))) count++;
 			if (count <= rowLimit) {
 				found = true;
 				break;
@@ -130,7 +120,7 @@ export function emptyBeyond(image, box, w, h) {
 		if (x1 <= x0 || y1 <= y0) return true;
 		const reference = around ? (around[1] * image.width + around[0]) * 4 : (y0 * image.width + x0) * 4;
 		for (let y = y0; y < y1; y++) {
-			for (let x = x0; x < x1; x++) if (pixelsDiffer(image, (y * image.width + x) * 4, image, reference) && !isUnder(box, x, y)) return false;
+			for (let x = x0; x < x1; x++) if (pixelsDiffer(image, (y * image.width + x) * 4, image, reference)) return false;
 		}
 		return true;
 	};
@@ -141,10 +131,8 @@ export function emptyBeyond(image, box, w, h) {
 /** What happened to one element that is on both pages: '' for nothing to see. */
 export function changeOf(a, box, b, other) {
 	if (!isDrawn(box) && !isDrawn(other)) return '';
-	// Behind something in both: only what is to see past it counts, and a size is not.
-	if (box.hidden && other.hidden) return sameLook(a, box, b, other) ? '' : 'look';
-	if (box.hidden) return isDrawn(other) ? 'new' : '';
-	if (other.hidden) return isDrawn(box) ? 'gone' : '';
+	// Out of sight in only one of the two is a change.
+	if (isBehind(box) && isBehind(other)) return '';
 	if (!isDrawn(other)) return 'gone';
 	if (!isDrawn(box)) return 'new';
 	if (Math.abs(box.w - other.w) > 1 || Math.abs(box.h - other.h) > 1) {
@@ -169,14 +157,13 @@ export function changeOf(a, box, b, other) {
 export function changedElements(a, before, b, after) {
 	const NONE = { x: 0, y: 0, w: 0, h: 0 };
 	const { pairs, gone, added } = alignBoxes(before, after);
-	const isShown = (box) => isDrawn(box) && !box.hidden && !box.app;
-	const drawnGone = gone.filter(isShown);
+	const drawnGone = gone.filter(isDrawn);
 	const taken = new Set();
 	const marks = [];
 	let replaced = 0;
 	for (const box of drawnGone) {
 		const twin = added.find((other) =>
-			isDrawn(other) && !other.app && !taken.has(other)
+			isDrawn(other) && !taken.has(other)
 			&& Math.abs(other.w - box.w) <= 2 && Math.abs(other.h - box.h) <= 2 && Math.abs(other.x - box.x) <= 2
 			&& sameLook(a, box, b, other));
 		if (twin) {
@@ -186,22 +173,11 @@ export function changedElements(a, before, b, after) {
 			marks.push({ tag: box.tag, kind: 'gone', before: box, after: NONE });
 		}
 	}
-	for (const box of added) if (isShown(box) && !taken.has(box)) marks.push({ tag: box.tag, kind: 'new', before: NONE, after: box });
+	for (const box of added) if (isDrawn(box) && !taken.has(box)) marks.push({ tag: box.tag, kind: 'new', before: NONE, after: box });
 
-	const kinds = pairs.map(([box, other]) => {
-		const kind = changeOf(a, box, b, other);
-		// Of an element of the app only the size counts here. Another look of it is for looseBlocks.
-		return box.app && kind !== 'size' ? '' : kind;
-	});
-	// A window that came or grew tells what went out of sight behind it. One that only moved has no mark, and tells nothing.
-	const telling = new Set(marks.flatMap((mark) => [mark.before, mark.after]));
-	pairs.forEach((pair, index) => kinds[index] === 'size' && pair.forEach((box) => telling.add(box)));
-	const isTold = (box, boxes) => box.hidden && box.under.some(({ of }) => telling.has(boxes[of]));
-	pairs.forEach(([box, other], index) => {
-		if (Boolean(box.hidden) !== Boolean(other.hidden) && (isTold(box, before) || isTold(other, after))) kinds[index] = '';
-	});
+	const kinds = pairs.map(([box, other]) => changeOf(a, box, b, other));
 	const moved = pairs
-		.filter(([box, other], index) => !kinds[index] && isShown(box) && isShown(other) && (box.x !== other.x || box.y !== other.y))
+		.filter(([box, other], index) => !kinds[index] && isDrawn(box) && (box.x !== other.x || box.y !== other.y))
 		.flatMap((pair) => pair);
 	for (let index = 0; index < kinds.length; index++) {
 		if (!kinds[index]) continue;
@@ -212,8 +188,7 @@ export function changedElements(a, before, b, after) {
 				break;
 			}
 		}
-		const [box, other] = pairs[index];
-		if (!inner) marks.push({ tag: box.tag, kind: kinds[index], before: kinds[index] === 'new' ? NONE : box, after: kinds[index] === 'gone' ? NONE : other });
+		if (!inner) marks.push({ tag: pairs[index][0].tag, kind: kinds[index], before: pairs[index][0], after: pairs[index][1] });
 	}
 	return { marks, replaced, moved };
 }
@@ -231,7 +206,7 @@ export function looseBlocks(a, b, explained, cell = 16) {
 	const rows = Math.ceil(a.height / cell);
 	const cells = new Uint8Array(columns * rows);
 	const boxes = explained.filter(isDrawn);
-	const covered = (x, y) => boxes.some((box) => x >= box.x - 2 && x <= box.x + box.w + 2 && y >= box.y - 2 && y <= box.y + box.h + 2 && !isUnder(box, x, y));
+	const covered = (x, y) => boxes.some((box) => x >= box.x - 2 && x <= box.x + box.w + 2 && y >= box.y - 2 && y <= box.y + box.h + 2);
 	for (let y = 0; y < a.height; y++) {
 		for (let x = 0; x < a.width; x++) {
 			const i = (y * a.width + x) * 4;

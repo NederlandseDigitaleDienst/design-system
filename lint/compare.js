@@ -31,113 +31,34 @@ const coreForPage = () => readFileSync(new URL('./compare-core.js', import.meta.
 
 /**
  * Runs in the page that is photographed: every design system element in document order, with its box on the page
- * and what lies over it. An element of the app that lies over one of them is in the list too, with `app`.
+ * and the windows that lie over it. A window is what the browser itself puts above everything else: a modal dialog or
+ * a popover. What else may lie over an element cannot be told for sure, and is not looked at.
  */
 function boxesInPage() {
 	const parentOf = (element) => element.assignedSlot ?? element.parentElement ?? element.getRootNode().host;
-	const boxOf = (element) => {
-		const rect = element.getBoundingClientRect();
-		return { x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height) };
-	};
-	const topAt = (x, y) => {
-		let top = document.elementFromPoint(x, y);
-		for (let inner = top?.shadowRoot?.elementFromPoint(x, y); inner && inner !== top; inner = top.shadowRoot?.elementFromPoint(x, y)) top = inner;
-		return top;
-	};
-	const looks = new Map();
-	const lookOf = (element) => {
-		if (!looks.has(element)) {
-			const { backgroundColor, opacity, mixBlendMode, clipPath, maskImage, borderTopLeftRadius, borderTopRightRadius, borderBottomLeftRadius, borderBottomRightRadius, overflow, position } = getComputedStyle(element);
-			const { width, height } = element.getBoundingClientRect();
-			/** `16px`, `50%` or `16px 8px`, as the widest corner of the four. */
-			const radius = (axis, size) => Math.min(size / 2, Math.max(...[borderTopLeftRadius, borderTopRightRadius, borderBottomLeftRadius, borderBottomRightRadius].map((corner) => {
-				const part = corner.split(' ')[axis] ?? corner;
-				return part.endsWith('%') ? parseFloat(part) / 100 * size : parseFloat(part) || 0;
-			})));
-			looks.set(element, {
-				// A picture or a gradient is not looked at: then the frames stay, as they do beyond the height of the window.
-				// A color with an alpha ends on it: `rgba(0, 0, 0, 0.5)`, `color(srgb 0 0 0 / 0.5)`.
-				filled: !/^rgba\(|\/|^transparent$/.test(backgroundColor),
-				// What is behind it can show through, or next to its shape.
-				faded: Number(opacity) < 1 || mixBlendMode !== 'normal' || clipPath !== 'none' || maskImage !== 'none',
-				clips: overflow !== 'visible',
-				fixed: position === 'fixed',
-				rx: radius(0, width),
-				ry: radius(1, height),
-			});
-		}
-		return looks.get(element);
-	};
-	/** The part of an element that can lie over another: not what a scrolling parent cuts off. */
-	const coverOf = (element) => {
-		let { left, top, right, bottom } = element.getBoundingClientRect();
-		// What is fixed, or in the top layer, is cut off by nothing around it.
-		const isFree = (one) => lookOf(one).fixed || one.matches(':modal, :popover-open');
-		for (let inner = element, parent; !isFree(inner) && (parent = parentOf(inner)) && parent !== document.body && parent !== document.documentElement; inner = parent) {
-			if (!lookOf(parent).clips) continue;
-			const edge = parent.getBoundingClientRect();
-			[left, top, right, bottom] = [Math.max(left, edge.left), Math.max(top, edge.top), Math.min(right, edge.right), Math.min(bottom, edge.bottom)];
-		}
-		const { rx, ry } = lookOf(element);
-		return { x: Math.round(left + scrollX), y: Math.round(top + scrollY), w: Math.round(right - left), h: Math.round(bottom - top), rx, ry };
-	};
-	/** The outermost filled element that lies over this one here. A backdrop one can see through hides nothing. */
-	const overAt = (target, own, x, y) => {
-		let over = null;
-		let element = topAt(x, y);
-		for (; element && !own.has(element); element = parentOf(element)) {
-			const { filled, faded } = lookOf(element);
-			if (faded) over = null;
-			else if (filled) {
+	const isWindow = (element) => element.matches(':modal, :popover-open');
+	const inWindow = (element) => Boolean(element) && (isWindow(element) || inWindow(parentOf(element)));
+	// One with a see-through background hides nothing.
+	const windows = [];
+	const look = (root) => {
+		for (const element of root.querySelectorAll('*')) {
+			if (isWindow(element) && !/^rgba\(|\/|^transparent$/.test(getComputedStyle(element).backgroundColor)) {
 				const rect = element.getBoundingClientRect();
-				if (x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom) over = element;
+				windows.push({ x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height) });
 			}
+			if (element.shadowRoot) look(element.shadowRoot);
 		}
-		// What is inside the element is a part of it.
-		return element === target ? null : over;
 	};
-	const isInModal = (element) => Boolean(element) && (element.matches(':modal') || isInModal(parentOf(element)));
-	const underOf = (element) => {
-		const rect = element.getBoundingClientRect();
-		if (rect.width < 1 || rect.height < 1) return {};
-		const own = new Set();
-		for (let parent = element; parent; parent = parentOf(parent)) own.add(parent);
-		// The browser does not find what takes no clicks, so what it finds there can be behind the element.
-		if (getComputedStyle(element).pointerEvents === 'none' || [...own].some((one) => one.inert)) return {};
-		// Nor does it find a popover next to an open modal window, and that can be the one on top.
-		const isPopover = [...own].some((one) => one.matches(':popover-open'));
-		const found = new Set();
-		let isHidden = true;
-		for (const across of [0.02, 0.25, 0.5, 0.75, 0.98]) {
-			for (const down of [0.05, 0.5, 0.95]) {
-				const over = overAt(element, own, rect.left + rect.width * across, rect.top + rect.height * down);
-				if (over && !(isPopover && isInModal(over))) found.add(over);
-				else isHidden = false;
-			}
-		}
-		return found.size === 0 ? {} : { under: [...found], hidden: isHidden };
-	};
-	const places = new Map([...document.querySelectorAll('*')].map((element, index) => [element, index]));
-	/** Where an element is in the document. One in a shadow root comes right after its host. */
-	const placeOf = (element) => places.get(element) ?? placeOf(element.getRootNode().host) + 0.5;
-	const own = [...places.keys()].filter((element) => element.localName.startsWith('nldd-'));
-	const unders = new Map(own.map((element) => [element, underOf(element)]));
-	const covers = new Set([...unders.values()].flatMap(({ under = [] }) => under));
-	const listed = [...new Set([...own, ...covers])].sort((a, b) => placeOf(a) - placeOf(b));
-	const numbers = new Map(listed.map((element, index) => [element, index]));
-	return listed.map((element) => {
-		// Counted in elements of this list: what comes after this one and is deeper, is then inside it.
-		let depth = 0;
-		for (let parent = parentOf(element); parent; parent = parentOf(parent)) if (numbers.has(parent)) depth++;
-		const { under, hidden } = unders.get(element) ?? {};
-		return {
-			tag: element.localName,
-			depth,
-			...boxOf(element),
-			...(!unders.has(element) && { app: true }),
-			...(under && { hidden, under: under.map((over) => ({ ...coverOf(over), of: numbers.get(over) })) }),
-		};
-	});
+	look(document);
+	return [...document.querySelectorAll('*')]
+		.filter((element) => element.localName.startsWith('nldd-'))
+		.map((element) => {
+			const rect = element.getBoundingClientRect();
+			// Counted in elements of the design system: what comes after this one and is deeper, is then inside it.
+			let depth = 0;
+			for (let parent = element.parentElement; parent; parent = parent.parentElement) if (parent.localName.startsWith('nldd-')) depth++;
+			return { tag: element.localName, depth, x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height), ...(windows.length > 0 && !inWindow(element) && { under: windows }) };
+		});
 }
 
 /**
@@ -195,7 +116,7 @@ async function drawInPage({ before, after, labels }) {
 			if (!isDrawn(box)) continue;
 			const rect = [left + box.x * SCALE, TOP + box.y * SCALE, box.w * SCALE, box.h * SCALE];
 			context.save();
-			// Not over what lies on top of the element, such as a window.
+			// Not over a window that lies on top of the element.
 			for (const { x, y, w, h } of box.under ?? []) {
 				const clip = new Path2D();
 				clip.rect(0, 0, canvas.width, canvas.height);
