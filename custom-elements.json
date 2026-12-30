@@ -60361,7 +60361,7 @@
               },
               "default": "''",
               "fieldName": "arrowLength",
-              "description": "Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped."
+              "description": "Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped. On an empty page, `160px` brings the text of a control in a corner closer to where people look."
             },
             {
               "name": "dismissible",

@@ -124,6 +124,7 @@ const openTip = (event: Event) => {
 /**
  * Een tip op een leeg scherm wacht tot er iets is. Koppel `active` aan die
  * toestand en niet aan de klik: wie annuleert, heeft nog steeds een leeg scherm.
+ * Met een langere `arrow-length` komt de tekst verder uit de hoek.
  */
 export const TotErInhoudIs = {
 	name: 'Tot er inhoud is',
@@ -135,6 +136,8 @@ export const TotErInhoudIs = {
 	id="tip"
 	text="Hier begin je een aanvraag"
 	supporting-text="Je hebt nog geen aanvragen."
+	placement="bottom"
+	arrow-length="160px"
 >
 	<nldd-button text="Nieuwe aanvraag"></nldd-button>
 </nldd-just-in-time-education>
@@ -148,10 +151,12 @@ export const TotErInhoudIs = {
 		},
 	},
 	render: () => html`
-		<div style="display: flex; justify-content: center; padding-block: 48px;">
+		<div style="display: flex; justify-content: flex-end; padding-block: 0 260px;">
 			<nldd-just-in-time-education
 				text="Hier begin je een aanvraag"
 				supporting-text="Je hebt nog geen aanvragen."
+				placement="bottom"
+				arrow-length="160px"
 				active
 			>
 				<nldd-button text="Nieuwe aanvraag"></nldd-button>

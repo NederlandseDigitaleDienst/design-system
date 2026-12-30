@@ -5339,7 +5339,7 @@ A guided-discovery coach mark. Put a control (nldd-search-field, for instance) i
 | `text` | `string` | Title of the callout. |
 | `supporting-text` | `string` | Supporting text under the title. |
 | `no-arrow` | `boolean` | Hide the arrow; the card then sits close against the control. |
-| `arrow-length` | `string` | Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped. |
+| `arrow-length` | `string` | Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped. On an empty page, `160px` brings the text of a control in a corner closer to where people look. |
 | `dismissible` | `boolean` | Show a dismiss button, so the user can close the coach mark. For a tip that has to be read and waits for nothing. Without it and without `light-dismiss` the app closes the coach mark, through `active`. |
 | `light-dismiss` | `boolean` | One click or tap elsewhere closes the coach mark, and so does Escape. For a tip that covers content. Works with and without `dismissible`. |
 | `active` | `boolean` | Show the coach mark. Driven by the app; false by default. |

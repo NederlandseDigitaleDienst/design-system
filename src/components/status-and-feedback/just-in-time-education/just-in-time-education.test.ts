@@ -1,6 +1,7 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDJustInTimeEducation } from './just-in-time-education.js';
+import themeBase from '../../../assets/styles/theme-base.css?raw';
 import './just-in-time-education.js';
 import { justInTimeEducationStyles } from './just-in-time-education.styles.js';
 
@@ -451,5 +452,53 @@ describe('nldd-just-in-time-education focusindicator op de callout', () => {
 		el.active = true;
 		await waitForUpdate(el);
 		expect(callout(el).classList.contains('is-pointer-focus')).toBe(false);
+	});
+});
+
+describe('nldd-just-in-time-education – opschuiven naar het midden', () => {
+	let el: NLDDJustInTimeEducation;
+
+	// The length of the arrow comes from the tokens.
+	const tokens = document.createElement('style');
+	tokens.textContent = themeBase;
+
+	beforeEach(() => {
+		document.head.append(tokens);
+	});
+
+	afterEach(() => {
+		if (el) cleanup(el);
+		tokens.remove();
+	});
+
+	/** How far the card is from straight below the control, positive to the right. */
+	async function lean(left: string, attributes = 'placement="bottom" arrow-length="400px"'): Promise<{ lean: number; toMiddle: number }> {
+		el = await fixture<NLDDJustInTimeEducation>(`<nldd-just-in-time-education ${attributes} text="Tip"><button style="position: fixed; top: 0; left: ${left}; width: 20px">Z</button></nldd-just-in-time-education>`);
+		el.active = true;
+		const callout = el.shadowRoot!.querySelector<HTMLElement>('.just-in-time-education')!;
+		await expect.poll(() => callout.hasAttribute('positioned')).toBe(true);
+		const middle = (target: Element) => {
+			const rect = target.getBoundingClientRect();
+			return rect.left + rect.width / 2;
+		};
+		const control = middle(el.querySelector('button')!);
+		return { lean: middle(callout) - control, toMiddle: window.innerWidth / 2 - control };
+	}
+
+	it.each(['70%', '25%'])('schuift een kwart van de afstand op: control op %s', async left => {
+		const { lean: moved, toMiddle } = await lean(left);
+		expect(Math.abs(toMiddle)).toBeGreaterThan(40);
+		expect(moved).toBeCloseTo(toMiddle / 4, 0);
+	});
+
+	it('blijft recht onder een control in het midden', async () => {
+		expect((await lean('calc(50% - 10px)')).lean).toBeCloseTo(0, 0);
+	});
+
+	it('schuift nooit verder op dan de pijl lang is', async () => {
+		// A share this large would go past any arrow, so only the length holds it back.
+		const { lean: moved, toMiddle } = await lean('70%', 'placement="bottom" arrow-length="40px" style="--_just-in-time-education-pull: 1"');
+		expect(Math.abs(toMiddle)).toBeGreaterThan(41);
+		expect(moved).toBeCloseTo(-40, 0);
 	});
 });

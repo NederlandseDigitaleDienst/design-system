@@ -28,6 +28,7 @@ export const justInTimeEducationStyles = css`
 		--_just-in-time-education-hide-duration: var(--primitives-transition-duration-medium);
 		--_just-in-time-education-offset: 0; /* px, unitless — read by JS */
 		--_just-in-time-education-shift-padding: 8; /* px, unitless — read by JS */
+		--_just-in-time-education-pull: 0.25; /* unitless — read by JS */
 		--_just-in-time-education-main-padding: var(--primitives-space-16);
 		--_just-in-time-education-main-background-color: color-mix(in srgb, var(--semantics-surfaces-base-background-color) 90%, transparent);
 		--_just-in-time-education-text-color: var(--semantics-content-color);

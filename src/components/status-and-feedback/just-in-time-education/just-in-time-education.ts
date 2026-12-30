@@ -36,7 +36,7 @@
  * @attr {string} text - Title of the callout.
  * @attr {string} supporting-text - Supporting text under the title.
  * @attr {boolean} no-arrow - Hide the arrow; the card then sits close against the control.
- * @attr {string} arrow-length - Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped.
+ * @attr {string} arrow-length - Arrow length, and therefore the distance between card and control, as a CSS length (e.g. `333px`, `30vh`). Empty = the DS default; anything under 40px is clamped. On an empty page, `160px` brings the text of a control in a corner closer to where people look.
  * @attr {boolean} dismissible - Show a dismiss button, so the user can close the coach mark. For a tip that has to be read and waits for nothing. Without it and without `light-dismiss` the app closes the coach mark, through `active`.
  * @attr {boolean} light-dismiss - One click or tap elsewhere closes the coach mark, and so does Escape. For a tip that covers content. Works with and without `dismissible`.
  * @attr {boolean} active - Show the coach mark. Driven by the app; false by default.
@@ -52,7 +52,10 @@
  * scrolls along natively with the page, so scrolling needs no repositioning.
  * The side is picked from the available room (the viewport horizontally, the
  * whole document vertically, or the viewport for a control in a modal dialog or
- * a fixed bar) on open and on window resize.
+ * a fixed bar) on open and on window resize. Above or below the control, the
+ * card leans toward the middle of the screen: by a quarter of the distance to it,
+ * and never further than the arrow is long. A longer arrow so moves the text
+ * further from a corner, and on a narrow screen it barely leans.
  *
  * @note Focus model (`dismissible`): the callout is a deliberately NON-modal
  * dialog (`role="dialog"`, no `aria-modal`, no focus trap). On open, focus moves
@@ -382,9 +385,18 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		const collapsed = !this.noArrow && gapRoom < minArrow;
 		this.toggleAttribute('data-arrow-collapsed', collapsed);
 
+		// Above or below the control, the card leans toward the middle of the screen,
+		// where people look, by a share of the distance to it. So a control in the
+		// middle keeps the card straight below it, and a narrow screen barely leans.
+		// Never further than the arrow is long, or the arrow gets too flat to point.
+		const toMiddle = window.innerWidth / 2 - (controlRect.left + controlRect.width / 2);
+		const { paddingBlockStart, paddingBlockEnd } = getComputedStyle(container);
+		const maxPull = parseFloat(side === 'top' ? paddingBlockEnd : paddingBlockStart);
+		const pull = Math.max(-maxPull, Math.min(maxPull, toMiddle * parseFloat(styles.getPropertyValue('--_just-in-time-education-pull'))));
+
 		const { x, y } = await computePosition(control, container, {
 			placement: side,
-			middleware: isVertical ? [offset(off), shift({ padding: pad })] : [offset(off)],
+			middleware: isVertical ? [offset({ mainAxis: off, crossAxis: pull }), shift({ padding: pad })] : [offset(off)],
 		});
 		container.style.left = `${x}px`;
 		container.style.top = `${y}px`;
@@ -484,8 +496,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		let c1x: number, c1y: number, c2x: number, c2y: number;
 		let c3x: number, c3y: number, c4x: number, c4y: number;
 		if (vertical) {
-			c1x = sx; c1y = sy + dy * k; c2x = mx; c2y = my - dy * k;
-			c3x = mx; c3y = my + dy * k; c4x = ex; c4y = ey - dy * k;
+			c1x = sx; c1y = sy + dy * k; c2x = mx - dx * k; c2y = my - dy * k;
+			c3x = mx + dx * k; c3y = my + dy * k; c4x = ex; c4y = ey - dy * k;
 		} else {
 			c1x = sx + dx * k; c1y = sy; c2x = mx - dx * k; c2y = my;
 			c3x = mx + dx * k; c3y = my; c4x = ex - dx * k; c4y = ey;
