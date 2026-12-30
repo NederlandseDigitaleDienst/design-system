@@ -264,6 +264,32 @@ describe('nldd compare', () => {
 		}
 	});
 
+	it('gives what each click opens as long to load as a page', async (t) => {
+		const image = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="green"/></svg>';
+		const add = (name) => `<button onclick="document.body.insertAdjacentHTML('beforeend', '<img src=/${name}.svg>')">${name}</button>`;
+		// The clock jumps past what one page may take while the first click loads.
+		const now = Date.now;
+		let late = 0;
+		t.mock.method(Date, 'now', () => now() + late);
+		const server = createServer((request, response) => {
+			const isPage = request.url === '/';
+			response.setHeader('content-type', isPage ? 'text/html' : 'image/svg+xml');
+			setTimeout(() => {
+				if (request.url === '/een.svg') late = 20_000;
+				response.end(isPage ? `<!doctype html><nldd-box>Lijst</nldd-box>${add('een')}${add('twee')}${REGISTER}` : image);
+			}, { '/': 0, '/een.svg': 1000 }[request.url] ?? 4000);
+		});
+		await new Promise((done) => server.listen(0, '127.0.0.1', done));
+		const address = `http://127.0.0.1:${server.address().port}/`;
+		try {
+			const results = await compareSites({ root, before: address, after: address, paths: ['/ -> text=een -> text=twee'], out: join(out, 'clicks') });
+			assert.deepEqual(results.map(({ missing }) => missing), [undefined, undefined]);
+		} finally {
+			server.close();
+			server.closeAllConnections();
+		}
+	});
+
 	it('does not warn that a click led to another page, and gives every page an image of its own', async () => {
 		const pages = (color) => ({ lijst: '<nldd-box>Lijst</nldd-box><a href="/dossier/">Dossier</a>', dossier: block('nldd-button', color), 'lijst-2': block('nldd-button', color) });
 		const own = await Promise.all(['#154273', '#b4b4b4'].map((color) => serveDirectory(site(pages(color)))));
