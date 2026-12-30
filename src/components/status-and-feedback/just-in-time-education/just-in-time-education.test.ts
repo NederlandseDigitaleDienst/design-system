@@ -263,6 +263,40 @@ describe('nldd-just-in-time-education – sluit-routes', () => {
 		expect(document.activeElement).toBe(el.querySelector('button'));
 	});
 
+	it('laat de pagina staan bij openen (dismissable)', async () => {
+		const above = document.createElement('div');
+		const below = document.createElement('div');
+		above.style.height = below.style.height = '3000px';
+		document.body.prepend(above);
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSABLE);
+		document.body.append(below);
+		window.scrollTo(0, 2900);
+		el.active = true;
+		await waitForUpdate(el);
+		await new Promise(resolve => setTimeout(resolve, 100));
+		expect(window.scrollY).toBe(2900);
+		above.remove();
+		below.remove();
+		window.scrollTo(0, 0);
+	});
+
+	it.each([['showModal', 'top'], ['', 'bottom']])('kiest op een lange pagina de kant met ruimte: %s -> %s', async (open, side) => {
+		const below = document.createElement('div');
+		below.style.height = '4000px';
+		const dialog = document.createElement(open ? 'dialog' : 'div');
+		dialog.style.cssText = 'height: 80vh; box-sizing: border-box;';
+		dialog.innerHTML = `<div style="height: 100%; display: flex; align-items: flex-end">${MARKUP_DISMISSABLE}</div>`;
+		document.body.prepend(dialog, below);
+		(dialog as HTMLDialogElement).showModal?.();
+		el = dialog.querySelector<NLDDJustInTimeEducation>('nldd-just-in-time-education')!;
+		el.active = true;
+		await waitForUpdate(el);
+		await new Promise(resolve => setTimeout(resolve, 100));
+		expect(el.getAttribute('data-arrow-side')).toBe(side);
+		dialog.remove();
+		below.remove();
+	});
+
 	it('laat focus met rust bij openen wanneer niet dismissable', async () => {
 		await openCoachMark();
 		expect(el.shadowRoot!.activeElement).toBeNull();

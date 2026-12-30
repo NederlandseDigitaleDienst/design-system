@@ -38,7 +38,8 @@
  * strategy) plus `autoUpdate`: the callout sits in the document flow and
  * scrolls along natively with the page, so scrolling needs no repositioning.
  * The side is picked from the available room (the viewport horizontally, the
- * whole document vertically) on open and on window resize.
+ * whole document vertically, or the viewport for a control in a modal dialog or
+ * a fixed bar) on open and on window resize.
  *
  * @note Focus model (dismissable): the callout is a deliberately NON-modal
  * dialog (`role="dialog"`, no `aria-modal`, no focus trap). On open, focus moves
@@ -56,6 +57,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { computePosition, autoUpdate, offset, shift } from '@floating-ui/dom';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { drawnIn } from '../../../utilities/ancestor-walk.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { justInTimeEducationStyles } from './just-in-time-education.styles.js';
 import { justInTimeEducationTemplate } from './just-in-time-education.template.js';
@@ -67,6 +69,20 @@ type Placement = 'auto' | 'top' | 'bottom' | 'left' | 'right';
 export type JustInTimeEducationCloseReason = 'completed' | 'dismissed' | 'ignored';
 
 let jiteCounter = 0;
+
+/**
+ * Whether scrolling the page leaves `control` where it is, as in a modal dialog
+ * or a fixed bar. What sits in the top layer is placed against the page, so
+ * nothing around it counts anymore.
+ */
+function staysOnScroll(control: Element): boolean {
+	for (const around of drawnIn(control)) {
+		if (!(around instanceof Element)) continue;
+		if (getComputedStyle(around).position === 'fixed') return true;
+		if (around.matches(':modal, :popover-open')) return false;
+	}
+	return false;
+}
 
 @customElement('nldd-just-in-time-education')
 export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEducationTranslations>(LitElement, nlddJustInTimeEducationTranslations) {
@@ -220,7 +236,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		// role="dialog" is announced on focus-enter. Focus returns to the control on
 		// close (see _closePopover). The container has tabindex="-1" for this.
 		container.classList.toggle('is-pointer-focus', isPointerMode());
-		container.focus();
+		// Still at its default position here, which the browser would scroll to.
+		container.focus({ preventScroll: true });
 		if (this._attachTimeout) clearTimeout(this._attachTimeout);
 		this._attachTimeout = setTimeout(() => {
 			this._attachTimeout = null;
@@ -280,7 +297,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		const pad = parseInt(styles.getPropertyValue('--_just-in-time-education-shift-padding'), 10);
 
 		// The side is chosen by available space, not by scrolling: horizontally
-		// against the viewport, vertically against the whole document. Re-decide
+		// against the viewport, vertically against the whole document, or the
+		// viewport too for a control that does not scroll with it. Re-decide
 		// only when the viewport dimensions change (a window resize); on scroll the
 		// dimensions are unchanged, so the cached side stays put and the callout
 		// merely translates to keep tracking the control.
@@ -303,7 +321,7 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 
 		// Keep the callout inside the room left as it nears an edge. Vertical
 		// (top/bottom): --_just-in-time-education-available-distance is the room for the arrow gap once the
-		// card height is reserved, measured against the whole document; the CSS
+		// card height is reserved, measured like the side; the CSS
 		// lets the gap fall to 0. Horizontal (left/right): --_just-in-time-education-available-distance is the
 		// room to the viewport edge, and the CSS reserves the main width first — so
 		// the arrow gap shrinks to 0 first, then the container cap narrows the main.
@@ -312,9 +330,9 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		const controlRect = control.getBoundingClientRect();
 		let availableDistance = '9999px';
 		if (side === 'top') {
-			availableDistance = `${Math.max(0, controlRect.top + window.scrollY - cardHeight)}px`;
+			availableDistance = `${Math.max(0, this._verticalRoom(control).top - cardHeight)}px`;
 		} else if (side === 'bottom') {
-			availableDistance = `${Math.max(0, document.documentElement.scrollHeight - (controlRect.bottom + window.scrollY) - cardHeight)}px`;
+			availableDistance = `${Math.max(0, this._verticalRoom(control).bottom - cardHeight)}px`;
 		} else if (side === 'left') {
 			availableDistance = `${Math.max(0, controlRect.left)}px`;
 		} else if (side === 'right') {
@@ -362,18 +380,27 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		this._updateArrow(control, container, side);
 	}
 
+	/** The room above and below the control: in the document, which scrolls to
+	 *  show it, or in the viewport for a control that stays where it is. */
+	private _verticalRoom(control: HTMLElement): { top: number; bottom: number } {
+		const rect = control.getBoundingClientRect();
+		if (staysOnScroll(control)) return { top: rect.top, bottom: window.innerHeight - rect.bottom };
+		return {
+			top: rect.top + window.scrollY,
+			bottom: document.documentElement.scrollHeight - (rect.bottom + window.scrollY),
+		};
+	}
+
 	// Picks the side the callout sits on from the room around the control:
 	// horizontally against the viewport edges, vertically against the full
-	// document, so scrolling never changes the outcome (only a resize does). A
+	// document (see _verticalRoom), so scrolling never changes the outcome (only a resize does). A
 	// fixed placement is honoured exactly; only 'auto' weighs the room and takes
 	// the side with the most of it (ties fall to 'bottom', the conventional spot).
 	private _chooseSide(control: HTMLElement): 'top' | 'bottom' | 'left' | 'right' {
 		if (this.placement !== 'auto') return this.placement;
 		const rect = control.getBoundingClientRect();
-		const documentHeight = document.documentElement.scrollHeight;
 		const room = {
-			top: rect.top + window.scrollY,
-			bottom: documentHeight - (rect.bottom + window.scrollY),
+			...this._verticalRoom(control),
 			left: rect.left,
 			right: window.innerWidth - rect.right,
 		};

@@ -25,6 +25,8 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **The page stays where it is when an `nldd-just-in-time-education` with `dismissable` opens.** In Chromium and Firefox it scrolled to the top, so the control and the callout were out of view. A workaround that scrolls back can go.
+- **`placement="auto"` on `nldd-just-in-time-education` picks a side that is in view in a modal dialog or a fixed bar.** It weighed the room on the page behind it, so the callout could end up below the edge of the screen.
 - **`nldd-combo-box` opens on the option you chose.** It opened on the first one, so in a long list you had to look for your choice again, and Enter picked the first option. Once you type, it still starts on the best match.
 - **`nldd lint` reports a section right in an `nldd-shell` in a component file too (`section-goes-in-page`).** In JSX or a Vue component it said nothing, because an `nldd-page` could be in another file. Around an `nldd-shell` it cannot. It also reports a section one element deeper, such as in an `nldd-navigation-split-view` without an `nldd-page`. ([#623](https://github.com/NederlandseDigitaleDienst/design-system/issues/623))
 
