@@ -110,6 +110,10 @@ test('every reference color but the neutral and the default becomes a theme', ()
 	assert.equal(names.length, references.length - 2);
 });
 
+test('every theme says how much tint its gray has', () => {
+	for (const { name, grayTint } of themes) assert.ok(grayTint >= 0 && grayTint <= 1, name);
+});
+
 test('every theme has an accent and a neutral scale, and nothing else is in the two files', () => {
 	const names = ['lintblauw', ...themes.map((t) => t.name)].sort();
 	assert.deepEqual([...palettes.keys()].sort(), names);

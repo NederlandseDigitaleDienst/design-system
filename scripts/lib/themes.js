@@ -96,22 +96,14 @@ function oklchToHex({ L, C, H }) {
 export const hue = (hex) => toOklch(hex).H;
 
 /**
- * How much of the default gray's chroma a theme's gray keeps. Half for the cool hues;
- * none for the warm ones, red through yellow and olive, where a tinted gray
- * reads as brown.
+ * The reference for a theme's gray: the default gray's lightness in the theme
+ * color's hue, with `tint` as the part of its chroma that stays. The tint is set
+ * by eye per color, as `grayTint` in reference-colors.json: the same chroma reads
+ * as gray in blue, as green in green and as olive in brown.
  */
-export const NEUTRAL_CHROMA = { default: 0.5, warm: 0 };
-const isWarm = (hue) => hue < 120;
-
-/**
- * The reference for a theme's gray: the default gray's lightness and (reduced)
- * chroma in the theme color's hue. generate-palette.py turns it into a scale.
- */
-export function neutralReference(neutralHex, themeHex) {
+export function neutralReference(neutralHex, themeHex, tint) {
 	const gray = toOklch(neutralHex);
-	const { H } = toOklch(themeHex);
-	const factor = isWarm(H) ? NEUTRAL_CHROMA.warm : NEUTRAL_CHROMA.default;
-	return oklchToHex({ L: gray.L, C: gray.C * factor, H });
+	return oklchToHex({ L: gray.L, C: gray.C * tint, H: hue(themeHex) });
 }
 
 /** ΔE in OKLab: below 0.05 the difference is barely visible. */

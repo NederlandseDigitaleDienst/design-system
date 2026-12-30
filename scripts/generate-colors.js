@@ -48,5 +48,5 @@ ${scales.join('\n\n')}
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
 write('accent.generated.css', 'The accent scale of every theme.', colors.map(({ name, hex }) => scale(hex, name)));
-write('neutral.generated.css', 'The neutral scale of every theme. In an app, use --primitives-color-neutral-*: it follows the theme.', colors.map(({ name, hex }) =>
-	scale(name === DEFAULT_THEME ? defaultNeutral : neutralReference(defaultNeutral, hex), `${name}-neutral`, '--neutral')));
+write('neutral.generated.css', 'The neutral scale of every theme. In an app, use --primitives-color-neutral-*: it follows the theme.', colors.map(({ name, hex, grayTint }) =>
+	scale(name === DEFAULT_THEME ? defaultNeutral : neutralReference(defaultNeutral, hex, grayTint), `${name}-neutral`, '--neutral')));

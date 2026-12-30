@@ -82,9 +82,9 @@ Banners zijn bij deze drie thema's neutraal. Een tag met `color="accent"` heeft 
 
 ## Het grijs krijgt een subtiele kleurtint
 
-Elk thema heeft een eigen grijsschaal. Bij koele kleuren (blauw, paars, violet, roze en groen) krijgt het grijs een subtiele tint van de themakleur. De verzadiging daarvan is de helft van die van het standaardgrijs.
+Elk thema heeft een eigen grijsschaal met een lichte tint van de themakleur. Hoe sterk die tint is, verschilt per kleur en is op het oog gekozen. Blauw leest ook met meer tint nog als grijs, terwijl groen dan echt groen wordt en bruin naar olijf neigt. De blauwe thema's hebben daarom de meeste tint, en geel, oranje, bruin, mosgroen en donkergroen de minste.
 
-Bij warme kleuren, van rood tot mosgroen, blijft het grijs neutraal. Een warme grijstint kan namelijk bruin lijken. De helderheid van elke stap blijft gelijk aan die van het standaardgrijs. Daardoor blijven ook de contrasten gelijk.
+De helderheid van elke stap blijft gelijk aan die van het standaardgrijs. Daardoor blijven ook de contrasten gelijk.
 
 Gebruik in je eigen CSS altijd `--primitives-color-neutral-*`. Die naam geeft in elk thema het juiste grijs.
 

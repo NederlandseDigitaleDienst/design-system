@@ -11,29 +11,29 @@
 	/* ### Neutral */
 
 	--primitives-color-neutral-0: light-dark(#FFFFFF, #000000);
-	--primitives-color-neutral-25: light-dark(#F5F7F5, #0C0D0C);
-	--primitives-color-neutral-50: light-dark(#EDEEEC, #151714);
-	--primitives-color-neutral-75: light-dark(#E4E6E3, #1C1F1B);
-	--primitives-color-neutral-100: light-dark(#DBDEDB, #222522);
-	--primitives-color-neutral-150: light-dark(#CBCFCA, #2D302C);
-	--primitives-color-neutral-200: light-dark(#BCC0BA, #373B35);
-	--primitives-color-neutral-250: light-dark(#ADB3AB, #40453F);
-	--primitives-color-neutral-300: light-dark(#9FA69D, #494F47);
-	--primitives-color-neutral-350: light-dark(#929A90, #535951);
-	--primitives-color-neutral-400: light-dark(#868E84, #5C6359);
-	--primitives-color-neutral-450: light-dark(#7A8377, #666D63);
-	--primitives-color-neutral-500: #6F786D;
-	--primitives-color-neutral-550: light-dark(#666D63, #7A8377);
-	--primitives-color-neutral-600: light-dark(#5C6359, #868E84);
-	--primitives-color-neutral-650: light-dark(#535951, #929A90);
-	--primitives-color-neutral-700: light-dark(#494F47, #9FA69D);
-	--primitives-color-neutral-750: light-dark(#40453F, #ADB3AB);
-	--primitives-color-neutral-800: light-dark(#373B35, #BCC0BA);
-	--primitives-color-neutral-850: light-dark(#2D302C, #CBCFCA);
-	--primitives-color-neutral-900: light-dark(#222522, #DBDEDB);
-	--primitives-color-neutral-925: light-dark(#1C1F1B, #E4E6E3);
-	--primitives-color-neutral-950: light-dark(#151714, #EDEEEC);
-	--primitives-color-neutral-975: light-dark(#0C0D0C, #F5F7F5);
+	--primitives-color-neutral-25: light-dark(#F6F6F6, #0C0D0C);
+	--primitives-color-neutral-50: light-dark(#EDEEED, #161716);
+	--primitives-color-neutral-75: light-dark(#E5E5E5, #1D1E1D);
+	--primitives-color-neutral-100: light-dark(#DDDDDC, #242423);
+	--primitives-color-neutral-150: light-dark(#CDCECC, #2E302E);
+	--primitives-color-neutral-200: light-dark(#BEC0BD, #393A39);
+	--primitives-color-neutral-250: light-dark(#B0B2AF, #434442);
+	--primitives-color-neutral-300: light-dark(#A2A5A2, #4C4E4B);
+	--primitives-color-neutral-350: light-dark(#969895, #555855);
+	--primitives-color-neutral-400: light-dark(#8A8C89, #5F625E);
+	--primitives-color-neutral-450: light-dark(#7E817E, #696C68);
+	--primitives-color-neutral-500: #747673;
+	--primitives-color-neutral-550: light-dark(#696C68, #7E817E);
+	--primitives-color-neutral-600: light-dark(#5F625E, #8A8C89);
+	--primitives-color-neutral-650: light-dark(#555855, #969895);
+	--primitives-color-neutral-700: light-dark(#4C4E4B, #A2A5A2);
+	--primitives-color-neutral-750: light-dark(#434442, #B0B2AF);
+	--primitives-color-neutral-800: light-dark(#393A39, #BEC0BD);
+	--primitives-color-neutral-850: light-dark(#2E302E, #CDCECC);
+	--primitives-color-neutral-900: light-dark(#242423, #DDDDDC);
+	--primitives-color-neutral-925: light-dark(#1D1E1D, #E5E5E5);
+	--primitives-color-neutral-950: light-dark(#161716, #EDEEED);
+	--primitives-color-neutral-975: light-dark(#0C0D0C, #F6F6F6);
 	--primitives-color-neutral-1000: light-dark(#000000, #FFFFFF);
 
 
