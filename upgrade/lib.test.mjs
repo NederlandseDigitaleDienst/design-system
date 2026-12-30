@@ -62,6 +62,19 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(readFileSync(join(home, 'temp', 'nldd', 'compare', 'compare.md'), 'utf8'), 'oud\nnieuw\n');
 	});
 
+	it('photographs nothing of another program that answers on the port of an app that stopped', () => {
+		const { stdout, status } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; printf '#!/bin/sh\\necho photographed\\n' > "$TOOLS/bin/nldd"; chmod +x "$TOOLS/bin/nldd"
+			cp "$ACTION/photograph.sh" "$TOOLS/bin/"; jq --null-input --arg serve "$APP" '{serve: $serve, pages: ["/"]}' > "$TOOLS/given.json"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- env SITE_FILE="$TOOLS/given.json" bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '20', PLAYWRIGHT: 'none',
+			// Outside the group of the app, as another job on the machine is.
+			APP: `setsid node -e 'require("http").createServer((q, r) => r.end()).listen(process.env.PORT, "127.0.0.1")' & sleep 1; echo In gebruik.; exit 1`,
+		});
+		assert.equal(status, 1);
+		assert.match(stdout, /stopped before it answered[^]*In gebruik\./);
+		assert.doesNotMatch(stdout, /photographed/);
+	});
+
 	it('lets a build write settings anywhere in the home directory, next to those of the runner, and keeps none', () => {
 		const { home, stdout, status, stderr } = run(`mkdir -p "$HOME/.config/there" "$HOME/.cargo/bin"; echo theirs > "$HOME/.config/there/x"; echo tool > "$HOME/.cargo/bin/tool"; echo profile > "$HOME/.profile"
 			mkdir "$HOME/full"; touch "$HOME/full/"{1..101}

@@ -49,15 +49,18 @@ start() {
 	(cd "$1" && PORT="$2" exec setsid bash -c "$SERVE") > "$logs/$2" 2>&1 < /dev/null &
 	groups+=("$!")
 }
+# The command itself, or what it left running in its group. Just after the start there is no group yet.
+runs() { kill -0 "$1" 2> /dev/null || kill -0 -- "-$1" 2> /dev/null; }
 start "$before" "$first"
 start "$after" "$second"
 
 deadline=$((SECONDS + ${NLDD_SERVE_TIMEOUT:-600}))
 for index in 0 1; do
 	port=$((first + index * 100))
-	until curl --silent --noproxy '*' --max-time 5 --output /dev/null "http://127.0.0.1:$port/"; do
+	# An answer counts only while something of the app runs: otherwise it is that of another program on the port.
+	until runs "${groups[index]}" && curl --silent --noproxy '*' --max-time 5 --output /dev/null "http://127.0.0.1:$port/"; do
 		reason=''
-		kill -0 "${groups[index]}" 2> /dev/null || reason='stopped before it answered'
+		runs "${groups[index]}" || reason='stopped before it answered'
 		[ "$SECONDS" -lt "$deadline" ] || reason='did not answer in time'
 		if [ -n "$reason" ]; then
 			version=before
