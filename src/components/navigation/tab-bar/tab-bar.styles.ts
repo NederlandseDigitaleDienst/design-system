@@ -248,7 +248,17 @@ export const tabBarItemStyles = css`
 		color: var(--semantics-buttons-neutral-tinted-content-color);
 		font: var(--_tab-bar-item-font);
 		text-decoration: none;
+		transition:
+			background-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default),
+			color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default)
+		;
 		appearance: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tab-bar__item {
+			transition: none;
+		}
 	}
 
 	a.tab-bar__item {

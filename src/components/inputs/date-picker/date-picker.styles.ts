@@ -249,7 +249,16 @@ export const datePickerStyles = css`
 		pointer-events: none;
 		width: var(--_date-picker-day-indicator-size);
 		height: var(--_date-picker-day-indicator-size);
+		transition:
+			background-color var(--primitives-transition-duration-fast) var(--primitives-transition-easing-default)
+		;
 		transform: translate(-50%, -50%);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.date-picker__day-indicator {
+			transition: none;
+		}
 	}
 
 	.date-picker__day.is-range-start:not(.is-range-end) .date-picker__day-indicator {
