@@ -80,7 +80,7 @@ export function world(extra = {}) {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, script, plant, reach, error, noPictures, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'proefwaarde', site, siteBuild = 'true', serve, released = '2026-11-20T00:00:00Z' } = {}) {
+	function run({ drafts, script, plant, reach, error, noPictures, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'proefwaarde', site, siteBuild = 'true', serve, serves, released = '2026-11-20T00:00:00Z' } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
@@ -118,7 +118,7 @@ export function world(extra = {}) {
 			assert.equal(pictures.made, siteBuild === 'true' ? 'true' : undefined);
 			if (pictures.made) step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
 		}
-		if (serve && photographs) {
+		if ((serve || serves) && photographs) {
 			// In place of the browser: the pages as both servers give them.
 			stub(join(tools, 'bin'), 'nldd', `#!/bin/sh\n{ echo "# Voor en na $4 $5"; curl --silent --noproxy '*' "$2$4" | grep -o "size=[^ ]*"; curl --silent --noproxy '*' "$3$4" | grep -o "size=[^ ]*"; } > "$7/compare.md"\n`);
 			pictures = step('compare.sh', { BUILD: '', SITE: '', NLDD_SERVE_TIMEOUT: '10' });

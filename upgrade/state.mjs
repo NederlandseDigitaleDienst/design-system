@@ -1,7 +1,7 @@
 /**
  * What a pull request of the action remembers between runs. It is a block at the end of its
  * text, hidden in a comment: the version the project came from and the one it goes to, the places an agent
- * went through, how the site builds, up to which version someone went through the breaking changes, the files
+ * went through, how the site builds or the app starts, up to which version someone went through the breaking changes, the files
  * an agent added, where the exception for the bots was put, whether an agent stopped halfway, the lockfiles that could not be written, the values that gave way to the default branch, the findings that wait for the design system, with their text, and a hash of what the
  * action wrote, so a run that has nothing else to say leaves the text to the team.
  * A later release continues the pull request from there. Compressed, because the text of a pull
@@ -10,6 +10,7 @@
  *   node state.mjs read <body> [<comments>]   the state, as JSON ({} without one)
  *   node state.mjs choices <body>             the section "Keuzes" of the text, without its heading
  *   node state.mjs carry <state> <body>      the state, with the findings of an earlier pull request that still wait
+ *   node state.mjs site <site.json>           how the project shows itself, as JSON (null when it does not say)
  *   node state.mjs new <upgrade.json> <state> "true" when there is work the state had not
  *   node state.mjs check <upgrade.json>       the fields the action reads and does not find, one per line
  */
@@ -48,6 +49,26 @@ function isGoneThrough(body, more) {
 	return boxes.length > 0 && !boxes.includes('- [ ] ');
 }
 
+/** More pages than a comment under a pull request shows. */
+const MAX_PAGES = 40;
+
+/** What a command to start an app may take: it goes in the text of the pull request, which has a limit too. Half a command is none. */
+const MAX_COMMAND = 20_000;
+
+/**
+ * How a project shows itself: the command that builds a site and the directory it writes, or the command that
+ * starts the app and the pages to photograph. The agent or whoever can edit a pull request wrote it.
+ * A command may have several lines, and runs only in a sandbox without a token.
+ * @param {unknown} given
+ * @returns {{ build: string, site: string } | { serve: string, pages: string[] } | null}
+ */
+export function asSite(given) {
+	if (isText(given?.build) && given.build.trim() && isText(given.site) && given.site.trim()) return { build: given.build, site: given.site };
+	if (!isText(given?.serve) || !given.serve.trim() || given.serve.length > MAX_COMMAND) return null;
+	const pages = Array.isArray(given.pages) ? given.pages.filter((page) => isText(page) && /^\/[^\r\n]*$/.test(page)) : [];
+	return { serve: given.serve, pages: pages.length > 0 ? pages.slice(0, MAX_PAGES) : ['/'] };
+}
+
 /**
  * The state in the text of a pull request. Who can edit that text can write this, so only what has
  * the form of a state gets in: a `from` that is a version, and findings by the fingerprint of their
@@ -62,12 +83,13 @@ export function readState(written, more = '') {
 	if (!block) return {};
 	try {
 		const { from, to, read, places, site, added, bots, lost, stale, unfinished, text, pending } = JSON.parse(gunzipSync(Buffer.from(block, 'base64'), { maxOutputLength: MAX_STATE }));
+		const shows = asSite(site);
 		return {
 			...(VERSION.test(from) && { from }),
 			...(RELEASE.test(to) && { to }),
 			...(RELEASE.test(to) && isGoneThrough(body, withoutReturns(more)) ? { read: to } : RELEASE.test(read) && { read }),
 			...(places && typeof places === 'object' && { places }),
-			...(typeof site?.build === 'string' && typeof site.site === 'string' && { site: { build: site.build, site: site.site } }),
+			...(shows && { site: shows }),
 			...(Array.isArray(added) && { added: added.filter((file) => typeof file === 'string').slice(0, MAX_ADDED) }),
 			...(Array.isArray(lost) && { lost: lost.filter((one) => isText(one?.file) && Array.isArray(one.path) && one.path.every(isText)).map(({ file, path }) => ({ file, path })).slice(0, MAX_ADDED) }),
 			...(Array.isArray(bots) && { bots: bots.filter(isText).slice(0, MAX_ADDED) }),
@@ -150,7 +172,15 @@ if (import.meta.main) {
 	if (command === 'read') console.log(JSON.stringify(readState(text(first), second && text(second))));
 	else if (command === 'carry') console.log(JSON.stringify(carry(JSON.parse(text(first)), readState(text(second)))));
 	else if (command === 'check') console.log(missingIn(JSON.parse(text(first))).join('\n'));
-	else if (command === 'choices') process.stdout.write(choicesOf(text(first)));
+	else if (command === 'site') {
+		let given = null;
+		try {
+			given = JSON.parse(text(first));
+		} catch {
+			// The agent wrote none, or no JSON.
+		}
+		console.log(JSON.stringify(asSite(given)));
+	} else if (command === 'choices') process.stdout.write(choicesOf(text(first)));
 	else if (command === 'new') {
 		const result = JSON.parse(text(first));
 		const state = JSON.parse(text(second));

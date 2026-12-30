@@ -15,6 +15,10 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Added
+
+- **The agent of the upgrade action finds out how an app starts.** Without `serve`, it reads the Dockerfile, the compose file and the CI of the project as a recipe, starts the app with its test data and without Docker, and leaves the command for the pictures under the pull request. The next pull request uses it again. For this its commands also reach GitHub and the registries of RubyGems, Go and Cargo.
+
 ## [0.36.2](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.1...v0.36.2) (2026-12-30)
 
 ### Added

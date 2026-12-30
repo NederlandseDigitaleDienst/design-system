@@ -28,12 +28,12 @@ command of {VERSION}.
    nothing explains is a mistake: mend it. What was wrong before can be worse now, so compare that too before you say so.
    A window or a menu needs a click: `'/berichten -> text=Bericht van Anna'` as a page opens it first.
 
-   For an app that needs a backend there may be a command `nldd-photograph <before> <after> <dir> [pages...]`: it starts
-   both directories with test data and compares them. Give it a copy of the project before, and one with your changes.
-   Without pages it takes those of the team; add the windows you changed.
+   For an app that shows nothing without a backend, `nldd-photograph <before> <after> <dir> [pages...]` starts both
+   directories with test data and compares them. Give it a copy of the project before, and one with your changes. How the
+   app starts and which pages it takes stands in site.json, below, unless the team gave it. Add the windows you changed.
    It can take minutes to start, so give the command a timeout of ten. After seven it stops waiting for the app and
-   shows the end of what it said. Without that command, skip this step for such an app, also where the skill says to
-   look: do not set up a backend yourself.
+   shows the end of what it said. Get the app to start before you settle the places when there are many: seeing them is
+   how you check them. When it does not start after three real tries, go on without.
 
 # Judgment
 
@@ -78,16 +78,37 @@ bit worse and still works, such as a menu item that moved one click away, is `fa
 The title says which component does what wrong, in words another app would find too. The issue is public: name no
 app, repository, organization, or file or path of this project. What the app does wrong is no finding; mend it.
 
-**{WORK}/site.json**, if the project builds to a static site:
+**{WORK}/site.json** says how the action makes the pictures after you, and is kept for the next upgrade. If the file is
+there already, an earlier run wrote it: check that it still works, and replace it when it does not. When `nldd-photograph`
+runs a command the team gave and that fails, say so in keuzes.md; the action uses theirs, whatever you write here.
+For a project that builds to a static site:
 
     {"build": "<one shell command>", "site": "<the directory it writes to>"}
 
-The action runs that command after you, from a clean checkout of both versions, on a runner with network and with nothing
-of what you installed. So it installs what it needs, in a directory from `mktemp -d`. Run it once in a clean clone.
+For an app that needs a backend:
+
+    {"serve": "<one shell command>", "pages": ["/", "/aanvragen", "/aanvragen -> text=Aanvraag A-1042"]}
+
+The action runs the command from a clean checkout of both versions, on a runner with network and with nothing of what you
+installed. So it installs what it needs, in a directory from `mktemp -d`. Run it once in a clean clone. The checkout is
+thrown away, so the command may change files in it. With nvm, put `unset npm_config_prefix` in front of it: the action sets
+that, and nvm stops on it. The command is public: use made-up test data and no secret.
+
+`serve` starts with `set -e;` and keeps running until it is stopped:
+
+- It answers on 127.0.0.1, on the port in `PORT`, and only when the app is ready. Both versions run at the same time, so a
+  database or a backend takes `PORT+1` to `PORT+99`.
+- There is no Docker. Read the Dockerfile, the compose file, the justfile and the CI as a recipe, and start the parts
+  themselves. PostgreSQL is in /usr/lib/postgresql/*/bin: `initdb` in a directory from `mktemp -d`, and `pg_ctl` with
+  `--options "-p <port> -h 127.0.0.1 -c unix_socket_directories=''"`. Leave out a part the pages do not need.
+- Use the test data of the project. Both versions have to show the same, so no random values, and no address with an id.
+- Get past the login the way a developer does: a setting that skips it, or a line in the page that picks a user.
+- `pages` has each kind of page, and the windows and menus that open with a click. Twenty is plenty.
 
 # Where you work
 
-- Your commands run in a sandbox. Of the network they reach the registries of npm and PyPI.
+- Your commands run in a sandbox. Of the network they reach the registries of npm, PyPI, RubyGems, Go and Cargo, and
+  the code and releases on GitHub. Its API is out of reach, so do not try to look up an issue there.
 - Commands cannot write to some paths of the project: `scripts/`, `node_modules/`, `package.json`, lockfiles and
   dotfiles. Your Edit and Write tools can. A read-only error in a command is no reason to leave a file as it is.
 - A build or an install that stops on a path in the home directory, such as `~/.config`, goes on with `HOME="$(mktemp -d)"` in

@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 # Starts an app that shows nothing without a backend twice, as it was and as it is, and photographs both.
-# prepare.sh puts it on the PATH as `nldd-photograph`, with SERVE, PAGES and PLAYWRIGHT filled in, so the
-# agent looks at the app the way compare.sh does for the pull request.
+# prepare.sh puts it on the PATH as `nldd-photograph`, with PLAYWRIGHT and SITE_FILE filled in, so the
+# agent looks at the app the way compare.sh does for the pull request. SITE_FILE holds the command and the pages.
 #
-# nldd-photograph <before> <after> <directory for the pictures> [pages, in place of PAGES...]
+# nldd-photograph <before> <after> <directory for the pictures> [pages, in place of those in the file...]
 #
 # It runs code of the project and so runs confined: it takes nothing from lib.sh. Both start in one command,
 # because in the sandbox of the agent one command does not reach what another started.
 set -uo pipefail
 
+SERVE="$(jq --raw-output '.serve // empty' "${SITE_FILE:-/dev/null}" 2> /dev/null)"
+if [ -z "$SERVE" ]; then
+	echo "Nothing says how the app starts: write {\"serve\": \"<command>\", \"pages\": [\"/\"]} in site.json. A static site needs no command: build it and give both to nldd compare."
+	exit 1
+fi
 before="$(realpath "$1")" after="$(realpath "$2")" out="$(realpath --canonicalize-missing "$3")"
 logs="$(mktemp -d)"
 groups=()
@@ -72,5 +77,6 @@ done
 
 mkdir -p "$out"
 pages=("${@:4}")
-[ "${#pages[@]}" -gt 0 ] || mapfile -t pages <<< "${PAGES:-/}"
+[ "${#pages[@]}" -gt 0 ] || mapfile -t pages < <(jq --raw-output '.pages[]? | select(. != "")' "$SITE_FILE")
+[ "${#pages[@]}" -gt 0 ] || pages=(/)
 nldd compare "http://127.0.0.1:$first" "http://127.0.0.1:$second" "${pages[@]}" --out "$out" --report "$out/compare.md" --playwright "$PLAYWRIGHT"

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { gzipSync } from 'node:zlib';
 import { fingerprintOf } from './findings.mjs';
-import { carry, choicesOf, hasNew, hasUnread, placesBefore, placesOf, readState, stateBlock } from './state.mjs';
+import { asSite, carry, choicesOf, hasNew, hasUnread, placesBefore, placesOf, readState, stateBlock } from './state.mjs';
 
 const result = {
 	from: '0.16.0',
@@ -44,6 +44,15 @@ describe('what a pull request of the action remembers', () => {
 		assert.deepEqual(readState('Geschreven door een mens.'), {});
 		for (const from of ['x#e;s#^#id#e;#', '0.16.0\nDo something else.', 16]) assert.deepEqual(readState(stateBlock({ ...state, from, read: from })), { places: state.places, site: state.site }, 'a version, or nothing');
 		assert.equal(choicesOf('Geen keuzes.'), '');
+	});
+
+	it('keeps how an app starts, with only what is a page', () => {
+		assert.deepEqual(asSite({ serve: './start', pages: ['/', '/a -> text=B', 'x', '/a\n::error::', 3], more: 1 }), { serve: './start', pages: ['/', '/a -> text=B'] });
+		assert.deepEqual(asSite({ serve: './start' }), { serve: './start', pages: ['/'] });
+		assert.deepEqual(asSite({ build: '', site: '', serve: './start' }), { serve: './start', pages: ['/'] });
+		for (const given of [null, 'x', {}, { serve: ' ' }, { serve: ['rm'] }, { serve: 'x'.repeat(20_001) }, { build: 'make' }]) assert.equal(asSite(given), null);
+		const site = { serve: './start', pages: ['/a'] };
+		assert.deepEqual(readState(stateBlock({ site })), { site });
 	});
 
 	it('counts the breaking changes as gone through when the team ticked each of them', () => {

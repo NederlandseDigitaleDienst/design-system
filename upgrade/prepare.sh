@@ -90,6 +90,10 @@ if [ -n "$number" ]; then
 	"$NODE" "$ACTION/state.mjs" choices "$TOOLS/previous.md" | sed '/^- De agent die de lijst afwerkt is niet /d' > "$WORK/keuzes.md"
 	grep --quiet '[^[:space:]]' "$WORK/keuzes.md" || rm "$WORK/keuzes.md"
 	jq --exit-status .site "$TOOLS/state.json" > "$WORK/site.json" || rm "$WORK/site.json"
+# How to start an app takes an agent a while to find out, so a new pull request takes it over from the one before.
+elif [ -s "$TOOLS/closed.json" ]; then
+	jq --raw-output '.body // ""' "$TOOLS/closed.json" > "$TOOLS/closed.md"
+	"$NODE" "$ACTION/state.mjs" read "$TOOLS/closed.md" | jq --exit-status .site > "$WORK/site.json" || rm "$WORK/site.json"
 fi
 
 # What the pull request before this one still had to report, merged or closed as it is by now. It says
@@ -130,7 +134,7 @@ if [ "$AGENT" = true ] || [ -n "$BUILD" ] || [ -n "${SERVE:-}" ] || [ -f "$WORK/
 	env -u GH_TOKEN PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" "$TOOLS/tools/node_modules/.bin/playwright" install --with-deps chromium ||
 		echo "::warning::The browser for the pictures did not install, so there are none."
 fi
-# For an app that has to run. The command is in the file and not in the environment: an address of a test
+# For an app that has to run. The command is in a file and not in the environment: an address of a test
 # database holds a password, and `forget_secrets` would take it away.
 if [ -n "${SERVE:-}" ]; then
 	# One on each line, without the empty lines and the spaces around it.
@@ -138,13 +142,17 @@ if [ -n "${SERVE:-}" ]; then
 	while read -r page; do
 		[[ "${page:-/}" = /* ]] || { echo "::error::A page starts with a slash, and this one does not: $page"; exit 1; }
 	done <<< "$PAGES"
-	{
-		echo '#!/usr/bin/env bash'
-		printf 'export SERVE=%q PAGES=%q PLAYWRIGHT=%q\n' "$SERVE" "$PAGES" "$TOOLS/tools/node_modules/playwright"
-		printf 'exec bash %q "$@"\n' "$ACTION/photograph.sh"
-	} > "$TOOLS/bin/nldd-photograph"
-	chmod +x "$TOOLS/bin/nldd-photograph"
+	jq --null-input --arg serve "$SERVE" --arg pages "$PAGES" '{serve: $serve, pages: ($pages | split("\n"))}' > "$TOOLS/given.json"
 fi
+# What the team gave goes first. Without it the command reads what the agent writes, so the agent tries that the way
+# the action runs it. compare.sh names the copy that report.sh read.
+{
+	echo '#!/usr/bin/env bash'
+	printf 'export PLAYWRIGHT=%q\n' "$TOOLS/tools/node_modules/playwright"
+	printf 'for file in %q "${NLDD_SITE:-%q}"; do if [ -f "$file" ]; then export SITE_FILE="$file"; break; fi; done\n' "$TOOLS/given.json" "$WORK/site.json"
+	printf 'exec bash %q "$@"\n' "$ACTION/photograph.sh"
+} > "$TOOLS/bin/nldd-photograph"
+chmod +x "$TOOLS/bin/nldd-photograph"
 # Bubblewrap, and a runner that lets a process without privileges make a namespace. Some runners have
 # it and not socat, without which Claude Code turns its sandbox off.
 if ! command -v bwrap > /dev/null || ! command -v socat > /dev/null; then
