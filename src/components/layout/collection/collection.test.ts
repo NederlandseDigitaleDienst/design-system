@@ -571,9 +571,38 @@ describe('nldd-collection max-items', () => {
 		button()!.click();
 		await waitForUpdate(el);
 		expect(shown()).toBe(4);
-		el.setAttribute('max-items', '3');
+		for (const [maxItems, expected] of [['3', 4], ['1', 4], ['6', 6], ['2', 4]] as const) {
+			el.setAttribute('max-items', maxItems);
+			await waitForUpdate(el);
+			expect(shown(), maxItems).toBe(expected);
+		}
+	});
+
+	it('keeps every item in view when max-items drops after the last page came short', async () => {
+		await collection('show-load-more max-items="10"', 25);
+		button()!.click();
 		await waitForUpdate(el);
-		expect(shown()).toBe(5);
+		button()!.click();
+		await waitForUpdate(el);
+		expect(shown()).toBe(25);
+		el.setAttribute('max-items', '5');
+		await waitForUpdate(el);
+		expect(shown()).toBe(25);
+		expect(button()).toBeNull();
+	});
+
+	it('takes a max-items that is not above 0 as the default', async () => {
+		for (const maxItems of ['0', '-3', 'many']) {
+			await collection(`show-load-more max-items="${maxItems}"`, 30);
+			expect(shown(), maxItems).toBe(24);
+			cleanup(el);
+		}
+	});
+
+	it('counts an item the app hid', async () => {
+		el = await fixture('<nldd-collection show-load-more max-items="3"><div hidden></div><div></div><div></div><div></div></nldd-collection>');
+		await waitForUpdate(el);
+		expect(shown()).toBe(2);
 	});
 
 	it('falls back to 24 when max-items is cleared', async () => {
@@ -647,6 +676,15 @@ describe('nldd-collection lazy-load', () => {
 	it('goes on while the button stays in view', async () => {
 		const collection = await lazy(5);
 		await vi.waitFor(() => expect(shown(collection)).toBe(12));
+	});
+
+	it('stops at the last item with max-items="0"', async () => {
+		el = await fixture(`<nldd-collection show-load-more lazy-load max-items="0">${'<div>Item</div>'.repeat(30)}</nldd-collection>`);
+		let loads = 0;
+		el.addEventListener('load-more', () => { loads++; });
+		await vi.waitFor(() => expect(shown(el)).toBe(30));
+		await settle();
+		expect(loads).toBeLessThanOrEqual(1);
 	});
 
 	it('waits for a click without lazy-load, also when it is turned off again', async () => {

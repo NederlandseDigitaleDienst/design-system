@@ -41879,7 +41879,7 @@
               "name": "max-items",
               "default": "DEFAULT_MAX_ITEMS",
               "fieldName": "maxItems",
-              "description": "Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise",
+              "description": "Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise. 0 or less counts as the default. An item that the app hides itself counts too, so render only the items that should show",
               "type": {
                 "text": "number"
               }

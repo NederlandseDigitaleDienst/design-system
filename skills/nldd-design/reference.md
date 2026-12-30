@@ -2949,7 +2949,7 @@ A container for displaying collections of items. Supports grid, stack, lanes and
 | `sm-gap` | `string` | Gap at sm, overriding `gap` there |
 | `md-gap` | `string` | Gap at md, overriding `gap` there |
 | `lg-gap` | `string` | Gap at lg, overriding `gap` there |
-| `max-items` | `number` | Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise |
+| `max-items` | `number` | Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise. 0 or less counts as the default. An item that the app hides itself counts too, so render only the items that should show |
 | `show-load-more` | `boolean` | Show load-more button in grid/stack (default: false) |
 | `lazy-load` | `boolean` | Load the next items as soon as the load-more button comes into view. Needs `show-load-more` |
 | `translations` | `object` | Translation overrides; unset keys fall back to Dutch. Available keys: 'components.collection.previous-action', 'components.collection.next-action', 'components.collection.load-more-action' |

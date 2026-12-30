@@ -36,7 +36,7 @@
  * @attr {string} sm-gap - Gap at sm, overriding `gap` there
  * @attr {string} md-gap - Gap at md, overriding `gap` there
  * @attr {string} lg-gap - Gap at lg, overriding `gap` there
- * @attr {number} max-items - Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise
+ * @attr {number} max-items - Number of items that show at first, and that the load-more button adds (default: 24). Only with `show-load-more`, and not in horizontal scroll: every item shows otherwise. 0 or less counts as the default. An item that the app hides itself counts too, so render only the items that should show
  * @attr {boolean} show-load-more - Show load-more button in grid/stack (default: false)
  * @attr {boolean} lazy-load - Load the next items as soon as the load-more button comes into view. Needs `show-load-more`
  * @attr {object} translations - Translation overrides; unset keys fall back to Dutch. Available keys: 'components.collection.previous-action', 'components.collection.next-action', 'components.collection.load-more-action'
@@ -125,6 +125,10 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 
 	@state()
 	_visibleCount = 0;
+
+	/** How many items showed after the last load, 0 before the first. A smaller
+	 *  `max-items` does not go below it, so nothing leaves the view. */
+	private _loadedCount = 0;
 
 	@state()
 	_totalCount = 0;
@@ -216,9 +220,7 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 	override willUpdate(changedProperties: Map<string, unknown>): void {
 		super.willUpdate(changedProperties);
 		if (!changedProperties.has('maxItems')) return;
-		// What the button already added stays on top of the new number.
-		const added = this.hasUpdated ? this._visibleCount - ((changedProperties.get('maxItems') as number | null) ?? DEFAULT_MAX_ITEMS) : 0;
-		this._visibleCount = this._pageSize + Math.max(0, added);
+		this._visibleCount = Math.max(this._pageSize, this._loadedCount);
 	}
 
 	override updated(changedProperties: Map<string, unknown>): void {
@@ -385,9 +387,10 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 		return this.showLoadMore && this.layout !== 'horizontal-scroll';
 	}
 
-	/** A framework that clears `max-items` sets it to null. */
+	/** A framework that clears `max-items` sets it to null. A page of 0 would
+	 *  never reach the rest, and `lazy-load` would go on asking for it. */
 	private get _pageSize(): number {
-		return this.maxItems ?? DEFAULT_MAX_ITEMS;
+		return this.maxItems > 0 ? this.maxItems : DEFAULT_MAX_ITEMS;
 	}
 
 	private _hideItem(item: HTMLElement): void {
@@ -410,6 +413,7 @@ export class NLDDCollection extends withTranslations(LitElement, nlddCollectionT
 
 	_loadMore(): void {
 		this._visibleCount = Math.min(this._visibleCount + this._pageSize, this._totalCount);
+		this._loadedCount = this._visibleCount;
 		this._applyVisibility();
 		this.dispatchEvent(new CustomEvent('load-more', { bubbles: true, composed: true }));
 	}
