@@ -95,7 +95,7 @@ Met `findings: link` krijgt het team elke bevinding als link die het issue ingev
 
 Een team pint de action op een release, en zij installeert de nieuwste `nldd`. De opdracht is dus vaak nieuwer dan de action. Wat zij van de opdracht gebruikt, is daarom een contract:
 
-- de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--notes`, `--report` en `--format json`
+- de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--issues`, `--notes`, `--report` en `--format json`
 - de bestandsnamen van het verslag: `upgrade.md`, `upgrade.2.md` en verder
 - in de JSON: `format`, `from`, `pinned`, `notRaised`, `lockfiles`, `was`, `work`, `undecided`, `unread`, `breaking.touching[].open` en `text` (`title`, `ready`, `attention`, `background`)
 

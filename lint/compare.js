@@ -313,6 +313,12 @@ async function clickThrough(opened, clicks) {
 	return clicks.length > 0 ? Object.defineProperty(opened, 'landed', { value: landed }) : opened;
 }
 
+/**
+ * With how many differences a page gets a second look. Chance gives one; a release that changes a component that is
+ * everywhere gives many on each page, and a second look at all of those doubles the time for nothing.
+ */
+const FEW_MARKS = 3;
+
 /** How much of a page may be missing from its photograph. */
 const gapsIn = ({ missing, waiting, landed, cut }) => missing.length + waiting.length + landed.length + Number(cut);
 
@@ -413,7 +419,7 @@ export async function compareSites({ root, before, after, paths = [], out, label
 					let shown = await look(start, clicks, size);
 					// Chromium does not draw a page the same each time: a letter can come out part of a pixel further. What
 					// the upgrade changed is there again on a second look, so the one with the fewest differences counts.
-					if (!shown.drawn.identical) {
+					if (!shown.drawn.identical && shown.drawn.marks.length <= FEW_MARKS) {
 						const again = await look(start, clicks, size).catch(() => undefined);
 						if (again && gapsIn(again) <= gapsIn(shown) && (again.drawn.identical || again.drawn.marks.length < shown.drawn.marks.length)) shown = again;
 					}

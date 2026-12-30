@@ -408,7 +408,7 @@ describe('nldd compare', () => {
 		assert.ok(Date.now() - start < 15_000);
 	});
 
-	it('looks again at a page that differs, and leaves out what is not there the second time', async () => {
+	it('looks again at a page with a few differences, and leaves out what is not there the second time', async () => {
 		const [dark, light] = ['#154273', '#b4b4b4'];
 		const visits = {};
 		const server = createServer((request, response) => {
@@ -419,12 +419,13 @@ describe('nldd compare', () => {
 			if (page === 'weg' && !isFirst) response.statusCode = 500;
 			const isOther = version === 'na' && (page !== 'toeval' || isFirst);
 			response.setHeader('content-type', 'text/html');
+			if (page === 'veel') return response.end(`<!doctype html>${block('nldd-box', isOther ? light : dark).repeat(4)}${REGISTER}`);
 			response.end(`<!doctype html>${block('nldd-box', isOther && page !== 'deels' ? light : dark)}${block('nldd-button', version === 'na' && page === 'deels' ? light : dark)}${block('nldd-card', version === 'na' && page === 'deels' && isFirst ? light : dark)}${REGISTER}`);
 		});
 		await new Promise((done) => server.listen(0, '127.0.0.1', done));
 		const address = `http://127.0.0.1:${server.address().port}`;
 		try {
-			const results = await compareSites({ root, before: `${address}/voor/`, after: `${address}/na/`, paths: ['/toeval/', '/deels/', '/echt/', '/weg/'], out: join(out, 'again') });
+			const results = (await Promise.all(['toeval', 'deels', 'echt', 'weg', 'veel'].map((page) => compareSites({ root, before: `${address}/voor/`, after: `${address}/na/`, paths: [`/${page}/`], out: join(out, 'again', page) })))).flat();
 			const desktop = Object.fromEntries(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, identical, counts, file }) => [path, [identical, counts, Boolean(file)]]));
 			assert.deepEqual(desktop, {
 				'/toeval/': [true, {}, false],
@@ -432,7 +433,9 @@ describe('nldd compare', () => {
 				'/echt/': [false, { 'nldd-box look': 1 }, true],
 				// The second look failed, so the first one counts.
 				'/weg/': [false, { 'nldd-box look': 1 }, true],
+				'/veel/': [false, { 'nldd-box look': 4 }, true],
 			});
+			assert.deepEqual([visits['/na/echt/'], visits['/na/veel/']], [4, 2], 'on two viewports: twice with one difference, once with many');
 		} finally {
 			server.close();
 			server.closeAllConnections();
@@ -504,8 +507,7 @@ describe('nldd compare', () => {
 			rotated: colors.map((color, index) => box(color) + at('div', 'left:20px;top:20px;width:200px;height:60px;background:#fff;transform:rotate(45deg)') + foot(index)),
 			gaps: colors.map((color, index) => box(color, 'left:0;top:0;width:600px;height:100px') + cards + foot(index)),
 		};
-		const sites = [0, 1].map((index) => site(Object.fromEntries(Object.entries(versions).map(([name, pair]) => [name, pair[index]]))));
-		const results = await compare(...sites, 'window');
+		const results = (await Promise.all(Object.entries(versions).map(([name, pair]) => compare(...pair.map((html) => site({ [name]: html })), `window-${name}`)))).flat();
 		assert.deepEqual(Object.fromEntries(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, counts }) => [path, counts])), {
 			'/behind/': { 'nldd-button look': 1 },
 			'/gaps/': { 'nldd-box look': 1 },
