@@ -50,9 +50,6 @@ export type IconColor =
  * …). For a color the design system cannot know (the jacket
  * of a cable, a color someone picked), set `custom-color` to any CSS color.
  *
- * In dark mode the lines are a hairline thinner, because a light shape on a dark
- * surface looks heavier than the same shape the other way around.
- *
  * @element nldd-icon
  * @keywords pictogram, icoon
  *

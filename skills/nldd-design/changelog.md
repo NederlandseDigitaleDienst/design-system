@@ -39,7 +39,6 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
-- **The lines of `nldd-icon` are a little thinner in dark mode**: about 1.8px instead of 2px in an icon of 24px. A light icon on a dark surface looks heavier than a dark one on a light surface, so the icons now look the same in both. Light mode stays the same, and so does a dark icon on a light tile in dark mode.
 - **A selected `nldd-toggle-button` and `nldd-segmented-control-item` have a 2px border and a light tint in the color of a selection**, with the normal text color on it. This includes the reactions in `nldd-message`. The border is inside the button, so nothing changes size. In a theme with a gray selection the tint is gray too. Your markup stays the same. A checkbox, radio button and switch stay filled, and so does what marks the current place, such as a tab or a page in `nldd-pagination`.
 - **The chosen day in `nldd-date-picker` and the chosen time in `nldd-time-picker` look the same way.** In a period, the first and last day have the border and the days between them the tint.
 - **Today in `nldd-date-picker` has a thin neutral border and the normal text color.** The border is 1px instead of 2px, so it does not look like a chosen day. In a period it is a tint of the period. If today is chosen, it has the border and tint of a chosen day.

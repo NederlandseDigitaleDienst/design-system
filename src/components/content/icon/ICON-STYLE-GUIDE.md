@@ -24,8 +24,6 @@ Alle iconen gebruiken uitsluitend `fill="currentColor"`. Er worden **geen stroke
 | Standaard lijnen, contouren (light) | 6 |
 | Details op kleine vlakken | 6–8 (visueel beoordelen) |
 
-Teken elk icoon één keer, op deze dikte. In dark mode maakt `nldd-icon` de lijnen zelf iets dunner, omdat een lichte lijn op een donker vlak dikker lijkt.
-
 ## Line caps
 
 Geen bolle uiteinden. Lijnuiteinden zijn **recht afgesneden** (butt-achtig via padgeometrie).
