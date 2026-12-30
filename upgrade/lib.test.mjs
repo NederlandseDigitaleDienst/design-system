@@ -63,6 +63,32 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(readFileSync(join(home, 'temp', 'nldd', 'compare', 'compare.md'), 'utf8'), 'oud\nnieuw\n');
 	});
 
+	it('lets a build write settings anywhere in the home directory, next to those of the runner, and keeps none', () => {
+		const { home, stdout, status, stderr } = run(`mkdir -p "$HOME/.config/there" "$HOME/.cargo/bin"; echo theirs > "$HOME/.config/there/x"; echo tool > "$HOME/.cargo/bin/tool"; echo profile > "$HOME/.profile"
+			mkdir "$HOME/full"; touch "$HOME/full/"{1..101}
+			confine -- sh -ec 'cd "$HOME"
+				mkdir -p .config/astro .storybook/a .cargo/registry go/pkg; echo made > .config/astro/config.json; echo made > .toolrc
+				cat .config/astro/config.json .config/there/x .cargo/bin/tool .profile; ls full | wc -l
+				for file in .config/there/x .cargo/bin/tool .profile full/1; do if (echo evil > "$file") 2> /dev/null; then echo "wrote $file"; fi; done'
+			confine -- sh -c 'ls -A "$HOME/.config"'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'made\ntheirs\ntool\nprofile\n101\nthere\n');
+		for (const file of ['.config/astro', '.storybook', '.cargo/registry', 'go', '.toolrc']) assert.equal(existsSync(join(home, file)), false, file);
+		assert.equal(readFileSync(join(home, '.profile'), 'utf8'), 'profile\n');
+	});
+
+	it('lets a build install a command for the whole machine, and finds it', () => {
+		const { home, stdout, status, stderr } = run(`confine -- sh -ec 'npm prefix --global; mkdir -p "$HOME/.local/bin"; printf "#!/bin/sh\\necho ran\\n" > "$HOME/.local/bin/nldd-test-tool"; chmod +x "$HOME/.local/bin/nldd-test-tool"; nldd-test-tool'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, `${home}/.local\nran\n`);
+	});
+
+	it('gives the agent no home directory it can write in', () => {
+		const { stdout, status, stderr } = run(`mkdir "$HOME/.config"; seal -- sh -c 'for dir in "$HOME" "$HOME/.config"; do if (: > "$dir/x") 2> /dev/null; then echo "wrote $dir"; fi; done; echo done'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'done\n');
+	});
+
 	it('shows the credentials of the runner as empty', () => {
 		const files = ['.npmrc', '.gitconfig', '.docker/config.json', '.ssh/id_ed25519', 'actions-runner/extracted/.credentials', 'actions-runner/extracted/.runner'];
 		const { stdout, status, stderr } = run(`for file in ${files.join(' ')}; do mkdir -p "$(dirname "$HOME/$file")"; echo secret > "$HOME/$file"; done
@@ -84,6 +110,14 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 	it('shows a credential as empty that is a link, and the settings of yarn', () => {
 		const { stdout, status, stderr } = run(`mkdir "$HOME/settings"; for file in npmrc yarnrc.yml; do echo secret > "$HOME/settings/$file"; ln -s "$HOME/settings/$file" "$HOME/.$file"; done
 			confine -- sh -ec 'cat "$HOME/.npmrc" "$HOME/.yarnrc.yml" "$HOME"/settings/*; echo read'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'read\n');
+	});
+
+	it('shows a credential as empty in a directory that is a link', () => {
+		const { stdout, status, stderr } = run(`mkdir -p "$HOME/dotfiles/docker" "$HOME/.config"; echo secret > "$HOME/dotfiles/docker/config.json"; echo secret > "$HOME/dotfiles/hosts.yml"
+			ln -s dotfiles/docker "$HOME/.docker"; ln -s "$HOME/dotfiles" "$HOME/.config/gh"
+			confine -- sh -ec 'cat "$HOME/.docker/config.json" "$HOME/.config/gh/hosts.yml" "$HOME/dotfiles/docker/config.json" "$HOME/dotfiles/hosts.yml"; echo read'`);
 		assert.equal(status, 0, stderr);
 		assert.equal(stdout, 'read\n');
 	});

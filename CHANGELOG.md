@@ -14,6 +14,11 @@ here; consult the commit history if you need that level of detail.
 - **The upgrade action photographs an app with a backend.** Give `serve` the command that starts the app with test data, and `pages` what to photograph, one on each line. The action starts the version of before and of after next to each other and puts the differences under the pull request, as it does for a static site with `build` and `site`. The agent looks at its own work with the same command. See /handleidingen/upgraden/ on the site.
 - **`nldd compare` photographs what opens with a click.** A window or a menu goes behind its page, as Playwright selectors: `nldd compare <before> <after> '/berichten -> text=Bericht van Anna' --out <directory>`.
 
+### Fixed
+
+- **The upgrade action builds a site whose tools write in the home directory.** Astro stopped on `~/.config/astro`, so an Astro site got no pictures. A build can now add files anywhere in the home directory, and they are gone after it. `npm install --global` and `bundle install` work there too.
+- **The upgrade action makes pictures that failed before.** When the site did not build, a later run made none as long as nothing else changed. It now tries again until the pictures are of the last commit of the pull request.
+
 ## [0.35.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.3...v0.35.4) (2026-12-29)
 
 ## [0.35.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.2...v0.35.3) (2026-12-29)

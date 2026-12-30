@@ -89,6 +89,8 @@ of what you installed. So it installs what it needs, in a directory from `mktemp
 - Your commands run in a sandbox. Of the network they reach the registries of npm and PyPI.
 - Commands cannot write to some paths of the project: `scripts/`, `node_modules/`, `package.json`, lockfiles and
   dotfiles. Your Edit and Write tools can. A read-only error in a command is no reason to leave a file as it is.
+- A build or an install that stops on a path in the home directory, such as `~/.config`, goes on with `HOME="$(mktemp -d)"` in
+  front of it. The action builds with a home directory it can write in, so leave that out of site.json.
 - When git stops on `~/.gitconfig`, put `GIT_CONFIG_GLOBAL=/dev/null` in front of the command.
 - Some of those paths show up as empty files that are not in the repository. They go away after you. Where they are in the way
   of a build or a check, run it in a clone, in a directory of its own under {WORK}, with your changes applied.

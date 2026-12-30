@@ -80,7 +80,7 @@ export function world(extra = {}) {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, script, plant, reach, error, noPictures, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'proefwaarde', site, serve, released = '2026-11-20T00:00:00Z' } = {}) {
+	function run({ drafts, script, plant, reach, error, noPictures, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'proefwaarde', site, siteBuild = 'true', serve, released = '2026-11-20T00:00:00Z' } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
@@ -107,15 +107,18 @@ export function world(extra = {}) {
 		step('report.sh');
 		const { blocked } = step('weigh.sh', { ...token, FINDINGS: findings });
 		const deliver = step('deliver.sh', { ...token, CHANGED: String(upgrade.changed === 'true' || agent.ran === 'true'), BLOCKED: blocked, FINDINGS: findings, SITE: '' });
-		if (site) {
+		let pictures;
+		// The condition of the step in action.yml.
+		const photographs = (upgrade.changed === 'true' || agent.ran === 'true' || prepare.pictured !== 'true') && deliver.number !== '';
+		if (site && photographs) {
 			// In place of the browser: what stands on each side, and one picture.
 			const found = noPictures ? 'Geen verschil gevonden.' : '![Start](./start.png)';
 			stub(join(tools, 'bin'), 'nldd', `#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "${found}"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n`);
-			assert.equal(step('compare.sh', { BUILD: 'true', SITE: '.' }).made, 'true');
-			step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
+			pictures = step('compare.sh', { BUILD: siteBuild, SITE: '.' });
+			assert.equal(pictures.made, siteBuild === 'true' ? 'true' : undefined);
+			if (pictures.made) step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
 		}
-		let pictures;
-		if (serve) {
+		if (serve && photographs) {
 			// In place of the browser: the pages as both servers give them.
 			stub(join(tools, 'bin'), 'nldd', `#!/bin/sh\n{ echo "# Voor en na $4 $5"; curl --silent --noproxy '*' "$2$4" | grep -o "size=[^ ]*"; curl --silent --noproxy '*' "$3$4" | grep -o "size=[^ ]*"; } > "$7/compare.md"\n`);
 			pictures = step('compare.sh', { BUILD: '', SITE: '', NLDD_SERVE_TIMEOUT: '10' });

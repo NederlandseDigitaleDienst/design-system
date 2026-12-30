@@ -420,6 +420,24 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.match(comments[1].body, new RegExp(`!\\[Start\\]\\(https://github\\.com/team/app/raw/${git('rev-parse', 'refs/nldd/pictures')}/start\\.png\\)`));
 	});
 
+	it('makes the pictures in a later run when the site did not build before, and not again when they are there', () => {
+		const { run, state, commit } = world();
+		const pictures = () => state().prs[0].comments.map(({ body }) => body);
+		run({ site: true, siteBuild: 'false' });
+		assert.deepEqual(pictures(), []);
+		const retried = run({ site: true });
+		assert.equal(retried.upgrade.changed, 'false');
+		assert.equal(pictures().length, 1);
+		assert.equal(run({ site: true }).pictures, undefined, 'they are of what is on the pull request');
+		// The pictures of before stay when a later version of the pull request does not build, and are too old then.
+		commit('main', 'notes.md', (text) => `${text}Een regel van main.\n`, 'Iets op main');
+		run({ site: true, siteBuild: 'false' });
+		const old = pictures();
+		run({ site: true });
+		assert.equal(pictures().length, 1);
+		assert.notEqual(pictures()[0], old[0]);
+	});
+
 	it('photographs an app that has to run, both versions at once, and stops them', () => {
 		const { run, state } = world();
 		// The address holds a password, as that of a test database does, and still arrives.
