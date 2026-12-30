@@ -210,3 +210,7 @@ remember MERGE "$merge"
 # The project as it was before the upgrade: where the pull request leaves the default branch, as
 # GitHub shows its diff.
 git worktree add --quiet --detach "$TOOLS/before" "$(git merge-base "origin/$BASE" HEAD)"
+
+# What a workaround in the project waits for. Asked here, with the token: without one GitHub answers 60 questions an
+# hour for each address, and a runner shares its address with others. The command has no token, as it runs code of the project.
+"$NODE" "$ACTION/issues.mjs" "$PROJECT" HEAD "$(git -C "$TOOLS/before" rev-parse HEAD)" > "$TOOLS/issues.json"

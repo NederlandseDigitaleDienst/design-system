@@ -14,7 +14,7 @@ done=''
 from="$(jq --raw-output '.from // "" | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$TOOLS/state.json")"
 if [ -n "$NUMBER" ]; then
 	cp -R "$TOOLS/before" "$TOOLS/from"
-	(cd "$TOOLS/from" && confine "$TOOLS/from" -- nldd upgrade --install full ${from:+--from "$from"} --format json) > "$TOOLS/done.json"
+	(cd "$TOOLS/from" && confine "$TOOLS/from" -- nldd upgrade --install full ${from:+--from "$from"} --issues "$TOOLS/issues.json" --format json) > "$TOOLS/done.json"
 	from="$(jq --raw-output '.from // empty' "$TOOLS/done.json")"
 	done="$TOOLS/done.json"
 fi
@@ -24,7 +24,7 @@ cd "$PROJECT"
 # project, which runs here, has none. Only the parts of the report go there.
 # The project before the upgrade has the tags an earlier run renamed, which is how the changelog names them.
 read="$(< "$TOOLS/read")"
-confine "$PROJECT" "$TOOLS/made" -- nldd upgrade --install full ${from:+--from "$from"} --before "$TOOLS/before" ${done:+--done "$done"} ${read:+--read "$read"} --report "$TOOLS/made/upgrade.md" --format json > "$TOOLS/upgrade.json"
+confine "$PROJECT" "$TOOLS/made" -- nldd upgrade --install full ${from:+--from "$from"} --before "$TOOLS/before" ${done:+--done "$done"} ${read:+--read "$read"} --issues "$TOOLS/issues.json" --report "$TOOLS/made/upgrade.md" --format json > "$TOOLS/upgrade.json"
 # The action is pinned and the command is the newest: what this reads of it, they have to agree on.
 format="$(jq --raw-output '.format // "none"' "$TOOLS/upgrade.json")"
 if [ "$format" != 1 ]; then

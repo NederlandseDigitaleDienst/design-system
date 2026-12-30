@@ -9,6 +9,16 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Fixed
+
+- **`nldd compare` marks nothing behind a window.** The page behind an open window or menu got frames that ran across it. What lies behind a modal dialog or a popover in both versions is now left out, and a frame stops where the window starts. A window an app builds itself, without `<dialog>` or `popover`, is not recognized.
+- **`nldd compare` no longer loses a frame to a change elsewhere on the page.** An element that changed got no frame when a more deeply nested element further down the page, outside it, changed as well. A block of changed pixels now gets only a border, so you see the colors under it.
+- **The upgrade action knows how the issues behind your workarounds stand.** It asked GitHub without a token, which answers 60 questions an hour for each address, and a runner shares its address. When there was no answer, the lines about solved workarounds were missing. The action now asks with its token, and `nldd upgrade` takes the answers with `--issues <file>`. An issue without an answer is named, so you can look yourself.
+- **The upgrade action builds a site that reads `SITE`.** The variable the action keeps its directory in reached the build, and Astro takes that name for the address of the site: `Invalid URL`, and no pictures. The variables of the action stay out of the project now.
+- **`nldd compare` waits until every image is drawn.** A photo that had loaded could still be a gap in the picture, because the browser decodes it later.
+- **`nldd compare` looks twice at a page with a few differences.** Chromium does not always draw a page the same: in a real app the W of an avatar came out part of a pixel further, and that avatar was marked. What is not there on a second look is left out now.
+- **The report of `nldd upgrade` does not say a workaround can go when the agent explains why it stays.** It names that one with a reference to the choices.
+
 ## [0.36.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.2...v0.36.3) (2026-12-30)
 
 ### Added

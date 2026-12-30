@@ -10,7 +10,7 @@ De action staat in deze repository omdat ze code uit `lint/` deelt en bij dezelf
 
 | Script | Wat het doet | Token |
 |---|---|---|
-| `prepare.sh` | Kiest de versie, zoekt de open pull request, installeert het gereedschap, kloont | ja |
+| `prepare.sh` | Kiest de versie, zoekt de open pull request, installeert het gereedschap, kloont, vraagt op hoe de issues bij de workarounds staan (`issues.mjs`) | ja |
 | `upgrade.sh` | Draait `nldd upgrade --install full` en zet de uitzondering voor Dependabot en Renovate | nee |
 | `agent.sh` | Laat een agent de lijst afwerken, volgens `prompt.md` | alleen de sleutel van het model |
 | `report.sh` | Leest het project opnieuw met `nldd upgrade --since` | nee |
@@ -95,7 +95,7 @@ Met `findings: link` krijgt het team elke bevinding als link die het issue ingev
 
 Een team pint de action op een release, en zij installeert de nieuwste `nldd`. De opdracht is dus vaak nieuwer dan de action. Wat zij van de opdracht gebruikt, is daarom een contract:
 
-- de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--notes`, `--report` en `--format json`
+- de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--issues`, `--notes`, `--report` en `--format json`
 - de bestandsnamen van het verslag: `upgrade.md`, `upgrade.2.md` en verder
 - in de JSON: `format`, `from`, `pinned`, `notRaised`, `lockfiles`, `was`, `work`, `undecided`, `unread`, `breaking.touching[].open` en `text` (`title`, `ready`, `attention`, `background`)
 

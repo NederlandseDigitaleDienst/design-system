@@ -52,6 +52,7 @@ is something a reviewer would want to know before merging, in one or two short s
 
 - what visitors will see differently, in one item, in plain words and without component names where that works;
 - a choice of yours the team could well want otherwise, with the reason;
+- a workaround you leave although its issue is solved, with the number of the issue (`#288`), the file and the reason;
 - a change you made by hand in a script, a check or a configuration;
 - a check that still fails, with what the team has to do;
 - a change a workflow needs, as the lines to change: you do not edit those yourself.

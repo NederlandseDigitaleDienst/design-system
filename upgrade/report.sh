@@ -22,7 +22,7 @@ if [ -f "$WORK/keuzes.md" ]; then
 	reports="$TOOLS/since"
 	mkdir "$reports"
 	"$NODE" "$ACTION/findings.mjs" text "$WORK/keuzes.md" > "$TOOLS/keuzes.md"
-	(cd "$PROJECT" && confine "$reports" -- nldd upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/keuzes.md" ${read:+--read "$read"} --report "$reports/upgrade.md" --format json) > "$TOOLS/report.json"
+	(cd "$PROJECT" && confine "$reports" -- nldd upgrade --since "$TOOLS/upgrade.json" --notes "$TOOLS/keuzes.md" ${read:+--read "$read"} --issues "$TOOLS/issues.json" --report "$reports/upgrade.md" --format json) > "$TOOLS/report.json"
 fi
 take_report "$reports" "$TOOLS/report"
 

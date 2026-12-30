@@ -63,6 +63,10 @@ const USAGE = `Usage:
                                     says what was done since, and not only by this run
     --read <version>                someone went through the breaking changes up to this version, so the
                                     report does not ask for them
+    --issues <file>                 what GitHub says about the issues that workarounds in the project wait
+                                    for, as JSON by number. Without it, or for a number that is not in
+                                    it, the command asks GitHub, which answers 60 questions an hour
+                                    without a token
     --notes <file>                  with --since: the choices of whoever worked the list, for the
                                     report, under the heading Keuzes
     --install <mode>                what the package manager does. lockfile (default) rewrites the lockfile,
@@ -254,6 +258,7 @@ async function runUpgrade(data, paths, options) {
 		before: options.before && resolve(root, options.before),
 		done: options.done ? JSON.parse(readFileSync(resolve(root, options.done), 'utf8')) : undefined,
 		read: options.read,
+		issues: options.issues ? JSON.parse(readFileSync(resolve(root, options.issues), 'utf8')) : undefined,
 	});
 	if (options.notes && existsSync(resolve(root, options.notes))) upgraded.notes = readFileSync(resolve(root, options.notes), 'utf8');
 	// The running app, where the project has one up: the places the source left undecided.
@@ -401,6 +406,7 @@ async function main() {
 			before: { type: 'string' },
 			done: { type: 'string' },
 			read: { type: 'string' },
+			issues: { type: 'string' },
 			notes: { type: 'string' },
 			install: { type: 'string' },
 			types: { type: 'boolean' },

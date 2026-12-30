@@ -77,6 +77,20 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.doesNotMatch(state().prs[0].body, /Opgelost/);
 	});
 
+	it('asks how the issues behind the workarounds stand with the token, and calls none removable that the agent keeps', () => {
+		const { run, state, editState, commit } = world();
+		const solved = { state: 'closed', state_reason: 'completed', closed_at: '2026-11-01T00:00:00Z' };
+		editState((now) => (now.cited = { 101: solved, 102: solved }));
+		commit('main', 'menu.js', () => '// Until NLDD #101.\n', 'Een workaround');
+		commit('main', 'lijst.js', () => '// Until NLDD #102.\n', 'Nog een workaround');
+		const { tools } = run({ drafts: {}, script: `echo '- De workaround voor #101 blijft in menu.js: het menu sluit anders niet.' >> "$WORK/keuzes.md"` });
+		assert.deepEqual(JSON.parse(readFileSync(join(tools, 'issues.json'), 'utf8')), { 101: { state: 'closed', reason: 'completed', closedAt: '2026-11-01T00:00:00Z' }, 102: { state: 'closed', reason: 'completed', closedAt: '2026-11-01T00:00:00Z' } });
+		const { body } = state().prs[0];
+		assert.match(body, /\*\*1 workaround kan weg:/);
+		assert.match(body, /- \[ \] `lijst\.js:1`/);
+		assert.match(body, /staat onder "Keuzes": `menu\.js:1`/);
+	});
+
 	it('starts the agent for a breaking change no rule finds and no one went through, and not twice', () => {
 		const { run, state, editState, commit } = world();
 		run({ drafts: {} });
@@ -446,6 +460,14 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		editState((now) => Object.assign(now.prs[0], { state: 'closed', closedBy: 'github-actions[bot]' }));
 		assert.equal(run({ serves: true }).pictures.made, 'true', 'without an agent');
 		assert.equal(state().prs.length, 2);
+	});
+
+	it('hands the project no variable of its own scripts: a site generator can read `SITE` as something else', () => {
+		const found = join(mkdtempSync(join(tmpdir(), 'nldd-names-')), 'names');
+		const { run } = world({ PROJECT_CODE: `env | cut -d= -f1 | grep -xE 'BUILD|SITE|SERVE|PAGES|MODEL|SANDBOX' >> '${found}' || true` });
+		run({ drafts: {}, site: true });
+		world().run({ serve: `env | cut -d= -f1 | grep -xE 'BUILD|SITE|SITE_FILE|PLAYWRIGHT|NLDD_SITE' >> '${found}'; exit 1` });
+		assert.equal(readFileSync(found, 'utf8'), '');
 	});
 
 	it('photographs an app that has to run, both versions at once, and stops them', () => {
