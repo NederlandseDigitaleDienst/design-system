@@ -9,6 +9,12 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Highlights
+
+- **A better `nldd-just-in-time-education`.** The tip stays until the app closes it, unless you add a dismiss button or `light-dismiss`. Its text is upright and leans toward the middle of the screen, with a new arrow. It also no longer scrolls the page when it opens, and stays in view in a dialog. See Breaking, Added, Changed and Fixed.
+- **The open list of `nldd-dropdown` is in the colors of the theme.** It looks like `nldd-menu`, and it is still a native `<select>`. Touch keeps the picker of the device. See Changed.
+- **The colors of the themes fit better.** What you select in `lichtblauw`, `roze` and `mintgroen` is in the theme color in light mode too, and the gray of most themes has a tint chosen for that theme. See Changed.
+
 ### Breaking
 
 - **`dismissable` on `nldd-just-in-time-education` is now `dismissible`, and a click or key press elsewhere no longer closes the tip.** `dismissible` is the name `nldd-banner` has for its dismiss button. The button, Escape in the tip and using the control still close it. Add `light-dismiss` where a click elsewhere should close it too. Code that opens the tip again after `ignored` can go. `nldd lint` reports each place as `just-in-time-education-dismissable-renamed`. `--fix` leaves it to you, because only you know whether a click elsewhere should close the tip. A tip without the attribute works as before.
