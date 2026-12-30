@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.35.5](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.4...v0.35.5) (2026-12-30)
+
 ### Fixed
 
 - **`nldd compare` and `nldd lint --url` open a page with a live connection.** An app that keeps a request open for live updates from the start was not opened at all, and one that asked for it later was listed under "Niet helemaal geladen". Such a page is now read as it stands, after at most 15 seconds. The report of `nldd compare` names the open request apart, because it can also be a slow answer, and `nldd lint --url` still counts the page as not completely read.
