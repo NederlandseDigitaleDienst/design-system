@@ -57,7 +57,7 @@ export default {
 		},
 		size: {
 			control: 'select',
-			options: ['xs', 'sm', 'md', 'lg', 'inherit'],
+			options: ['inherit', 'xs', 'sm', 'md', 'lg'],
 			description: 'Grootte van de knop. "lg" gebruikt groter font en 24px start/end-iconen. "inherit" neemt het font en de regelhoogte over van de tekst eromheen.',
 			table: {
 				defaultValue: { summary: 'md' },

@@ -105,6 +105,7 @@ describe('nldd-rich-text-editor', () => {
 	});
 
 	it('tekent de selectie zo hoog als de regel, of hij nu bij tekst of bij een token begint', async () => {
+		const removeTokens = loadTokens();
 		const el2 = await withValue('Focus nalopen met [@Bram](user:2)\nVolgende regel met tekst.');
 		const view = (el2 as unknown as { view: { dom: HTMLElement; defaultLineHeight: number; dispatch(spec: unknown): void; state: { doc: { toString(): string; length: number } } } }).view;
 		const doc = view.state.doc.toString();
@@ -116,9 +117,10 @@ describe('nldd-rich-text-editor', () => {
 			await frame();
 			const line = Math.round(view.defaultLineHeight);
 			expect(heights().length).toBeGreaterThan(0);
-			expect(heights().every((h) => h === line)).toBe(true);
+			expect(new Set(heights())).toEqual(new Set([line]));
 		}
 		cleanup(el2);
+		removeTokens();
 	});
 
 	it('laat een selectie tot het eind van een regel stoppen bij de tekst, niet in de padding', async () => {

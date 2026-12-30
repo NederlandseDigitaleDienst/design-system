@@ -33,7 +33,7 @@ export const toggleButtonStyles = css`
 		--_toggle-button-is-selected-background-color: var(--semantics-controls-is-selected-outlined-background-color);
 		--_toggle-button-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-outlined-is-hovered-background-color);
 		--_toggle-button-is-selected-is-active-background-color: var(--semantics-controls-is-selected-outlined-is-active-background-color);
-		--_toggle-button-is-selected-border-width: var(--primitives-border-width-regular);
+		--_toggle-button-is-selected-border-width: var(--semantics-controls-is-selected-outlined-border-width);
 		--_toggle-button-is-selected-border-color: var(--semantics-controls-is-selected-outlined-border-color);
 		--_toggle-button-is-selected-is-hovered-border-color: var(--semantics-controls-is-selected-outlined-is-hovered-border-color);
 		--_toggle-button-is-selected-is-active-border-color: var(--semantics-controls-is-selected-outlined-is-active-border-color);

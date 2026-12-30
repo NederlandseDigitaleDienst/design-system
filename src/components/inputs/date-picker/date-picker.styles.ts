@@ -38,7 +38,7 @@ export const datePickerStyles = css`
 		--_date-picker-day-is-in-range-content-color: var(--semantics-content-color);
 		--_date-picker-day-is-hovered-background-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-150));
 		--_date-picker-day-is-selected-background-color: var(--semantics-controls-is-selected-outlined-background-color);
-		--_date-picker-day-is-selected-border-width: var(--primitives-border-width-regular);
+		--_date-picker-day-is-selected-border-width: var(--semantics-controls-is-selected-outlined-border-width);
 		--_date-picker-day-is-selected-border-color: var(--semantics-controls-is-selected-outlined-border-color);
 		--_date-picker-day-is-selected-content-color: var(--semantics-content-color);
 		--_date-picker-day-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-outlined-is-hovered-background-color);

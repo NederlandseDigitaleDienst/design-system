@@ -1326,6 +1326,7 @@
 	--semantics-controls-inherit-corner-radius: var(--primitives-corner-radius-sm);
 
 	--semantics-controls-is-selected-outlined-background-color: light-dark(var(--primitives-color-accent-100), var(--primitives-color-accent-150));
+	--semantics-controls-is-selected-outlined-border-width: var(--primitives-border-width-regular);
 	--semantics-controls-is-selected-outlined-border-color: var(--semantics-controls-is-selected-filled-background-color);
 	--semantics-controls-is-selected-outlined-is-hovered-background-color: light-dark(var(--primitives-color-accent-150), var(--primitives-color-accent-200));
 	--semantics-controls-is-selected-outlined-is-hovered-border-color: var(--semantics-controls-is-selected-filled-is-hovered-background-color);

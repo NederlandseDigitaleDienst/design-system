@@ -5,7 +5,7 @@
  * @keywords knop
  * @related nldd-icon-button, nldd-link, nldd-split-button, nldd-toggle-button
  * @attr {'primary'|'secondary'|'destructive'|'accent-filled'|'accent-transparent'|'neutral-tinted'|'neutral-base'|'neutral-transparent'|'critical-tinted'|'critical-transparent'|'content-filled'|'content-tinted'} appearance - Visual style, color included: 'primary' | 'secondary' | 'destructive' | 'accent-filled' | 'accent-transparent' | 'neutral-tinted' | 'neutral-base' | 'neutral-transparent' | 'critical-tinted' | 'critical-transparent' | 'content-filled' | 'content-tinted'. The content appearances take their colors from --context-content-color, for buttons on colored surfaces; content-filled uses the surface color (--context-background-color) as the label color, so a colored surface of your own sets that variable.
- * @attr {'xs'|'sm'|'md'|'lg'|'inherit'} size - Button size: 'xs' | 'sm' | 'md' | 'lg' (default: 'md') | 'inherit'. 'lg' uses larger text and 24px start/end icons. 'inherit' takes the font and line height of the text around it, for a button in a sentence or a name that opens something. It is as high as the line, so the lines stay where they are. A transparent appearance then stands in the text as text does and shows a surface on hover, on press and while `expanded`. It is too low for a button on its own.
+ * @attr {'inherit'|'xs'|'sm'|'md'|'lg'} size - Button size: 'inherit' | 'xs' | 'sm' | 'md' | 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons. 'inherit' takes the font and line height of the text around it, for a button in a sentence or a name that opens something. It is as high as the line, so the lines stay where they are. A transparent appearance then stands in the text as text does and shows a surface on hover, on press and while `expanded`. It is too low for a button on its own.
  * @attr {string} width - Width mode: 'full' (stretches to container) or any CSS length (e.g. '240px')
  * @attr {string} max-width - Caps the width at this CSS length (e.g. '320px'). Combines with `width="full"`: the button follows its container up to the cap. A label that doesn't fit is truncated with an ellipsis, because a cap only means something if the content respects it.
  * @attr {'left'|'center'|'right'} horizontal-alignment - Horizontal alignment of the button content: 'left' | 'center' | 'right' (default: unset, centered). Most visible with width="full" or a fixed width.
@@ -80,7 +80,7 @@ type Appearance =
 	| 'critical-transparent'
 	| 'content-filled'
 	| 'content-tinted';
-type Size = 'xs' | 'sm' | 'md' | 'lg' | 'inherit';
+type Size = 'inherit' | 'xs' | 'sm' | 'md' | 'lg';
 type ButtonType = 'button' | 'submit' | 'reset';
 type PopupType = 'menu' | 'listbox' | 'dialog' | 'tree' | 'grid';
 

@@ -17,7 +17,7 @@ export const timePickerStyles = css`
 		--_time-picker-list-item-is-hovered-background-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-150));
 		--_time-picker-selection-background-color: var(--semantics-controls-is-selected-outlined-background-color);
 		--_time-picker-selection-content-color: var(--semantics-content-color);
-		--_time-picker-selection-border-width: var(--primitives-border-width-regular);
+		--_time-picker-selection-border-width: var(--semantics-controls-is-selected-outlined-border-width);
 		--_time-picker-selection-border-color: var(--semantics-controls-is-selected-outlined-border-color);
 		--_time-picker-list-width: calc(var(--_time-picker-control-min-size) * 1.5);
 		--_time-picker-rows: 7;

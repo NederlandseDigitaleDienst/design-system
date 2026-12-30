@@ -113,7 +113,7 @@ export const richTextEditorStyles = css`
 		--_rich-text-editor-link-badge-is-active-background-color: var(--components-rich-text-editor-link-badge-is-active-background-color);
 		--_rich-text-editor-link-badge-is-hovered-highlight-border-color: var(--components-rich-text-editor-link-badge-is-hovered-highlight-border-color);
 		--_rich-text-editor-link-badge-is-active-highlight-border-color: var(--components-rich-text-editor-link-badge-is-active-highlight-border-color);
-		--_rich-text-editor-mention-icon-size: 0.95em;
+		--_rich-text-editor-mention-icon-size: var(--semantics-buttons-inherit-icon-size);
 		--_rich-text-editor-mention-token-inline-padding: var(--semantics-buttons-inherit-inline-padding);
 		--_rich-text-editor-mention-token-corner-radius: var(--semantics-controls-inherit-corner-radius);
 		--_rich-text-editor-mention-token-background-color: var(--semantics-mentions-background-color);
@@ -616,7 +616,7 @@ export const richTextEditorStyles = css`
 		width: var(--_rich-text-editor-mention-icon-size);
 		height: var(--_rich-text-editor-mention-icon-size);
 		margin-inline-end: 0.1em;
-		vertical-align: -0.16em;
+		vertical-align: -0.185em;
 	}
 
 	/* Generated content, not a text node: Safari spellchecks a name in the

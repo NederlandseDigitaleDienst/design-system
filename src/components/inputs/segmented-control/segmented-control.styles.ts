@@ -113,7 +113,7 @@ export const segmentedControlItemStyles = css`
 		--_segmented-control-item-is-selected-background-color: var(--semantics-controls-is-selected-outlined-background-color);
 		--_segmented-control-item-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-outlined-is-hovered-background-color);
 		--_segmented-control-item-is-selected-is-active-background-color: var(--semantics-controls-is-selected-outlined-is-active-background-color);
-		--_segmented-control-item-is-selected-border-width: var(--primitives-border-width-regular);
+		--_segmented-control-item-is-selected-border-width: var(--semantics-controls-is-selected-outlined-border-width);
 		--_segmented-control-item-is-selected-border-color: var(--semantics-controls-is-selected-outlined-border-color);
 		--_segmented-control-item-is-selected-is-hovered-border-color: var(--semantics-controls-is-selected-outlined-is-hovered-border-color);
 		--_segmented-control-item-is-selected-is-active-border-color: var(--semantics-controls-is-selected-outlined-is-active-border-color);
