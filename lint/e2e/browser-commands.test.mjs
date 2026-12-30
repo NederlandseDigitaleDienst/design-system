@@ -421,12 +421,14 @@ describe('nldd compare', () => {
 			bar: [40, 120].map((height) => button + at('div', `inset:0 0 auto 0;height:${height}px;background:#eee`) + foot(height)),
 			gaps: ['#39870c', '#d52b1e'].map((color, index) => at('nldd-box', `left:0;top:0;width:600px;height:100px;background:${color}`) + cards + foot(20 + 40 * index)),
 			toast: ['#154273', '#d52b1e'].map(toast),
+			clipped: ['#154273', '#d52b1e'].map((color) => `${button}<div style="width:150px;height:60px;overflow:hidden"><dialog style="width:500px;height:300px;margin:0;border:0;background:#fff">${at('nldd-box', `left:300px;top:200px;width:60px;height:40px;background:${color}`)}</dialog></div><script>document.querySelector('dialog').showModal();</script>`),
 		};
 		const sites = [0, 1].map((index) => site(Object.fromEntries(Object.entries(versions).map(([name, pair]) => [name, pair[index]]))));
 		const results = await compare(...sites, 'out-of-sight');
 		assert.deepEqual(Object.fromEntries(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, counts }) => [path, counts])), {
 			'/bar/': { 'nldd-button gone': 1 },
 			'/card/': { 'nldd-button gone': 1 },
+			'/clipped/': { 'nldd-box look': 1 },
 			'/gaps/': { 'nldd-box look': 1 },
 			'/toast/': { 'nldd-toast look': 1 },
 		});

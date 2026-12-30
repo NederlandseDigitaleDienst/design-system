@@ -47,7 +47,7 @@ function boxesInPage() {
 	const looks = new Map();
 	const lookOf = (element) => {
 		if (!looks.has(element)) {
-			const { backgroundColor, opacity, mixBlendMode, clipPath, maskImage, borderTopLeftRadius, borderTopRightRadius, borderBottomLeftRadius, borderBottomRightRadius, overflow } = getComputedStyle(element);
+			const { backgroundColor, opacity, mixBlendMode, clipPath, maskImage, borderTopLeftRadius, borderTopRightRadius, borderBottomLeftRadius, borderBottomRightRadius, overflow, position } = getComputedStyle(element);
 			const { width, height } = element.getBoundingClientRect();
 			/** `16px`, `50%` or `16px 8px`, as the widest corner of the four. */
 			const radius = (axis, size) => Math.min(size / 2, Math.max(...[borderTopLeftRadius, borderTopRightRadius, borderBottomLeftRadius, borderBottomRightRadius].map((corner) => {
@@ -61,6 +61,7 @@ function boxesInPage() {
 				// What is behind it can show through, or next to its shape.
 				faded: Number(opacity) < 1 || mixBlendMode !== 'normal' || clipPath !== 'none' || maskImage !== 'none',
 				clips: overflow !== 'visible',
+				fixed: position === 'fixed',
 				rx: radius(0, width),
 				ry: radius(1, height),
 			});
@@ -70,7 +71,9 @@ function boxesInPage() {
 	/** The part of an element that can lie over another: not what a scrolling parent cuts off. */
 	const coverOf = (element) => {
 		let { left, top, right, bottom } = element.getBoundingClientRect();
-		for (let parent = parentOf(element); parent && parent !== document.body && parent !== document.documentElement; parent = parentOf(parent)) {
+		// What is fixed, or in the top layer, is cut off by nothing around it.
+		const isFree = (one) => lookOf(one).fixed || one.matches(':modal, :popover-open');
+		for (let inner = element, parent; !isFree(inner) && (parent = parentOf(inner)) && parent !== document.body && parent !== document.documentElement; inner = parent) {
 			if (!lookOf(parent).clips) continue;
 			const edge = parent.getBoundingClientRect();
 			[left, top, right, bottom] = [Math.max(left, edge.left), Math.max(top, edge.top), Math.min(right, edge.right), Math.min(bottom, edge.bottom)];
