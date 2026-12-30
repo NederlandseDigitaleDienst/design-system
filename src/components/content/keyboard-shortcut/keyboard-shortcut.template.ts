@@ -1,10 +1,14 @@
 import { html } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDKeyboardShortcut } from './keyboard-shortcut.js';
 import type { DisplayKey } from '../../../utilities/shortcut.js';
 
+const isSymbol = ({ label, name }: DisplayKey) => label !== name;
+
 /** A symbol is shown, its name is read. */
-function keyContent({ label, name }: DisplayKey) {
-	if (label === name) return label;
+function keyContent(key: DisplayKey) {
+	const { label, name } = key;
+	if (!isSymbol(key)) return label;
 	return html`<span class="keyboard-shortcut__symbol" aria-hidden="true">${label}</span><span class="keyboard-shortcut__key-name">${name}</span>`;
 }
 
@@ -29,7 +33,7 @@ export function template(component: NLDDKeyboardShortcut) {
 				${joined(index) ? html`<span class="keyboard-shortcut__separator"
 					aria-hidden="true"
 				>+</span>` : ''}
-				<kbd class="keyboard-shortcut__key"><span class="keyboard-shortcut__label">${keyContent(key)}</span></kbd>
+				<kbd class="keyboard-shortcut__key ${classMap({ 'is-symbol': isSymbol(key) })}"><span class="keyboard-shortcut__label">${keyContent(key)}</span></kbd>
 			`)}
 		</kbd>
 	`;

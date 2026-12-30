@@ -128,6 +128,12 @@ export const keyboardShortcutStyles = css`
 		padding: 0;
 	}
 
+	/* One symbol keeps the keycap square, also a wide one such as ⌦. */
+	:host(:not([appearance="text"])) .keyboard-shortcut__key.is-symbol {
+		width: var(--_keyboard-shortcut-size);
+		padding: 0;
+	}
+
 	@media (forced-colors: active) {
 		.keyboard-shortcut__key {
 			color: CanvasText;
@@ -147,11 +153,6 @@ export const keyboardShortcutStyles = css`
 
 	.keyboard-shortcut__symbol {
 		font-family: var(--_keyboard-shortcut-symbol-font-family);
-	}
-
-	/* A wide symbol, such as ⌦, takes room from the padding and keeps the keycap square. */
-	:host(:not([appearance="text"])) .keyboard-shortcut__symbol {
-		margin-inline: calc(-1 * var(--primitives-space-2));
 	}
 
 	/* Standard visually-hidden recipe. */

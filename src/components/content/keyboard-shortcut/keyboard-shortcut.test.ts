@@ -303,6 +303,8 @@ describe('nldd-keyboard-shortcut size', () => {
 			el = await fixture(`<nldd-keyboard-shortcut style="font-size: 16px" debug-os="mac" size="${size}" keys="Shift+Cmd+Delete" always-visible></nldd-keyboard-shortcut>`);
 			await waitForUpdate(el);
 			for (const key of el.shadowRoot!.querySelectorAll('.keyboard-shortcut__key')) {
+				// Another system has another font for the symbols, with wider ones.
+				key.querySelector<HTMLElement>('.keyboard-shortcut__symbol')!.style.letterSpacing = '8px';
 				const box = key.getBoundingClientRect();
 				expect(box.height, size).toBeCloseTo(height, 1);
 				expect(box.width, size).toBeCloseTo(height, 1);
