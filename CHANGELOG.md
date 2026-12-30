@@ -16,6 +16,8 @@ here; consult the commit history if you need that level of detail.
 ### Changed
 
 - **The open list of `nldd-dropdown` looks like `nldd-menu`, in the colors of the theme.** The browser drew it in the colors of the system, such as the blue of macOS. This goes for a mouse or trackpad, in a browser that lets a page style the list. Touch keeps the picker of the device. It is still a native `<select>`, so your markup stays the same. A narrow `nldd-pagination` has the same list.
+- **`nldd-toggle-button`, `nldd-segmented-control`, `nldd-tab-bar`, `nldd-checkbox`, `nldd-radio-button`, `nldd-date-picker` and `nldd-time-picker` fade between colors on hover,** as `nldd-button` does. They change at once for someone who asks for less motion.
+- **The arrow of `nldd-just-in-time-education` has the head of the arrow icon.** It was a solid triangle.
 - **The characters in the keycaps of `nldd-keyboard-shortcut` are larger.** The keycap itself stays the same size.
 - **The keycaps in `nldd-button` are larger.** They are as large again as `size="inherit"` makes them in text of that size.
 - **The gray of most themes has a different tint.** In `groen`, `donkergroen`, `mintgroen`, `roze`, `violet` and `paars` it has less of the theme color, which showed most in dark mode. In the themes from `robijnrood` to `mosgroen` it now has a light tint, where it had none. The blue themes stay the same, and so does every contrast.
@@ -23,6 +25,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **`nldd-combo-box` opens on the option you chose.** It opened on the first one, so in a long list you had to look for your choice again, and Enter picked the first option. Once you type, it still starts on the best match.
 - **`nldd lint` reports a section right in an `nldd-shell` in a component file too (`section-goes-in-page`).** In JSX or a Vue component it said nothing, because an `nldd-page` could be in another file. Around an `nldd-shell` it cannot. It also reports a section one element deeper, such as in an `nldd-navigation-split-view` without an `nldd-page`. ([#623](https://github.com/NederlandseDigitaleDienst/design-system/issues/623))
 
 ## [0.36.2](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.1...v0.36.2) (2026-12-30)
