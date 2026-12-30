@@ -116,7 +116,7 @@ Met `agent: true` werkt een agent de lijst af voordat de pull request opengaat. 
 
 De agent krijgt geen token van je repository. Hij schrijft alleen in de kloon en in een eigen werkmap. Zijn opdrachten draaien daarbinnen in een sandbox, zodat ze de sleutel van het model niet kunnen lezen. Van het netwerk bereiken ze alleen GitHub en de registers van npm, PyPI, RubyGems, Go en Cargo. Docker is er voor zijn opdrachten niet. Verandert hij of een afhankelijkheid iets in `.github/workflows` of `.github/actions`, dan zet de action dat terug en houdt alleen de nieuwe versie: een workflow krijgt de geheimen van je repository, dus zo'n wijziging is aan jullie. Lukt de sandbox op je runner niet, dan start de agent niet en staat dat in de pull request. Sommige builds draaien niet in de sandbox. Zet dan `sandbox: false`, maar alleen voor een repository waarvan je de inhoud vertrouwt als je eigen, want dan kunnen zijn opdrachten bij de sleutel. Het model staat vast, standaard `claude-opus-5-6`, en de pull request noemt het. Bestanden die de agent toevoegt, staan in de pull request onder `Nieuwe bestanden`.
 
-Code van je project draait zonder token en ziet geen variabelen die op een geheim lijken. Dat herkennen gaat op naam en op vorm, dus zet in de job van deze action geen geheimen die de action niet nodig heeft. Ook je `~/.npmrc` en `~/.gitconfig` zijn daar leeg.
+Code van je project draait zonder token en ziet geen variabelen die op een geheim lijken. Dat herkennen gaat op naam en op vorm, dus zet in de job van deze action geen geheimen die de action niet nodig heeft. Ook je `~/.npmrc` en `~/.gitconfig` zijn daar leeg. Het netwerk is wel dat van de machine. Op een eigen runner bereikt die code dus ook wat daar op `127.0.0.1` luistert, dus laat er niets draaien dat zonder wachtwoord werkt.
 
 Wat de agent in je code verandert, draait daarna in je eigen CI, nog voordat iemand het las. Geef een workflow die op een pull request draait dus geen geheimen die hij niet nodig heeft.
 
@@ -135,7 +135,7 @@ Laat je app zonder backend niets zien, dan zoekt de agent uit hoe hij met testge
 ```
 
 - Het commando draait vanuit een schone checkout, zonder Docker, en installeert zelf wat het nodig heeft. Het blijft draaien tot de action het stopt.
-- De app antwoordt op `127.0.0.1`, op de poort in `PORT`, en pas als hij klaar is.
+- De app antwoordt op `127.0.0.1`, op de poort in `PORT`, en pas als hij klaar is: elk antwoord telt, ook een foutmelding. De poort is elke keer een andere.
 - Beide versies draaien tegelijk. Gebruik voor een database of een backend dus de poorten `PORT+1` tot en met `PORT+99`, en geen vast nummer.
 - Zet elke pagina op een eigen regel. Een venster, een menu of een tab zet je achter zijn pagina, als [selector van Playwright](https://playwright.dev/docs/other-locators): de action klikt erop en fotografeert wat er opengaat. Neem die ook mee, want een venster dat niemand opent, mist iedereen.
 - Een pagina moet in beide versies hetzelfde adres en dezelfde inhoud hebben. Geef testgegevens dus een vast id.

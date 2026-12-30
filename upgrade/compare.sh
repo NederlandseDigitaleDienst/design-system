@@ -3,13 +3,14 @@
 # neither build leaves anything in the other, and photographs both. The builds and the browser
 # run code of the project, or code the agent could have changed, so they run confined: they write
 # only in their own checkout and the directory of the pictures.
+# Each part has a limit of its own, so an app that hangs does not hold the job until the runner ends it.
 # In: BUILD and SITE, or the command that starts an app, from the team or else as the agent found it. Out: made.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 if [ -f "$TOOLS/given.json" ] || { [ -z "$BUILD" ] && jq --exit-status .serve "$TOOLS/site.json" > /dev/null; }; then
 	git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
 	if NLDD_SITE="$TOOLS/site.json" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
-		nldd-photograph "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" || [ -s "$TOOLS/compare/compare.md" ]; then
+		timeout --kill-after=1m 30m nldd-photograph "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" || [ -s "$TOOLS/compare/compare.md" ]; then
 		output made true
 	else
 		echo "::warning::The app did not start or could not be photographed, so the pull request has no pictures. What it said is above."
@@ -28,13 +29,13 @@ fi
 
 git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
 for version in before after; do
-	if ! (cd "$TOOLS/$version" && confine "$TOOLS/$version" -- sh -c "$BUILD"); then
+	if ! (cd "$TOOLS/$version" && confine "$TOOLS/$version" -- timeout --kill-after=1m 20m sh -c "$BUILD"); then
 		echo "::warning::The site did not build ($version the upgrade), so the pull request has no pictures. The command: ${BUILD//[$'\n\r']/ }"
 		exit 0
 	fi
 done
 PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/compare" -- \
-	nldd compare "$TOOLS/before/$SITE" "$TOOLS/after/$SITE" --out "$TOOLS/compare" --report "$TOOLS/compare/compare.md" --playwright "$TOOLS/tools/node_modules/playwright" ||
+	timeout --kill-after=1m 30m nldd compare "$TOOLS/before/$SITE" "$TOOLS/after/$SITE" --out "$TOOLS/compare" --report "$TOOLS/compare/compare.md" --playwright "$TOOLS/tools/node_modules/playwright" ||
 	# Where no page could be opened, the report says so, and that is what the pull request has to show.
 	[ -s "$TOOLS/compare/compare.md" ]
 output made true

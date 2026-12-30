@@ -17,11 +17,20 @@ fi
 before="$(realpath "$1")" after="$(realpath "$2")" out="$(realpath --canonicalize-missing "$3")"
 logs="$(mktemp -d)"
 groups=()
-# The second is a hundred higher, which leaves both room for a database and a backend.
-first="${NLDD_SERVE_PORT:-4100}"
-for port in "$first" "$((first + 100))"; do
-	! curl --silent --noproxy '*' --max-time 5 --output /dev/null "http://127.0.0.1:$port/" || { echo "Something already runs on port $port."; exit 1; }
+# Whether nothing listens on this port of the machine.
+is_free() { ! (: < "/dev/tcp/127.0.0.1/$1") 2> /dev/null; }
+# The second is a hundred higher, which leaves both room for a database and a backend. Another place each time, below
+# the ports a system gives out itself: two jobs on one machine share its network, and one would photograph the app of the other.
+for _ in {1..20}; do
+	first="${NLDD_SERVE_PORT:-$((10000 + RANDOM % 100 * 200))}"
+	second=$((first + 100))
+	if is_free "$first" && is_free "$second"; then break; fi
+	first=''
 done
+if [ -z "$first" ]; then
+	echo "Something already runs on the ports for the app${NLDD_SERVE_PORT:+: $NLDD_SERVE_PORT and $((NLDD_SERVE_PORT + 100))}."
+	exit 1
+fi
 stop() {
 	for group in "${groups[@]}"; do kill -TERM -- "-$group" 2> /dev/null; done
 	for _ in {1..50}; do
@@ -34,13 +43,14 @@ stop() {
 trap stop EXIT
 trap 'exit 1' INT TERM
 
-# A process group each, so what the command starts stops along with it.
+# A process group each, so what the command starts stops along with it. A job of a script leads no group, so setsid
+# makes one in place, without a process in between: the number in $! is that of the group.
 start() {
 	(cd "$1" && PORT="$2" exec setsid bash -c "$SERVE") > "$logs/$2" 2>&1 < /dev/null &
 	groups+=("$!")
 }
 start "$before" "$first"
-start "$after" "$((first + 100))"
+start "$after" "$second"
 
 deadline=$((SECONDS + ${NLDD_SERVE_TIMEOUT:-600}))
 for index in 0 1; do
@@ -64,4 +74,4 @@ mkdir -p "$out"
 pages=("${@:4}")
 [ "${#pages[@]}" -gt 0 ] || mapfile -t pages < <(jq --raw-output '.pages[]? | select(. != "")' "$SITE_FILE")
 [ "${#pages[@]}" -gt 0 ] || pages=(/)
-nldd compare "http://127.0.0.1:$first" "http://127.0.0.1:$((first + 100))" "${pages[@]}" --out "$out" --report "$out/compare.md" --playwright "$PLAYWRIGHT"
+nldd compare "http://127.0.0.1:$first" "http://127.0.0.1:$second" "${pages[@]}" --out "$out" --report "$out/compare.md" --playwright "$PLAYWRIGHT"

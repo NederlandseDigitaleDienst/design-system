@@ -77,6 +77,14 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(readFileSync(join(home, '.profile'), 'utf8'), 'profile\n');
 	});
 
+	it('leaves directories closed where the home directory holds too much for bubblewrap, those without a dot first', () => {
+		const { stdout, status, stderr } = run(`mkdir -p "$HOME/.config" "$HOME/dir-"{01..45}; for dir in "$HOME/dir-"*; do touch "$dir/"{1..90}; done
+			try() { confine -- sh -ec 'cd "$HOME"; for dir in . .config dir-01 dir-45; do if (: > "$dir/new") 2> /dev/null; then echo "$dir"; fi; done; ls dir-45 | wc -l'; }
+			try; touch "$HOME/loose-"{1..2100}; try`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, '.\n.config\ndir-01\n90\n90\n');
+	});
+
 	it('lets a build install a command for the whole machine, and finds it', () => {
 		const { home, stdout, status, stderr } = run(`confine -- sh -ec 'npm prefix --global; mkdir -p "$HOME/.local/bin"; printf "#!/bin/sh\\necho ran\\n" > "$HOME/.local/bin/nldd-test-tool"; chmod +x "$HOME/.local/bin/nldd-test-tool"; nldd-test-tool'`);
 		assert.equal(status, 0, stderr);
