@@ -144,14 +144,21 @@ seal() {
 # each directory in it are empty ones in memory, with what the runner has there put back read-only. Prints that as
 # arguments for bwrap, each ended by a zero byte. A link stays a link: a mount of it would show the file it points
 # to, also where that is a credential that reads as empty.
+# bwrap takes 9000 arguments at most, for all of it together. So a directory of more than 100 entries stays closed, and so
+# does each one after the room is used up: a command can read it, and add nothing to it. The names with a dot go first,
+# as the settings are there. A home directory that is too full by itself stays as it is, read-only.
 private_home() {
-	local home entry
+	local home entry count room=6000
 	home="$(readlink --canonicalize "$HOME")"
 	[ "$home" != / ] || return 0
+	room=$((room - 3 * $(find "$home" -mindepth 1 -maxdepth 1 -printf x | wc --bytes)))
+	[ "$room" -ge 0 ] || return 0
 	printf '%s\0' --tmpfs "$home"
 	while IFS= read -r -d '' entry; do
-		# bwrap takes a limited number of arguments, so a directory that holds much stays closed.
-		if [ -d "$entry" ] && [ ! -L "$entry" ] && [ -r "$entry" ] && [ -x "$entry" ] && [ "$(find "$entry" -mindepth 1 -maxdepth 1 -printf x | wc --bytes)" -le 100 ]; then
+		count=101
+		if [ -d "$entry" ] && [ ! -L "$entry" ] && [ -r "$entry" ] && [ -x "$entry" ]; then count="$(find "$entry" -mindepth 1 -maxdepth 1 -printf x | wc --bytes)"; fi
+		if [ "$count" -le 100 ] && [ "$((3 * count))" -le "$room" ]; then
+			room=$((room - 3 * count))
 			printf '%s\0' --tmpfs "$entry"
 			find "$entry" -mindepth 1 -maxdepth 1 \( -type l -printf '--symlink\0%l\0%p\0' -o -printf '--ro-bind-try\0%p\0%p\0' \)
 		elif [ -L "$entry" ]; then
@@ -159,7 +166,7 @@ private_home() {
 		else
 			printf '%s\0' --ro-bind-try "$entry" "$entry"
 		fi
-	done < <(find "$home" -mindepth 1 -maxdepth 1 ! -name .cache ! -name .npm ! -name .local -print0)
+	done < <(find "$home" -mindepth 1 -maxdepth 1 ! -name .cache ! -name .npm ! -name .local -print0 | LC_ALL=C sort --zero-terminated)
 }
 
 # unset cannot take a name that bash has no variable for, such as `my-token` or the one npm reads a token from,

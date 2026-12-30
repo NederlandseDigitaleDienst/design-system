@@ -441,10 +441,14 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 	it('photographs an app that has to run, both versions at once, and stops them', () => {
 		const { run, state } = world();
 		// The address holds a password, as that of a test database does, and still arrives.
-		const serve = `DB=postgres://app:geheim@127.0.0.1/app; [ -n "$DB" ] && exec node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("." + (q.url === "/" ? "/notes.md" : q.url)))).listen(process.env.PORT, "127.0.0.1")'`;
+		const ports = join(mkdtempSync(join(tmpdir(), 'nldd-ports-')), 'ports');
+		const serve = `echo "$PORT" >> '${ports}'; DB=postgres://app:geheim@127.0.0.1/app; [ -n "$DB" ] && exec node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("." + (q.url === "/" ? "/notes.md" : q.url)))).listen(process.env.PORT, "127.0.0.1")'`;
 		assert.equal(run({ serve }).pictures.made, 'true');
 		assert.match(state().prs[0].comments.at(-1).body, /# Voor en na \/page\.html \/notes\.md\nsize="2"\nsize="display-2"/);
-		for (const port of [4100, 4200]) assert.notEqual(spawnSync('curl', ['--silent', '--noproxy', '*', `http://127.0.0.1:${port}/`]).status, 0, 'nothing runs on');
+		const used = readFileSync(ports, 'utf8').trim().split('\n').sort((a, b) => a - b);
+		assert.equal(used.length, 2);
+		assert.equal(used[1] - used[0], 100);
+		for (const port of used) assert.notEqual(spawnSync('curl', ['--silent', '--noproxy', '*', `http://127.0.0.1:${port}/`]).status, 0, 'nothing runs on');
 	});
 
 	it('goes on without pictures when the app does not start', () => {
