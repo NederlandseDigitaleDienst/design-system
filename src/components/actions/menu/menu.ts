@@ -1534,6 +1534,13 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		items[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	}
 
+	/** @internal Starts the highlight on this item and opens the list on it, for
+	 *  the chosen option of nldd-combo-box. Like moveHighlight it leaves focus. */
+	_startAt(item: NLDDMenuItem): void {
+		item.setAttribute('highlighted', '');
+		this._scrollToItem(item);
+	}
+
 	/** Returns the currently highlighted item, or null if none. */
 	public getHighlighted(): NLDDMenuItem | null {
 		return this.querySelector('nldd-menu-item[highlighted]') as NLDDMenuItem | null;
@@ -2041,7 +2048,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		await this.updateComplete;
 		// A listbox is the popup of a field, which leads its scrolling.
 		if (this.variant !== 'listbox') {
-			this._scrollToSelected();
+			this._scrollToItem(this._getVisibleItems().find(item => item.hasAttribute('selected')));
 			const keyboard = isKeyboardMode();
 			const items = this._getVisibleItems();
 			const first = this.variant === 'popover' ? this._popoverStart() : undefined;
@@ -2065,7 +2072,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * view. Only the menu's own scroller moves: `scrollIntoView` would scroll
 	 * the page behind it as well.
 	 */
-	_scrollToSelected(selected = this._getVisibleItems().find(item => item.hasAttribute('selected'))): void {
+	private _scrollToItem(selected: NLDDMenuItem | undefined): void {
 		const scroller = this.shadowRoot?.querySelector<HTMLElement>('.menu__scroller');
 		if (!scroller || !selected || scroller.scrollHeight <= scroller.clientHeight) return;
 		const item = selected.getBoundingClientRect();

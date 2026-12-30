@@ -422,9 +422,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	private _highlightChosen(): void {
 		if (!this._menu || !this.value || this._typedText !== null || this._menu.getHighlighted()) return;
 		const chosen = this._ownMenuItems().find((item) => !item.hidden && !item.disabled && (item.value || item.text) === this.value);
-		if (!chosen) return;
-		chosen.setAttribute('highlighted', '');
-		this._menu._scrollToSelected(chosen);
+		if (chosen) this._menu._startAt(chosen);
 	}
 
 	private _handleMenuSelect = (e: Event): void => {
