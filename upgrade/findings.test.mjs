@@ -60,8 +60,8 @@ describe('a finding of an agent', () => {
 		assert.equal(pullText('- Werkt vanaf breedte < 640.\n- Draai `npm i @types/node`.'), '- Werkt vanaf breedte < 640.\n- Draai `npm i @types/node`.', 'and so is the next item of a list');
 		const start = Date.now();
 		publicText('>'.repeat(50_000));
-		for (const part of ['*', ' ', '[', 'a-']) pullText(`fix ${part.repeat(20_000)}`);
-		pullText('fix ['.repeat(10_000));
+		for (const part of ['*', ' ', '[', 'a-', '<b>', '<', '&', '\\']) pullText(`fix ${part.repeat(20_000)}`);
+		for (const part of ['fix [', 'fix <', 'c<b>', 'fix<b> ']) pullText(part.repeat(10_000));
 		assert.ok(Date.now() - start < 2000, 'and no line takes long to read');
 		assert.deepEqual(markersIn(publicText('```\n<!-- nldd-finding 0123456789ab -->\n```\n')), []);
 	});
@@ -213,6 +213,10 @@ describe('the text of the pull request', () => {
 		for (const word of ['Closes', 'fix', 'Fixed', 'resolves:', 'CLOSE']) for (const link of links) assert.doesNotMatch(pullText(`- ${word} ${link}`), new RegExp(`\\b${word.replace(':', '')}\\b`), `${word} ${link}`);
 		for (const text of ['_Closes #1_', 'Closes\n#1', '**Closes** #1', '**Closes:** #1', 'Closes <https://github.com/a/b/issues/1>', 'Closes [x](https://github.com/a/b/issues/1)', 'Closes&nbsp;#1', 'Closes &#35;1']) assert.doesNotMatch(pullText(text), /Closes(?! &\u200b)/, text);
 		for (const text of ['&#64;iemand', '&#x40;iemand', '&commat;iemand']) assert.equal(pullText(text), `&\u200b${text.slice(1)}`);
+		for (const text of ['<div>&#64iemand</div>', '&#0064iemand', '&#x40iemand', '@<b></b>iemand', '&#105;emand @&#105;emand']) assert.doesNotMatch(pullText(text), /&#|@[i<]/, text);
+		for (const text of ['Cl&#111;ses #1', 'Closes&#32;#1', 'Closes&#160;#1', 'closes&#x20;#1', 'Closes&Tab;#1', 'Closes&ensp;#1', 'Closes team&sol;app#1']) assert.match(pullText(text), /&\u200b/, text);
+		for (const text of ['Clo<b></b>ses #1', '<b>Closes</b> #1', 'Closes<i></i> #1', 'Closes\\ #1', 'Fix<b>ed</b> #1', '<p>Closes&nbsp#1</p>']) assert.match(pullText(text), /[CF]\u200b/, text);
+		assert.equal(pullText('Een &lt;b&gt; &amp; caf&eacute;, en /?a=1&b=2'), 'Een &lt;b&gt; &amp; caf&eacute;, en /?a=1&b=2', 'what only escapes stays');
 		assert.equal(pullText('- De fix staat in `a.vue`, zie #12.'), '- De fix staat in `a.vue`, zie #12.');
 		const once = pullText('Closes #12 voor @iemand');
 		assert.equal(pullText(once), once, 'a later run changes nothing more');
