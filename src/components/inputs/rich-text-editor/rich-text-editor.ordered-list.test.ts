@@ -154,7 +154,7 @@ describe('nldd-rich-text-editor ordered-list renumbering (integration)', () => {
 	it('leaves a value set from outside as it is, without an input event', async () => {
 		el = await fixture<El>('<nldd-rich-text-editor accessible-label="t"></nldd-rich-text-editor>');
 		const inputs: string[] = [];
-		el.addEventListener('input', (event) => inputs.push((event as CustomEvent).detail.value));
+		el.addEventListener('input', (event: Event) => inputs.push((event as CustomEvent).detail.value));
 		el.value = '1. a\n1. b\n5. c';
 		await el.updateComplete; await waitForUpdate(el);
 		expect(el.value).toBe('1. a\n1. b\n5. c');

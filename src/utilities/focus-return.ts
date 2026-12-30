@@ -45,7 +45,6 @@ export function focusAsLastInput(target: HTMLElement, options?: FocusOptions): v
 		if (!active.matches(':focus-visible') || isTextEntry(active)) return;
 		active.blur();
 	}
-	// @ts-expect-error lib.dom lacks focusVisible; this fails once it has it.
 	const noRing: FocusOptions = { ...options, focusVisible: false };
 	target.focus(noRing);
 }

@@ -65,7 +65,7 @@ describe('nldd-slider', () => {
 	it('fires input while it moves and change when it is let go, once each', async () => {
 		el = await fixture<NLDDSlider>('<nldd-slider></nldd-slider>');
 		const seen: string[] = [];
-		el.addEventListener('input', (event) => seen.push(`input ${(event as CustomEvent).detail.value}`));
+		el.addEventListener('input', (event: Event) => seen.push(`input ${(event as CustomEvent).detail.value}`));
 		el.addEventListener('change', (event) => seen.push(`change ${(event as CustomEvent).detail.value}`));
 		slide(inputs(el)[0], 70);
 		expect(seen).toEqual(['input 70', 'change 70']);
@@ -74,7 +74,7 @@ describe('nldd-slider', () => {
 	it('moves a tenth of the range down or up on a click on its icons', async () => {
 		el = await fixture<NLDDSlider>('<nldd-slider start-icon="no-volume" end-icon="high-volume" value="40"></nldd-slider>');
 		const seen: string[] = [];
-		el.addEventListener('input', (event) => seen.push(`input ${(event as CustomEvent).detail.value}`));
+		el.addEventListener('input', (event: Event) => seen.push(`input ${(event as CustomEvent).detail.value}`));
 		el.addEventListener('change', (event) => seen.push(`change ${(event as CustomEvent).detail.value}`));
 		const [start, end] = ['.slider__start-icon', '.slider__end-icon']
 			.map((selector) => el.shadowRoot!.querySelector<HTMLElement>(selector)!);

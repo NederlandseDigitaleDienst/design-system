@@ -344,7 +344,7 @@ describe('nldd-text-field – format', () => {
 
 	it('keeps the text and the caret when a framework hands the value back', async () => {
 		const { el, input } = await field(`format="${IBAN}"`);
-		el.addEventListener('input', (e) => { el.value = (e as CustomEvent).detail.value; });
+		el.addEventListener('input', (e: Event) => { el.value = (e as CustomEvent).detail.value; });
 		el.focus();
 		type(input, 'NL 91A');
 		input.setSelectionRange(3, 3);

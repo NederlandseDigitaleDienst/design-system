@@ -1161,7 +1161,7 @@ export class SiteStage extends HTMLElement {
 		if (control.kind === 'number') {
 			const counter = COUNTERS.has(control.name) || COUNTERS.has(`${this.controls?.tag} ${control.name}`);
 			const input = nldd('number-field', { ...(counter ? { 'spin-buttons': 'split' } : {}), width: NUMBER_WIDTH, ...(text === '' ? {} : { value: text }) });
-			input.addEventListener('input', (event) => {
+			input.addEventListener('input', (event: Event) => {
 				const { value } = (event as CustomEvent<{ value: number | null }>).detail;
 				change(value === null ? '' : String(value));
 			});

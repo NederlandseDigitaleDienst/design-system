@@ -75,8 +75,16 @@ updates:
     # semantic-release 26 brings writer 9.)
     # scripts/release-notes.test.mjs fails on it, so try a newer preset
     # against that test before lifting this.
+    #
+    # TypeScript stays below 7 (#613). That compiler no longer has the API that
+    # typescript-eslint, vue-tsc and our own scripts (cem-literal-types.js,
+    # attribute-values.js, sources.js) import from `typescript`. Lift this once
+    # typescript-eslint accepts 7 as its only `typescript`
+    # (typescript-eslint/typescript-eslint#13497) and @volar/typescript does too.
     ignore:
       - dependency-name: conventional-changelog-conventionalcommits
+      - dependency-name: typescript
+        versions: ['>=7']
 
   # What the upgrade action installs. A team gets it with the tag of the action, so a bump releases.
   # The tests have a stand-in for the agent: what a new Claude Code does in its sandbox, only a run of

@@ -799,7 +799,7 @@ export class NLDDPopover extends withTranslations(LitElement, nlddPopoverTransla
 	private _focusEdge(tabbables: HTMLElement[], backwards: boolean): void {
 		// focusVisible is advisory (ignored where unsupported), but where it
 		// works it gives this scripted hop the ring a keyboard hop deserves.
-		tabbables.at(backwards ? -1 : 0)?.focus({ focusVisible: true } as FocusOptions);
+		tabbables.at(backwards ? -1 : 0)?.focus({ focusVisible: true });
 	}
 
 	// — Focus ————————————————————————————————————————————————————————————————
