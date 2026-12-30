@@ -18,7 +18,7 @@
  * example only once a real search has been submitted.
  *
  * @element nldd-just-in-time-education
- * @keywords coach mark, onboarding, tour, uitleg, rondleiding
+ * @keywords jit, coach mark, onboarding, tour, uitleg, rondleiding
  * @related nldd-tooltip, nldd-popover, nldd-inline-dialog
  * @attr {'auto'|'top'|'bottom'|'left'|'right'} placement - 'auto' | 'top' | 'bottom' | 'left' | 'right' (default 'auto').
  * @attr {string} text - Title of the callout.

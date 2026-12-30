@@ -5323,7 +5323,7 @@ An inline status component for empty state, confirmations and feedback. Fills th
 
 A guided-discovery coach mark. Put a control (nldd-search-field, for instance) in the default slot. While `active` is set, the component lifts a callout (title + supporting text + dismiss) into the top layer through the Popover API (`popover="manual"`), anchored to the control with Floating UI. No backdrop, non-modal: the background stays interactive. The control itself stays where it is in the flow. With `dismissable` the component manages closing and fires close: - the user performs the suggested interaction on the control -> close{completed} - the dismiss button -> close{dismissed} - a click or key press OUTSIDE the coach mark -> close{ignored} Without `dismissable` nothing closes by itself (no button, no outside or slot click); the consumer then decides when to close through `active` or `complete()`. `complete()` always works and closes with close{completed}, for example only once a real search has been submitted.
 
-**Keywords:** coach mark, onboarding, tour, uitleg, rondleiding.
+**Keywords:** jit, coach mark, onboarding, tour, uitleg, rondleiding.
 
 **Related:** `<nldd-tooltip>`, `<nldd-popover>`, `<nldd-inline-dialog>`.
 
