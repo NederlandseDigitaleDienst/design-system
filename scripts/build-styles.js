@@ -51,7 +51,10 @@ const ENTRIES = {
 	'tokens.css': ['fonts/rijksoverheid.css', 'fonts/jetbrains-mono.css', 'theme-base.css'],
 };
 
-/** Old names that teams still read, and the stylesheet that has its content now. */
+/**
+ * Old names that teams still read, and the stylesheet that has its content now. They stay, without an end date: a name
+ * costs one line here and a copy in dist/css, and a site that reads one that went loses its styles without an error.
+ */
 const FORMER = {
 	'variables.css': 'theme-base.css',
 	'themes.css': 'themes/all.css',
