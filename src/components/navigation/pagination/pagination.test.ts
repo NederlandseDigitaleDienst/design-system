@@ -322,7 +322,7 @@ describe('nldd-pagination – select expanded state', () => {
 		el._handleSelectToggle(Object.assign(new Event('toggle'), { newState: 'open' }));
 		expect(el.hasAttribute('select-expanded')).toBe(true);
 
-		el._onSelectBlur();
+		el.shadowRoot!.querySelector('select')!.dispatchEvent(new FocusEvent('blur'));
 		expect(el.hasAttribute('select-expanded')).toBe(false);
 	});
 });

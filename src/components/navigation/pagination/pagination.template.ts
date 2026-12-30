@@ -16,6 +16,7 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 	const t = component._t.bind(component);
 	const hasHref = !!component.hrefPattern;
 	const isDisabled = component.disabled;
+	const optionLabels = Array.from({ length: component.total }, (_, i) => `${i + 1} / ${component.total}`);
 
 	const renderPageButton = (page: number) => {
 		const isCurrent = page === component.current;
@@ -80,20 +81,20 @@ export function paginationTemplate(component: NLDDPagination): TemplateResult {
 			</div>
 			<div class="pagination__compact">
 				<div class="pagination__select-wrapper"
-					data-option-texts=${Array.from({ length: component.total }, (_, i) => `${i + 1} / ${component.total}`).join('\n')}
+					data-option-texts=${optionLabels.join('\n')}
 				>
 					<select class="pagination__select"
 						aria-label=${t('components.pagination.go-to-page-label')}
 						?disabled=${isDisabled}
 						@change=${(e: Event) => component._goToPage(Number((e.target as HTMLSelectElement).value))}
-						@focus=${component._handleSelectFocus}
-						@blur=${component._handleSelectBlur}
+						@focus=${component._handleSelectFocusChange}
+						@blur=${component._handleSelectFocusChange}
 						@keydown=${component._handleSelectKeydown}
 						@toggle=${component._handleSelectToggle}
 						@pointermove=${focusOptionUnderPointer}
 					>
-						${Array.from({ length: component.total }, (_, i) => i + 1).map((page) => html`
-							<option value=${page} ?selected=${page === component.current}>${page} / ${component.total}</option>
+						${optionLabels.map((label, i) => html`
+							<option value=${i + 1} ?selected=${i + 1 === component.current}>${label}</option>
 						`)}
 					</select>
 					<div class="pagination__select-picker-icon">

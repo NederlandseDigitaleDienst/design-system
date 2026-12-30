@@ -26,7 +26,7 @@ import { nlddPaginationTranslations } from './pagination.i18n.js';
 import { isPointerMode } from '../../../utilities/input-modality.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
-import { movesToOption } from '../../../utilities/select-list.js';
+import { focusIsOnOption, keepKeyInList } from '../../../utilities/select-list.js';
 
 @customElement('nldd-pagination')
 export class NLDDPagination extends withTranslations(LitElement, nlddPaginationTranslations) {
@@ -110,28 +110,18 @@ export class NLDDPagination extends withTranslations(LitElement, nlddPaginationT
 	 * input-modality never reports, the attribute stays off and the
 	 * default focus ring shows on every focus (keyboard a11y intact).
 	 */
-	_handleSelectFocus = (): void => {
-		this.toggleAttribute('is-pointer-focus', isPointerMode());
-		this.toggleAttribute('select-expanded', false);
-	};
-
-	_onSelectBlur(event?: FocusEvent): void {
-		if (event && movesToOption(event)) {
-			this.toggleAttribute('select-expanded', true);
-			return;
-		}
-		this.toggleAttribute('is-pointer-focus', false);
-		this.toggleAttribute('select-expanded', false);
-	}
-
-	/** In the capture phase, to hear the blur of an option as well. */
-	_handleSelectBlur = {
-		handleEvent: (event: FocusEvent): void => this._onSelectBlur(event),
+	_handleSelectFocusChange = {
+		handleEvent: (event: FocusEvent): void => {
+			const expanded = focusIsOnOption(event);
+			this.toggleAttribute('select-expanded', expanded);
+			this.toggleAttribute('is-pointer-focus', (event.type === 'focus' || expanded) && isPointerMode());
+		},
 		capture: true,
 	};
 
 	/** Any key press while focused promotes to keyboard mode, so drop the marker. */
-	_handleSelectKeydown = (): void => {
+	_handleSelectKeydown = (e: KeyboardEvent): void => {
+		keepKeyInList(e);
 		this.toggleAttribute('is-pointer-focus', false);
 	};
 

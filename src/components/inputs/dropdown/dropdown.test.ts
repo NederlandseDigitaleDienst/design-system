@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, beforeAll, afterAll, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import variablesCss from '../../../assets/styles/theme-base.css?raw';
 import colorsCss from '../../../assets/styles/colors/accent.generated.css?raw';
 import dropdownCss from './dropdown.css?raw';
@@ -524,5 +525,52 @@ describe('nldd-dropdown – a list the page draws', () => {
 		select.add(new Option('Duitsland'));
 		await waitForUpdate(el);
 		expect(texts()).toContain('Duitsland');
+	});
+
+	describe('open', () => {
+		const style = document.createElement('style');
+		style.textContent = variablesCss + dropdownCss;
+		beforeAll(() => document.head.append(style));
+		afterAll(() => style.remove());
+
+		const open = async (markup = selectFixture()) => {
+			el = await fixture<NLDDDropdown>(markup);
+			const dropdown = document.querySelector('nldd-dropdown')!;
+			await waitForUpdate(dropdown);
+			await userEvent.click(dropdown.querySelector('select')!);
+			await vi.waitFor(() => expect(document.activeElement).toBeInstanceOf(HTMLOptionElement));
+			return dropdown;
+		};
+
+		it('starts on the first option to choose when the chosen one is a placeholder, and is expanded', async () => {
+			const dropdown = await open();
+			expect((document.activeElement as HTMLOptionElement).value).toBe('nl');
+			expect(dropdown.hasAttribute('expanded')).toBe(true);
+			expect(dropdown.hasAttribute('is-pointer-focus')).toBe(true);
+		});
+
+		it('leaves out a hidden option', async () => {
+			const dropdown = await open(selectFixture().replace('disabled selected', 'disabled selected hidden'));
+			const [placeholder, first] = dropdown.querySelectorAll('option');
+			expect(placeholder.getBoundingClientRect().height).toBe(0);
+			expect(first.getBoundingClientRect().height).toBeGreaterThan(0);
+		});
+
+		it('keeps Escape to itself', async () => {
+			const heard = vi.fn();
+			document.addEventListener('keydown', heard);
+			const dropdown = await open();
+			await userEvent.keyboard('{Escape}');
+			document.removeEventListener('keydown', heard);
+			expect(heard).not.toHaveBeenCalled();
+			expect(dropdown.hasAttribute('expanded')).toBe(false);
+		});
+
+		it('keeps focus on an option when the options are replaced', async () => {
+			const dropdown = await open();
+			const select = dropdown.querySelector('select')!;
+			select.innerHTML = '<option>Frankrijk</option><option>Spanje</option>';
+			await vi.waitFor(() => expect(document.activeElement).toBe(select.options[0]));
+		});
 	});
 });

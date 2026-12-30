@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import dropdownCss from '../components/inputs/dropdown/dropdown.css?raw';
-import { focusOptionUnderPointer, movesToOption, optionTexts, selectList } from './select-list.js';
+import { focusIsOnOption, focusOptionUnderPointer, keepKeyInList, optionTexts, selectList } from './select-list.js';
 
 /** Every declaration of the rules inside `@supports`, by selector and media query. */
 function listRules(cssText: string, select: string): Record<string, string> {
@@ -49,19 +49,37 @@ describe('select-list', () => {
 		select.addEventListener('pointermove', focusOptionUnderPointer);
 		for (const option of select.options) {
 			option.focus = () => focused.push(option.text);
-			option.dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
+			option.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, movementY: 2 }));
 		}
+		expect(focused).toEqual(['Een']);
+		// The list scrolled under a pointer that lies still.
+		select.options[0].dispatchEvent(new PointerEvent('pointermove', { bubbles: true }));
 		expect(focused).toEqual(['Een']);
 	});
 
-	it('knows a blur to an own option from one that leaves the select', () => {
+	it('keeps a key pressed on an option from what is around the select, not one on the select', () => {
+		const around = document.createElement('div');
+		around.innerHTML = '<select><option>Een</option></select>';
+		const select = around.querySelector('select')!;
+		select.addEventListener('keydown', keepKeyInList);
+		const targets: EventTarget[] = [];
+		around.addEventListener('keydown', (event) => targets.push(event.target!));
+		for (const target of [select.options[0], select]) target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+		expect(targets).toEqual([select]);
+	});
+
+	it('knows focus on an own option from focus on the select or elsewhere', () => {
 		const select = document.createElement('select');
 		select.innerHTML = '<option>Een</option>';
 		const results: boolean[] = [];
-		select.addEventListener('blur', (event) => results.push(movesToOption(event)), true);
+		select.addEventListener('blur', (event) => results.push(focusIsOnOption(event)), true);
+		select.addEventListener('focus', (event) => results.push(focusIsOnOption(event)), true);
 		for (const relatedTarget of [select.options[0], document.body, null, document.createElement('option')]) {
 			select.dispatchEvent(new FocusEvent('blur', { relatedTarget }));
 		}
-		expect(results).toEqual([true, false, false, false]);
+		// A click on a select without focus moves it straight to an option.
+		select.options[0].dispatchEvent(new FocusEvent('focus'));
+		select.dispatchEvent(new FocusEvent('focus'));
+		expect(results).toEqual([true, false, false, false, true, false]);
 	});
 });

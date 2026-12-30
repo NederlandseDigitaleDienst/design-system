@@ -59,7 +59,7 @@ import { setOwnedAttribute } from '../../../utilities/attribute-owned.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
-import { focusOptionUnderPointer, movesToOption, optionTexts } from '../../../utilities/select-list.js';
+import { focusAnOption, focusIsOnOption, focusOptionUnderPointer, keepKeyInList, optionTexts } from '../../../utilities/select-list.js';
 
 export type DropdownSize = 'xs' | 'sm' | 'md';
 
@@ -108,15 +108,11 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 
 	private _select: HTMLSelectElement | null = null;
 
-	/** Keeps the option texts up to date. */
-	private _textsObserver = new MutationObserver(() => this._readOptionTexts());
+	private _optionsObserver = new MutationObserver(() => this._handleOptionsChange());
 
 	/** A value set before the select or a matching option was there, kept
 	 *  until one arrives or someone picks an option. */
 	private _pendingValue: string | null = null;
-
-	/** Watches the options of the select while a value is pending. */
-	private _optionsObserver: MutationObserver | null = null;
 
 	/**
 	 * The value of the slotted `<select>`, so a framework can bind to the
@@ -139,22 +135,13 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 		const value = this._pendingValue;
 		if ([...select.options].some((option) => option.value === value)) {
 			select.value = value;
-			this._clearPendingValue();
-		} else if (!this._optionsObserver) {
-			this._optionsObserver = new MutationObserver(() => this._applyPendingValue(this._select));
-			this._optionsObserver.observe(select, { childList: true, subtree: true });
+			this._pendingValue = null;
 		}
-	}
-
-	private _clearPendingValue(): void {
-		this._pendingValue = null;
-		this._optionsObserver?.disconnect();
-		this._optionsObserver = null;
 	}
 
 	/** A choice someone makes wins over a value still waiting for its option. */
 	private _handleSelectChange = (): void => {
-		this._clearPendingValue();
+		this._pendingValue = null;
 	};
 
 
@@ -175,16 +162,15 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 			delete (this as { value?: string }).value;
 			this.value = value;
 		}
-		// Back after a move: watch the options again for a value still pending.
-		this._applyPendingValue(this._select);
-		if (this._select) this._watchOptionTexts(this._select);
+		// Back after a move, or with a value set before the select was there.
+		if (this._select) this._watchOptions(this._select);
 	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		this._textsObserver.disconnect();
-		this._optionsObserver?.disconnect();
-		this._optionsObserver = null;
+		this._optionsObserver.disconnect();
+		// The list closes along, which WebKit does not report.
+		this._expanded = false;
 	}
 
 	override updated(changedProperties: Map<string, unknown>): void {
@@ -218,18 +204,17 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 			.find((el): el is HTMLSelectElement => el.tagName === 'SELECT') ?? null;
 
 		if (this._select && this._select !== select) {
-			this._select.removeEventListener('focus', this._handleSelectFocus);
-			this._select.removeEventListener('blur', this._handleSelectBlur, true);
+			this._select.removeEventListener('focus', this._handleSelectFocusChange, true);
+			this._select.removeEventListener('blur', this._handleSelectFocusChange, true);
 			this._select.removeEventListener('keydown', this._handleSelectKeydown);
 			this._select.removeEventListener('toggle', this._handleSelectToggle);
+			this._select.removeEventListener('pointerdown', this._focusAnOptionOnOpen);
 			this._select.removeEventListener('pointermove', focusOptionUnderPointer);
 			this._select.removeEventListener('change', this._handleSelectChange);
-			this._optionsObserver?.disconnect();
-			this._optionsObserver = null;
 		}
 
 		this._select = select;
-		this._textsObserver.disconnect();
+		this._optionsObserver.disconnect();
 
 		if (!select) {
 			setState(this, 'unnamed-select', false);
@@ -239,29 +224,31 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 
 		setState(this, 'unnamed-select', !this.accessibleLabel && !select.hasAttribute("aria-label") && !select.hasAttribute("aria-labelledby") && !select.labels?.length);
 
-		select.addEventListener('focus', this._handleSelectFocus);
-		select.addEventListener('blur', this._handleSelectBlur, true);
+		select.addEventListener('focus', this._handleSelectFocusChange, true);
+		select.addEventListener('blur', this._handleSelectFocusChange, true);
 		select.addEventListener('keydown', this._handleSelectKeydown);
 		select.addEventListener('toggle', this._handleSelectToggle);
+		select.addEventListener('pointerdown', this._focusAnOptionOnOpen);
 		select.addEventListener('pointermove', focusOptionUnderPointer);
 		select.addEventListener('change', this._handleSelectChange);
 		this._syncDisabled();
 		this._syncAriaInvalid();
 		this._syncAccessibleLabel();
 		this._syncRequired();
-		this._applyPendingValue(select);
-		this._watchOptionTexts(select);
+		this._watchOptions(select);
 	}
 
 	// — Internal helpers ——————————————————————————————————————————————————————
 
-	private _watchOptionTexts(select: HTMLSelectElement): void {
-		this._textsObserver.observe(select, { childList: true, subtree: true, characterData: true, attributeFilter: ['label'] });
-		this._readOptionTexts();
+	private _watchOptions(select: HTMLSelectElement): void {
+		this._optionsObserver.observe(select, { childList: true, subtree: true, characterData: true, attributeFilter: ['label'] });
+		this._handleOptionsChange();
 	}
 
-	private _readOptionTexts(): void {
+	private _handleOptionsChange(): void {
+		this._applyPendingValue(this._select);
 		this._optionTexts = optionTexts(this._select);
+		if (this._select) focusAnOption(this._select);
 	}
 
 	private _syncDisabled(): void {
@@ -323,23 +310,23 @@ export class NLDDDropdown extends DescribedBy(LitElement) {
 	 * input-modality never reports, the attribute stays off and the
 	 * default focus ring shows on every focus (keyboard a11y intact).
 	 */
-	private _handleSelectFocus = (): void => {
-		this.toggleAttribute('is-pointer-focus', isPointerMode());
-		this._expanded = false;
-	};
-
-	private _handleSelectBlur = (e: FocusEvent): void => {
-		if (movesToOption(e)) {
-			this._expanded = true;
-			return;
-		}
-		this.toggleAttribute('is-pointer-focus', false);
-		this._expanded = false;
+	private _handleSelectFocusChange = (e: FocusEvent): void => {
+		this._expanded = focusIsOnOption(e);
+		this.toggleAttribute('is-pointer-focus', (e.type === 'focus' || this._expanded) && isPointerMode());
 	};
 
 	/** Any key press while focused promotes to keyboard mode, so drop the marker. */
-	private _handleSelectKeydown = (): void => {
+	private _handleSelectKeydown = (e: KeyboardEvent): void => {
+		keepKeyInList(e);
 		this.toggleAttribute('is-pointer-focus', false);
+		this._focusAnOptionOnOpen();
+	};
+
+	/** The press or key opens the list after its event, and WebKit has no event for that. */
+	private _focusAnOptionOnOpen = (): void => {
+		requestAnimationFrame(() => {
+			if (this._select) focusAnOption(this._select);
+		});
 	};
 
 	/**

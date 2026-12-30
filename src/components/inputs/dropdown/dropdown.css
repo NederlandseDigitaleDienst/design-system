@@ -55,7 +55,11 @@ nldd-dropdown > select :is(option, optgroup) {
 			white-space: normal;
 		}
 
-		nldd-dropdown > select option:focus {
+		nldd-dropdown > select option[hidden] {
+			display: none;
+		}
+
+		nldd-dropdown > select option:enabled:focus {
 			background-color: var(--_dropdown-option-is-highlighted-background-color);
 			--context-content-color: var(--_dropdown-option-is-highlighted-color);
 			color: var(--_dropdown-option-is-highlighted-color);
@@ -91,7 +95,7 @@ nldd-dropdown > select :is(option, optgroup) {
 				border: var(--primitives-border-width-thin) solid CanvasText;
 			}
 
-			nldd-dropdown > select option:focus {
+			nldd-dropdown > select option:enabled:focus {
 				background-color: Highlight;
 				color: HighlightText;
 				forced-color-adjust: none;

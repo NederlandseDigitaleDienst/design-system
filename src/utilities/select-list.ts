@@ -60,7 +60,11 @@ export function selectList(selector: string): CSSResult {
 					white-space: normal;
 				}
 
-				${select} option:focus {
+				${select} option[hidden] {
+					display: none;
+				}
+
+				${select} option:enabled:focus {
 					background-color: var(--semantics-list-items-is-highlighted-background-color);
 					--context-content-color: var(--semantics-list-items-is-highlighted-content-color);
 					color: var(--semantics-list-items-is-highlighted-content-color);
@@ -80,7 +84,7 @@ export function selectList(selector: string): CSSResult {
 						border: var(--primitives-border-width-thin) solid CanvasText;
 					}
 
-					${select} option:focus {
+					${select} option:enabled:focus {
 						background-color: Highlight;
 						color: HighlightText;
 						forced-color-adjust: none;
@@ -99,16 +103,34 @@ export function optionTexts(select: HTMLSelectElement | null): string {
 }
 
 /** Moves the one highlight of a list the page draws along with the pointer, as
- *  in nldd-menu. A list the browser draws sends no pointer events. */
+ *  in nldd-menu. A list the browser draws sends no pointer events. WebKit also
+ *  sends a move of 0 px when an arrow key scrolls the list under the pointer. */
 export function focusOptionUnderPointer(event: PointerEvent): void {
+	if (!event.movementX && !event.movementY) return;
 	const option = (event.target as Element).closest('option');
 	if (option && !option.disabled && !option.matches(':focus')) option.focus({ preventScroll: true });
 }
 
-/** Whether a blur, caught on the select in the capture phase, moves focus to an
- *  option. A list the page draws has no `toggle` event, but it is open for as
- *  long as focus is on one of its options. */
-export function movesToOption(event: FocusEvent): boolean {
-	return event.relatedTarget instanceof HTMLOptionElement
-		&& (event.currentTarget as Element).contains(event.relatedTarget);
+/** Whether focus is on an option after this focus or blur event, caught on the
+ *  select in the capture phase. A list the page draws has no `toggle` event, but
+ *  it is open for as long as that is so. Both events are needed: a click on a
+ *  select without focus moves it straight to an option. */
+export function focusIsOnOption(event: FocusEvent): boolean {
+	const focused = event.type === 'blur' ? event.relatedTarget : event.target;
+	return focused instanceof HTMLOptionElement && (event.currentTarget as Element).contains(focused);
+}
+
+/** Keeps a key pressed in the open list from what is around the select, as a
+ *  list the browser draws does: Escape would close the popover as well. */
+export function keepKeyInList(event: KeyboardEvent): void {
+	if (event.target instanceof HTMLOptionElement) event.stopPropagation();
+}
+
+/** Puts focus on an option when none in the open list has it, since the keyboard
+ *  works from there. WebKit gives it to none when the chosen option is disabled,
+ *  as a placeholder is, and options replaced in an open list lose it. */
+export function focusAnOption(select: HTMLSelectElement): void {
+	if (getComputedStyle(select).appearance !== 'base-select' || !select.matches(':open') || select.querySelector('option:focus')) return;
+	const options = [...select.options].filter((option) => !option.hidden && !option.matches(':disabled'));
+	(options.find((option) => option.selected) ?? options[0])?.focus();
 }
