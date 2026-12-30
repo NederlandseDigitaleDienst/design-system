@@ -400,6 +400,15 @@ describe('found in review', () => {
 		assert.deepEqual(await rulesIn(page, 'a.html'), []);
 	});
 
+	it('reports a section right in an nldd-shell in JSX, also under a provider of the app', async () => {
+		const page = (inside) => `export const Page = () => (<Provider><nldd-shell>${inside}</nldd-shell></Provider>);`;
+		const section = '<nldd-simple-section><nldd-text><p>Inhoud</p></nldd-text></nldd-simple-section>';
+		assert.ok((await rulesIn(page(section), 'a.tsx')).includes('section-goes-in-page'));
+		for (const inside of [`<nldd-page>${section}</nldd-page>`, `<Layout>${section}</Layout>`]) {
+			assert.ok(!(await rulesIn(page(inside), 'a.tsx')).includes('section-goes-in-page'), inside);
+		}
+	});
+
 	it('takes a camelCase attribute that the browser lowercases', async () => {
 		assert.deepEqual(await rulesIn('const a = <nldd-text-field readOnly maxLength={3} />;', 'a.tsx'), []);
 	});

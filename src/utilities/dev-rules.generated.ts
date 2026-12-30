@@ -958,7 +958,7 @@ export const devRules: DevRule[] = [
 		"id": "section-goes-in-page",
 		"message": "Put this section in an nldd-page: a section lays out by the width of the page, and the page makes its content the main landmark, scrolls it and tells sticky content where the bars are.",
 		"context": ":is(nldd-full-bleed-section, nldd-hero, nldd-one-half-one-half-section, nldd-one-third-two-thirds-section, nldd-sidebar-section, nldd-simple-section, nldd-two-thirds-one-third-section)",
-		"assert": "nldd-page *",
+		"assert": "nldd-page *:not(nldd-shell > *, nldd-shell > :not(nldd-page) > *)",
 		"properties": []
 	},
 	{
