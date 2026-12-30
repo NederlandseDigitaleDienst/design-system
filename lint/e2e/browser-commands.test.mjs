@@ -413,6 +413,66 @@ describe('nldd compare', () => {
 		assert.equal(JSON.parse(readFileSync(join(out, 'look', 'results.json'), 'utf8')).length, 2);
 	});
 
+	it('leaves out what lies behind a window, and keeps what else is in sight', async () => {
+		const at = (tag, style, content = '') => `<${tag} style="position:absolute;${style}">${content}</${tag}>`;
+		const [blue, red] = ['#154273', '#d52b1e'];
+		const box = (color, style = 'left:20px;top:20px;width:200px;height:60px') => at('nldd-box', `${style};background:${color}`);
+		/** A window in a shadow root, as the one of a component is, with a button in it that changes. */
+		const dialog = (color, { width = 400, background = '#fff', backdrop = '' } = {}) => `<app-window>${block('nldd-button', color, 'width:60px;height:40px')}</app-window>
+			<script>{
+				const root = document.querySelector('app-window').attachShadow({ mode: 'open' });
+				root.innerHTML = '<style>dialog::backdrop { background: ${backdrop || 'transparent'} }</style><dialog style="width:${width}px;height:300px;margin:0;border:0;padding:0;background:${background}"><slot></slot></dialog>';
+				root.querySelector('dialog').showModal();
+			}</script>`;
+		const toast = (color) => `<nldd-toast popover="manual" style="margin:0;inset:120px auto auto 20px;border:0;width:200px;height:60px;background:${color}"></nldd-toast><script>document.querySelector('nldd-toast').showPopover();</script>`;
+		const foot = (index) => at('div', `top:1000px;width:1px;height:${20 + 40 * index}px`);
+		const cards = [0, 200, 400].map((left) => at('div', `left:${left + 10}px;top:5px;width:180px;height:90px;background:#fff`)).join('');
+		const colors = [blue, red];
+		const versions = {
+			behind: colors.map((color) => box(color) + dialog(color)),
+			partly: colors.map((color) => box(blue) + dialog(color, { width: 100 })),
+			'next-to': colors.map((color) => box(color) + dialog(color, { width: 100 })),
+			through: colors.map((color) => box(color, 'left:100px;top:20px;width:200px;height:60px') + dialog(color, { background: 'rgb(0 0 0 / 0.3)', backdrop: 'rgb(0 0 0 / 0.3)' })),
+			toast: colors.map((color) => dialog(blue) + toast(color)),
+			// What the browser does not put on top itself, may hide less than its box says.
+			rotated: colors.map((color, index) => box(color) + at('div', 'left:20px;top:20px;width:200px;height:60px;background:#fff;transform:rotate(45deg)') + foot(index)),
+			gaps: colors.map((color, index) => box(color, 'left:0;top:0;width:600px;height:100px') + cards + foot(index)),
+		};
+		const sites = [0, 1].map((index) => site(Object.fromEntries(Object.entries(versions).map(([name, pair]) => [name, pair[index]]))));
+		const results = await compare(...sites, 'window');
+		assert.deepEqual(Object.fromEntries(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, counts }) => [path, counts])), {
+			'/behind/': { 'nldd-button look': 1 },
+			'/gaps/': { 'nldd-box look': 1 },
+			'/next-to/': { 'nldd-box look': 1, 'nldd-button look': 1 },
+			'/partly/': { 'nldd-button look': 1 },
+			'/rotated/': { 'nldd-box look': 1 },
+			'/through/': { 'nldd-box look': 1, 'nldd-button look': 1 },
+			'/toast/': { 'nldd-toast look': 1 },
+		});
+	});
+
+	it('knows an open menu and tooltip of the design system as a window, whose background sits deeper', async () => {
+		// The components themselves: a stand-in has its background where the test puts it.
+		const { build } = await import('vite');
+		const entry = join(mkdtempSync(join(tmpdir(), 'nldd-entry-')), 'entry.js');
+		writeFileSync(entry, ['actions/menu/menu', 'actions/menu/menu-item', 'content/tooltip/tooltip'].map((path) => `import ${JSON.stringify(join(root, `src/components/${path}.ts`))};`).join('\n'));
+		const [{ output }] = await build({ root, configFile: false, logLevel: 'error', build: { write: false, minify: false, lib: { entry, formats: ['iife'], name: 'nldd' } } });
+		const register = `<script>customElements.define('nldd-box', class extends HTMLElement {});</script><style>${readFileSync(join(root, 'src/assets/styles/theme-base.css'), 'utf8').replace(/@import [^;]+;/g, '')}</style><script>${output[0].code.replaceAll('</script', '<\\/script')}</script>`;
+		/** What is behind the window gets another color and size, and a button in sight changes too, or the pictures would be equal. */
+		const behind = (color, width) => block('nldd-button', color, 'position:absolute;right:0;bottom:0;width:60px;height:40px') + block('nldd-box', color, `position:absolute;left:30px;top:44px;width:${width}px;height:12px`);
+		const versions = {
+			menu: (...change) => `${behind(...change)}<nldd-menu style="left:20px;top:20px"><nldd-menu-item text="Openen"></nldd-menu-item><nldd-menu-item text="Verwijderen"></nldd-menu-item></nldd-menu>`,
+			tooltip: (...change) => `${behind(...change)}<nldd-tooltip timing="instant" text="Een uitleg die lang genoeg is om over het vlak heen te vallen"><button>Uitleg</button></nldd-tooltip>`,
+		};
+		const open = `<script>
+			document.querySelector('nldd-menu')?.showPopover();
+			document.querySelector('nldd-tooltip')?.updateComplete.then(() => document.querySelector('nldd-tooltip').shadowRoot.querySelector('slot').dispatchEvent(new MouseEvent('mouseenter')));
+		</script>`;
+		const sites = [['#154273', 60], ['#d52b1e', 40]].map((change) => site(Object.fromEntries(Object.entries(versions).map(([name, html]) => [name, html(...change)])), { register: register + open }));
+		const results = await compare(...sites, 'menu');
+		assert.deepEqual(results.map(({ path, viewport, counts, error }) => [path, viewport, counts ?? error]), ['/menu/', '/tooltip/'].flatMap((path) => ['desktop', 'mobile'].map((viewport) => [path, viewport, { 'nldd-button look': 1 }])));
+	});
+
 	it('marks what changed and not what only moved down because of it', async () => {
 		const before = block('nldd-banner', '#154273') + block('nldd-box', '#39870c');
 		const after = block('nldd-banner', '#154273', 'width:200px;height:120px') + block('nldd-box', '#39870c');

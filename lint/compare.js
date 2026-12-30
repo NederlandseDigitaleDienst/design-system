@@ -30,15 +30,46 @@ const MAX_HEIGHT = 15000;
 /** compare-core.js as the page gets it: the same text, without the exports. */
 const coreForPage = () => readFileSync(new URL('./compare-core.js', import.meta.url), 'utf8').replace(/^export /gm, '');
 
-/** Runs in the page that is photographed: every design system element in document order, with its box on the page. */
+/**
+ * Runs in the page that is photographed: every design system element in document order, with its box on the page
+ * and the windows that lie over it. A window is what the browser itself puts above everything else: a modal dialog or
+ * a popover. What else may lie over an element cannot be told for sure, and is not looked at.
+ */
 function boxesInPage() {
+	const parentOf = (element) => element.assignedSlot ?? element.parentElement ?? element.getRootNode().host;
+	const isWindow = (element) => element.matches(':modal, :popover-open');
+	const inWindow = (element) => Boolean(element) && (isWindow(element) || inWindow(parentOf(element)));
+	const isFilled = (element) => !/^rgba\(|\/|^transparent$/.test(getComputedStyle(element).backgroundColor) && element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+	/** What a window is painted on: itself, or the first filled element in it, as in an nldd-menu. A window without one hides nothing. */
+	const surfaceOf = (element) => {
+		if (isFilled(element)) return element;
+		const inside = element.localName === 'slot' ? element.assignedElements() : (element.shadowRoot ?? element).children;
+		for (const child of inside) {
+			const surface = surfaceOf(child);
+			if (surface) return surface;
+		}
+		return null;
+	};
+	const windows = [];
+	const look = (root) => {
+		for (const element of root.querySelectorAll('*')) {
+			const surface = isWindow(element) && surfaceOf(element);
+			if (surface) {
+				const rect = surface.getBoundingClientRect();
+				windows.push({ x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height) });
+			}
+			if (element.shadowRoot) look(element.shadowRoot);
+		}
+	};
+	look(document);
 	return [...document.querySelectorAll('*')]
 		.filter((element) => element.localName.startsWith('nldd-'))
 		.map((element) => {
 			const rect = element.getBoundingClientRect();
+			// Counted in elements of the design system: what comes after this one and is deeper, is then inside it.
 			let depth = 0;
-			for (let parent = element.parentElement; parent; parent = parent.parentElement) depth++;
-			return { tag: element.localName, depth, x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height) };
+			for (let parent = element.parentElement; parent; parent = parent.parentElement) if (parent.localName.startsWith('nldd-')) depth++;
+			return { tag: element.localName, depth, x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height), ...(windows.length > 0 && !inWindow(element) && { under: windows }) };
 		});
 }
 
@@ -96,8 +127,18 @@ async function drawInPage({ before, after, labels }) {
 		for (const [box, left] of [[mark.before, GAP], [mark.after, GAP * 2 + width]]) {
 			if (!isDrawn(box)) continue;
 			const rect = [left + box.x * SCALE, TOP + box.y * SCALE, box.w * SCALE, box.h * SCALE];
-			context.fillRect(...rect);
+			context.save();
+			// Not over a window that lies on top of the element.
+			for (const { x, y, w, h } of box.under ?? []) {
+				const clip = new Path2D();
+				clip.rect(0, 0, canvas.width, canvas.height);
+				clip.rect(left + x * SCALE, TOP + y * SCALE, w * SCALE, h * SCALE);
+				context.clip(clip, 'evenodd');
+			}
+			// A block of pixels can span a whole page: a tint over that hides more than it says.
+			if (mark.kind !== 'pixels') context.fillRect(...rect);
 			context.strokeRect(...rect);
+			context.restore();
 		}
 	}
 	const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer());

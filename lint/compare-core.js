@@ -9,7 +9,8 @@
  *
  * An image is `{ width, height, data }` with four bytes per pixel, as a canvas
  * gives it. A box is `{ tag, depth, x, y, w, h }`: an element in document
- * order, with how deep it sits and where it is on the page.
+ * order, with how deep it sits and where it is on the page. `under` has the
+ * windows that lie over it, as `{ x, y, w, h }`.
  */
 
 /**
@@ -22,6 +23,12 @@ export const TOLERANCE = 4;
 export const ROW_SHIFTS = [0, 1, -1, 2, -2, 3, -3, 4, -4];
 
 export const isDrawn = (box) => box.w > 0 && box.h > 0;
+
+/** Whether a window lies over the box at this place on the page. */
+const isUnder = (box, x, y) => (box.under ?? []).some((over) => x >= over.x && x < over.x + over.w && y >= over.y && y < over.y + over.h);
+
+/** Whether nothing of the box is left to see: a window lies over all of it. */
+const isBehind = (box) => (box.under ?? []).some((over) => box.x >= over.x && box.y >= over.y && box.x + box.w <= over.x + over.w && box.y + box.h <= over.y + over.h);
 
 /** Whether the pixel at byte `i` of one image differs from the one at byte `j` of the other. */
 export function pixelsDiffer(a, i, b, j) {
@@ -65,7 +72,8 @@ export function alignBoxes(before, after) {
  * Lines of text inside an element may each sit a pixel or two higher or lower
  * after an upgrade, and not all by the same amount. That is not a different
  * look. So every row of pixels looks for its match a few rows up or down. A
- * color that changed has no match at any row.
+ * color that changed has no match at any row. What a window hides in both is
+ * not looked at.
  */
 export function sameLook(a, box, b, other) {
 	const w = Math.min(box.w, other.w, a.width - box.x, b.width - other.x);
@@ -81,7 +89,7 @@ export function sameLook(a, box, b, other) {
 			let count = 0;
 			let i = ((box.y + y) * a.width + box.x + 1) * 4;
 			let j = ((other.y + row) * b.width + other.x + 1) * 4;
-			for (let x = 1; x < w - 1 && count <= rowLimit; x++, i += 4, j += 4) if (pixelsDiffer(a, i, b, j)) count++;
+			for (let x = 1; x < w - 1 && count <= rowLimit; x++, i += 4, j += 4) if (pixelsDiffer(a, i, b, j) && !(isUnder(box, box.x + x, box.y + y) && isUnder(other, other.x + x, other.y + row))) count++;
 			if (count <= rowLimit) {
 				found = true;
 				break;
@@ -123,6 +131,8 @@ export function emptyBeyond(image, box, w, h) {
 /** What happened to one element that is on both pages: '' for nothing to see. */
 export function changeOf(a, box, b, other) {
 	if (!isDrawn(box) && !isDrawn(other)) return '';
+	// Out of sight in only one of the two is a change.
+	if (isBehind(box) && isBehind(other)) return '';
 	if (!isDrawn(other)) return 'gone';
 	if (!isDrawn(box)) return 'new';
 	if (Math.abs(box.w - other.w) > 1 || Math.abs(box.h - other.h) > 1) {
