@@ -63,9 +63,9 @@ Ook het vinkje van een checkbox, de stip van een radio en de knop van een switch
 
 Is de themakleur zelf licht, zoals geel, oranje, roze of een lichte tint blauw of groen? Dan blijft die kleur in de donkere weergave hetzelfde. Rood en robijnrood behouden ook hun kleur, met witte tekst. Een lichtere rode tint zou eerder op zalm of roze lijken dan op rood.
 
-## Geel wordt bijna zwart voor tekst en selectie
+## Geel wordt donkergrijs of bijna zwart voor tekst en selectie
 
-Geel heeft geen donkere variant die nog duidelijk geel oogt. Een donkere geeltint die genoeg contrast biedt voor tekst, wordt olijf. Daarom zijn in de lichte weergave de selectie, accenttekst, het bannericoon en de focusring bij geel en donkergeel bijna zwart. Links zijn lintblauw, zoals bezoekers van een link verwachten. De voortgangsbalk en -cirkel zijn er in de lichte weergave bijna zwart, net als de selectie, want lichtgeel valt op een witte pagina nauwelijks op. Wil je ze toch in kleur, kies dan `color="geel"` of `color="donkergeel"`: die zijn donkerder en passen bij het thema.
+Geel heeft geen donkere variant die nog duidelijk geel oogt. Een donkere geeltint die genoeg contrast biedt voor tekst, wordt olijf. Daarom zijn in de lichte weergave de selectie, het bannericoon en de focusring bij geel en donkergeel donkergrijs, en is accenttekst bijna zwart. Links zijn lintblauw, zoals bezoekers van een link verwachten. De voortgangsbalk en -cirkel zijn er in de lichte weergave donkergrijs, net als de selectie, want lichtgeel valt op een witte pagina nauwelijks op. Wil je ze toch in kleur, kies dan `color="geel"` of `color="donkergeel"`: die zijn donkerder en passen bij het thema.
 
 In de donkere weergave speelt dit probleem niet. Knoppen, selecties, accenttekst, links, het bannericoon en de focusring kunnen daar felgeel zijn.
 
@@ -75,8 +75,8 @@ In het designsysteem staat rood voor een fout of een onomkeerbare actie. Oranje 
 
 Onderdelen die je leest als merk, plaats of hoeveelheid, behouden bij rood, robijnrood en oranje wel de themakleur. Dat geldt voor de knop, hero, badge, statusbalk, het huidige tabblad, de voortgangsbalk en de tag.
 
-- **Rood en robijnrood**: de selectie is bijna zwart in de lichte weergave en lichtgrijs in de donkere. Markeringen in menu's en lijsten, links, accenttekst en de focusring blijven in beide weergaven rood. Accenttekst heeft daarmee dezelfde kleur als een foutmelding.
-- **Oranje**: de selectie is bijna zwart in de lichte weergave en oranje in de donkere. Een lichtoranje vinkje op een donkere achtergrond leest niet als een waarschuwing. Markeringen in menu's en lijsten zijn in beide weergaven oranje, net als de knop. Links zijn lintblauw in de lichte weergave en oranje in de donkere. Accenttekst is bijna zwart in de lichte weergave en oranje in de donkere. De focusring is in beide weergaven oranje. De accenttekst heeft in de donkere weergave dezelfde kleur als een waarschuwing.
+- **Rood en robijnrood**: de selectie is donkergrijs in de lichte weergave en lichtgrijs in de donkere. Markeringen in menu's en lijsten, links, accenttekst en de focusring blijven in beide weergaven rood. Accenttekst heeft daarmee dezelfde kleur als een foutmelding.
+- **Oranje**: de selectie is donkergrijs in de lichte weergave en oranje in de donkere. Een lichtoranje vinkje op een donkere achtergrond leest niet als een waarschuwing. Markeringen in menu's en lijsten zijn in beide weergaven oranje, net als de knop. Links zijn lintblauw in de lichte weergave en oranje in de donkere. Accenttekst is bijna zwart in de lichte weergave en oranje in de donkere. De focusring is in beide weergaven oranje. De accenttekst heeft in de donkere weergave dezelfde kleur als een waarschuwing.
 
 Banners zijn bij deze drie thema's neutraal. Een tag met `color="accent"` heeft wel de themakleur. Mag hij niet als melding lezen, kies dan `color="neutral"`.
 

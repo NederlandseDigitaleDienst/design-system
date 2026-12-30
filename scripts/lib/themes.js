@@ -163,7 +163,7 @@ export function textOn(hex) {
  * - `accentText`: per mode, whether a status theme's accent text keeps the
  *   theme color on the default steps.
  * - `graySelection`: the light-mode selection is this gray step with white
- *   text, instead of the button or near-black.
+ *   text, instead of the button.
  * - `darkerSelection`: the button is too light for a selection in light mode, and
  *   a darker step still reads as the theme color: the step nearest to the button
  *   that stands out 3:1, also beside a neutral-tinted button.
@@ -248,12 +248,12 @@ export function selectionGrounds(gray) {
 	};
 }
 
-/** Whether a light-mode fill stands out 3:1 from the page. */
-const standsOut = (palette, step, grounds) => grounds.page.light.every((ground) => contrast(palette.get(step).light, ground) >= 3);
+/** Whether a light-mode fill stands out 3:1 from the page, or from another of the `grounds`. */
+const standsOut = (palette, step, grounds, on = 'page') => grounds[on].light.every((ground) => contrast(palette.get(step).light, ground) >= 3);
 
-/** The light-mode step nearest to `step` that stands out 3:1 from the page. */
-export const nearestStandingStep = (palette, step, grounds) => [...palette.keys()]
-	.filter((s) => standsOut(palette, s, grounds))
+/** The light-mode step nearest to `step` that stands out 3:1 from the page, or from another of the `grounds`. */
+export const nearestStandingStep = (palette, step, grounds, on) => [...palette.keys()]
+	.filter((s) => standsOut(palette, s, grounds, on))
 	.sort((a, b) => Math.abs(a - step) - Math.abs(b - step))[0];
 
 /**
@@ -319,49 +319,44 @@ export function buttonContrasts(palette, steps) {
 	return result;
 }
 
-/** A near-black selection, from the theme's gray, with white text. */
-export const NEAR_BLACK_SELECTION = { step: 925, text: 'white', color: 'neutral', at: (offset) => Math.min(1000, 925 + offset / 2) };
-
 /** A gray selection on the given step, with white text. */
 const graySelection = (step) => ({ step, text: 'white', color: 'neutral', at: (offset) => step + offset });
 
 /** The light gray of a status theme's selection in dark mode, with black text. */
 export const STATUS_DARK_SELECTION = { step: 850, text: 'black', color: 'neutral', at: (offset) => 850 + offset };
 
-/** The light-mode selection where the button does not serve: the theme's gray, a darker step, or near-black. */
-function lightSelection(palette, button, grounds, theme) {
-	if (theme.graySelection) return graySelection(theme.graySelection);
-	if (!theme.darkerSelection) return NEAR_BLACK_SELECTION;
-	const step = [...palette.keys()]
-		.filter((s) => grounds.control.light.every((ground) => contrast(palette.get(s).light, ground) >= 3))
-		.sort((a, b) => Math.abs(a - button.light.step) - Math.abs(b - button.light.step))[0];
+/** A light-mode selection in a darker step than the button, see `darkerSelection`. */
+function darkerSelection(palette, button, grounds) {
+	const step = nearestStandingStep(palette, button.light.step, grounds, 'control');
 	return { step, text: 'white', at: (offset) => step + offset };
 }
 
 /**
- * The selected fill (a checked checkbox, a selected segment): in light mode
- * the theme's gray where it has one, else the button where it stands out 3:1
- * from the page, else a darker step (`darkerSelection`) or near-black. In dark mode the button, where it is held
- * to 3:1, except in a status theme, whose selection is a light gray there.
+ * The selected fill (a checked checkbox, a selected segment). In light mode the
+ * theme's gray (`graySelection`), a darker step (`darkerSelection`) or the
+ * button. In dark mode the button, where it is held to 3:1, except in a status
+ * theme, whose selection is a light gray there.
  */
 export function selectionSteps(palette, ref, grounds, name) {
 	const theme = themeOf(name);
 	const button = buttonSteps(palette, ref, grounds, name);
-	const light = standsOut(palette, button.light.step, grounds) && !theme.graySelection ? button.light : lightSelection(palette, button, grounds, theme);
+	let { light } = button;
+	if (theme.graySelection) light = graySelection(theme.graySelection);
+	else if (theme.darkerSelection) light = darkerSelection(palette, button, grounds);
 	const dark = isStatus(name) && !theme.darkSelectionInColor ? STATUS_DARK_SELECTION : button.dark;
 	return { light, dark };
 }
 
 /**
- * The current tab of nldd-tab-bar: the button where it stands out, otherwise
- * a gray (`grayCurrent`) or the light-mode selection. It keeps the theme color in a status theme too: a
- * tab names a place, not a state.
+ * The current tab of nldd-tab-bar: the button where it stands out, otherwise a
+ * gray. It keeps the theme color in a status theme too: a tab names a place, not
+ * a state.
  */
 export function tabSteps(palette, ref, grounds, name) {
 	const theme = themeOf(name);
 	const button = buttonSteps(palette, ref, grounds, name);
 	if (standsOut(palette, button.light.step, grounds)) return button;
-	return { light: theme.grayCurrent ? graySelection(theme.grayCurrent) : lightSelection(palette, button, grounds, theme), dark: button.dark };
+	return { light: graySelection(theme.grayCurrent ?? theme.graySelection), dark: button.dark };
 }
 
 /**
@@ -856,8 +851,8 @@ export function themeCss(name, palette, ref, { grounds, neutral, order, defaults
 		lines.push([indicator, pair(accent(nearestStandingStep(palette, button.light.step, grounds)), splitModes(defaults.get(indicator) ?? accent(750))[1])]);
 	}
 
-	lines.push(...selectionTokens(selection).filter(([token]) => !status || !token.startsWith(LIST_HIGHLIGHT)));
-	if (status) lines.push(...listHighlightTokens(listHighlightSteps(palette, ref, grounds, name)));
+	lines.push(...selectionTokens(selection).filter(([token]) => !token.startsWith(LIST_HIGHLIGHT)));
+	lines.push(...listHighlightTokens(listHighlightSteps(palette, ref, grounds, name)));
 
 	// The line and ring of a step take the button step, which matches the
 	// progress and the banner icon. In light mode a button that does not stand
