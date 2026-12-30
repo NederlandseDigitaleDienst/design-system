@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.36.2](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.1...v0.36.2) (2026-12-30)
+
 ### Added
 
 - **The upgrade action photographs an app with a backend.** Give `serve` the command that starts the app with test data, and `pages` what to photograph, one on each line. The action starts the version of before and of after next to each other and puts the differences under the pull request, as it does for a static site with `build` and `site`. The agent looks at its own work with the same command. See /handleidingen/upgraden/ on the site.
