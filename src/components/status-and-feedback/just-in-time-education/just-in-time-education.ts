@@ -408,7 +408,7 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		// the control edge; dir is the direction the arrow travels into the control
 		// (perpendicular to that edge).
 		const tipGap = 6;
-		const arrowLen = 10;
+		const arrowLen = 2.5;
 		let sx: number, sy: number, tipX: number, tipY: number, dirX: number, dirY: number;
 		if (side === 'top') {
 			sx = cardCenterX; sy = cardRect.bottom; tipX = controlCenterX; tipY = controlRect.top - tipGap; dirX = 0; dirY = 1;
@@ -420,10 +420,10 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			sx = cardRect.left; sy = cardCenterY; tipX = controlRect.right + tipGap; tipY = controlCenterY; dirX = -1; dirY = 0;
 		}
 
-		// The stroke ends arrowLen short of the tip (along dir), so the dashed line
-		// stops at the arrowhead base; the marker (refX=0) fills from there to the
-		// tip. Building the curve to this point (not the tip) keeps the end tangent
-		// pointing INTO the control, so the arrowhead never flips.
+		// The stroke ends arrowLen short of the tip (along dir), inside the head,
+		// which the marker draws around that point. Building the curve to this point
+		// (not the tip) keeps the end tangent pointing INTO the control, so the
+		// arrowhead never flips.
 		const ex = tipX - arrowLen * dirX;
 		const ey = tipY - arrowLen * dirY;
 
@@ -466,6 +466,10 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			+ ` C ${c1x - minX} ${c1y - minY}, ${c2x - minX} ${c2y - minY}, ${mx - minX} ${my - minY}`
 			+ ` C ${c3x - minX} ${c3y - minY}, ${c4x - minX} ${c4y - minY}, ${ex - minX} ${ey - minY}`,
 		);
+		// The dashes count from the card; shifted so that a whole one ends in the
+		// head, which would otherwise come loose from the line at some lengths.
+		const [dash, gap] = getComputedStyle(path).strokeDasharray.split(',').map(parseFloat);
+		path.style.strokeDashoffset = `${dash - (path.getTotalLength() % (dash + gap))}px`;
 	}
 
 	/** Route 1: the advised interaction on the slotted control (only when
