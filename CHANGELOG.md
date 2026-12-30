@@ -11,7 +11,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Breaking
 
-- **`dismissable` on `nldd-just-in-time-education` is now `dismissible`, and a click or key press elsewhere no longer closes the tip.** `dismissible` is the name `nldd-banner` has for its dismiss button. The button, Escape in the tip and using the control still close it. Add `light-dismiss` where a click elsewhere should close it too. Code that opens the tip again after `ignored` can go. `nldd lint` reports it as `just-in-time-education-dismissable-renamed`, and `--fix` renames it. A tip without the attribute works as before.
+- **`dismissable` on `nldd-just-in-time-education` is now `dismissible`, and a click or key press elsewhere no longer closes the tip.** `dismissible` is the name `nldd-banner` has for its dismiss button. The button, Escape in the tip and using the control still close it. Add `light-dismiss` where a click elsewhere should close it too. Code that opens the tip again after `ignored` can go. `nldd lint` reports each place as `just-in-time-education-dismissable-renamed`. `--fix` leaves it to you, because only you know whether a click elsewhere should close the tip. A tip without the attribute works as before.
 
 ### Added
 
