@@ -5,6 +5,7 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
+import { code } from './code.js';
 import { declarationsIn, designSystemTester, enclosingBlock, TOKEN_PREFIX, tokenReferencesIn, withoutComments } from './css.js';
 import { createEngine } from './engine.js';
 import { canFix, stuckTags } from './fix.js';
@@ -84,7 +85,7 @@ function checkAttributes(node, { tags, icons, anyChildAttrs, anyDescendantAttrs,
 	for (const [name, value] of node.attrs) {
 		const attribute = contract.attrs[name] ?? fromParent[name];
 		if (ICON_ATTRIBUTES.has(name) && attribute && typeof value === 'string' && value !== '') {
-			if (!icons.has(value)) report('unknown-icon', `There is no icon named "${value}".`);
+			if (!icons.has(value)) report('unknown-icon', `There is no icon named ${code(value)}.`);
 		}
 		if (attribute?.deprecated) {
 			const detail = attribute.deprecated === true ? '' : ` ${attribute.deprecated}`;
@@ -93,7 +94,7 @@ function checkAttributes(node, { tags, icons, anyChildAttrs, anyDescendantAttrs,
 		if (attribute) {
 			if (attribute.values && typeof value === 'string' && !attribute.values.includes(value)) {
 				const allowed = attribute.values.filter(Boolean).join(', ');
-				report('invalid-value', `\`${name}="${value}"\` is not valid on ${node.name}: use ${allowed}.`, name);
+				report('invalid-value', `${code(`${name}="${value}"`)} is not valid on ${node.name}: use ${allowed}.`, name);
 			}
 		} else if (value === BOUND && contract.props.includes(toCamelCase(name))) {
 			// A property without an attribute, which only a binding can reach.
@@ -106,12 +107,12 @@ function checkAttributes(node, { tags, icons, anyChildAttrs, anyDescendantAttrs,
 		} else if (!GLOBAL_ATTRIBUTE.test(name.toLowerCase()) && !node.wrapped) {
 			// `[show]` next to `appSheetSync` may be an input of that directive, or a typo.
 			const maybeInput = isPlainHtml && value === BOUND && hasAppDirective(node);
-			if (maybeInput) report('unknown-attribute', `${node.name} has no attribute \`${name}\`. That is fine if a directive on this element takes it.`, name, 'hint');
+			if (maybeInput) report('unknown-attribute', `${node.name} has no attribute ${code(name)}. That is fine if a directive on this element takes it.`, name, 'hint');
 			else {
 				// A bound value of a name that is gone: the rules about its values say what took its place.
 				const gone = [...(removedBy[node.name]?.[name] ?? [])];
 				const see = gone.length > 0 ? ` It was removed: see ${gone.map((id) => `\`nldd explain ${id}\``).join(' and ')}.` : '';
-				report('unknown-attribute', `${node.name} has no attribute \`${name}\`.${see}`, name);
+				report('unknown-attribute', `${node.name} has no attribute ${code(name)}.${see}`, name);
 			}
 		}
 	}
@@ -138,10 +139,10 @@ function checkTranslationKeys(node, { translations, removedKeys }, report) {
 		const removed = removedKeys[key];
 		const owner = Object.keys(translations).find((tag) => translations[tag].includes(key));
 		const message = removed
-			? `\`${key}\` was removed after ${removed.last}.${removed.use && own.includes(removed.use) ? ` Use \`${removed.use}\`.` : ''}`
+			? `${code(key)} was removed after ${removed.last}.${removed.use && own.includes(removed.use) ? ` Use \`${removed.use}\`.` : ''}`
 			: owner
-				? `\`${key}\` belongs to ${owner}, so ${node.name} does not read it.`
-				: `${node.name} has no translation key \`${key}\`.`;
+				? `${code(key)} belongs to ${owner}, so ${node.name} does not read it.`
+				: `${node.name} has no translation key ${code(key)}.`;
 		report('translation-key-not-found', message, 'translations');
 	}
 }
@@ -152,7 +153,7 @@ function checkSlot(node, tags, report) {
 	if (typeof slot !== 'string' || !slot || parent.opaque || !parent.name.startsWith('nldd-')) return;
 	const contract = tags[parent.name];
 	if (contract && !contract.anySlot && !contract.slots.includes(slot)) {
-		report('unknown-slot', `${parent.name} has no slot "${slot}".`, 'slot');
+		report('unknown-slot', `${parent.name} has no slot ${code(slot)}.`, 'slot');
 	}
 }
 
