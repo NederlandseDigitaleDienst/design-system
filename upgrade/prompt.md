@@ -78,7 +78,9 @@ The title says which component does what wrong, in words another app would find 
 app, repository, organization, or file or path of this project. What the app does wrong is no finding; mend it.
 
 **{WORK}/site.json** says how the action makes the pictures after you, and is kept for the next upgrade. If the file is
-there already, an earlier run wrote it: check that it still works. For a project that builds to a static site:
+there already, an earlier run wrote it: check that it still works, and replace it when it does not. When `nldd-photograph`
+runs a command the team gave and that fails, say so in keuzes.md; the action uses theirs, whatever you write here.
+For a project that builds to a static site:
 
     {"build": "<one shell command>", "site": "<the directory it writes to>"}
 

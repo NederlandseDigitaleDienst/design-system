@@ -32,6 +32,7 @@ sandboxed=true
 # In the sandbox a build may write to its caches in the home directory, and to nothing else outside the clone.
 # Of the network it gets where a build downloads from: the registries of packages, and GitHub, which holds the releases of
 # Hugo and the versions of Python that uv installs. That lets out no more than npm alone did, since anyone can publish there.
+# It stays that way only as long as no token of GitHub or a registry reaches the commands.
 # Without a sandbox Claude Code would go on with a warning, and retry a blocked command outside it: both are off.
 # The tool that reads a file runs outside the sandbox, so what is hidden there is denied here as well.
 mkdir -p "$HOME/.npm" "$HOME/.cache"

@@ -40,7 +40,7 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 - `places`: de plekken op de lijst die een agent naliep en liet staan. Is de lijst te lang voor de tekst van een pull request, dan alleen het aantal per regel
 - `to`: de versie waar de pull request heen gaat
 - `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`. Loopt het verslag door in reacties, dan telt hij de vakjes daar mee
-- `site`: hoe de site bouwt, of hoe de app start en welke pagina's op het beeld moeten. Een nieuwe pull request neemt dit over van de vorige
+- `site`: hoe de site bouwt, of hoe de app start en welke pagina's op het beeld moeten. Een nieuwe pull request neemt dit over van de vorige. Werkt het commando niet meer, dan komen er geen beelden en zegt een waarschuwing bij de run dat, tot de agent het vervangt
 - `added`: de bestanden die een agent toevoegde
 - `bots`: waar de uitzondering voor Dependabot of Renovate in kwam. Is ze daar weg, dan haalde het team haar weg, en komt ze niet terug
 - `stale`: de lockfiles die na een conflict niet opnieuw geschreven konden worden. Elke run probeert het weer, en tot het lukt is de pull request niet klaar

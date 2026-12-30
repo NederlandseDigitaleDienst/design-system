@@ -55,11 +55,12 @@ const MAX_PAGES = 40;
 /**
  * How a project shows itself: the command that builds a site and the directory it writes, or the command that
  * starts the app and the pages to photograph. The agent or whoever can edit a pull request wrote it.
+ * A command may have several lines, and runs only in a sandbox without a token.
  * @param {unknown} given
  * @returns {{ build: string, site: string } | { serve: string, pages: string[] } | null}
  */
 export function asSite(given) {
-	if (isText(given?.build) && isText(given.site)) return { build: given.build, site: given.site };
+	if (isText(given?.build) && given.build.trim() && isText(given.site) && given.site.trim()) return { build: given.build, site: given.site };
 	if (!isText(given?.serve) || !given.serve.trim()) return null;
 	const pages = Array.isArray(given.pages) ? given.pages.filter((page) => isText(page) && /^\/[^\r\n]*$/.test(page)) : [];
 	return { serve: given.serve, pages: pages.length > 0 ? pages.slice(0, MAX_PAGES) : ['/'] };
