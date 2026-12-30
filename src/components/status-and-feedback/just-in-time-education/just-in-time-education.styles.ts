@@ -61,8 +61,8 @@ export const justInTimeEducationStyles = css`
 
 	/* The dismiss button widens the main — it sits beside the text — for horizontal
 	 * placement only; vertical stacks it below. --_just-in-time-education-max-width follows via --_just-in-time-education-main-width. */
-	:host([dismissable][data-arrow-side="left"]),
-	:host([dismissable][data-arrow-side="right"]) {
+	:host([dismissible][data-arrow-side="left"]),
+	:host([dismissible][data-arrow-side="right"]) {
 		--_just-in-time-education-main-width: calc(var(--_just-in-time-education-text-width) + var(--_just-in-time-education-dismiss-width));
 	}
 
@@ -221,10 +221,10 @@ export const justInTimeEducationStyles = css`
 		min-width: var(--_just-in-time-education-min-text-width);
 	}
 
-	/* ...plus the dismiss button when dismissable: it sits beside the text, so the
+	/* ...plus the dismiss button when dismissible: it sits beside the text, so the
 	 * text keeps its 200px floor with the button next to it. */
-	:host([dismissable][data-arrow-side="left"]) .just-in-time-education__main,
-	:host([dismissable][data-arrow-side="right"]) .just-in-time-education__main {
+	:host([dismissible][data-arrow-side="left"]) .just-in-time-education__main,
+	:host([dismissible][data-arrow-side="right"]) .just-in-time-education__main {
 		min-width: calc(var(--_just-in-time-education-min-text-width) + var(--_just-in-time-education-dismiss-width));
 	}
 
@@ -266,8 +266,7 @@ export const justInTimeEducationStyles = css`
 		--context-content-color: var(--_just-in-time-education-text-color);
 		color: var(--_just-in-time-education-text-color);
 		font: var(--_just-in-time-education-text-font);
-		font-style: italic;
-		text-wrap: pretty;
+		text-wrap: balance;
 	}
 
 	.just-in-time-education__supporting-text {
@@ -275,8 +274,7 @@ export const justInTimeEducationStyles = css`
 		--context-content-color: var(--_just-in-time-education-supporting-text-color);
 		color: var(--_just-in-time-education-supporting-text-color);
 		font: var(--_just-in-time-education-supporting-text-font);
-		font-style: italic;
-		text-wrap: pretty;
+		text-wrap: balance;
 	}
 
 
