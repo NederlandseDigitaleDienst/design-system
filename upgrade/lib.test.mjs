@@ -49,6 +49,77 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.equal(readFileSync(output, 'utf8'), '');
 	});
 
+	it('lets an app and its backend run twice at the same time, and be reached there', () => {
+		const { home, stdout, status, stderr } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; echo oud > "$TOOLS/before/index.html"; echo nieuw > "$TOOLS/after/index.html"
+			printf '#!/bin/sh\\n{ curl --silent --noproxy "*" "$2$4"; curl --silent --noproxy "*" "$3$4"; } > "$6/compare.md"\\n' > "$TOOLS/bin/nldd"; chmod +x "$TOOLS/bin/nldd"
+			cp "$ACTION/photograph.sh" "$TOOLS/bin/"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '20', PAGES: '/', PLAYWRIGHT: 'none',
+			SERVE: `node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("index.html"))).listen(+process.env.PORT + 1, "127.0.0.1")' &
+				exec node -e 'require("http").createServer((q, r) => require("http").get("http://127.0.0.1:" + (+process.env.PORT + 1), (a) => a.pipe(r)).on("error", () => r.destroy())).listen(process.env.PORT, "127.0.0.1")'`,
+		});
+		assert.equal(status, 0, stdout + stderr);
+		assert.equal(readFileSync(join(home, 'temp', 'nldd', 'compare', 'compare.md'), 'utf8'), 'oud\nnieuw\n');
+	});
+
+	it('photographs nothing of another program that answers on the port of an app that stopped', () => {
+		const { stdout, status } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; printf '#!/bin/sh\\necho photographed\\n' > "$TOOLS/bin/nldd"; chmod +x "$TOOLS/bin/nldd"
+			cp "$ACTION/photograph.sh" "$TOOLS/bin/"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '20', PAGES: '/', PLAYWRIGHT: 'none',
+			// Outside the group of the app, as another job on the machine is.
+			SERVE: `setsid node -e 'require("http").createServer((q, r) => r.end()).listen(process.env.PORT, "127.0.0.1")' & sleep 1; echo In gebruik.; exit 1`,
+		});
+		assert.equal(status, 1);
+		assert.match(stdout, /stopped before it answered[^]*In gebruik\./);
+		assert.doesNotMatch(stdout, /photographed/);
+	});
+
+	it('says why an app does not answer, before the ten minutes of the agent are over', () => {
+		const { stdout, status } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; cp "$ACTION/photograph.sh" "$TOOLS/bin/"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '2', PAGES: '/', PLAYWRIGHT: 'none', SERVE: 'echo Wacht op de database.; exec sleep 60',
+		});
+		assert.equal(status, 1);
+		assert.match(stdout, /did not answer in time[^]*Wacht op de database\./);
+		const [, limit] = /NLDD_SERVE_TIMEOUT:-(\d+)/.exec(readFileSync(join(import.meta.dirname, 'photograph.sh'), 'utf8'));
+		assert.ok(Number(limit) <= 480, 'and there is time left for the pictures');
+	});
+
+	it('lets a build write settings anywhere in the home directory, next to those of the runner, and keeps none', () => {
+		const { home, stdout, status, stderr } = run(`mkdir -p "$HOME/.config/there" "$HOME/.cargo/bin"; echo theirs > "$HOME/.config/there/x"; echo tool > "$HOME/.cargo/bin/tool"; echo profile > "$HOME/.profile"
+			mkdir "$HOME/full"; touch "$HOME/full/"{1..101}
+			confine -- sh -ec 'cd "$HOME"
+				mkdir -p .config/astro .storybook/a .cargo/registry go/pkg; echo made > .config/astro/config.json; echo made > .toolrc
+				cat .config/astro/config.json .config/there/x .cargo/bin/tool .profile; ls full | wc -l
+				for file in .config/there/x .cargo/bin/tool .profile full/1; do if (echo evil > "$file") 2> /dev/null; then echo "wrote $file"; fi; done'
+			confine -- sh -c 'ls -A "$HOME/.config"'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'made\ntheirs\ntool\nprofile\n101\nthere\n');
+		for (const file of ['.config/astro', '.storybook', '.cargo/registry', 'go', '.toolrc']) assert.equal(existsSync(join(home, file)), false, file);
+		assert.equal(readFileSync(join(home, '.profile'), 'utf8'), 'profile\n');
+	});
+
+	it('leaves directories closed where the home directory holds too much for bubblewrap, those without a dot first', () => {
+		const { stdout, status, stderr } = run(`mkdir -p "$HOME/.config" "$HOME/dir-"{01..45}; for dir in "$HOME/dir-"*; do touch "$dir/"{1..90}; done
+			try() { confine -- sh -ec 'cd "$HOME"; for dir in . .config dir-01 dir-45; do if (: > "$dir/new") 2> /dev/null; then echo "$dir"; fi; done; ls dir-45 | wc -l'; }
+			try; touch "$HOME/loose-"{1..2100}; try`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, '.\n.config\ndir-01\n90\n90\n');
+	});
+
+	it('lets a build install a command for the whole machine, and finds it', () => {
+		const { home, stdout, status, stderr } = run(`confine -- sh -ec 'npm prefix --global; mkdir -p "$HOME/.local/bin"; printf "#!/bin/sh\\necho ran\\n" > "$HOME/.local/bin/nldd-test-tool"; chmod +x "$HOME/.local/bin/nldd-test-tool"; nldd-test-tool'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, `${home}/.local\nran\n`);
+	});
+
+	it('gives the agent no home directory it can write in', () => {
+		const { stdout, status, stderr } = run(`mkdir "$HOME/.config"; seal -- sh -c 'for dir in "$HOME" "$HOME/.config"; do if (: > "$dir/x") 2> /dev/null; then echo "wrote $dir"; fi; done; echo done'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'done\n');
+	});
+
 	it('shows the credentials of the runner as empty', () => {
 		const files = ['.npmrc', '.gitconfig', '.docker/config.json', '.ssh/id_ed25519', 'actions-runner/extracted/.credentials', 'actions-runner/extracted/.runner'];
 		const { stdout, status, stderr } = run(`for file in ${files.join(' ')}; do mkdir -p "$(dirname "$HOME/$file")"; echo secret > "$HOME/$file"; done
@@ -70,6 +141,14 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 	it('shows a credential as empty that is a link, and the settings of yarn', () => {
 		const { stdout, status, stderr } = run(`mkdir "$HOME/settings"; for file in npmrc yarnrc.yml; do echo secret > "$HOME/settings/$file"; ln -s "$HOME/settings/$file" "$HOME/.$file"; done
 			confine -- sh -ec 'cat "$HOME/.npmrc" "$HOME/.yarnrc.yml" "$HOME"/settings/*; echo read'`);
+		assert.equal(status, 0, stderr);
+		assert.equal(stdout, 'read\n');
+	});
+
+	it('shows a credential as empty in a directory that is a link', () => {
+		const { stdout, status, stderr } = run(`mkdir -p "$HOME/dotfiles/docker" "$HOME/.config"; echo secret > "$HOME/dotfiles/docker/config.json"; echo secret > "$HOME/dotfiles/hosts.yml"
+			ln -s dotfiles/docker "$HOME/.docker"; ln -s "$HOME/dotfiles" "$HOME/.config/gh"
+			confine -- sh -ec 'cat "$HOME/.docker/config.json" "$HOME/.config/gh/hosts.yml" "$HOME/dotfiles/docker/config.json" "$HOME/dotfiles/hosts.yml"; echo read'`);
 		assert.equal(status, 0, stderr);
 		assert.equal(stdout, 'read\n');
 	});

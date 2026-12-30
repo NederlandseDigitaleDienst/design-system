@@ -36,7 +36,9 @@ const USAGE = `Usage:
   nldd compare <before> <after> [paths...] --out <directory>
                                     photograph two versions of a site and outline every component that
                                     changed. A version is a built site in a directory, or the address of
-                                    a running one. Needs Playwright
+                                    a running one. What opens with a click goes behind its page, as
+                                    Playwright selectors: '/berichten -> text=Bericht van Anna'. Needs
+                                    Playwright
     --report <file>                 write what was found there, as Markdown for under a pull request,
                                     with the images that show most
     --label-before <text>           what stands above the left half (default: Voor)

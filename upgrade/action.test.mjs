@@ -420,6 +420,43 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.match(comments[1].body, new RegExp(`!\\[Start\\]\\(https://github\\.com/team/app/raw/${git('rev-parse', 'refs/nldd/pictures')}/start\\.png\\)`));
 	});
 
+	it('makes the pictures in a later run when the site did not build before, and not again when they are there', () => {
+		const { run, state, commit } = world();
+		const pictures = () => state().prs[0].comments.map(({ body }) => body);
+		run({ site: true, siteBuild: 'false' });
+		assert.deepEqual(pictures(), []);
+		const retried = run({ site: true });
+		assert.equal(retried.upgrade.changed, 'false');
+		assert.equal(pictures().length, 1);
+		assert.equal(run({ site: true }).pictures, undefined, 'they are of what is on the pull request');
+		// The pictures of before stay when a later version of the pull request does not build, and are too old then.
+		commit('main', 'notes.md', (text) => `${text}Een regel van main.\n`, 'Iets op main');
+		run({ site: true, siteBuild: 'false' });
+		const old = pictures();
+		run({ site: true });
+		assert.equal(pictures().length, 1);
+		assert.notEqual(pictures()[0], old[0]);
+	});
+
+	it('photographs an app that has to run, both versions at once, and stops them', () => {
+		const { run, state } = world();
+		// The address holds a password, as that of a test database does, and still arrives.
+		const ports = join(mkdtempSync(join(tmpdir(), 'nldd-ports-')), 'ports');
+		const serve = `echo "$PORT" >> '${ports}'; DB=postgres://app:geheim@127.0.0.1/app; [ -n "$DB" ] && exec node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("." + (q.url === "/" ? "/notes.md" : q.url)))).listen(process.env.PORT, "127.0.0.1")'`;
+		assert.equal(run({ serve }).pictures.made, 'true');
+		assert.match(state().prs[0].comments.at(-1).body, /# Voor en na \/page\.html \/notes\.md\nsize="2"\nsize="display-2"/);
+		const used = readFileSync(ports, 'utf8').trim().split('\n').sort((a, b) => a - b);
+		assert.equal(used.length, 2);
+		assert.equal(used[1] - used[0], 100);
+		for (const port of used) assert.notEqual(spawnSync('curl', ['--silent', '--noproxy', '*', `http://127.0.0.1:${port}/`]).status, 0, 'nothing runs on');
+	});
+
+	it('goes on without pictures when the app does not start', () => {
+		const { run, state } = world();
+		assert.deepEqual(run({ serve: 'echo Geen database.; exit 1' }).pictures, {});
+		assert.equal(state().prs[0].comments.length, 0);
+	});
+
 	it('says it under the pull request when every page is the same', () => {
 		const { run, state } = world();
 		run({ site: true, noPictures: true });

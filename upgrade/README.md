@@ -17,9 +17,10 @@ De action staat in deze repository omdat ze code uit `lint/` deelt en bij dezelf
 | `weigh.sh` | Zoekt op hoe het met elke bevinding staat | ja |
 | `deliver.sh` | Commit, pusht en schrijft de pull request | ja |
 | `compare.sh` | Bouwt de site van voor en na, en maakt de beelden | nee |
+| `photograph.sh` | Start een app met een backend twee keer en fotografeert beide, ook voor de agent (`nldd-photograph`) | nee |
 | `pictures.sh` | Zet de beelden onder de pull request | ja |
 
-Een stap heeft een token of draait code van het project, nooit allebei. `confine` in `lib.sh` sluit de code van het project op. Wat een latere stap nodig heeft, staat in een eigen bestand (`remember`) en niet in de omgeving van de job.
+Een stap heeft een token of draait code van het project, nooit allebei. `confine` in `lib.sh` sluit de code van het project op. Een build kan er wel overal in de thuismap iets bijzetten, want elk gereedschap kiest daar zijn eigen plek (Astro `~/.config/astro`, Storybook `~/.storybook`). Wat er van de runner staat, is alleen te lezen, en wat erbij komt verdwijnt na de opdracht. Ook `npm install --global` en de gems van Bundler komen daar. De agent heeft zo'n thuismap niet, want Claude Code leest er zijn instellingen uit, met de sleutel erbij. Wat een latere stap nodig heeft, staat in een eigen bestand (`remember`) en niet in de omgeving van de job.
 
 De tekst van de pull request zegt wat de linter na de agent nog vindt, niet wat de agent zegt te hebben gedaan. De agent schrijft alleen zijn keuzes op, en die komen er met `--notes` onder. Een verslag dat te lang is voor één tekst op GitHub, knipt `splitReport` op een sectie; de delen komen als reacties onder de pull request.
 
@@ -74,7 +75,9 @@ De uitzondering blijft staan als een team stopt, en dan hoogt niets het pakket n
 
 ## Beelden
 
-Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare` onder de pull request. Hoe het bouwt, geeft de aanroeper mee of schrijft de agent op; de action voert het uit in een stap zonder token. Laadt een pagina niet of niet helemaal, dan staat dat erbij, en telt ze niet als gelijk. Het token van een app mag geen bestand bijvoegen. De beelden staan dan in een commit op `refs/nldd/pictures`, een ref die geen branch is.
+Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare` onder de pull request. Hoe het bouwt, geeft de aanroeper mee of schrijft de agent op; de action voert het uit in een stap zonder token. Een app die zonder backend niets laat zien, start met `serve`: `photograph.sh` start beide versies tegelijk in de afscherming, elke keer op andere poorten, want die zijn van de hele machine. Een build stopt na 20 minuten en het fotograferen na 30, en dan komen er geen beelden. Laadt een pagina niet of niet helemaal, dan staat dat erbij, en telt ze niet als gelijk. Het token van een app mag geen bestand bijvoegen. De beelden staan dan in een commit op `refs/nldd/pictures`, een ref die geen branch is.
+
+Lukt het maken van de beelden niet, dan gaat de pull request zonder open en probeert de volgende run het weer, ook als er verder niets veranderde. `prepare.sh` ziet dat aan de commit die onder de beelden staat: is dat niet de laatste van de pull request, dan maakt de run nieuwe.
 
 ## Bevindingen
 

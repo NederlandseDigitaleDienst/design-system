@@ -36,7 +36,7 @@ export function world(extra = {}) {
 	stub(stubs, 'gh', `#!/bin/sh\nexec node ${join(action, 'test', 'gh.mjs')} "$@"\n`);
 	stub(stubs, 'npm', `#!/bin/sh\nexec node ${join(action, 'test', 'npm.mjs')} "$@"\n`);
 	// GitHub refuses an attachment of an app.
-	stub(stubs, 'curl', '#!/bin/sh\nprintf 404\n');
+	stub(stubs, 'curl', `#!/bin/sh\ncase "$*" in *127.0.0.1*) exec ${spawnSync('which', ['curl'], { encoding: 'utf8' }).stdout.trim()} "$@" ;; esac\nprintf 404\n`);
 	// The sandbox stands back: what it keeps out is not what these tests are about. Each command in it starts with
 	// what code of the project does.
 	stub(stubs, 'bwrap', '#!/bin/sh\nwhile [ "$1" != -- ]; do shift; done\nshift\n[ -z "$PROJECT_CODE" ] || sh -c "$PROJECT_CODE"\nexec "$@"\n');
@@ -80,7 +80,7 @@ export function world(extra = {}) {
 	git(seed, 'push', '--quiet', 'origin', 'main');
 
 	/** One run of the action: its steps in order, each under the condition action.yml gives it. */
-	function run({ drafts, script, plant, reach, error, noPictures, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'proefwaarde', site, released = '2026-11-20T00:00:00Z' } = {}) {
+	function run({ drafts, script, plant, reach, error, noPictures, fails, runIsPrivate = '', findings = 'link', sandbox = 'true', key = 'proefwaarde', site, siteBuild = 'true', serve, released = '2026-11-20T00:00:00Z' } = {}) {
 		const temp = mkdtempSync(join(root, 'run-'));
 		const tools = join(temp, 'nldd');
 		const step = (name, extra = {}) => {
@@ -96,7 +96,7 @@ export function world(extra = {}) {
 			return readOutputs(files.GITHUB_OUTPUT);
 		};
 		const token = { GH_TOKEN: 'token' };
-		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), BUILD: site ? 'true' : '', FINDINGS: findings, RUN_IS_PRIVATE: runIsPrivate });
+		const prepare = step('prepare.sh', { ...token, REPOSITORY: 'team/app', APP: '', BASE: '', WANTED: 'latest', FROM_SOURCE: 'false', AGENT: String(Boolean(drafts)), BUILD: site ? 'true' : '', ...(serve && { SERVE: serve, PAGES: '  /page.html\n\n/notes.md\n' }), FINDINGS: findings, RUN_IS_PRIVATE: runIsPrivate });
 		if (prepare.go !== 'true') return { prepare, upgrade: {}, deliver: {}, tools };
 		const upgrade = step('upgrade.sh');
 		// What code of the project, which runs in that step, can leave next to the report.
@@ -107,15 +107,25 @@ export function world(extra = {}) {
 		step('report.sh');
 		const { blocked } = step('weigh.sh', { ...token, FINDINGS: findings });
 		const deliver = step('deliver.sh', { ...token, CHANGED: String(upgrade.changed === 'true' || agent.ran === 'true'), BLOCKED: blocked, FINDINGS: findings, SITE: '' });
-		if (site) {
+		let pictures;
+		// The condition of the step in action.yml.
+		const photographs = (upgrade.changed === 'true' || agent.ran === 'true' || prepare.pictured !== 'true') && deliver.number !== '';
+		if (site && photographs) {
 			// In place of the browser: what stands on each side, and one picture.
 			const found = noPictures ? 'Geen verschil gevonden. Closes #1 voor @iemand.' : '![Start](./start.png)';
 			stub(join(tools, 'bin'), 'nldd', `#!/bin/sh\n{ echo "# Voor en na"; grep -h -o "size=[^ ]*" "$2/page.html" "$3/page.html"; echo "${found}"; } > "$5/compare.md"\necho beeld > "$5/start.png"\n`);
-			assert.equal(step('compare.sh', { BUILD: 'true', SITE: '.' }).made, 'true');
-			step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
+			pictures = step('compare.sh', { BUILD: siteBuild, SITE: '.' });
+			assert.equal(pictures.made, siteBuild === 'true' ? 'true' : undefined);
+			if (pictures.made) step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
+		}
+		if (serve && photographs) {
+			// In place of the browser: the pages as both servers give them.
+			stub(join(tools, 'bin'), 'nldd', `#!/bin/sh\n{ echo "# Voor en na $4 $5"; curl --silent --noproxy '*' "$2$4" | grep -o "size=[^ ]*"; curl --silent --noproxy '*' "$3$4" | grep -o "size=[^ ]*"; } > "$7/compare.md"\n`);
+			pictures = step('compare.sh', { BUILD: '', SITE: '', NLDD_SERVE_TIMEOUT: '10' });
+			if (pictures.made) step('pictures.sh', { ...token, ALL: 'https://github.com/bijlage' });
 		}
 		const exported = existsSync(join(tools, 'findings')) ? readdirSync(join(tools, 'findings')).sort() : [];
-		return { prepare, upgrade, agent, deliver, tools, exported };
+		return { prepare, upgrade, agent, deliver, tools, exported, pictures };
 	}
 
 	const state = () => (existsSync(env.GH_STATE) ? JSON.parse(readFileSync(env.GH_STATE, 'utf8')) : { prs: [], next: 1, comment: 1 });

@@ -251,6 +251,57 @@ describe('nldd compare', () => {
 		}
 	});
 
+	it('photographs what a click opens, and says so when there is nothing to click', async () => {
+		const page = (color) => site({ '': `<nldd-box>Lijst</nldd-box><button onclick="document.querySelector('dialog').showModal()">Bericht</button><dialog>${block('nldd-button', color)}</dialog>` });
+		const own = await Promise.all([page('#154273'), page('#b4b4b4')].map(serveDirectory));
+		try {
+			const [closed, , open, , gone] = await compareSites({ root, before: own[0].origin, after: own[1].origin, paths: ['/', '/ -> text=Bericht', '/ -> text=Weg'], out: join(out, 'click') });
+			assert.equal(closed.identical, true);
+			assert.deepEqual([open.path, open.file, open.counts], ['/ -> text=Bericht', '2-desktop.png', { 'nldd-button look': 1 }]);
+			assert.match(gone.error, /Timeout/);
+		} finally {
+			for (const server of own) server.close();
+		}
+	});
+
+	it('gives what each click opens as long to load as a page', async (t) => {
+		const image = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="300" height="200" fill="green"/></svg>';
+		const add = (name) => `<button onclick="document.body.insertAdjacentHTML('beforeend', '<img src=/${name}.svg>')">${name}</button>`;
+		// The clock jumps past what one page may take while the first click loads.
+		const now = Date.now;
+		let late = 0;
+		t.mock.method(Date, 'now', () => now() + late);
+		const server = createServer((request, response) => {
+			const isPage = request.url === '/';
+			response.setHeader('content-type', isPage ? 'text/html' : 'image/svg+xml');
+			setTimeout(() => {
+				if (request.url === '/een.svg') late = 20_000;
+				response.end(isPage ? `<!doctype html><nldd-box>Lijst</nldd-box>${add('een')}${add('twee')}${REGISTER}` : image);
+			}, { '/': 0, '/een.svg': 1000 }[request.url] ?? 4000);
+		});
+		await new Promise((done) => server.listen(0, '127.0.0.1', done));
+		const address = `http://127.0.0.1:${server.address().port}/`;
+		try {
+			const results = await compareSites({ root, before: address, after: address, paths: ['/ -> text=een -> text=twee'], out: join(out, 'clicks') });
+			assert.deepEqual(results.map(({ missing }) => missing), [undefined, undefined]);
+		} finally {
+			server.close();
+			server.closeAllConnections();
+		}
+	});
+
+	it('does not warn that a click led to another page, and gives every page an image of its own', async () => {
+		const pages = (color) => ({ lijst: '<nldd-box>Lijst</nldd-box><a href="/dossier/">Dossier</a>', dossier: block('nldd-button', color), 'lijst-2': block('nldd-button', color) });
+		const own = await Promise.all(['#154273', '#b4b4b4'].map((color) => serveDirectory(site(pages(color)))));
+		try {
+			const results = await compareSites({ root, before: own[0].origin, after: own[1].origin, paths: ['/lijst-2', '/lijst -> text=Dossier'], out: join(out, 'names') });
+			assert.deepEqual(results.map(({ file }) => file), ['lijst-2-desktop.png', 'lijst-2-mobile.png', 'lijst-2-2-desktop.png', 'lijst-2-2-mobile.png']);
+			assert.deepEqual(results.map(({ landed }) => landed), [undefined, undefined, undefined, undefined]);
+		} finally {
+			for (const server of own) server.close();
+		}
+	});
+
 	it('writes no image for a page that is the same', async () => {
 		const pages = { '': block('nldd-box', '#154273') };
 		const results = await compare(site(pages), site(pages), 'same');
@@ -305,7 +356,8 @@ describe('nldd compare', () => {
 		await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
 		const origin = `http://127.0.0.1:${server.address().port}`;
 		try {
-			const results = await compareSites({ root, before: origin, after: origin, paths: Object.keys(pages), out: join(out, 'held') });
+			// At the same time: each page waits until the limit.
+			const results = (await Promise.all(Object.keys(pages).map((path) => compareSites({ root, before: origin, after: origin, paths: [path], out: join(out, 'held', path) })))).flat();
 			assert.deepEqual(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, missing, waiting, error }) => [path, missing, waiting, error]), [['/nieuws/', undefined, ['/wacht'], undefined], ['/later/', undefined, ['/wacht'], undefined], ['/beeld/', ['/wacht'], undefined, undefined]]);
 		} finally {
 			server.closeAllConnections();

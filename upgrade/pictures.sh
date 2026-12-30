@@ -15,7 +15,7 @@ cd "$TOOLS/comment"
 {
 	echo "$mark"
 	"$NODE" "$ACTION/findings.mjs" text "$pictures/compare.md"
-	# A later run whose site does not build leaves this comment standing.
+	# A later run whose site does not build leaves this comment standing. prepare.sh reads the commit.
 	printf '\nGemaakt van commit %s. Alle beelden: %s\n' "$(git -C "$PROJECT" rev-parse --short HEAD)" "$ALL"
 } > comment.md
 # Only a name as `nldd compare` writes it: it goes into a path below, and the text holds words of the site.

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Everything that needs a token or the network before code of the project runs: who commits, which
 # version, the pull request that is open, the tools of the later steps, and a clone.
-# In: REPOSITORY, RUN_IS_PRIVATE, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, FINDINGS, GH_TOKEN.
-# Out: version, number, carried, go.
+# In: REPOSITORY, RUN_IS_PRIVATE, BASE, WANTED, FROM_SOURCE, APP, AGENT, BUILD, SERVE, PAGES, FINDINGS, GH_TOKEN.
+# Out: version, number, carried, pictured, go.
 #
 # Without an open pull request of the action, it starts from the default branch. With one, it
 # continues that branch: what the team and an earlier agent did there stays, the default branch
@@ -83,8 +83,8 @@ echo '{}' > "$TOOLS/state.json"
 if [ -n "$number" ]; then
 	jq --raw-output '.body // ""' "$TOOLS/pull.json" > "$TOOLS/previous.md"
 	# A long report goes on in comments, and then the boxes the team ticks are there.
-	gh api --paginate "repos/$REPOSITORY/issues/$number/comments" |
-		jq --raw-output --arg marker '<!-- nldd-upgrade -->' --arg name "$NAME" '.[] | select(.user.login == $name and (.body | startswith($marker))) | .body' > "$TOOLS/previous.parts.md"
+	gh api --paginate "repos/$REPOSITORY/issues/$number/comments" > "$TOOLS/comments.json"
+	jq --raw-output --arg marker '<!-- nldd-upgrade -->' --arg name "$NAME" '.[] | select(.user.login == $name and (.body | startswith($marker))) | .body' "$TOOLS/comments.json" > "$TOOLS/previous.parts.md"
 	"$NODE" "$ACTION/state.mjs" read "$TOOLS/previous.md" "$TOOLS/previous.parts.md" > "$TOOLS/state.json"
 	# What an earlier run said about its own agent is no choice about the project.
 	"$NODE" "$ACTION/state.mjs" choices "$TOOLS/previous.md" | sed '/^- De agent die de lijst afwerkt is niet /d' > "$WORK/keuzes.md"
@@ -126,9 +126,24 @@ env -u GH_TOKEN npm ci --prefix "$TOOLS/tools" --ignore-scripts --no-audit --no-
 [ "$AGENT" != true ] || env -u GH_TOKEN "$NODE" "$TOOLS/tools/node_modules/@anthropic-ai/claude-code/install.cjs"
 # For the pictures, where something says or may find how the site builds. They are an extra, so a
 # browser that does not install stops nothing.
-if [ "$AGENT" = true ] || [ -n "$BUILD" ] || [ -f "$WORK/site.json" ]; then
+if [ "$AGENT" = true ] || [ -n "$BUILD" ] || [ -n "${SERVE:-}" ] || [ -f "$WORK/site.json" ]; then
 	env -u GH_TOKEN PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" "$TOOLS/tools/node_modules/.bin/playwright" install --with-deps chromium ||
 		echo "::warning::The browser for the pictures did not install, so there are none."
+fi
+# For an app that has to run. The command is in the file and not in the environment: an address of a test
+# database holds a password, and `forget_secrets` would take it away.
+if [ -n "${SERVE:-}" ]; then
+	# One on each line, without the empty lines and the spaces around it.
+	PAGES="$(sed 's/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d' <<< "${PAGES:-}")"
+	while read -r page; do
+		[[ "${page:-/}" = /* ]] || { echo "::error::A page starts with a slash, and this one does not: $page"; exit 1; }
+	done <<< "$PAGES"
+	{
+		echo '#!/usr/bin/env bash'
+		printf 'export SERVE=%q PAGES=%q PLAYWRIGHT=%q\n' "$SERVE" "$PAGES" "$TOOLS/tools/node_modules/playwright"
+		printf 'exec bash %q "$@"\n' "$ACTION/photograph.sh"
+	} > "$TOOLS/bin/nldd-photograph"
+	chmod +x "$TOOLS/bin/nldd-photograph"
 fi
 # Bubblewrap, and a runner that lets a process without privileges make a namespace. Some runners have
 # it and not socat, without which Claude Code turns its sandbox off.
@@ -160,6 +175,12 @@ merge=''
 if [ -n "$number" ]; then
 	git fetch --quiet origin "$BRANCH"
 	git switch --quiet --create "$BRANCH" "origin/$BRANCH"
+	# Whether the pictures under the pull request are of what is on it. When the site did not build in an earlier run,
+	# there are none or they are older, and then this run makes them, also when it changes nothing. The last line that
+	# names a commit counts: that is the one of pictures.sh, and what stands before it holds words of the site.
+	pictured="$(jq --raw-output --arg marker '<!-- nldd-upgrade-compare -->' --arg name "$NAME" '.[] | select(.user.login == $name and (.body | startswith($marker))) | .body' "$TOOLS/comments.json" |
+		sed --quiet --regexp-extended 's/^Gemaakt van commit ([0-9a-f]{7,40})\..*/\1/p' | tail -n 1)"
+	if [ -n "$pictured" ] && [[ "$(git rev-parse HEAD)" = "$pictured"* ]]; then output pictured true; fi
 	if ! git merge --quiet --no-edit "origin/$BASE"; then
 		# A lockfile or the manifest is what changes on both sides: manifest.mjs settles those, value by value.
 		# Anything else is the team's to settle: the branch goes on without the default branch.

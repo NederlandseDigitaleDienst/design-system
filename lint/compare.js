@@ -197,7 +197,7 @@ async function capture(page) {
 }
 
 /** `/over/ons/` on a phone as a file name: `over_ons-mobile.png`. */
-const imageName = (path, viewport) => `${path.replace(/[^\w.-]+/g, '_').replace(/^_|_$/g, '') || 'home'}-${viewport}.png`;
+const imageName = (path, viewport) => `${path.replace(/[^\w.-]+/g, '_').replace(/^[_-]+|_$/g, '') || 'home'}-${viewport}.png`;
 
 /** The pages that show most come first: the most marks, and the desk before the phone. */
 const byMarks = (a, b) => b.marks - a.marks || Number(b.viewport === 'desktop') - Number(a.viewport === 'desktop') || a.path.localeCompare(b.path);
@@ -242,12 +242,27 @@ export function formatComparison(results, max = 3) {
 }
 
 /**
+ * Opens what a page only shows after a click, such as a window or a menu. A click may lead to another page: that was
+ * asked for, so `landed` stays what it was before it.
+ */
+async function clickThrough(opened, clicks) {
+	const { landed } = opened;
+	for (const selector of clicks) {
+		await opened.page.locator(selector).filter({ visible: true }).first().click({ timeout: 10_000 });
+		// What opens has as long to load as a page.
+		await opened.settle({ again: true });
+	}
+	return clicks.length > 0 ? Object.defineProperty(opened, 'landed', { value: landed }) : opened;
+}
+
+/**
  * @param {object} options
  * @param {string} options.root - the project
  * @param {string} options.before - a directory with a built site, or the address of a running one
  * @param {string} options.after - the same, for the new version
  * @param {string[]} [options.paths] - the pages, below the address of each version. Without: every page the two
- *   builds have, or for two running sites the two addresses themselves
+ *   builds have, or for two running sites the two addresses themselves. What opens with a click follows the page
+ *   as Playwright selectors, clicked in turn: `/berichten -> text=Bericht van Anna`
  * @param {string} options.out - where the images and results.json go
  * @param {{ before: string, after: string }} [options.labels] - the titles above the two halves
  * @param {string} [options.storageState] - a Playwright storage state, for a site behind a login
@@ -282,11 +297,19 @@ export async function compareSites({ root, before, after, paths = [], out, label
 	};
 	const browser = await launchBrowser({ root, module: playwright });
 	const results = [];
+	const taken = new Set();
+	/** Two pages can come to the same name, as `/a/b/` and `/a_b/` do, and the second would replace the image of the first. */
+	const freeName = (path, viewport) => {
+		let name = imageName(path, viewport);
+		for (let number = 2; taken.has(name); number++) name = imageName(`${path}-${number}`, viewport);
+		taken.add(name);
+		return name;
+	};
 	try {
 		const address = { before: await addressIn(before), after: await addressIn(after) };
 		const composer = await (await browser.newContext()).newPage();
 		await composer.addScriptTag({ content: coreForPage() });
-		for (const page of pages) {
+		for (const [pageIndex, page] of pages.entries()) {
 			const path = page ?? (new URL(after).pathname + new URL(after).search);
 			const only = !isIn('after', path) ? 'before' : !isIn('before', path) ? 'after' : undefined;
 			if (only) {
@@ -294,6 +317,7 @@ export async function compareSites({ root, before, after, paths = [], out, label
 				onPage(`${path}: only in ${places[only]}, so not compared`);
 				continue;
 			}
+			const [start, ...clicks] = page?.split(' -> ') ?? [page];
 			for (const [viewport, size] of Object.entries(VIEWPORTS)) {
 				// A context per side: two servers on one host would share their cookies.
 				const contexts = await Promise.all(['before', 'after'].map(() => browser.newContext({
@@ -304,7 +328,7 @@ export async function compareSites({ root, before, after, paths = [], out, label
 				})));
 				let result;
 				try {
-					const opened = await Promise.all(['before', 'after'].map((version, index) => openSettled(contexts[index], address[version](page)).catch((error) => {
+					const opened = await Promise.all(['before', 'after'].map((version, index) => openSettled(contexts[index], address[version](start)).then((one) => clickThrough(one, clicks)).catch((error) => {
 						throw new Error(`${reasonOf(error)} (${version === 'before' ? labels.before : labels.after})`);
 					})));
 					// Two pages on which the design system did not run look the same, whatever the upgrade changed.
@@ -317,7 +341,7 @@ export async function compareSites({ root, before, after, paths = [], out, label
 					const drawn = await composer.evaluate(drawInPage, { before: old, after: current, labels: { ...labels, kinds: KINDS } });
 					// An app without its backend can come up empty on both sides, and a page without a component says nothing about the upgrade.
 					if (drawn.identical && !components.some(({ some }) => some)) throw new Error('no component of the design system on it, in either version');
-					const file = drawn.identical ? null : imageName(path, viewport);
+					const file = drawn.identical ? null : freeName(clicks.length > 0 ? `${start}-${pageIndex + 1}` : path, viewport); // By number: a selector is no name for a file.
 					if (file) writeFileSync(join(outDir, file), Buffer.from(drawn.png, 'base64'));
 					const counts = {};
 					for (const { tag, kind } of drawn.marks) {

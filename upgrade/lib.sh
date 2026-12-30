@@ -105,9 +105,11 @@ clean() {
 # because a build installs what it needs. RUNNER_TEMP is /tmp there, empty and gone afterwards. Of the
 # one of the job only the directories of the action are there: the runner keeps the outputs of earlier
 # steps in it, and the token of the app is one. /run is empty but for the name servers: it holds the
-# sockets of the machine, and who reaches the one of Docker is root outside.
+# sockets of the machine, and who reaches the one of Docker is root outside. With `PRIVATE_HOME` a command
+# can also add files to the home directory, and those are gone afterwards.
 seal() {
-	local names=() binds=() checkouts=() outputs=() caches="${CACHES:-$TOOLS/home}" resolv dir file name status=0
+	local names=() home=() binds=() checkouts=() outputs=() caches="${CACHES:-$TOOLS/home}" resolv dir file name status=0
+	[ "${PRIVATE_HOME:-}" != true ] || while IFS= read -r -d '' name; do home+=("$name"); done < <(private_home)
 	resolv="$(readlink --canonicalize /etc/resolv.conf || true)"
 	for dir in "$PROJECT" "$WORK"; do binds+=(--ro-bind-try "$dir" "$dir"); done
 	for dir in .cache .npm .local; do
@@ -132,11 +134,41 @@ seal() {
 		-u ACTIONS_RUNTIME_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
 		PATH="$TOOLS/bin:$RUNNER_PATH" RUNNER_TEMP=/tmp YARN_GLOBAL_FOLDER="$HOME/.cache/yarn-berry" BUN_INSTALL_CACHE_DIR="$HOME/.cache/bun" \
 		bwrap --ro-bind / / --dev /dev --tmpfs /dev/shm --proc /proc --tmpfs /tmp --tmpfs /run --ro-bind-try "$resolv" "$resolv" \
-		--tmpfs "$RUNNER_TEMP" --ro-bind "$TOOLS" "$TOOLS" "${binds[@]}" --unshare-pid --unshare-ipc --new-session --die-with-parent -- "$@" || status=$?
+		"${home[@]}" --tmpfs "$RUNNER_TEMP" --ro-bind "$TOOLS" "$TOOLS" "${binds[@]}" --unshare-pid --unshare-ipc --new-session --die-with-parent -- "$@" || status=$?
 	for dir in "${checkouts[@]}"; do clean checkout "$dir" || touch "$TOOLS/unclean"; done
 	for dir in "${outputs[@]}"; do clean output "$dir" || touch "$TOOLS/unclean"; done
 	if [ -e "$TOOLS/unclean" ]; then return 1; fi
 	return "$status"
+}
+
+# A build writes settings in the home directory, each tool in a place of its own: Astro in ~/.config/astro, Next in
+# ~/.config/nextjs-nodejs, Storybook in ~/.storybook, Cargo and Go in ~/.cargo and ~/go. So the home directory and
+# each directory in it are empty ones in memory, with what the runner has there put back read-only. Prints that as
+# arguments for bwrap, each ended by a zero byte. A link stays a link: a mount of it would show the file it points
+# to, also where that is a credential that reads as empty.
+# bwrap takes 9000 arguments at most, for all of it together. So a directory of more than 100 entries stays closed, and so
+# does each one after the room is used up: a command can read it, and add nothing to it. The names with a dot go first,
+# as the settings are there. A home directory that is too full by itself stays as it is, read-only.
+private_home() {
+	local home entry count room=6000
+	home="$(readlink --canonicalize "$HOME")"
+	[ "$home" != / ] || return 0
+	room=$((room - 3 * $(find "$home" -mindepth 1 -maxdepth 1 -printf x | wc --bytes)))
+	[ "$room" -ge 0 ] || return 0
+	printf '%s\0' --tmpfs "$home"
+	while IFS= read -r -d '' entry; do
+		count=101
+		if [ -d "$entry" ] && [ ! -L "$entry" ] && [ -r "$entry" ] && [ -x "$entry" ]; then count="$(find "$entry" -mindepth 1 -maxdepth 1 -printf x | wc --bytes)"; fi
+		if [ "$count" -le 100 ] && [ "$((3 * count))" -le "$room" ]; then
+			room=$((room - 3 * count))
+			printf '%s\0' --tmpfs "$entry"
+			find "$entry" -mindepth 1 -maxdepth 1 \( -type l -printf '--symlink\0%l\0%p\0' -o -printf '--ro-bind-try\0%p\0%p\0' \)
+		elif [ -L "$entry" ]; then
+			printf '%s\0' --symlink "$(readlink "$entry")" "$entry"
+		else
+			printf '%s\0' --ro-bind-try "$entry" "$entry"
+		fi
+	done < <(find "$home" -mindepth 1 -maxdepth 1 ! -name .cache ! -name .npm ! -name .local -print0 | LC_ALL=C sort --zero-terminated)
 }
 
 # unset cannot take a name that bash has no variable for, such as `my-token` or the one npm reads a token from,
@@ -148,8 +180,16 @@ odd_names() {
 	done < <(env --null)
 }
 
-# The same for code of the project, which gets no key for the model either.
-confine() { (forget_secrets && seal "$@"); }
+# The same for code of the project, which gets no key for the model either, and a home directory it can write in. The
+# agent does not: Claude Code reads its shell settings from there, outside its own sandbox and with the key.
+# What a build installs for the whole machine (`npm install --global pnpm`, the gems of Bundler) goes there too.
+confine() {
+	(
+		forget_secrets
+		export npm_config_prefix="$HOME/.local" BUNDLE_PATH="$HOME/.local/bundle"
+		RUNNER_PATH="$RUNNER_PATH:$HOME/.local/bin" PRIVATE_HOME=true seal "$@"
+	)
+}
 
 # After an agent worked in the project: the git configuration as it was cloned, and no hooks, so
 # nothing it left there runs in a step after it.
