@@ -62,6 +62,31 @@ describe('nldd-just-in-time-education', () => {
 		expect(isCalloutOpen(el)).toBe(true);
 	});
 
+	it('laat de focus staan als hij in de DOM verplaatst wordt', async () => {
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP_DISMISSIBLE);
+		el.active = true;
+		await waitForUpdate(el);
+		const field = document.createElement('input');
+		const elsewhere = document.createElement('div');
+		el.parentElement!.append(field, elsewhere);
+		field.focus();
+		elsewhere.append(el);
+		await waitForUpdate(el);
+		expect(isCalloutOpen(el)).toBe(true);
+		expect(document.activeElement).toBe(field);
+	});
+
+	it('opent zodra hij in de pagina staat als active daarbuiten is gezet', async () => {
+		el = await fixture<NLDDJustInTimeEducation>(MARKUP);
+		const parent = el.parentElement!;
+		el.remove();
+		el.active = true;
+		await el.updateComplete;
+		parent.append(el);
+		await waitForUpdate(el);
+		expect(isCalloutOpen(el)).toBe(true);
+	});
+
 	it('rendert geen pijl wanneer no-arrow', async () => {
 		el = await fixture<NLDDJustInTimeEducation>('<nldd-just-in-time-education no-arrow text="x"><button>Zoeken</button></nldd-just-in-time-education>');
 		await waitForUpdate(el);

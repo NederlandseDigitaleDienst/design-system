@@ -215,9 +215,10 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		for (const attr of Array.from(this.attributes)) this._forwardAttribute(attr.name);
 	}
 
-	private _open(): void {
+	private _open(takesFocus = true): void {
 		const container = this._containerEl;
-		if (!container) return;
+		// Out of the page a popover cannot open; connectedCallback opens it then.
+		if (!container || !this.isConnected) return;
 		if (!container.matches(':popover-open')) {
 			// Hold it invisible until Floating UI has placed it, so it fades in at the
 			// control instead of flashing at the popover's default position.
@@ -255,7 +256,7 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 			document.addEventListener('pointerup', this._handleOutsidePress, true);
 			document.addEventListener('keydown', this._handleDocumentKeydown);
 		}, 0);
-		if (!this.dismissible) return;
+		if (!this.dismissible || !takesFocus) return;
 		// Move focus into the callout so the dismiss button is keyboard-reachable
 		// (Tab from here lands on it; Shift+Tab returns to the control) and
 		// role="dialog" is announced on focus-enter. Focus returns to the control on
@@ -605,7 +606,8 @@ export class NLDDJustInTimeEducation extends withTranslations<NLDDJustInTimeEduc
 		}
 		this._attributeObserver.observe(this, { attributes: true });
 		// Moved in the DOM, which closed the popover: `updated` does not come again.
-		if (this.hasUpdated && this.active) this._open();
+		// Focus stays with someone who is busy elsewhere on the page.
+		if (this.hasUpdated && this.active) this._open(document.activeElement === document.body);
 	}
 
 	override disconnectedCallback(): void {

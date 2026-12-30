@@ -72367,7 +72367,7 @@
               }
             }
           ],
-          "description": "Puts focus on an option when none in the open list has it, since the keyboard\nworks from there. WebKit gives it to none when the chosen option is disabled,\nas a placeholder is, and options replaced in an open list lose it."
+          "description": "Puts focus on an option when none in the open list has it, since the keyboard\nworks from there. WebKit gives it to none when the chosen option is hidden,\nas a placeholder can be, and options replaced in an open list lose it."
         }
       ],
       "exports": [
