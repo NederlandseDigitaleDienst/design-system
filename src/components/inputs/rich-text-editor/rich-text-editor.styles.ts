@@ -616,7 +616,7 @@ export const richTextEditorStyles = css`
 		width: var(--_rich-text-editor-mention-icon-size);
 		height: var(--_rich-text-editor-mention-icon-size);
 		margin-inline-end: 0.1em;
-		vertical-align: -0.185em;
+		vertical-align: calc(0.5cap - var(--_rich-text-editor-mention-icon-size) / 2);
 	}
 
 	/* Generated content, not a text node: Safari spellchecks a name in the
