@@ -9,7 +9,7 @@ source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 if [ -e "$TOOLS/bin/nldd-photograph" ]; then
 	git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
-	if PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
+	if NLDD_SERVE_TIMEOUT="${NLDD_SERVE_TIMEOUT:-600}" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
 		timeout --kill-after=1m 30m nldd-photograph "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" || [ -s "$TOOLS/compare/compare.md" ]; then
 		output made true
 	else
