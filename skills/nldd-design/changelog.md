@@ -15,6 +15,44 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.37.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.4...v0.37.0) (2026-12-30)
+
+### Highlights
+
+- **A better `nldd-just-in-time-education`.** The tip stays until the app closes it, unless you add a dismiss button or `light-dismiss`. Its text is upright and leans toward the middle of the screen, with a new arrow. It also no longer scrolls the page when it opens, and stays in view in a dialog. See Breaking, Added, Changed and Fixed.
+- **The open list of `nldd-dropdown` is in the colors of the theme.** It looks like `nldd-menu`, and it is still a native `<select>`. Touch keeps the picker of the device. See Changed.
+- **The colors of the themes fit better.** What you select in `lichtblauw`, `roze` and `mintgroen` is in the theme color in light mode too, and the gray of most themes has a tint chosen for that theme. See Changed.
+
+### Breaking
+
+- **`dismissable` on `nldd-just-in-time-education` is now `dismissible`, and a click or key press elsewhere no longer closes the tip.** `dismissible` is the name `nldd-banner` has for its dismiss button. The button, Escape in the tip and using the control still close it. Add `light-dismiss` where a click elsewhere should close it too. Code that opens the tip again after `ignored` can go. `nldd lint` reports each place as `just-in-time-education-dismissable-renamed`. `--fix` leaves it to you, because only you know whether a click elsewhere should close the tip. A tip without the attribute works as before.
+
+### Added
+
+- **`light-dismiss` on `nldd-just-in-time-education`** closes the tip on one click or tap elsewhere, or on Escape. Use it for a tip that covers content. It works with and without `dismissible`.
+- **A click or tap on the title in `nldd-top-title-bar` scrolls the page back to the top.** It works in a bar with `collapse-anchor`, once the title shows there. The keyboard has Home for this. The page scrolls at once for someone who asks for less motion.
+
+### Changed
+
+- **The open list of `nldd-dropdown` looks like `nldd-menu`, in the colors of the theme.** The browser drew it in the colors of the system, such as the blue of macOS. This goes for a mouse or trackpad, in a browser that lets a page style the list. Touch keeps the picker of the device. It is still a native `<select>`, so your markup stays the same. A narrow `nldd-pagination` has the same list.
+- **`nldd-toggle-button`, `nldd-segmented-control`, `nldd-tab-bar`, `nldd-checkbox`, `nldd-radio-button` and `nldd-date-picker` fade between colors on hover,** as `nldd-button` does. They change at once for someone who asks for less motion.
+- **The text of `nldd-just-in-time-education` leans toward the middle of the screen** when it is above or below its control. For a control in a corner the text was in that corner too, where few people look. A longer `arrow-length` moves it further. On a narrow screen it barely leans.
+- **The text of `nldd-just-in-time-education` is upright.** It was italic, so a page with a tip loaded the italic font for two lines. Its lines are also about as long as each other, so no word stands alone on the last one.
+- **The arrow of `nldd-just-in-time-education` has the head of the arrow icon.** It was a solid triangle.
+- **The characters in the keycaps of `nldd-keyboard-shortcut` are larger.** The keycap itself stays the same size.
+- **The keycaps in `nldd-button` are larger.** They are as large again as `size="inherit"` makes them in text of that size.
+- **The gray of most themes has a different tint.** In `groen`, `donkergroen`, `mintgroen`, `roze`, `violet` and `paars` it has less of the theme color, which showed most in dark mode. In the themes from `robijnrood` to `mosgroen` it now has a light tint, where it had none. The blue themes stay the same, and so does every contrast.
+- **In the themes `lichtblauw`, `roze` and `mintgroen` what you select is in the theme color in light mode.** It was gray. This goes for a checkbox, radio button, switch and slider, for the border and tint of `nldd-toggle-button`, `nldd-segmented-control`, `nldd-date-picker`, `nldd-time-picker` and `nldd-swatch-picker`, and for the highlighted row of a menu or list and the focus ring. In `mintgroen` that row and the focus ring already were. The current tab and the current page in `nldd-pagination` stay gray.
+
+### Fixed
+
+- **The page stays where it is when an `nldd-just-in-time-education` with a dismiss button opens.** In Chromium and Firefox it scrolled to the top, so the control and the callout were out of view. A workaround that scrolls back can go.
+- **`placement="auto"` on `nldd-just-in-time-education` picks a side that is in view in a modal dialog or a fixed bar.** It weighed the room on the page behind it, so the callout could end up below the edge of the screen.
+- **An open `nldd-just-in-time-education` stays open when it moves in the DOM.** The tip disappeared while `active` was still set, for example when a framework put it in another place.
+- **`nldd-combo-box` opens on the option you chose.** It opened on the first one, so in a long list you had to look for your choice again, and Enter picked the first option. Once you type, it still starts on the best match.
+- **A pointer at rest no longer takes over the highlight in `nldd-menu`, `nldd-combo-box` and `nldd-token-field`.** When the list opened, scrolled or was filtered under a pointer that lay still, the highlight could jump to the option under it, and Enter picked that one. The pointer now counts once it moves.
+- **`nldd lint` reports a section right in an `nldd-shell` in a component file too (`section-goes-in-page`).** In JSX or a Vue component it said nothing, because an `nldd-page` could be in another file. Around an `nldd-shell` it cannot. It also reports a section one element deeper, such as in an `nldd-navigation-split-view` without an `nldd-page`. ([#623](https://github.com/NederlandseDigitaleDienst/design-system/issues/623))
+
 ## [0.36.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.3...v0.36.4) (2026-12-30)
 
 ### Fixed

@@ -9,6 +9,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.37.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.4...v0.37.0) (2026-12-30)
+
 ### Highlights
 
 - **A better `nldd-just-in-time-education`.** The tip stays until the app closes it, unless you add a dismiss button or `light-dismiss`. Its text is upright and leans toward the middle of the screen, with a new arrow. It also no longer scrolls the page when it opens, and stays in view in a dialog. See Breaking, Added, Changed and Fixed.
