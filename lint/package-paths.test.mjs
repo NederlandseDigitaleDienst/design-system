@@ -75,6 +75,10 @@ describe('missingPaths', () => {
 
 	it('leaves out a name the project gives, and does not say a build stops on a type', () => {
 		assert.deepEqual(missing(`<script type="importmap">{ "imports": { "@nldd/design-system/eigen.js": "/a.js" } }</script><script type="module">import '@nldd/design-system/eigen.js';</script>`, 'a.html'), []);
+		const map = (key) => `<script type="importmap">{ "imports": { "@nldd/design-system/${key}": "/static/" } }</script><script type="module">import '@nldd/design-system/actions/weg.js';</script><link href="node_modules/@nldd/design-system/dist/css/weg.css">`;
+		assert.deepEqual(missing(map(''), 'a.html'), ['dist/css/weg.css']);
+		assert.deepEqual(missing(map('actions/'), 'a.html'), ['dist/css/weg.css']);
+		assert.deepEqual(missing(map('layout/'), 'a.html').includes('@nldd/design-system/actions/weg.js'), true);
 		const isImport = (source) => missingPaths(source, 'a.ts', pkg, built).map((one) => one.isImport);
 		assert.deepEqual(isImport("import type { A } from '@nldd/design-system/weg';\nimport { a } from '@nldd/design-system/weg';\n"), [false, true]);
 	});

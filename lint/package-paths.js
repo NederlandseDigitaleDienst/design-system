@@ -142,7 +142,9 @@ export function missingPaths(source, filename, pkg = (manifest ??= JSON.parse(re
 	if (/\.mdx$/i.test(filename)) text = text.replace(/^(?!\s*(?:import|export)\b).*/gm, blank);
 	const references = referencesIn(text, version);
 	const ownNames = new Set(references.filter(({ isKey }) => isKey).map(({ path }) => path));
+	// A key of an import map that ends in a slash stands for every import that starts with it.
+	const isOwn = ({ path, isFile }) => ownNames.has(path) || (!isFile && [...ownNames].some((name) => (name === '' || name.endsWith('/')) && path.startsWith(name)));
 	return references
-		.filter((reference) => !ownNames.has(reference.path) && !isThere(reference))
+		.filter((reference) => !isOwn(reference) && !isThere(reference))
 		.map(({ path, isFile, isImport = false, index, length }) => ({ path: isFile ? path : `${PACKAGE}/${path}`, version, isImport, offset: index, endOffset: index + length }));
 }
