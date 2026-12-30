@@ -51,12 +51,17 @@ const AS_ARGUMENTS = /@nldd(?:\/|['"`]\s*,\s*['"`])design-system(?:\/|['"`]\s*,\
 /** What stands before the path in an import of a script. Node and a bundler only give it what is in the exports. */
 const IMPORT = /(?:(?<![@\w])(?:from|import)\s*|\b(?:import|require|require\.resolve|import\.meta\.resolve)\(\s*)["'`]$/;
 
+/** How much of a line counts in front of a path: enough for a long list of names in an import. */
+const MAX_BEFORE = 2000;
+
 /** The references in a source: a file, from node_modules or a CDN, or an import. */
 function referencesIn(source, current) {
 	const found = [];
 	for (const match of source.matchAll(REFERENCE)) {
 		const [whole, version, rest] = match;
-		const before = source.slice(source.lastIndexOf('\n', match.index) + 1, match.index);
+		// The line up to here, and of a long line the end: a file on one line can name the package many times.
+		const near = source.slice(Math.max(0, match.index - MAX_BEFORE), match.index);
+		const before = near.slice(near.lastIndexOf('\n') + 1);
 		const isFile = version !== undefined || /node_modules\/$/.test(before);
 		if (!isFile && !/(["'`]|url\()~?$/.test(before)) continue;
 		// The package of another version, or of `latest`, has files of its own.
@@ -81,9 +86,31 @@ function referencesIn(source, current) {
 
 const blank = (text) => text.replace(/[^\n]/g, ' ');
 
+/** What starts a comment that can take more lines, and what ends it. */
+const OPENER = /(?<=^|[\s{(,;>])\/\*|<!--|\{#/g;
+const CLOSER = { '/*': '*/', '<!--': '-->', '{#': '#}' };
+
+/** The source without the comments that can take more lines. Looks once for an end that is not there, so many starts take no longer. */
+function withoutBlocks(source) {
+	const isOpen = new Set();
+	let text = '';
+	let from = 0;
+	for (const { 0: opener, index } of source.matchAll(OPENER)) {
+		if (index < from || isOpen.has(opener)) continue;
+		const end = source.indexOf(CLOSER[opener], index + opener.length);
+		if (end === -1) {
+			isOpen.add(opener);
+			continue;
+		}
+		text += source.slice(from, index);
+		from = end + CLOSER[opener].length;
+		text += blank(source.slice(index, from));
+	}
+	return text + source.slice(from);
+}
+
 /** The source without its comments, every character in its own place. Where it is not certain a comment, it stays. */
-const withoutComments = (source) => source
-	.replace(/(?<=^|[\s{(,;>])\/\*[^]*?\*\/|<!--[^]*?-->|\{#[^]*?#\}/g, blank)
+const withoutComments = (source) => withoutBlocks(source)
 	.replace(/^[ \t]*(?:\/\/|\*|#(?!\w+\s*[=({])).*|(?<=[\s;>])\/\/.*|(?<=\s)#\s.*/gm, blank);
 
 /** A text about a path, also about one that is gone. */

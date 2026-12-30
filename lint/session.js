@@ -99,8 +99,9 @@ const NOT_A_REFERENCE = /(\.(map|patch|diff)|ignore)$/i;
 /** The text of a file, or nothing where it is too large, no file, or not ours to read: `.env`, a key. */
 function readIfText(filename) {
 	try {
-		const { size } = statSync(filename);
-		return size < MAX_TEXT_SIZE ? readFileSync(filename, 'utf8') : '';
+		const stat = statSync(filename);
+		// A device has no size and may never end, and a link in the project can point at one.
+		return stat.isFile() && stat.size < MAX_TEXT_SIZE ? readFileSync(filename, 'utf8') : '';
 	} catch {
 		return '';
 	}

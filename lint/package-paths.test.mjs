@@ -85,6 +85,14 @@ describe('missingPaths', () => {
 		assert.deepEqual(missing(`<a>{/* "${gone}" */}</a>\nfoo(/* '${gone}' */); //'${gone}'\n`, 'a.jsx'), []);
 	});
 
+	it('reads on past a comment that never ends, and takes no longer for many of them', () => {
+		const gone = "'node_modules/@nldd/design-system/dist/css/weg.css'";
+		assert.deepEqual(missing(` /* <!-- {# ${gone} /* ${gone} */ ${gone}`, 'a.html'), ['dist/css/weg.css']);
+		const start = Date.now();
+		for (const part of [' /*', '<!--', '{#', gone, "import '@nldd/design-system/button';"]) missing((part + gone).repeat(2) + part.repeat(900_000 / part.length));
+		assert.ok(Date.now() - start < 5000, `${Date.now() - start} ms`);
+	});
+
 	it('says nothing about files where the package has no build', () => {
 		assert.deepEqual(missing("'node_modules/@nldd/design-system/dist/css/weg.css'", 'a.js', pathToFileURL(`${directoryWith({ 'package.json': '{}' })}/`)), []);
 	});
@@ -121,7 +129,8 @@ describe('nldd lint on a path into the package', () => {
 		assert.match(execFileSync(process.execPath, [cli, 'lint', '--stdin', '--filename', 'a.ts', '--format', 'json'], { cwd: root, input: line, encoding: 'utf8' }), /package-path-not-found/);
 		writeFileSync(join(root, 'secret'), line);
 		chmodSync(join(root, 'secret'), 0);
-		assert.match(execFileSync(process.execPath, [cli, 'lint'], { cwd: root, encoding: 'utf8' }), /package-path-not-found/);
+		symlinkSync('/dev/zero', join(root, 'endless'));
+		assert.match(execFileSync(process.execPath, [cli, 'lint'], { cwd: root, encoding: 'utf8', timeout: 20_000 }), /package-path-not-found/);
 	});
 
 	it('keeps what another rule found in a file that is read for its paths only', () => {
