@@ -61,6 +61,14 @@ here; consult the commit history if you need that level of detail.
 - **The text to choose a file in `nldd-file-field` has enough contrast in every theme.** It had the fill color of a checked checkbox, which came to 4.2:1 in light mode in the themes `bruin`, `groen`, `hemelblauw` and `mosgroen`. It now has the text color of a transparent accent button, at least 5.7:1 everywhere. In `rood` and `robijnrood` the text is red instead of gray.
 - **A click on the text of an `nldd-checkbox-field` or `nldd-switch-field` counts when the pointer moves a little.** In Chromium and Firefox, a few pixels between press and release selected the text, and the field did not change. The text of these two fields can no longer be selected, as with the text of a button.
 
+## [0.35.5](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.4...v0.35.5) (2026-12-30)
+
+### Fixed
+
+- **`nldd compare` and `nldd lint --url` open a page with a live connection.** An app that keeps a request open for live updates from the start was not opened at all, and one that asked for it later was listed under "Niet helemaal geladen". Such a page is now read as it stands, after at most 15 seconds. The report of `nldd compare` names the open request apart, because it can also be a slow answer, and `nldd lint --url` still counts the page as not completely read.
+- **The report of `nldd upgrade` and the text of `nldd compare` write the names of your project as code.** A backtick or a tag in a file name, an address or an attribute value could break the layout. The messages of `nldd lint` about an unknown icon or slot now put its name in backticks instead of quotes.
+- **The upgrade action keeps the settings of a repository whose name starts with `sk-`.** Before it builds your site it leaves out variables that hold a key, and it took the path of such a repository for one, so a build could miss a setting. The report in the pull request now also mentions no one and closes no issue, and a link that opens an issue filled in works when the text has a bracket in it.
+
 ## [0.35.4](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.3...v0.35.4) (2026-12-29)
 
 ## [0.35.3](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.35.2...v0.35.3) (2026-12-29)
