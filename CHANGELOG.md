@@ -9,6 +9,18 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Added
+
+- **A click or tap on the title in `nldd-top-title-bar` scrolls the page back to the top.** It works in a bar with `collapse-anchor`, once the title shows there. The keyboard has Home for this. The page scrolls at once for someone who asks for less motion.
+
+### Changed
+
+- **In the themes `lichtblauw`, `roze` and `mintgroen` what you select is in the theme color in light mode.** It was gray. This goes for a checkbox, radio button, switch and slider, for the border and tint of `nldd-toggle-button`, `nldd-segmented-control`, `nldd-date-picker`, `nldd-time-picker` and `nldd-swatch-picker`, and for the highlighted row of a menu or list and the focus ring. In `mintgroen` that row and the focus ring already were. The current tab and the current page in `nldd-pagination` stay gray.
+
+### Fixed
+
+- **`nldd lint` reports a section right in an `nldd-shell` in a component file too (`section-goes-in-page`).** In JSX or a Vue component it said nothing, because an `nldd-page` could be in another file. Around an `nldd-shell` it cannot. It also reports a section one element deeper, such as in an `nldd-navigation-split-view` without an `nldd-page`. ([#623](https://github.com/NederlandseDigitaleDienst/design-system/issues/623))
+
 ## [0.36.2](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.1...v0.36.2) (2026-12-30)
 
 ### Added
