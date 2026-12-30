@@ -10,7 +10,7 @@ De action staat in deze repository omdat ze code uit `lint/` deelt en bij dezelf
 
 | Script | Wat het doet | Token |
 |---|---|---|
-| `prepare.sh` | Kiest de versie, zoekt de open pull request, installeert het gereedschap, kloont | ja |
+| `prepare.sh` | Kiest de versie, zoekt de open pull request, installeert het gereedschap, kloont, vraagt op hoe de issues bij de workarounds staan (`issues.mjs`) | ja |
 | `upgrade.sh` | Draait `nldd upgrade --install full` en zet de uitzondering voor Dependabot en Renovate | nee |
 | `agent.sh` | Laat een agent de lijst afwerken, volgens `prompt.md` | alleen de sleutel van het model |
 | `report.sh` | Leest het project opnieuw met `nldd upgrade --since` | nee |
@@ -40,7 +40,7 @@ De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 - `places`: de plekken op de lijst die een agent naliep en liet staan. Is de lijst te lang voor de tekst van een pull request, dan alleen het aantal per regel
 - `to`: de versie waar de pull request heen gaat
 - `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`. Loopt het verslag door in reacties, dan telt hij de vakjes daar mee
-- `site`: hoe de site bouwt
+- `site`: hoe de site bouwt, of hoe de app start en welke pagina's op het beeld moeten. Een nieuwe pull request neemt dit over van de vorige. Werkt het commando niet meer, dan komen er geen beelden en zegt een waarschuwing bij de run dat, tot de agent het vervangt
 - `added`: de bestanden die een agent toevoegde
 - `bots`: waar de uitzondering voor Dependabot of Renovate in kwam. Is ze daar weg, dan haalde het team haar weg, en komt ze niet terug
 - `stale`: de lockfiles die na een conflict niet opnieuw geschreven konden worden. Elke run probeert het weer, en tot het lukt is de pull request niet klaar
@@ -75,7 +75,7 @@ De uitzondering blijft staan als een team stopt, en dan hoogt niets het pakket n
 
 ## Beelden
 
-Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare` onder de pull request. Hoe het bouwt, geeft de aanroeper mee of schrijft de agent op; de action voert het uit in een stap zonder token. Een app die zonder backend niets laat zien, start met `serve`: `photograph.sh` start beide versies tegelijk in de afscherming, elke keer op andere poorten, want die zijn van de hele machine. Een build stopt na 20 minuten en het fotograferen na 30, en dan komen er geen beelden. Laadt een pagina niet of niet helemaal, dan staat dat erbij, en telt ze niet als gelijk. Het token van een app mag geen bestand bijvoegen. De beelden staan dan in een commit op `refs/nldd/pictures`, een ref die geen branch is.
+Een project dat naar een statische site bouwt, krijgt beelden van `nldd compare` onder de pull request. Hoe het bouwt, geeft de aanroeper mee of schrijft de agent op; de action voert het uit in een stap zonder token. Een app die zonder backend niets laat zien, start met `serve`: `photograph.sh` start beide versies tegelijk in de afscherming, elke keer op andere poorten, want die zijn van de hele machine. Een build stopt na 20 minuten en het fotograferen na 30, en dan komen er geen beelden. Geeft het team geen commando, dan zoekt de agent het uit en schrijft hij het in `site.json`. Docker draait er niet, want wie bij de socket van Docker kan, is root op de runner en kan bij de tokens van latere stappen. De agent leest een Dockerfile en een compose-bestand daarom als recept en start de onderdelen los. Laadt een pagina niet of niet helemaal, dan staat dat erbij, en telt ze niet als gelijk. Het token van een app mag geen bestand bijvoegen. De beelden staan dan in een commit op `refs/nldd/pictures`, een ref die geen branch is.
 
 Lukt het maken van de beelden niet, dan gaat de pull request zonder open en probeert de volgende run het weer, ook als er verder niets veranderde. `prepare.sh` ziet dat aan de commit die onder de beelden staat: is dat niet de laatste van de pull request, dan maakt de run nieuwe.
 
@@ -95,7 +95,7 @@ Met `findings: link` krijgt het team elke bevinding als link die het issue ingev
 
 Een team pint de action op een release, en zij installeert de nieuwste `nldd`. De opdracht is dus vaak nieuwer dan de action. Wat zij van de opdracht gebruikt, is daarom een contract:
 
-- de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--notes`, `--report` en `--format json`
+- de opties `--install`, `--from`, `--before`, `--done`, `--read`, `--since`, `--issues`, `--notes`, `--report` en `--format json`
 - de bestandsnamen van het verslag: `upgrade.md`, `upgrade.2.md` en verder
 - in de JSON: `format`, `from`, `pinned`, `notRaised`, `lockfiles`, `was`, `work`, `undecided`, `unread`, `breaking.touching[].open` en `text` (`title`, `ready`, `attention`, `background`)
 

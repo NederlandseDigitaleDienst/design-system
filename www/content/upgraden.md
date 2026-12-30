@@ -114,7 +114,7 @@ Met `agent: true` werkt een agent de lijst af voordat de pull request opengaat. 
           anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-De agent krijgt geen token van je repository. Hij schrijft alleen in de kloon en in een eigen werkmap. Zijn opdrachten draaien daarbinnen in een sandbox, zodat ze de sleutel van het model niet kunnen lezen. Van het netwerk bereiken ze alleen de registers van npm en PyPI. Docker is er voor zijn opdrachten niet. Verandert hij of een afhankelijkheid iets in `.github/workflows` of `.github/actions`, dan zet de action dat terug en houdt alleen de nieuwe versie: een workflow krijgt de geheimen van je repository, dus zo'n wijziging is aan jullie. Lukt de sandbox op je runner niet, dan start de agent niet en staat dat in de pull request. Sommige builds draaien niet in de sandbox. Zet dan `sandbox: false`, maar alleen voor een repository waarvan je de inhoud vertrouwt als je eigen, want dan kunnen zijn opdrachten bij de sleutel. Het model staat vast, standaard `claude-opus-5-6`, en de pull request noemt het. Bestanden die de agent toevoegt, staan in de pull request onder `Nieuwe bestanden`.
+De agent krijgt geen token van je repository. Hij schrijft alleen in de kloon en in een eigen werkmap. Zijn opdrachten draaien daarbinnen in een sandbox, zodat ze de sleutel van het model niet kunnen lezen. Van het netwerk bereiken ze alleen GitHub en de registers van npm, PyPI, RubyGems, Go en Cargo. Docker is er voor zijn opdrachten niet. Verandert hij of een afhankelijkheid iets in `.github/workflows` of `.github/actions`, dan zet de action dat terug en houdt alleen de nieuwe versie: een workflow krijgt de geheimen van je repository, dus zo'n wijziging is aan jullie. Lukt de sandbox op je runner niet, dan start de agent niet en staat dat in de pull request. Sommige builds draaien niet in de sandbox. Zet dan `sandbox: false`, maar alleen voor een repository waarvan je de inhoud vertrouwt als je eigen, want dan kunnen zijn opdrachten bij de sleutel. Het model staat vast, standaard `claude-opus-5-6`, en de pull request noemt het. Bestanden die de agent toevoegt, staan in de pull request onder `Nieuwe bestanden`.
 
 Code van je project draait zonder token en ziet geen variabelen die op een geheim lijken. Dat herkennen gaat op naam en op vorm, dus zet in de job van deze action geen geheimen die de action niet nodig heeft. Ook je `~/.npmrc` en `~/.gitconfig` zijn daar leeg. Het netwerk is wel dat van de machine. Op een eigen runner bereikt die code dus ook wat daar op `127.0.0.1` luistert, dus laat er niets draaien dat zonder wachtwoord werkt.
 
@@ -122,7 +122,7 @@ Wat de agent in je code verandert, draait daarna in je eigen CI, nog voordat iem
 
 Bouwt je project naar een statische site, dan komen er ook beelden van voor en na onder de pull request. De agent zoekt uit hoe je site bouwt, of je geeft het mee met `build` en `site`.
 
-Laat je app zonder backend niets zien, geef dan met `serve` het commando dat hem met testgegevens start, en met `pages` wat er op het beeld moet:
+Laat je app zonder backend niets zien, dan zoekt de agent uit hoe hij met testgegevens start. Hij gebruikt je Dockerfile en je compose-bestand als recept, maar Docker zelf draait hij niet. Een volgende upgrade gebruikt hetzelfde commando. Lukt het hem niet, of wil je zelf bepalen wat er op het beeld komt, geef dan met `serve` het commando mee en met `pages` de pagina's:
 
 ```yaml
       - uses: NederlandseDigitaleDienst/design-system/upgrade@v{{version}}
@@ -165,8 +165,8 @@ Soms kan een upgrade niet goed binnen wat het designsysteem biedt: na de upgrade
 
 Komt het probleem terug in een versie van na het sluiten, dan blokkeert de bevinding weer. Is het issue gesloten als dubbel, dan telt het issue waar het naar verwijst.
 
-Per bevinding krijg je een link die het issue ingevuld opent. Lees het na en open het.
+Per bevinding krijg je een link die het issue ingevuld opent. Lees het na en open het. Draait de vloot de action voor je, dan opent zij het issue zelf, behalve als de bevinding je app noemt.
 
 ## Na een release, zonder eigen workflow
 
-Is je repository openbaar, dan kan [de vloot van het designsysteem](https://github.com/NederlandseDigitaleDienst/design-system-fleet#aanmelden) de action voor je draaien. De eerste rondes starten we met de hand; daarna krijg je de pull request vanzelf na een release. Een eigenaar van je organisatie installeert daarvoor de app **NLDD Designsysteem**, en je meldt de repository aan met een formulier. Wat de app mag, welke repositories meedoen en hoe je je afmeldt, staat in de README van de vloot. Een besloten repository gebruikt de action in een eigen workflow, want de logs van de vloot zijn openbaar.
+Is je repository openbaar, dan kan [de vloot van het designsysteem](https://github.com/NederlandseDigitaleDienst/design-system-fleet#aanmelden) de action voor je draaien. Je krijgt de pull request dan vanzelf: na een release die iets kan breken binnen een dag, en anders op maandag. Een eigenaar van je organisatie installeert daarvoor de app **NLDD Designsysteem**, en je meldt de repository aan met een formulier. Wat de app mag, welke repositories meedoen en hoe je je afmeldt, staat in de README van de vloot. Een besloten repository gebruikt de action in een eigen workflow, want de logs van de vloot zijn openbaar.

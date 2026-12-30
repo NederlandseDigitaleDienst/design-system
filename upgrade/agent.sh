@@ -30,12 +30,15 @@ sandboxed=true
 [ "$SANDBOX" != false ] || sandboxed=false
 
 # In the sandbox a build may write to its caches in the home directory, and to nothing else outside the clone.
-# Of the network it gets the registries of npm and PyPI, to install what the CI of the project needs.
+# Of the network it gets where a build downloads from: the registries of packages, and GitHub, which holds the releases of
+# Hugo and the versions of Python that uv installs. That lets out no more than npm alone did, since anyone can publish there.
+# It stays that way only as long as no token of GitHub or a registry reaches the commands.
 # Without a sandbox Claude Code would go on with a warning, and retry a blocked command outside it: both are off.
 # The tool that reads a file runs outside the sandbox, so what is hidden there is denied here as well.
 mkdir -p "$HOME/.npm" "$HOME/.cache"
-jq --null-input --arg home "$HOME" --arg work "$WORK" --argjson sandboxed "$sandboxed" --arg hidden "$(credentials | sort --unique)" '{
-	sandbox: { enabled: $sandboxed, failIfUnavailable: $sandboxed, allowUnsandboxedCommands: ($sandboxed | not), filesystem: { allowWrite: [($home + "/.npm"), ($home + "/.cache"), $work], denyRead: ($hidden | split("\n") | map(select(. != ""))) }, network: { allowedDomains: ["registry.npmjs.org", "pypi.org", "files.pythonhosted.org"] } },
+registries=(registry.npmjs.org registry.yarnpkg.com nodejs.org pypi.org files.pythonhosted.org releases.astral.sh rubygems.org index.rubygems.org proxy.golang.org sum.golang.org index.crates.io static.crates.io github.com codeload.github.com objects.githubusercontent.com release-assets.githubusercontent.com raw.githubusercontent.com)
+jq --null-input --argjson registries "$(jq --null-input --compact-output '$ARGS.positional' --args "${registries[@]}")" --arg home "$HOME" --arg work "$WORK" --argjson sandboxed "$sandboxed" --arg hidden "$(credentials | sort --unique)" '{
+	sandbox: { enabled: $sandboxed, failIfUnavailable: $sandboxed, allowUnsandboxedCommands: ($sandboxed | not), filesystem: { allowWrite: [($home + "/.npm"), ($home + "/.cache"), $work], denyRead: ($hidden | split("\n") | map(select(. != ""))) }, network: { allowedDomains: $registries } },
 	permissions: { deny: (["Read(//proc/**)"] + ($hidden | split("\n") | map(select(. != "") | "Read(/\(.))"))) }
 }' > "$TOOLS/settings.json"
 
@@ -65,6 +68,8 @@ agent() {
 	(
 		oauth="${OAUTH_TOKEN:-}" key="${API_KEY:-}"
 		forget_secrets
+		# For this script only, as in compare.sh: the agent builds the site as well.
+		export -n MODEL SANDBOX
 		if [ -n "$oauth" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$oauth"; else export ANTHROPIC_API_KEY="$key"; fi
 		# Claude Code asks git about the project itself, outside its sandbox.
 		export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false GIT_CONFIG_KEY_1=diff.ignoreSubmodules GIT_CONFIG_VALUE_1=all

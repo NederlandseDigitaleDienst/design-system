@@ -4,12 +4,14 @@
 # run code of the project, or code the agent could have changed, so they run confined: they write
 # only in their own checkout and the directory of the pictures.
 # Each part has a limit of its own, so an app that hangs does not hold the job until the runner ends it.
-# In: BUILD, SITE (or what the agent found), or `nldd-photograph` for an app that has to run. Out: made.
+# In: BUILD and SITE, or the command that starts an app, from the team or else as the agent found it. Out: made.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
+# For this script only. A build has a meaning of its own for such a name: Astro takes `SITE` for the address of the site.
+export -n BUILD SITE
 
-if [ -e "$TOOLS/bin/nldd-photograph" ]; then
+if [ -f "$TOOLS/given.json" ] || { [ -z "$BUILD" ] && jq --exit-status .serve "$TOOLS/site.json" > /dev/null; }; then
 	git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
-	if NLDD_SERVE_TIMEOUT="${NLDD_SERVE_TIMEOUT:-600}" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
+	if NLDD_SITE="$TOOLS/site.json" NLDD_SERVE_TIMEOUT="${NLDD_SERVE_TIMEOUT:-600}" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
 		timeout --kill-after=1m 30m nldd-photograph "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" || [ -s "$TOOLS/compare/compare.md" ]; then
 		output made true
 	else

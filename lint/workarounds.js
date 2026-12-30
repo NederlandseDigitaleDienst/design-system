@@ -21,6 +21,9 @@ export function workaroundsIn(source) {
 /** Where such a note can stand: code, styles, templates and documentation. */
 export const WORKAROUND_EXTENSIONS = ['.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.vue', '.astro', '.svelte', '.html', '.htm', '.j2', '.jinja', '.jinja2', '.py', '.css', '.scss', '.sass', '.less', '.md', '.mdx'];
 
+/** What counts of an issue, as the API of GitHub gives it. */
+export const answerOf = ({ state, state_reason: reason, closed_at: closedAt }) => ({ state, reason: reason ?? undefined, closedAt: closedAt ?? undefined });
+
 /**
  * What GitHub says about an issue of the design system, without a token: a public repository. A
  * question that fails is an answer of nothing, and the workaround stays on the list as unknown.
@@ -33,8 +36,7 @@ export async function issueOnGitHub(number) {
 			signal: AbortSignal.timeout(10_000),
 		});
 		if (!response.ok) return undefined;
-		const issue = await response.json();
-		return { state: issue.state, reason: issue.state_reason ?? undefined, closedAt: issue.closed_at ?? undefined };
+		return answerOf(await response.json());
 	} catch {
 		return undefined;
 	}

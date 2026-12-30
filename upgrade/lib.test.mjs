@@ -52,10 +52,10 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 	it('lets an app and its backend run twice at the same time, and be reached there', () => {
 		const { home, stdout, status, stderr } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; echo oud > "$TOOLS/before/index.html"; echo nieuw > "$TOOLS/after/index.html"
 			printf '#!/bin/sh\\n{ curl --silent --noproxy "*" "$2$4"; curl --silent --noproxy "*" "$3$4"; } > "$6/compare.md"\\n' > "$TOOLS/bin/nldd"; chmod +x "$TOOLS/bin/nldd"
-			cp "$ACTION/photograph.sh" "$TOOLS/bin/"
-			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
-			NLDD_SERVE_TIMEOUT: '20', PAGES: '/', PLAYWRIGHT: 'none',
-			SERVE: `node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("index.html"))).listen(+process.env.PORT + 1, "127.0.0.1")' &
+			cp "$ACTION/photograph.sh" "$TOOLS/bin/"; jq --null-input --arg serve "$APP" '{serve: $serve, pages: ["/"]}' > "$TOOLS/given.json"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- env SITE_FILE="$TOOLS/given.json" bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '20', PLAYWRIGHT: 'none',
+			APP: `node -e 'require("http").createServer((q, r) => r.end(require("fs").readFileSync("index.html"))).listen(+process.env.PORT + 1, "127.0.0.1")' &
 				exec node -e 'require("http").createServer((q, r) => require("http").get("http://127.0.0.1:" + (+process.env.PORT + 1), (a) => a.pipe(r)).on("error", () => r.destroy())).listen(process.env.PORT, "127.0.0.1")'`,
 		});
 		assert.equal(status, 0, stdout + stderr);
@@ -64,11 +64,11 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 
 	it('photographs nothing of another program that answers on the port of an app that stopped', () => {
 		const { stdout, status } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; printf '#!/bin/sh\\necho photographed\\n' > "$TOOLS/bin/nldd"; chmod +x "$TOOLS/bin/nldd"
-			cp "$ACTION/photograph.sh" "$TOOLS/bin/"
-			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
-			NLDD_SERVE_TIMEOUT: '20', PAGES: '/', PLAYWRIGHT: 'none',
+			cp "$ACTION/photograph.sh" "$TOOLS/bin/"; jq --null-input --arg serve "$APP" '{serve: $serve, pages: ["/"]}' > "$TOOLS/given.json"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- env SITE_FILE="$TOOLS/given.json" bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '20', PLAYWRIGHT: 'none',
 			// Outside the group of the app, as another job on the machine is.
-			SERVE: `setsid node -e 'require("http").createServer((q, r) => r.end()).listen(process.env.PORT, "127.0.0.1")' & sleep 1; echo In gebruik.; exit 1`,
+			APP: `setsid node -e 'require("http").createServer((q, r) => r.end()).listen(process.env.PORT, "127.0.0.1")' & sleep 1; echo In gebruik.; exit 1`,
 		});
 		assert.equal(status, 1);
 		assert.match(stdout, /stopped before it answered[^]*In gebruik\./);
@@ -77,8 +77,9 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 
 	it('says why an app does not answer, before the ten minutes of the agent are over', () => {
 		const { stdout, status } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; cp "$ACTION/photograph.sh" "$TOOLS/bin/"
-			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
-			NLDD_SERVE_TIMEOUT: '2', PAGES: '/', PLAYWRIGHT: 'none', SERVE: 'echo Wacht op de database.; exec sleep 60',
+			jq --null-input --arg serve "$APP" '{serve: $serve, pages: ["/"]}' > "$TOOLS/given.json"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- env SITE_FILE="$TOOLS/given.json" bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '2', PLAYWRIGHT: 'none', APP: 'echo Wacht op de database.; exec sleep 60',
 		});
 		assert.equal(status, 1);
 		assert.match(stdout, /did not answer in time[^]*Wacht op de database\./);

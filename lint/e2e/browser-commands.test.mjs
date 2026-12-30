@@ -6,6 +6,8 @@
 
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
+import { crc32, deflateSync } from 'node:zlib';
 import { mkdirSync, mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -406,11 +408,137 @@ describe('nldd compare', () => {
 		assert.ok(Date.now() - start < 15_000);
 	});
 
+	it('looks again at a page with a few differences, and leaves out what is not there the second time', async () => {
+		const [dark, light] = ['#154273', '#b4b4b4'];
+		const visits = {};
+		const server = createServer((request, response) => {
+			const visit = (visits[request.url] = (visits[request.url] ?? 0) + 1);
+			// Per viewport the first look comes at an odd visit and the second at an even one.
+			const isFirst = visit % 2 === 1;
+			const [, version, page] = request.url.split('/');
+			if (page === 'weg' && !isFirst) response.statusCode = 500;
+			const isOther = version === 'na' && (page !== 'toeval' || isFirst);
+			response.setHeader('content-type', 'text/html');
+			if (page === 'veel') return response.end(`<!doctype html>${block('nldd-box', isOther ? light : dark).repeat(4)}${REGISTER}`);
+			response.end(`<!doctype html>${block('nldd-box', isOther && page !== 'deels' ? light : dark)}${block('nldd-button', version === 'na' && page === 'deels' ? light : dark)}${block('nldd-card', version === 'na' && page === 'deels' && isFirst ? light : dark)}${REGISTER}`);
+		});
+		await new Promise((done) => server.listen(0, '127.0.0.1', done));
+		const address = `http://127.0.0.1:${server.address().port}`;
+		try {
+			const results = (await Promise.all(['toeval', 'deels', 'echt', 'weg', 'veel'].map((page) => compareSites({ root, before: `${address}/voor/`, after: `${address}/na/`, paths: [`/${page}/`], out: join(out, 'again', page) })))).flat();
+			const desktop = Object.fromEntries(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, identical, counts, file }) => [path, [identical, counts, Boolean(file)]]));
+			assert.deepEqual(desktop, {
+				'/toeval/': [true, {}, false],
+				'/deels/': [false, { 'nldd-button look': 1 }, true],
+				'/echt/': [false, { 'nldd-box look': 1 }, true],
+				// The second look failed, so the first one counts.
+				'/weg/': [false, { 'nldd-box look': 1 }, true],
+				'/veel/': [false, { 'nldd-box look': 4 }, true],
+			});
+			assert.deepEqual([visits['/na/echt/'], visits['/na/veel/']], [4, 2], 'on two viewports: twice with one difference, once with many');
+		} finally {
+			server.close();
+			server.closeAllConnections();
+		}
+	});
+
+	it('photographs an image that has loaded, also one that takes long to decode', async () => {
+		// Gray with a noise no one sees, which makes it large: it is not decoded yet when the page is drawn. Below the window, where nothing drew it before the photograph.
+		const side = 5000;
+		const pixels = randomBytes((side * 3 + 1) * side).map((value, index) => (index % (side * 3 + 1) === 0 ? 0 : 128 + (value & 1)));
+		const chunk = (type, content) => {
+			const body = Buffer.concat([Buffer.from(type), content]);
+			const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+			length.writeUInt32BE(content.length);
+			sum.writeUInt32BE(crc32(body));
+			return Buffer.concat([length, body, sum]);
+		};
+		const header = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0]);
+		header.writeUInt32BE(side, 0);
+		header.writeUInt32BE(side, 4);
+		const photo = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header), chunk('IDAT', deflateSync(pixels, { level: 1 })), chunk('IEND', Buffer.alloc(0))]);
+		const server = createServer((request, response) => {
+			response.setHeader('content-type', request.url === '/foto.png' ? 'image/png' : 'text/html');
+			const size = 'display:block;width:300px;height:300px';
+			const shown = request.url === '/na/' ? `<div style="${size};background:rgb(128,128,128)"></div>` : `<img alt="" loading="lazy" decoding="async" src="/foto.png" style="${size}">`;
+			response.end(request.url === '/foto.png' ? photo : `<!doctype html><body style="margin:0"><div style="height:2500px"></div><nldd-image style="${size}">${shown}</nldd-image>${REGISTER}`);
+		});
+		await new Promise((done) => server.listen(0, '127.0.0.1', done));
+		const address = `http://127.0.0.1:${server.address().port}`;
+		try {
+			// The same gray without an image: a gap would be a difference.
+			const results = await compareSites({ root, before: `${address}/voor/`, after: `${address}/na/`, out: join(out, 'decode') });
+			assert.deepEqual(results.map(({ identical, error }) => [identical, error]), [[true, undefined], [true, undefined]]);
+		} finally {
+			server.close();
+			server.closeAllConnections();
+		}
+	});
+
 	it('marks a component that kept its size and changed color, on each viewport', async () => {
 		const results = await compare(site({ '': block('nldd-button', '#154273') }), site({ '': block('nldd-button', '#b4b4b4') }), 'look');
 		assert.deepEqual(results.map(({ viewport, counts }) => [viewport, counts]), [['desktop', { 'nldd-button look': 1 }], ['mobile', { 'nldd-button look': 1 }]]);
 		assert.ok(existsSync(join(out, 'look', 'home-desktop.png')));
 		assert.equal(JSON.parse(readFileSync(join(out, 'look', 'results.json'), 'utf8')).length, 2);
+	});
+
+	it('leaves out what lies behind a window, and keeps what else is in sight', async () => {
+		const at = (tag, style, content = '') => `<${tag} style="position:absolute;${style}">${content}</${tag}>`;
+		const [blue, red] = ['#154273', '#d52b1e'];
+		const box = (color, style = 'left:20px;top:20px;width:200px;height:60px') => at('nldd-box', `${style};background:${color}`);
+		/** A window in a shadow root, as the one of a component is, with a button in it that changes. */
+		const dialog = (color, { width = 400, background = '#fff', backdrop = '' } = {}) => `<app-window>${block('nldd-button', color, 'width:60px;height:40px')}</app-window>
+			<script>{
+				const root = document.querySelector('app-window').attachShadow({ mode: 'open' });
+				root.innerHTML = '<style>dialog::backdrop { background: ${backdrop || 'transparent'} }</style><dialog style="width:${width}px;height:300px;margin:0;border:0;padding:0;background:${background}"><slot></slot></dialog>';
+				root.querySelector('dialog').showModal();
+			}</script>`;
+		const toast = (color) => `<nldd-toast popover="manual" style="margin:0;inset:120px auto auto 20px;border:0;width:200px;height:60px;background:${color}"></nldd-toast><script>document.querySelector('nldd-toast').showPopover();</script>`;
+		const foot = (index) => at('div', `top:1000px;width:1px;height:${20 + 40 * index}px`);
+		const cards = [0, 200, 400].map((left) => at('div', `left:${left + 10}px;top:5px;width:180px;height:90px;background:#fff`)).join('');
+		const colors = [blue, red];
+		const versions = {
+			behind: colors.map((color) => box(color) + dialog(color)),
+			partly: colors.map((color) => box(blue) + dialog(color, { width: 100 })),
+			'next-to': colors.map((color) => box(color) + dialog(color, { width: 100 })),
+			through: colors.map((color) => box(color, 'left:100px;top:20px;width:200px;height:60px') + dialog(color, { background: 'rgb(0 0 0 / 0.3)', backdrop: 'rgb(0 0 0 / 0.3)' })),
+			toast: colors.map((color) => dialog(blue) + toast(color)),
+			// What the browser does not put on top itself, may hide less than its box says.
+			rotated: colors.map((color, index) => box(color) + at('div', 'left:20px;top:20px;width:200px;height:60px;background:#fff;transform:rotate(45deg)') + foot(index)),
+			gaps: colors.map((color, index) => box(color, 'left:0;top:0;width:600px;height:100px') + cards + foot(index)),
+		};
+		const results = (await Promise.all(Object.entries(versions).map(([name, pair]) => compare(...pair.map((html) => site({ [name]: html })), `window-${name}`)))).flat();
+		assert.deepEqual(Object.fromEntries(results.filter(({ viewport }) => viewport === 'desktop').map(({ path, counts }) => [path, counts])), {
+			'/behind/': { 'nldd-button look': 1 },
+			'/gaps/': { 'nldd-box look': 1 },
+			'/next-to/': { 'nldd-box look': 1, 'nldd-button look': 1 },
+			'/partly/': { 'nldd-button look': 1 },
+			'/rotated/': { 'nldd-box look': 1 },
+			'/through/': { 'nldd-box look': 1, 'nldd-button look': 1 },
+			'/toast/': { 'nldd-toast look': 1 },
+		});
+	});
+
+	it('knows an open menu and tooltip of the design system as a window, whose background sits deeper', async () => {
+		// The components themselves: a stand-in has its background where the test puts it.
+		const { build } = await import('vite');
+		const entry = join(mkdtempSync(join(tmpdir(), 'nldd-entry-')), 'entry.js');
+		writeFileSync(entry, ['actions/menu/menu', 'actions/menu/menu-item', 'content/tooltip/tooltip'].map((path) => `import ${JSON.stringify(join(root, `src/components/${path}.ts`))};`).join('\n'));
+		const [{ output }] = await build({ root, configFile: false, logLevel: 'error', build: { write: false, minify: false, lib: { entry, formats: ['iife'], name: 'nldd' } } });
+		const register = `<script>customElements.define('nldd-box', class extends HTMLElement {});</script><style>${readFileSync(join(root, 'src/assets/styles/theme-base.css'), 'utf8').replace(/@import [^;]+;/g, '')}</style><script>${output[0].code.replaceAll('</script', '<\\/script')}</script>`;
+		/** What is behind the window gets another color and size, and a button in sight changes too, or the pictures would be equal. */
+		const behind = (color, width) => block('nldd-button', color, 'position:absolute;right:0;bottom:0;width:60px;height:40px') + block('nldd-box', color, `position:absolute;left:30px;top:44px;width:${width}px;height:12px`);
+		const versions = {
+			menu: (...change) => `${behind(...change)}<nldd-menu style="left:20px;top:20px"><nldd-menu-item text="Openen"></nldd-menu-item><nldd-menu-item text="Verwijderen"></nldd-menu-item></nldd-menu>`,
+			tooltip: (...change) => `${behind(...change)}<nldd-tooltip timing="instant" text="Een uitleg die lang genoeg is om over het vlak heen te vallen"><button>Uitleg</button></nldd-tooltip>`,
+		};
+		const open = `<script>
+			document.querySelector('nldd-menu')?.showPopover();
+			document.querySelector('nldd-tooltip')?.updateComplete.then(() => document.querySelector('nldd-tooltip').shadowRoot.querySelector('slot').dispatchEvent(new MouseEvent('mouseenter')));
+		</script>`;
+		const sites = [['#154273', 60], ['#d52b1e', 40]].map((change) => site(Object.fromEntries(Object.entries(versions).map(([name, html]) => [name, html(...change)])), { register: register + open }));
+		const results = await compare(...sites, 'menu');
+		assert.deepEqual(results.map(({ path, viewport, counts, error }) => [path, viewport, counts ?? error]), ['/menu/', '/tooltip/'].flatMap((path) => ['desktop', 'mobile'].map((viewport) => [path, viewport, { 'nldd-button look': 1 }])));
 	});
 
 	it('marks what changed and not what only moved down because of it', async () => {

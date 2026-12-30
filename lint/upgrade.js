@@ -321,6 +321,7 @@ async function workaroundsOf(project, { root, target, run, askIssue }) {
  * @param {(command: string, args: string[], cwd: string) => { ok: boolean, output?: string, error?: string }} [options.run]
  * @param {object} [options.since] - the result of an earlier run on this project. The project is
  *   then only read: the version, the lockfile and the fixes are that run's, what is left is of now
+ * @param {Record<string, object>} [options.issues] - what GitHub said about them before, by number: those are not asked
  * @param {(number: number) => Promise<object | undefined>} [options.askIssue] - what GitHub says about an issue of the design system
  * @param {string} [options.from] - the version the project came from, where its pins say less: in a
  *   pull request that is continued they hold the version of the run before
@@ -331,7 +332,7 @@ async function workaroundsOf(project, { root, target, run, askIssue }) {
  * @param {string} [options.read] - the version up to which someone went through the breaking changes by hand
  * @returns {Promise<object>} what was done and what is left, as the report and the worklist read it
  */
-export async function upgradeProject(data, { root, target, breaking, config, severities, canonical, install = 'lockfile', run = runQuietly, since, from: cameFrom, before, done, read, askIssue = issueOnGitHub }) {
+export async function upgradeProject(data, { root, target, breaking, config, severities, canonical, install = 'lockfile', run = runQuietly, since, from: cameFrom, before, done, read, issues = {}, askIssue = issueOnGitHub }) {
 	if (since && since.to !== target) throw new Error(`The earlier run went to ${since.to}, and this command is ${target}. Run the same version.`);
 	const project = openProject(root, config.exclude);
 
@@ -393,7 +394,7 @@ export async function upgradeProject(data, { root, target, breaking, config, sev
 		unread,
 		// 4. What to read: the breaking changes on the way, and the workarounds this release may end.
 		breaking: since ? withRead(since.breaking, read) : from ? breakingFor(breaking, { from, target, used, names: reportedNames(data), typed: isTyped(project), read }) : { total: 0, touching: [] },
-		workarounds: await workaroundsOf(project, { root, target, run, askIssue }),
+		workarounds: await workaroundsOf(project, { root, target, run, askIssue: async (number) => issues[number] ?? askIssue(number) }),
 		types: { projects: types.projects(), without: types.without() },
 	};
 }

@@ -72,10 +72,10 @@ inputs:
     description: 'The directory `build` writes the site to.'
     default: ''
   serve:
-    description: 'For an app that shows nothing without a backend, in place of `build` and `site`: the command that starts it with test data, from a clean checkout, and keeps running. It answers on 127.0.0.1, on the port in PORT, once the app is ready: any answer counts, also one with an error status. Both versions run at the same time, so for a database or a backend it takes PORT+1 to PORT+99.'
+    description: 'For an app that shows nothing without a backend, in place of `build` and `site`: the command that starts it with test data, from a clean checkout, and keeps running. It answers on 127.0.0.1, on the port in PORT, once the app is ready: any answer counts, also one with an error status. Both versions run at the same time, so for a database or a backend it takes PORT+1 to PORT+99. Default: what the agent finds.'
     default: ''
   pages:
-    description: 'The pages to photograph with `serve`, a path on each line. A window or a menu that opens with a click goes behind its page, as Playwright selectors: `/berichten -> text=Bericht van Anna`. The first visible match is clicked. ` -> ` always separates the two, so a selector cannot hold it. Default: only the start page.'
+    description: 'The pages to photograph with `serve`, a path on each line. A window or a menu that opens with a click goes behind its page, as Playwright selectors: `/berichten -> text=Bericht van Anna`. The first visible match is clicked. ` -> ` always separates the two, so a selector cannot hold it. Default: only the start page, or with a `serve` of the agent, the pages it chose.'
     default: ''
   from-source:
     description: 'Run the command and the skill from the checkout of this action, not from npm. For trying a change to them before their release; `version` is then that of the checkout.'
