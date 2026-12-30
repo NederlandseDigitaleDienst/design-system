@@ -9,7 +9,7 @@ source "${BASH_SOURCE[0]%/*}/lib.sh"
 
 if [ -f "$TOOLS/given.json" ] || { [ -z "$BUILD" ] && jq --exit-status .serve "$TOOLS/site.json" > /dev/null; }; then
 	git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
-	if NLDD_SITE="$TOOLS/site.json" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
+	if NLDD_SITE="$TOOLS/site.json" NLDD_SERVE_TIMEOUT="${NLDD_SERVE_TIMEOUT:-600}" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
 		timeout --kill-after=1m 30m nldd-photograph "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" || [ -s "$TOOLS/compare/compare.md" ]; then
 		output made true
 	else

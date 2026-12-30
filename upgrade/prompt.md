@@ -31,8 +31,9 @@ command of {VERSION}.
    For an app that shows nothing without a backend, `nldd-photograph <before> <after> <dir> [pages...]` starts both
    directories with test data and compares them. Give it a copy of the project before, and one with your changes. How the
    app starts and which pages it takes stands in site.json, below, unless the team gave it. Add the windows you changed.
-   It can take minutes to start, so give the command a timeout of ten. Get the app to start before you settle the places
-   when there are many: seeing them is how you check them. When it does not start after three real tries, go on without.
+   It can take minutes to start, so give the command a timeout of ten. After seven it stops waiting for the app and
+   shows the end of what it said. Get the app to start before you settle the places when there are many: seeing them is
+   how you check them. When it does not start after three real tries, go on without.
 
 # Judgment
 

@@ -75,6 +75,18 @@ describe('confine', { skip: !confines && 'bubblewrap cannot make a namespace her
 		assert.doesNotMatch(stdout, /photographed/);
 	});
 
+	it('says why an app does not answer, before the ten minutes of the agent are over', () => {
+		const { stdout, status } = run(`mkdir "$TOOLS/before" "$TOOLS/after"; cp "$ACTION/photograph.sh" "$TOOLS/bin/"
+			jq --null-input --arg serve "$APP" '{serve: $serve, pages: ["/"]}' > "$TOOLS/given.json"
+			confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- env SITE_FILE="$TOOLS/given.json" bash "$TOOLS/bin/photograph.sh" "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare"`, {
+			NLDD_SERVE_TIMEOUT: '2', PLAYWRIGHT: 'none', APP: 'echo Wacht op de database.; exec sleep 60',
+		});
+		assert.equal(status, 1);
+		assert.match(stdout, /did not answer in time[^]*Wacht op de database\./);
+		const [, limit] = /NLDD_SERVE_TIMEOUT:-(\d+)/.exec(readFileSync(join(import.meta.dirname, 'photograph.sh'), 'utf8'));
+		assert.ok(Number(limit) <= 480, 'and there is time left for the pictures');
+	});
+
 	it('lets a build write settings anywhere in the home directory, next to those of the runner, and keeps none', () => {
 		const { home, stdout, status, stderr } = run(`mkdir -p "$HOME/.config/there" "$HOME/.cargo/bin"; echo theirs > "$HOME/.config/there/x"; echo tool > "$HOME/.cargo/bin/tool"; echo profile > "$HOME/.profile"
 			mkdir "$HOME/full"; touch "$HOME/full/"{1..101}
