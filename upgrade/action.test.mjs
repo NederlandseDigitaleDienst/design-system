@@ -462,6 +462,14 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.equal(state().prs.length, 2);
 	});
 
+	it('hands the project no variable of its own scripts: a site generator can read `SITE` as something else', () => {
+		const found = join(mkdtempSync(join(tmpdir(), 'nldd-names-')), 'names');
+		const { run } = world({ PROJECT_CODE: `env | cut -d= -f1 | grep -xE 'BUILD|SITE|SERVE|PAGES|MODEL|SANDBOX' >> '${found}' || true` });
+		run({ drafts: {}, site: true });
+		world().run({ serve: `env | cut -d= -f1 | grep -xE 'BUILD|SITE|SITE_FILE|PLAYWRIGHT|NLDD_SITE' >> '${found}'; exit 1` });
+		assert.equal(readFileSync(found, 'utf8'), '');
+	});
+
 	it('photographs an app that has to run, both versions at once, and stops them', () => {
 		const { run, state } = world();
 		// The address holds a password, as that of a test database does, and still arrives.

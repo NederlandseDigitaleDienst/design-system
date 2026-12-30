@@ -68,6 +68,8 @@ agent() {
 	(
 		oauth="${OAUTH_TOKEN:-}" key="${API_KEY:-}"
 		forget_secrets
+		# For this script only, as in compare.sh: the agent builds the site as well.
+		export -n MODEL SANDBOX
 		if [ -n "$oauth" ]; then export CLAUDE_CODE_OAUTH_TOKEN="$oauth"; else export ANTHROPIC_API_KEY="$key"; fi
 		# Claude Code asks git about the project itself, outside its sandbox.
 		export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false GIT_CONFIG_KEY_1=diff.ignoreSubmodules GIT_CONFIG_VALUE_1=all

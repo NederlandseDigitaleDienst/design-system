@@ -228,11 +228,28 @@ function holdStill() {
 	look(document);
 }
 
+/**
+ * Runs in the page: waits until every image that is in can be drawn. One that has loaded is decoded only after that,
+ * and until then it is a gap in the photograph. One that is broken stays what it is.
+ */
+async function decodeInPage() {
+	const images = [];
+	const look = (root) => {
+		for (const element of root.querySelectorAll('*')) {
+			if (element.shadowRoot) look(element.shadowRoot);
+			if (element.localName === 'img' && element.complete && element.naturalWidth > 0) images.push(element.decode().catch(() => {}));
+		}
+	};
+	look(document);
+	await Promise.race([Promise.all(images), new Promise((done) => setTimeout(done, 10_000))]);
+}
+
 async function capture(page) {
 	const rest = await page.evaluate(hiddenInPage);
 	const height = await page.evaluate(() => document.documentElement.scrollHeight);
 	const clip = height > MAX_HEIGHT ? { clip: { x: 0, y: 0, width: page.viewportSize().width, height: MAX_HEIGHT } } : {};
 	await page.evaluate(holdStill);
+	await page.evaluate(decodeInPage);
 	const png = (await page.screenshot({ fullPage: true, ...clip })).toString('base64');
 	return { png, boxes: await page.evaluate(boxesInPage), cut: rest > 0 || height > MAX_HEIGHT };
 }

@@ -6,6 +6,8 @@
 
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
+import { crc32, deflateSync } from 'node:zlib';
 import { mkdirSync, mkdtempSync, readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -431,6 +433,39 @@ describe('nldd compare', () => {
 				// The second look failed, so the first one counts.
 				'/weg/': [false, { 'nldd-box look': 1 }, true],
 			});
+		} finally {
+			server.close();
+			server.closeAllConnections();
+		}
+	});
+
+	it('photographs an image that has loaded, also one that takes long to decode', async () => {
+		// Gray with a noise no one sees, which makes it large: it is not decoded yet when the page is drawn. Below the window, where nothing drew it before the photograph.
+		const side = 5000;
+		const pixels = randomBytes((side * 3 + 1) * side).map((value, index) => (index % (side * 3 + 1) === 0 ? 0 : 128 + (value & 1)));
+		const chunk = (type, content) => {
+			const body = Buffer.concat([Buffer.from(type), content]);
+			const [length, sum] = [Buffer.alloc(4), Buffer.alloc(4)];
+			length.writeUInt32BE(content.length);
+			sum.writeUInt32BE(crc32(body));
+			return Buffer.concat([length, body, sum]);
+		};
+		const header = Buffer.from([0, 0, 0, 0, 0, 0, 0, 0, 8, 2, 0, 0, 0]);
+		header.writeUInt32BE(side, 0);
+		header.writeUInt32BE(side, 4);
+		const photo = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header), chunk('IDAT', deflateSync(pixels, { level: 1 })), chunk('IEND', Buffer.alloc(0))]);
+		const server = createServer((request, response) => {
+			response.setHeader('content-type', request.url === '/foto.png' ? 'image/png' : 'text/html');
+			const size = 'display:block;width:300px;height:300px';
+			const shown = request.url === '/na/' ? `<div style="${size};background:rgb(128,128,128)"></div>` : `<img alt="" loading="lazy" decoding="async" src="/foto.png" style="${size}">`;
+			response.end(request.url === '/foto.png' ? photo : `<!doctype html><body style="margin:0"><div style="height:2500px"></div><nldd-image style="${size}">${shown}</nldd-image>${REGISTER}`);
+		});
+		await new Promise((done) => server.listen(0, '127.0.0.1', done));
+		const address = `http://127.0.0.1:${server.address().port}`;
+		try {
+			// The same gray without an image: a gap would be a difference.
+			const results = await compareSites({ root, before: `${address}/voor/`, after: `${address}/na/`, out: join(out, 'decode') });
+			assert.deepEqual(results.map(({ identical, error }) => [identical, error]), [[true, undefined], [true, undefined]]);
 		} finally {
 			server.close();
 			server.closeAllConnections();

@@ -6,6 +6,8 @@
 # Each part has a limit of its own, so an app that hangs does not hold the job until the runner ends it.
 # In: BUILD and SITE, or the command that starts an app, from the team or else as the agent found it. Out: made.
 source "${BASH_SOURCE[0]%/*}/lib.sh"
+# For this script only. A build has a meaning of its own for such a name: Astro takes `SITE` for the address of the site.
+export -n BUILD SITE
 
 if [ -f "$TOOLS/given.json" ] || { [ -z "$BUILD" ] && jq --exit-status .serve "$TOOLS/site.json" > /dev/null; }; then
 	git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD

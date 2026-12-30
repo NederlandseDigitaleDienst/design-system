@@ -8,6 +8,8 @@
 # It runs code of the project and so runs confined: it takes nothing from lib.sh. Both start in one command,
 # because in the sandbox of the agent one command does not reach what another started.
 set -uo pipefail
+# For this script only: the app has nothing to do with them.
+export -n PLAYWRIGHT SITE_FILE NLDD_SITE NLDD_SERVE_TIMEOUT
 
 SERVE="$(jq --raw-output '.serve // empty' "${SITE_FILE:-/dev/null}" 2> /dev/null)"
 if [ -z "$SERVE" ]; then
