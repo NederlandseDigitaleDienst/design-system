@@ -41,6 +41,7 @@ export function pageTemplate(component: NLDDPage): TemplateResult {
 					aria-label=${region ? nothing : ariaLabel}
 				>
 					<slot></slot>
+					<div class="page__scroll-padding"></div>
 				</${body}>
 				${component.stickyFooter ? nothing : footer}
 			</div>

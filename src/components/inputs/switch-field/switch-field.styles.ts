@@ -29,6 +29,8 @@ export const switchFieldStyles = css`
 		flex-direction: row;
 		gap: var(--primitives-space-8);
 		align-items: flex-start;
+		-webkit-user-select: none;
+		user-select: none;
 	}
 
 

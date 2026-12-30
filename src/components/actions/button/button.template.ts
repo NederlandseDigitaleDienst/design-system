@@ -30,7 +30,6 @@ function renderContent(component: NLDDButton) {
 				<span class="button__shortcut">
 					<nldd-keyboard-shortcut
 						size="inherit"
-						appearance="text"
 						color="content"
 						keys=${component.shortcut || nothing}
 						mac-keys=${component.shortcutMac || nothing}
@@ -108,7 +107,7 @@ export function template(this: NLDDButton, helpers: TemplateHelpers) {
 			<div class="button__activity-indicator">
 				<nldd-activity-indicator
 					timing="instant"
-					size=${this.size === 'xs' ? '16' : this.size === 'sm' ? '20' : this.size === 'lg' ? '28' : '24'}
+					size=${this.size === 'xs' || this.size === 'inherit' ? '16' : this.size === 'sm' ? '20' : this.size === 'lg' ? '28' : '24'}
 					text=${this.loadingText || nothing}
 				></nldd-activity-indicator>
 			</div>

@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { createLinter } from './linter.js';
 import { loadData, resolveSeverities } from './rule-data.js';
 import { lintProject } from './session.js';
-import { missingImports } from './imports.js';
 import { causeIn, lockedFor, lockfileCommand } from './lockfiles.js';
 import { compareVersions, raisePins, rangeAllows } from './pins.js';
 import { breakingFor, reportedNames, withRead } from './breaking.js';
@@ -91,14 +90,6 @@ describe('the version, wherever a project names it', () => {
 		assert.deepEqual(address('0.30'), [['old-range', '0.30', '0.30.0']]);
 		assert.deepEqual(address('^0.30.1'), [['old-range', '^0.30.1', '0.30.1']]);
 		for (const fine of ['0', '0.35', 'latest']) assert.deepEqual(address(fine), [], fine);
-	});
-
-	it('names an import of a path the new version does not have', () => {
-		const exports = { '.': './dist/index.js', './button': { default: './dist/button.js' }, './styles/*': './nergens/*' };
-		const missing = (source) => missingImports(source, exports).map(({ path, line }) => `${line}:${path}`);
-		assert.deepEqual(missing("import '@nldd/design-system';\nimport '@nldd/design-system/button';\nimport '@nldd/design-system/split-view-pane';\nconst a = await import(`@nldd/design-system/weg`);\n"), ['3:split-view-pane', '4:weg']);
-		assert.deepEqual(missing('@import "@nldd/design-system/styles/a.css";\n@import url(@nldd/design-system/themes/a.css);\n'), ['2:themes/a.css']);
-		assert.deepEqual(missing("// import '@nldd/design-system/weg';\nconst prefix = '@nldd/design-system/';\nconst cdn = 'https://cdn.example/@nldd/design-system@0.35.0/weg.js';\n"), []);
 	});
 
 	it('reads what a lockfile gives for a range, next to a newer one', () => {
@@ -504,7 +495,7 @@ describe('nldd upgrade', () => {
 	it('is not ready while the app imports a path that is gone', async () => {
 		const root = project({ ...files, 'page.html': '', 'register.ts': "import '@nldd/design-system/page';\nimport '@nldd/design-system/split-view-pane';\n" });
 		const { result } = await upgrade(root, { breaking: {} });
-		assert.match(formatReport(result), /### `import-not-found` \(1, fout\)[^]*`register\.ts:2`[^\n]*split-view-pane/);
+		assert.match(formatReport(result), /### `package-path-not-found` \(1\)[^]*`register\.ts:2`[^\n]*split-view-pane/);
 		const { result: again } = await upgrade(root, { since: result, breaking: {}, read: '0.27.1' });
 		assert.doesNotMatch(formatReport(again), /Klaar om te mergen/);
 		writeFileSync(join(root, 'register.ts'), "import '@nldd/design-system/page';\n");

@@ -102,7 +102,7 @@ const exports = {
 	// Every token, with lintblauw as the default theme. A theme comes on top of it.
 	'./styles/theme-base': './dist/css/theme-base.css',
 	// The color scales, for a build that generates its own tokens from them: the
-	// accent of every theme, which ./styles/theme-base imports too, and the
+	// accent of every theme, which is in ./styles/theme-base too, and the
 	// neutral of every theme, which no other entry loads.
 	'./styles/colors/accent': './dist/css/colors/accent.generated.css',
 	'./styles/colors/neutral': './dist/css/colors/neutral.generated.css',

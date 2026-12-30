@@ -177,19 +177,28 @@ export const listItemStyles = css`
 		inset-inline: 0;
 	}
 
-	/* data-current is set by the row itself when one of its own segments carries
-	   current, so a segmented row paints without one on the host. */
-	:host(:is([selected], [checkbox][checked])),
-	:host(:is([current], [data-current])) {
+	:host(:is([selected], [checkbox][checked])) {
 		--_list-item-background-color: var(--semantics-list-items-is-selected-background-color);
 		--context-content-color: var(--semantics-list-items-is-selected-content-color);
 		--context-content-secondary-color: var(--semantics-list-items-is-selected-content-color);
 	}
 
+	/* data-current is set by the row itself when one of its own segments carries
+	   current, so a segmented row paints without one on the host. */
+	:host(:is([current], [data-current])) {
+		--_list-item-background-color: var(--semantics-list-items-is-current-background-color);
+		--context-content-color: var(--semantics-list-items-is-current-content-color);
+		--context-content-secondary-color: var(--semantics-list-items-is-current-content-color);
+	}
+
 	/* On the row, not the host, so a ring inside matches the fill without
 	   reaching the child rows. :where keeps it as light as the fill it mirrors. */
-	:host(:where([selected], [checkbox][checked], [current], [data-current])) .list-item {
+	:host(:where([selected], [checkbox][checked])) .list-item {
 		--context-background-color: var(--semantics-list-items-is-selected-background-color);
+	}
+
+	:host(:where([current], [data-current])) .list-item {
+		--context-background-color: var(--semantics-list-items-is-current-background-color);
 	}
 
 	/* A checked checkbox action selects the whole row, so the fill runs across
@@ -216,12 +225,18 @@ export const listItemStyles = css`
 			--context-content-secondary-color: var(--semantics-list-items-is-hovered-content-color);
 		}
 
-		:host(:is([selected], [checkbox][checked]):not([disabled])) .list-item__action:hover,
-		:host(:is([current], [data-current]):not([disabled])) .list-item__action:hover {
+		:host(:is([selected], [checkbox][checked]):not([disabled])) .list-item__action:hover {
 			--_list-item-background-color: var(--semantics-list-items-is-selected-is-hovered-background-color);
 			--context-background-color: var(--semantics-list-items-is-selected-is-hovered-background-color);
 			--context-content-color: var(--semantics-list-items-is-selected-content-color);
 			--context-content-secondary-color: var(--semantics-list-items-is-selected-content-color);
+		}
+
+		:host(:is([current], [data-current]):not([disabled])) .list-item__action:hover {
+			--_list-item-background-color: var(--semantics-list-items-is-current-is-hovered-background-color);
+			--context-background-color: var(--semantics-list-items-is-current-is-hovered-background-color);
+			--context-content-color: var(--semantics-list-items-is-current-content-color);
+			--context-content-secondary-color: var(--semantics-list-items-is-current-content-color);
 		}
 	}
 
@@ -236,8 +251,8 @@ export const listItemStyles = css`
 	   waits for focus would go grey there while the other browsers go accent.
 	   Hover still follows the focus: that is the state, not the gesture. */
 	:host(:is([current], [data-current])) {
-		--context-list-item-hovered-background-color: var(--semantics-list-items-is-selected-is-hovered-background-color);
-		--context-list-item-hovered-content-color: var(--semantics-list-items-is-selected-content-color);
+		--context-list-item-hovered-background-color: var(--semantics-list-items-is-current-is-hovered-background-color);
+		--context-list-item-hovered-content-color: var(--semantics-list-items-is-current-content-color);
 		--context-list-item-active-background-color: var(--semantics-list-items-is-highlighted-is-active-background-color);
 		--context-list-item-active-content-color: var(--semantics-list-items-is-highlighted-content-color);
 	}
@@ -303,8 +318,7 @@ export const listItemStyles = css`
 		--context-content-secondary-color: var(--semantics-list-items-is-active-content-color);
 	}
 
-	:host(:is([selected], [checkbox][checked]):not([disabled])) .list-item__action.is-pressed,
-	:host(:is([current], [data-current]):not([disabled])) .list-item__action.is-pressed {
+	:host(:is([selected], [checkbox][checked]):not([disabled])) .list-item__action.is-pressed {
 		--_list-item-background-color: var(--semantics-list-items-is-selected-is-active-background-color);
 		--context-background-color: var(--semantics-list-items-is-selected-is-active-background-color);
 		--context-content-color: var(--semantics-list-items-is-selected-content-color);

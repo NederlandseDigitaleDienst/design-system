@@ -223,4 +223,20 @@ describe('nldd-swatch-picker', () => {
 			vi.useRealTimers();
 		}
 	});
+
+	it.each(['md', 'sm', 'xs'])('toont de keuze als rand op het vlak en een vinkje in de hoek, zonder van maat te veranderen (%s)', async (size) => {
+		el = await fixture(picker(`size="${size}" value="huisstijl"`));
+		await settle();
+		const part = (item: Element, name: string) => item.shadowRoot!.querySelector<HTMLElement>(`.swatch-picker__${name}`)!;
+		const [other, chosen] = items();
+		const face = part(chosen, 'item').getBoundingClientRect();
+		const mark = part(chosen, 'item-indicator').getBoundingClientRect();
+		expect(face.width).toBe(part(other, 'item').getBoundingClientRect().width);
+		expect([mark.right, mark.bottom]).toEqual([face.right, face.bottom]);
+		expect(mark.width).toBeLessThanOrEqual(face.width / 2);
+		expect(getComputedStyle(part(chosen, 'item-indicator')).visibility).toBe('visible');
+		expect(getComputedStyle(part(other, 'item-indicator')).visibility).toBe('hidden');
+		expect(getComputedStyle(part(chosen, 'item'), '::after').boxShadow).toContain('0px 0px 0px 2px inset');
+		expect(getComputedStyle(part(chosen, 'item')).backgroundColor).toBe('rgb(122, 31, 61)');
+	});
 });

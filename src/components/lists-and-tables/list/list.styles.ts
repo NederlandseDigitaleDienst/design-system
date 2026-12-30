@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { surfaceContent } from '../../../utilities/surface-content.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 
 export const listStyles = css`
@@ -108,6 +109,7 @@ export const listStyles = css`
 	}
 
 	.list__main {
+		--context-list-background-color: var(--context-background-color);
 		display: flex;
 		flex-direction: column;
 	}
@@ -119,6 +121,8 @@ export const listStyles = css`
 	:host([appearance^="box"]) .list__main {
 		position: relative;
 		border-radius: var(--_list-box-corner-radius);
+		--context-background-color: var(--_list-background-color);
+		${surfaceContent}
 		background-color: var(--_list-background-color);
 		box-shadow: inset 0 0 0 1px var(--_list-highlight-border-color);
 	}
@@ -301,6 +305,8 @@ export const listStyles = css`
 		opacity: var(--_list-drag-clone-opacity);
 		z-index: var(--_list-drag-clone-z-index);
 		border-radius: var(--context-list-item-corner-radius);
+		--context-background-color: var(--semantics-surfaces-base-background-color);
+		${surfaceContent}
 		background: var(--semantics-surfaces-base-background-color);
 		pointer-events: none;
 		width: var(--_list-drag-clone-width);

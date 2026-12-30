@@ -21,6 +21,13 @@ describe('nldd-combo-box', () => {
 		if (el) cleanup(el);
 	});
 
+	it('runs its text on to the end of the field, under the fade', async () => {
+		el = await fixture('<nldd-combo-box accessible-label="Land"></nldd-combo-box>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector('.combo-box__input')!;
+		expect(getComputedStyle(input).paddingRight).toBe('0px');
+	});
+
 	it('renders without error', async () => {
 		el = await fixture('<nldd-combo-box></nldd-combo-box>');
 		await waitForUpdate(el);

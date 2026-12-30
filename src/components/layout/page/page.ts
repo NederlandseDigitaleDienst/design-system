@@ -98,6 +98,7 @@ import { pageStyles } from './page.styles.js';
 import { pageTemplate } from './page.template.js';
 import { setState } from '../../../utilities/element-state.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
+import { setDocumentScrollPadding } from '../../../utilities/document-scroll-padding.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import type { CompactingBar, NLDDTopTitleBar } from '../../navigation/top-title-bar/top-title-bar.js';
 
@@ -108,6 +109,12 @@ interface PageInsets {
 	footer: number;
 	headerFull: number;
 	scroll: number | null;
+}
+
+/** What a page measures once its insets are written. */
+interface ScrollState {
+	focusable: boolean;
+	documentPadding: { top: number; bottom: number };
 }
 
 /**
@@ -301,6 +308,12 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		return this.shadowRoot?.querySelector('.page__scroll') ?? null;
 	}
 
+	/** Takes the size of the scroll padding the document needs, so a bar outside
+	 *  the page that changes height is measured too. */
+	private get _scrollPaddingEl(): HTMLElement | null {
+		return this.shadowRoot?.querySelector('.page__scroll-padding') ?? null;
+	}
+
 	private get _footerEl(): HTMLElement | null {
 		return this.shadowRoot?.querySelector('.page__footer') ?? null;
 	}
@@ -363,6 +376,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		this._scrollProvider = null;
 		this._teardownScrollListener();
 		this._teardownInsetObserver();
+		setDocumentScrollPadding(this, { top: 0, bottom: 0 });
 		this._teardownMainSlotListener();
 		this._stepObserver?.disconnect();
 		this._stepObserver = null;
@@ -524,6 +538,7 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 		if (this._scrollEl) insetObserver.observe(this._scrollEl, this);
 		const main = this.shadowRoot?.querySelector('.page__main');
 		if (main) insetObserver.observe(main, this);
+		if (this._scrollPaddingEl) insetObserver.observe(this._scrollPaddingEl, this);
 	}
 
 	/** @internal Reads the bars and the scroller; writes nothing. */
@@ -560,20 +575,28 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	 * already gets there and the arrow keys scroll. Without a sticky bar the
 	 * host is the scroller, so the host takes it, and gives back only its own.
 	 */
-	_readScrollState(): { focusable: boolean } {
+	_readScrollState(): ScrollState {
 		// Read phase: _onScroll reads the scroller and sets reactive state, which
 		// Lit renders later. Keep DOM writes out of here.
 		this._onScroll();
 		const scroller = this._scrollsInside ? this._scrollEl : this;
 		const scrolls = !!scroller && !this._isRoot && scroller.scrollHeight > scroller.clientHeight;
-		return { focusable: scrolls && !holdsFocusable(this) };
+		// Sized by the CSS from the insets, and without a size unless the document
+		// scrolls. Chromium scrolls to the place in the address only once, so the
+		// first value has to be the right one.
+		const padding = this._insetsReady ? this._scrollPaddingEl : null;
+		return {
+			focusable: scrolls && !holdsFocusable(this),
+			documentPadding: { top: padding?.offsetHeight ?? 0, bottom: padding?.offsetWidth ?? 0 },
+		};
 	}
 
 	/** Whether the host's tabindex is the tab stop this page gave itself. */
 	private _hostTabStop = false;
 
 	/** @internal */
-	_applyScrollState({ focusable }: { focusable: boolean }): void {
+	_applyScrollState({ focusable, documentPadding }: ScrollState): void {
+		setDocumentScrollPadding(this, documentPadding);
 		const inner = this._scrollEl;
 		const onHost = focusable && !this._scrollsInside;
 		if (inner) {
@@ -592,6 +615,17 @@ export class NLDDPage extends LitElement implements StandaloneScrollLayer {
 	private _teardownInsetObserver() {
 		this._insetsReady = false;
 		insetObserver.unobserveAll(this);
+	}
+
+	/**
+	 * A title bar in the header says how much higher it is than at the top of the
+	 * page. While the document scrolls the header is in flow, so without this the
+	 * page would get longer with it, the title would move back out from under the
+	 * bar, and the bar would keep switching.
+	 * @internal
+	 */
+	_setHeaderGrowth(growth: number): void {
+		this._publish('--_page-header-growth', `${growth}px`);
 	}
 
 	/**

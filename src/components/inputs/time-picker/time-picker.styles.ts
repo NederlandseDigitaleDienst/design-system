@@ -15,8 +15,10 @@ export const timePickerStyles = css`
 		--_time-picker-control-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_time-picker-list-item-font: var(--primitives-font-body-md-medium-flat);
 		--_time-picker-list-item-is-hovered-background-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-150));
-		--_time-picker-selection-background-color: var(--semantics-controls-is-selected-indicator-color);
-		--_time-picker-selection-content-color: var(--semantics-controls-is-selected-contrast-color);
+		--_time-picker-selection-background-color: var(--semantics-controls-is-selected-outlined-background-color);
+		--_time-picker-selection-content-color: var(--semantics-content-color);
+		--_time-picker-selection-border-width: var(--semantics-controls-is-selected-outlined-border-width);
+		--_time-picker-selection-border-color: var(--semantics-controls-is-selected-outlined-border-color);
 		--_time-picker-list-width: calc(var(--_time-picker-control-min-size) * 1.5);
 		--_time-picker-rows: 7;
 		--_time-picker-list-height: calc(var(--_time-picker-control-min-size) * var(--_time-picker-rows));
@@ -185,6 +187,16 @@ export const timePickerStyles = css`
 		transform: translateY(-50%);
 	}
 
+	/* Not a border of its own: that would narrow the values and shift them off
+	   their lists. */
+	.time-picker__selection::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border: var(--_time-picker-selection-border-width) solid var(--_time-picker-selection-border-color);
+		border-radius: inherit;
+	}
+
 	/* iOS Safari puts the masked lists on their own layer while the sheet slides
 	   in, above this one despite the z-index. A layer of its own keeps it on top.
 	   Only once live: in WebKit every layer makes each placement cost more. */
@@ -218,8 +230,8 @@ export const timePickerStyles = css`
 	/* # High Contrast */
 
 	@media (forced-colors: active) {
-		.time-picker__selection {
-			outline: 2px solid CanvasText;
+		.time-picker__selection::after {
+			border-color: Highlight;
 		}
 	}
 `;

@@ -1,0 +1,8 @@
+severity: warn
+context: 'nldd-collection[max-items]:not([show-load-more]), nldd-collection[max-items][layout="horizontal-scroll"]'
+message: '`max-items` only works with `show-load-more`, and not in horizontal scroll: every item shows. Render fewer items, or add `show-load-more`.'
+examples:
+  passed: ['<nldd-collection max-items="6" show-load-more></nldd-collection>']
+  failed:
+    - '<nldd-collection max-items="6"></nldd-collection>'
+    - '<nldd-collection max-items="6" show-load-more layout="horizontal-scroll"></nldd-collection>'

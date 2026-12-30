@@ -41,6 +41,7 @@ export type ListItemSegmentWidth = 'fit-content' | 'full';
  * interactive descendants. The cells render unchanged, so nothing shifts.
  *
  * @element nldd-list-item-segment
+ * @keywords current
  *
  * @attr {'fit-content'|'full'} width - `full` lets the segment grow to fill the row (default: 'fit-content')
  * @attr {boolean} button - Renders the segment as a `<button>`. Last of the three: `href` and `checkbox` both win over it.

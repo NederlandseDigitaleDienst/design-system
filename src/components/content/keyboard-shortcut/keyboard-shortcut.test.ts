@@ -265,7 +265,7 @@ describe('nldd-keyboard-shortcut on macOS', () => {
 		expect(option.querySelector('[aria-hidden="true"]')!.textContent).toBe('⌥');
 		expect(option.querySelector('.keyboard-shortcut__key-name')!.textContent).toBe('Option');
 		expect(command.querySelector('.keyboard-shortcut__key-name')!.textContent).toBe('Command');
-		expect(k.children.length).toBe(0);
+		expect(k.querySelector('[aria-hidden], .keyboard-shortcut__key-name')).toBeNull();
 	});
 
 	it('leaves the keys as written elsewhere', async () => {
@@ -280,6 +280,18 @@ describe('nldd-keyboard-shortcut size', () => {
 
 	afterEach(() => {
 		if (el) cleanup(el);
+	});
+
+	it('centers the capital in its keycap, not the line around it', async () => {
+		for (const fontSize of [18, 15.75, 14, 12.446]) {
+			el = await fixture(`<nldd-keyboard-shortcut style="font-size: ${fontSize}px" size="inherit" keys="M" always-visible></nldd-keyboard-shortcut>`);
+			await waitForUpdate(el);
+			const key = el.shadowRoot!.querySelector('.keyboard-shortcut__key')!;
+			const [box, label] = [key.getBoundingClientRect(), key.querySelector('.keyboard-shortcut__label')!.getBoundingClientRect()];
+			expect(label.height, `${fontSize}px`).toBeLessThan(parseFloat(getComputedStyle(key).fontSize) * 0.9);
+			expect(Math.abs((label.top + label.bottom) - (box.top + box.bottom)) / 2, `${fontSize}px`).toBeLessThan(0.3);
+			cleanup(el);
+		}
 	});
 
 	it('size="inherit" on the text appearance takes the container font-size', async () => {

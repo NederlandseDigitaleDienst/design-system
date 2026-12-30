@@ -720,7 +720,7 @@ describe('nldd-segmented-control – appearance', () => {
 			<nldd-segmented-control-item value="kaart" text="Kaart"></nldd-segmented-control-item>
 		</nldd-segmented-control>
 	`;
-	const selectedFill = (control: Element) => getComputedStyle(
+	const selectedTint = (control: Element) => getComputedStyle(
 		control.querySelector('nldd-segmented-control-item[selected]')!.shadowRoot!.querySelector('.segmented-control__item')!,
 	).backgroundColor;
 
@@ -730,11 +730,23 @@ describe('nldd-segmented-control – appearance', () => {
 		expect(el.hasAttribute('appearance')).toBe(false);
 	});
 
-	it('gives neutral-base its own track and passes it to the items, with the same selected fill', async () => {
+	it('draws a border of 2px inside the selected item only, without changing its size', async () => {
+		el = await fixture<NLDDSegmentedControl>(markup());
+		// The pointer of the test browser can rest on an item, and hover has a color of its own.
+		el.style.pointerEvents = 'none';
+		await waitForUpdate(el);
+		const [selected, other] = Array.from(el.querySelectorAll('nldd-segmented-control-item'), (item) => item.shadowRoot!.querySelector('.segmented-control__item')!);
+		expect(getComputedStyle(selected, '::after').borderTopWidth).toBe('2px');
+		expect(getComputedStyle(other, '::after').content).toBe('none');
+		expect(getComputedStyle(selected).color).toBe(getComputedStyle(other).color);
+		expect(selected.getBoundingClientRect().height).toBe(other.getBoundingClientRect().height);
+	});
+
+	it('gives neutral-base its own track and passes it to the items, with the same selected tint', async () => {
 		el = await fixture<NLDDSegmentedControl>(markup());
 		await waitForUpdate(el);
 		const tintedTrack = getComputedStyle(el).backgroundColor;
-		const tintedFill = selectedFill(el);
+		const tintedTrackSelected = selectedTint(el);
 
 		el.appearance = 'neutral-base';
 		await waitForUpdate(el);
@@ -743,7 +755,7 @@ describe('nldd-segmented-control – appearance', () => {
 
 		expect(items.every((item) => item.appearance === 'neutral-base')).toBe(true);
 		expect(getComputedStyle(el).backgroundColor).not.toBe(tintedTrack);
-		expect(selectedFill(el)).toBe(tintedFill);
+		expect(selectedTint(el)).toBe(tintedTrackSelected);
 	});
 });
 

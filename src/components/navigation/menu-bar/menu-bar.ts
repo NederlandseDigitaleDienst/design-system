@@ -10,7 +10,7 @@
  * nldd-tab-bar; one that is in the bar changes nothing about what is shown.
  *
  * @element nldd-menu-bar
- * @keywords menubalk
+ * @keywords menubalk, current
  * @related nldd-tab-bar, nldd-top-navigation-bar
  * @attr {boolean} compact - Propagates the compact attribute to slotted items (activates content priority)
  * @attr {string} accessible-label - aria-label for the nav landmark

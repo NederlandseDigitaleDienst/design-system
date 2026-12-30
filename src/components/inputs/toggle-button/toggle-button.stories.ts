@@ -43,7 +43,7 @@ export default {
 		appearance: {
 			control: 'select',
 			options: ['neutral-tinted', 'neutral-base', 'neutral-transparent', 'accent-transparent'],
-			description: 'Visuele stijl, inclusief kleur. Geselecteerd is altijd gevuld.',
+			description: 'Visuele stijl, inclusief kleur. Geselecteerd heeft altijd een rand en een lichte tint.',
 			table: { defaultValue: { summary: 'neutral-tinted' } },
 		},
 		size: {
@@ -73,7 +73,7 @@ export default {
 			control: 'select',
 			options: ['(geen)', ...ICONS],
 			mapping: { '(geen)': '' },
-			description: 'Icoon in plaats van `icon` zolang de knop aan staat. Met een vlak vult het vlak; bij de transparante appearances draagt alleen het icoon de toestand.',
+			description: 'Icoon in plaats van `icon` zolang de knop aan staat. Met een vlak komen er een rand en een tint bij; bij de transparante appearances draagt alleen het icoon de toestand.',
 			table: { defaultValue: { summary: '(geen)' } },
 		},
 		interestfor: {
@@ -436,7 +436,7 @@ export const Appearances = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Met een vlak wordt het vlak gevuld als de knop aan staat. <code>neutral-transparent</code> en <code>accent-transparent</code> zijn de rustige, voor een toggle tussen transparante knoppen. Ze hebben geen vlak: met een <code>selected-icon</code>, hier het gevulde hartje, draagt het icoon de toestand, en zonder vullen ze als ze aan staan. <code>neutral-base</code> staat op een getint vlak.',
+				story: 'Als de knop aan staat, krijgt hij een rand en een lichte tint. <code>neutral-transparent</code> en <code>accent-transparent</code> zijn de rustige, voor een toggle tussen transparante knoppen. Ze hebben geen vlak: met een <code>selected-icon</code>, hier het gevulde hartje, draagt het icoon de toestand, en zonder krijgen ze ook de rand en de tint. <code>neutral-base</code> staat op een getint vlak.',
 			},
 		},
 	},
@@ -504,7 +504,7 @@ export const MetSelectedIcon = {
 		controls: { disable: true },
 		docs: {
 			description: {
-				story: 'Met een vlak wordt het vlak gevuld als de knop aan staat, en verandert het icoon mee. Zonder vlak, bij de transparante appearances, blijft de knop rustig en draagt alleen het icoon de toestand. Het label blijft gelijk, de toestand zit in <code>aria-pressed</code>.',
+				story: 'Met een vlak krijgt de knop een rand en een lichte tint als hij aan staat, en verandert het icoon mee. Zonder vlak, bij de transparante appearances, blijft de knop rustig en draagt alleen het icoon de toestand. Het label blijft gelijk, de toestand zit in <code>aria-pressed</code>.',
 			},
 		},
 	},

@@ -439,7 +439,7 @@ order, smOrder, mdOrder, lgOrder,
 above, below, only, hideAbove, hideBelow, hideOn
 
 [5. Main content]
-text, shortText, supportingText, shortSupportingText, overline, author, authorRole, datetime, ai, markdown, reactions, label,
+text, shortText, supportingText, shortSupportingText, overline, author, authorHref, authorButton, authorInterestfor, authorRole, datetime, ai, markdown, reactions, label,
 supportingLabel, optional, placeholder, helpText, errorText, number, details, hint, headingLevel,
 icon, startIcon, endIcon, selectedIcon, containerColor,
 initials, src, srcset, sizes, alt, image, imageSrcset, avatarSrc,

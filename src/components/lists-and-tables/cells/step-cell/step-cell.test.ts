@@ -352,11 +352,68 @@ describe('nldd-step-cell – where the dot stands', () => {
 	// worth of space below that, so measure against the lane.
 	const lane = (cell: HTMLElement) => cell.shadowRoot!.querySelector('.step-cell')!.getBoundingClientRect();
 
-	it('runs its line on past the row, but not its ring, which has the color of the row', async () => {
+	it('runs its line on past the row, but not its ring', async () => {
 		const { cell } = await row('status="past"');
 		const line = cell.shadowRoot!.querySelector('.step-cell__bottom-line')!;
 		expect(line.getBoundingClientRect().bottom - lane(cell).bottom).toBeCloseTo(1, 1);
 		expect(getComputedStyle(line).clipPath).toMatch(/^polygon\(/);
+	});
+
+	describe('the ring that keeps the track apart from the fill of the row', () => {
+		const steps = async (list = '', rowAttrs = 'current') => {
+			root = await fixture<HTMLElement>(`
+				<nldd-list ${list} dividers="never" accessible-label="Verloop" style="--context-background-color: rgb(1, 2, 3)">
+					<nldd-list-item button ${rowAttrs}>
+						<nldd-step-cell status="past"></nldd-step-cell>
+						<nldd-text-cell text="Ingediend"></nldd-text-cell>
+					</nldd-list-item>
+				</nldd-list>
+			`);
+			const item = root.querySelector('nldd-list-item') as HTMLElement;
+			const cell = root.querySelector('nldd-step-cell') as HTMLElement;
+			await waitForUpdate(item);
+			await waitForUpdate(cell);
+			return { cell, item };
+		};
+		const ringsOf = (cell: HTMLElement) => ['marker', 'top-line', 'bottom-line'].map((part) => {
+			const element = cell.shadowRoot!.querySelector(`.step-cell__${part}`);
+			return element && getComputedStyle(element).boxShadow;
+		}).filter((shadow) => shadow !== null);
+		const colorOf = (token: string) => {
+			const probe = document.createElement('i');
+			probe.style.color = `var(${token})`;
+			document.body.append(probe);
+			const { color } = getComputedStyle(probe);
+			probe.remove();
+			return color;
+		};
+
+		it('has the color behind a current row, not that of the row', async () => {
+			const { cell } = await steps();
+			for (const shadow of ringsOf(cell)) expect(shadow).toContain('rgb(1, 2, 3)');
+		});
+
+		it('keeps that color in a highlighted row, where the row has the color of the track', async () => {
+			const { cell, item } = await steps();
+			item.shadowRoot!.querySelector<HTMLElement>('.list-item__action')!.focus();
+			expect(item.matches(':focus-within')).toBe(true);
+			for (const shadow of ringsOf(cell)) expect(shadow).toContain('rgb(1, 2, 3)');
+		});
+
+		it('takes the background of a list with a surface of its own', async () => {
+			for (const [appearance, token] of [['box-tinted', '--semantics-surfaces-tinted-background-color'], ['box-base', '--semantics-surfaces-base-background-color']]) {
+				const { cell } = await steps(`appearance="${appearance}"`);
+				for (const shadow of ringsOf(cell)) expect(shadow, appearance).toContain(colorOf(token));
+				cleanup(root);
+			}
+		});
+
+		it('takes the background around it outside a list', async () => {
+			root = await fixture<HTMLElement>('<div style="--context-background-color: rgb(1, 2, 3)"><nldd-step-cell status="past"></nldd-step-cell></div>');
+			const cell = root.querySelector('nldd-step-cell') as HTMLElement;
+			await waitForUpdate(cell);
+			for (const shadow of ringsOf(cell)) expect(shadow).toContain('rgb(1, 2, 3)');
+		});
 	});
 
 	it('clips the line itself a pixel wider than its box, so no seam shows where a row ends between pixels', async () => {

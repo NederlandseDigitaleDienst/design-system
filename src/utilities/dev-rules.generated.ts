@@ -204,6 +204,11 @@ export const devRules: DevRule[] = [
 		"context": "nldd-collection[item-width]"
 	},
 	{
+		"id": "collection-max-items-no-effect",
+		"message": "`max-items` only works with `show-load-more`, and not in horizontal scroll: every item shows. Render fewer items, or add `show-load-more`.",
+		"context": "nldd-collection[max-items]:not([max-items=\"\"]):not([show-load-more]), nldd-collection[max-items]:not([max-items=\"\"])[layout=\"horizontal-scroll\"]"
+	},
+	{
 		"id": "collection-no-child-with-role",
 		"message": "The collection is a list and makes each child a list item, but this child has a role of its own, which would be lost. It stays as it is, so the list now holds something that is no list item. Put the content in an nldd-card, or wrap it in a div.",
 		"context": "nldd-collection > :not([slot]):is(a, article, aside, button, details, dialog, fieldset, figure, footer, form, h1, h2, h3, h4, h5, h6, header, img, li, main, nav, ol, section, table, ul, [role]:not([role=\"\"]):not([role=\"listitem\"]))"
@@ -659,6 +664,28 @@ export const devRules: DevRule[] = [
 		"id": "menu-no-late-submenu",
 		"message": "An nldd-menu child was added after mount. Submenu attachment is resolved once at firstUpdated, so this menu will not be treated as a submenu. Define the nldd-menu child before the item is connected to the DOM.",
 		"context": "nldd-menu-item:state(late-submenu)"
+	},
+	{
+		"id": "message-author-button-no-effect",
+		"message": "The name is a link with `author-href`, so `author-button` does nothing. Remove one.",
+		"context": "nldd-message[author-button]",
+		"assert": ":not([author-href]:not([author-href=\"\"]))",
+		"properties": []
+	},
+	{
+		"id": "message-author-interestfor-no-effect",
+		"message": "The name is plain text, which the keyboard cannot reach, so `author-interestfor` opens nothing. Set `author-href` or `author-button`.",
+		"context": "nldd-message[author-interestfor]:not([author-interestfor=\"\"])",
+		"assert": ":is([author-href]:not([author-href=\"\"]), [author-button])",
+		"properties": [
+			"authorHref",
+			"authorButton"
+		]
+	},
+	{
+		"id": "message-author-interestfor-not-found",
+		"message": "`author-interestfor` names no nldd-popover in this tree, so nothing opens on interest.",
+		"context": "nldd-message:state(no-interest-target)"
 	},
 	{
 		"id": "message-composer-button-size-no-effect",
@@ -1512,8 +1539,8 @@ export const devRules: DevRule[] = [
 	},
 	{
 		"id": "invalid-value-button-size",
-		"message": "`size` on nldd-button takes: lg, md, sm, xs.",
-		"context": "nldd-button[size]:not([size=\"lg\"], [size=\"md\"], [size=\"sm\"], [size=\"xs\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
+		"message": "`size` on nldd-button takes: inherit, lg, md, sm, xs.",
+		"context": "nldd-button[size]:not([size=\"inherit\"], [size=\"lg\"], [size=\"md\"], [size=\"sm\"], [size=\"xs\"], nldd-toolbar *, nldd-button-bar *, nldd-button-group *, nldd-list-item *, nldd-avatar-group *, nldd-notification *)"
 	},
 	{
 		"id": "invalid-value-button-horizontal-alignment",

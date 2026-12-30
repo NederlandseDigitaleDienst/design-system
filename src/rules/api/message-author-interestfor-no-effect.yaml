@@ -1,0 +1,7 @@
+severity: warn
+context: 'nldd-message[author-interestfor]'
+assert: ':is([author-href], [author-button])'
+message: 'The name is plain text, which the keyboard cannot reach, so `author-interestfor` opens nothing. Set `author-href` or `author-button`.'
+examples:
+  passed: ['<nldd-message author="Anouk de Vries" author-href="/anouk" author-interestfor="over-anouk"><nldd-text><p>Dag</p></nldd-text></nldd-message>']
+  failed: ['<nldd-message author="Anouk de Vries" author-interestfor="over-anouk"><nldd-text><p>Dag</p></nldd-text></nldd-message>']

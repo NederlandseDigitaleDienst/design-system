@@ -7,6 +7,7 @@
  * another popover element).
  *
  * @element nldd-menu-bar-item
+ * @keywords current
  * @attr {boolean} icon-only - Hide the text visually (always). The text then shows as a tooltip on hover and focus.
  * @attr {string} text - Text of the item
  * @attr {string} icon - Optional icon name (nldd-icon)

@@ -24,9 +24,10 @@ import { InterestIntent } from './interest-intent.js';
 import { popoverTargetOf } from './overlay-invoker.js';
 import { setState } from './element-state.js';
 
-/** The nldd-popover `interestfor` names, looked up in the tree of the host. */
-export function interestTargetOf(host: Element, id: string | undefined): NLDDPopover | null {
-	const target = popoverTargetOf(host, id, null);
+/** The nldd-popover `interestfor` names, looked up in the tree of the host, or
+ *  the element the host was given, which wins. */
+export function interestTargetOf(host: Element, id: string | undefined, element: Element | null = null): NLDDPopover | null {
+	const target = popoverTargetOf(host, id, element);
 	return target?.matches('nldd-popover') ? target as NLDDPopover : null;
 }
 
@@ -116,8 +117,8 @@ export class InterestInvoker implements ReactiveController {
 	 *  looked up before each use, since one rendered after the control is not
 	 *  there on its first render. */
 	refresh(): void {
-		const id = (this._host as HTMLElement & { interestfor?: string }).interestfor;
-		const named = interestTargetOf(this._host, id);
+		const { interestfor: id, interestForElement = null } = this._host as HTMLElement & { interestfor?: string; interestForElement?: Element | null };
+		const named = interestTargetOf(this._host, id, interestForElement);
 		setState(this._host, 'no-interest-target', Boolean(id) && !named);
 		this._setOverlay(this._slotted ?? named);
 	}

@@ -285,32 +285,32 @@ export const tabBarItemStyles = css`
 	}
 
 	:host([current]) .tab-bar__item {
-		--_tab-bar-item-highlight-border-color: var(--semantics-tabs-is-current-highlight-border-color);
+		--_tab-bar-item-highlight-border-color: var(--semantics-controls-is-current-highlight-border-color);
 
-		--context-background-color: var(--semantics-tabs-is-current-background-color);
-		background-color: var(--semantics-tabs-is-current-background-color);
-		--context-content-color: var(--semantics-tabs-is-current-content-color);
-		color: var(--semantics-tabs-is-current-content-color);
+		--context-background-color: var(--semantics-controls-is-current-background-color);
+		background-color: var(--semantics-controls-is-current-background-color);
+		--context-content-color: var(--semantics-controls-is-current-content-color);
+		color: var(--semantics-controls-is-current-content-color);
 	}
 
 	@media (hover: hover) {
 		:host([current]) .tab-bar__item:hover {
-			--_tab-bar-item-highlight-border-color: var(--semantics-tabs-is-current-is-hovered-highlight-border-color);
+			--_tab-bar-item-highlight-border-color: var(--semantics-controls-is-current-is-hovered-highlight-border-color);
 
-			--context-background-color: var(--semantics-tabs-is-current-is-hovered-background-color);
-			background-color: var(--semantics-tabs-is-current-is-hovered-background-color);
-			--context-content-color: var(--semantics-tabs-is-current-is-hovered-content-color);
-			color: var(--semantics-tabs-is-current-is-hovered-content-color);
+			--context-background-color: var(--semantics-controls-is-current-is-hovered-background-color);
+			background-color: var(--semantics-controls-is-current-is-hovered-background-color);
+			--context-content-color: var(--semantics-controls-is-current-is-hovered-content-color);
+			color: var(--semantics-controls-is-current-is-hovered-content-color);
 		}
 	}
 
 	:host([current]) .tab-bar__item:active {
-		--_tab-bar-item-highlight-border-color: var(--semantics-tabs-is-current-is-active-highlight-border-color);
+		--_tab-bar-item-highlight-border-color: var(--semantics-controls-is-current-is-active-highlight-border-color);
 
-		--context-background-color: var(--semantics-tabs-is-current-is-active-background-color);
-		background-color: var(--semantics-tabs-is-current-is-active-background-color);
-		--context-content-color: var(--semantics-tabs-is-current-is-active-content-color);
-		color: var(--semantics-tabs-is-current-is-active-content-color);
+		--context-background-color: var(--semantics-controls-is-current-is-active-background-color);
+		background-color: var(--semantics-controls-is-current-is-active-background-color);
+		--context-content-color: var(--semantics-controls-is-current-is-active-content-color);
+		color: var(--semantics-controls-is-current-is-active-content-color);
 	}
 
 	@media (forced-colors: active) {

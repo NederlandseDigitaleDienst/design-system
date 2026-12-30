@@ -114,6 +114,90 @@ describe('nldd-navigation-split-view – inspector sheet', () => {
 
 
 /* ============================================================
+   Sheet events
+   ============================================================ */
+
+describe('nldd-navigation-split-view – open and close of a sheet', () => {
+	let el: NLDDNavigationSplitView;
+
+	afterEach(() => { cleanup(el); vi.restoreAllMocks(); });
+
+	const INSPECTOR = '.navigation-split-view__inspector-sheet';
+	const SIDEBAR = '.navigation-split-view__primary-sidebar-sheet';
+	const dialogOf = (selector: string) => el.shadowRoot!.querySelector<HTMLDialogElement>(selector)!;
+	const listen = (target: EventTarget = el) => {
+		const heard: string[] = [];
+		for (const type of ['open', 'close']) {
+			target.addEventListener(type, (e) => heard.push(`${type} ${(e as CustomEvent<{ pane: string }>).detail?.pane}`));
+		}
+		return heard;
+	};
+
+	it.each([
+		['Escape', (dialog: HTMLDialogElement) => dialog.dispatchEvent(new Event('cancel', { cancelable: true }))],
+		['a press on the backdrop', (dialog: HTMLDialogElement) => dialog.click()],
+		['hideInspectorSheet()', () => el.hideInspectorSheet()],
+		['a close that skips the view', (dialog: HTMLDialogElement) => dialog.close()],
+	])('says so once when the inspector closes on %s', async (_route, close) => {
+		el = await fixtureAllPanes(640);
+		const heard = listen();
+		const outside = listen(el.parentElement!);
+		await el.showInspectorSheet();
+		expect(heard).toEqual(['open inspector']);
+		close(dialogOf(INSPECTOR));
+		await vi.waitFor(() => expect(heard).toEqual(['open inspector', 'close inspector']));
+		// The native close event of the dialog comes later, and is not a second one.
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(heard).toHaveLength(2);
+		expect(dialogOf(INSPECTOR).open).toBe(false);
+		expect(outside).toEqual([]);
+	});
+
+	it('says so for the primary sidebar', async () => {
+		el = await fixtureAllPanes(1280);
+		el.primarySidebarAsSheet = true;
+		await waitForUpdate(el);
+		const heard = listen();
+		await el.showPrimarySidebarSheet();
+		dialogOf(SIDEBAR).click();
+		await vi.waitFor(() => expect(heard).toEqual(['open primary-sidebar', 'close primary-sidebar']));
+	});
+
+	it('closes the sheet when the inspector fits as a column again', async () => {
+		el = await fixtureAllPanes(640);
+		const heard = listen();
+		await el.showInspectorSheet();
+		await setWidth(el, 1600);
+		expect(dialogOf(INSPECTOR)).toBeNull();
+		expect(heard).toEqual(['open inspector', 'close inspector']);
+	});
+
+	it('closes the sheet when the view moves in the page, and opens it again after', async () => {
+		el = await fixtureAllPanes(640);
+		const heard = listen();
+		await el.showInspectorSheet();
+		el.parentElement!.append(el);
+		await waitForUpdate(el);
+		expect(heard).toEqual(['open inspector', 'close inspector']);
+		await el.showInspectorSheet();
+		expect(dialogOf(INSPECTOR).matches(':modal')).toBe(true);
+		expect(heard).toHaveLength(3);
+	});
+
+	it('stays open when it is shown again while it closes', async () => {
+		el = await fixtureAllPanes(640);
+		const heard = listen();
+		await el.showInspectorSheet();
+		el.hideInspectorSheet();
+		await el.showInspectorSheet();
+		await new Promise((resolve) => setTimeout(resolve, 500));
+		expect(dialogOf(INSPECTOR).open).toBe(true);
+		expect(heard).toEqual(['open inspector']);
+	});
+});
+
+
+/* ============================================================
    Single column + seam dividers
    ============================================================ */
 
