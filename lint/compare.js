@@ -29,15 +29,70 @@ const MAX_HEIGHT = 15000;
 /** compare-core.js as the page gets it: the same text, without the exports. */
 const coreForPage = () => readFileSync(new URL('./compare-core.js', import.meta.url), 'utf8').replace(/^export /gm, '');
 
-/** Runs in the page that is photographed: every design system element in document order, with its box on the page. */
+/**
+ * Runs in the page that is photographed: every design system element in document order, with its box on the page
+ * and what lies over it.
+ */
 function boxesInPage() {
+	const parentOf = (element) => element.assignedSlot ?? element.parentElement ?? element.getRootNode().host;
+	const boxOf = (element) => {
+		const rect = element.getBoundingClientRect();
+		return { x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height) };
+	};
+	const topAt = (x, y) => {
+		let top = document.elementFromPoint(x, y);
+		for (let inner = top?.shadowRoot?.elementFromPoint(x, y); inner && inner !== top; inner = top.shadowRoot?.elementFromPoint(x, y)) top = inner;
+		return top;
+	};
+	const looks = new Map();
+	const lookOf = (element) => {
+		if (!looks.has(element)) {
+			const { backgroundColor, opacity } = getComputedStyle(element);
+			// A color with an alpha ends on it: `rgba(0, 0, 0, 0.5)`, `color(srgb 0 0 0 / 0.5)`.
+			looks.set(element, { filled: !/^rgba\(|\/|^transparent$/.test(backgroundColor), faded: Number(opacity) < 1 });
+		}
+		return looks.get(element);
+	};
+	/** The outermost filled element that lies over this one here. A backdrop one can see through hides nothing. */
+	const overAt = (target, own, x, y) => {
+		let over = null;
+		let element = topAt(x, y);
+		for (; element && !own.has(element); element = parentOf(element)) {
+			const { filled, faded } = lookOf(element);
+			if (faded) over = null;
+			else if (filled) {
+				const rect = element.getBoundingClientRect();
+				if (x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom) over = element;
+			}
+		}
+		// What is inside the element is a part of it.
+		return element === target ? null : over;
+	};
+	const underOf = (element) => {
+		const rect = element.getBoundingClientRect();
+		if (rect.width < 1 || rect.height < 1) return {};
+		const own = new Set();
+		for (let parent = element; parent; parent = parentOf(parent)) own.add(parent);
+		// The browser does not find what takes no clicks, so what it finds there can be behind the element.
+		if (getComputedStyle(element).pointerEvents === 'none' || [...own].some((one) => one.inert)) return {};
+		const found = new Set();
+		let isHidden = true;
+		for (const across of [0.02, 0.25, 0.5, 0.75, 0.98]) {
+			for (const down of [0.05, 0.5, 0.95]) {
+				const over = overAt(element, own, rect.left + rect.width * across, rect.top + rect.height * down);
+				if (over) found.add(over);
+				else isHidden = false;
+			}
+		}
+		return found.size === 0 ? {} : { under: [...found].map(boxOf), hidden: isHidden };
+	};
 	return [...document.querySelectorAll('*')]
 		.filter((element) => element.localName.startsWith('nldd-'))
 		.map((element) => {
-			const rect = element.getBoundingClientRect();
+			// Counted in elements of the design system: what comes after this one and is deeper, is then inside it.
 			let depth = 0;
-			for (let parent = element.parentElement; parent; parent = parent.parentElement) depth++;
-			return { tag: element.localName, depth, x: Math.round(rect.x + scrollX), y: Math.round(rect.y + scrollY), w: Math.round(rect.width), h: Math.round(rect.height) };
+			for (let parent = element.parentElement; parent; parent = parent.parentElement) if (parent.localName.startsWith('nldd-')) depth++;
+			return { tag: element.localName, depth, ...boxOf(element), ...underOf(element) };
 		});
 }
 
@@ -95,8 +150,18 @@ async function drawInPage({ before, after, labels }) {
 		for (const [box, left] of [[mark.before, GAP], [mark.after, GAP * 2 + width]]) {
 			if (!isDrawn(box)) continue;
 			const rect = [left + box.x * SCALE, TOP + box.y * SCALE, box.w * SCALE, box.h * SCALE];
-			context.fillRect(...rect);
+			context.save();
+			// Not over what lies on top of the element, such as a window.
+			for (const { x, y, w, h } of box.under ?? []) {
+				const clip = new Path2D();
+				clip.rect(0, 0, canvas.width, canvas.height);
+				clip.rect(left + x * SCALE, TOP + y * SCALE, w * SCALE, h * SCALE);
+				context.clip(clip, 'evenodd');
+			}
+			// A block of pixels can span a whole page: a tint over that hides more than it says.
+			if (mark.kind !== 'pixels') context.fillRect(...rect);
 			context.strokeRect(...rect);
+			context.restore();
 		}
 	}
 	const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: 'image/png' })).arrayBuffer());

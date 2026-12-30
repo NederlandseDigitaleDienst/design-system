@@ -367,6 +367,22 @@ describe('nldd compare', () => {
 		assert.equal(JSON.parse(readFileSync(join(out, 'look', 'results.json'), 'utf8')).length, 2);
 	});
 
+	it('leaves out what lies behind a window, and keeps what shows next to it or through its backdrop', async () => {
+		/** A page with a box, and a window over it that may leave a part of the box in sight. */
+		const page = ({ color = '#39870c', button = '#154273', width = '400px', backdrop = '' }) => `${block('nldd-box', color)}${backdrop}<app-window></app-window>
+			<script>document.querySelector('app-window').attachShadow({ mode: 'open' }).innerHTML = \`<div style="position:absolute;inset:0 auto auto 0;width:${width};height:300px;background:#fff"><slot></slot></div>\`;</script>`
+			.replace('<app-window>', `<app-window>${block('nldd-button', button, 'width:60px;height:40px')}`);
+		const counts = async (before, after, name) => (await compare(site({ '': page(before) }), site({ '': page(after) }), name))[0].counts;
+		const next = { color: '#b4b4b4', button: '#d52b1e' };
+		assert.deepEqual(await counts({}, next, 'behind'), { 'nldd-button look': 1 });
+		assert.deepEqual(await counts({ width: '100px' }, { width: '100px', button: next.button }, 'half'), { 'nldd-button look': 1 }, 'the window over a box is no change of that box');
+		assert.deepEqual(await counts({ width: '100px' }, { ...next, width: '100px' }, 'next-to'), { 'nldd-box look': 1, 'nldd-button look': 1 });
+		const card = (color) => `<nldd-card style="display:block;width:200px;height:60px"><div style="height:100%;background:${color}"></div></nldd-card>`;
+		assert.deepEqual((await compare(site({ '': card('#154273') }), site({ '': card('#b4b4b4') }), 'inside'))[0].counts, { 'nldd-card look': 1 }, 'what is in an element does not lie over it');
+		const backdrop = '<div style="position:absolute;inset:0;background:rgb(0 0 0 / 0.3)"></div>';
+		assert.deepEqual(await counts({ backdrop, width: '0' }, { ...next, backdrop, width: '0' }, 'through'), { 'nldd-box look': 1, 'nldd-button look': 1 });
+	});
+
 	it('marks what changed and not what only moved down because of it', async () => {
 		const before = block('nldd-banner', '#154273') + block('nldd-box', '#39870c');
 		const after = block('nldd-banner', '#154273', 'width:200px;height:120px') + block('nldd-box', '#39870c');

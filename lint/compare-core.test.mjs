@@ -172,6 +172,18 @@ describe('comparePages', () => {
 		assert.deepEqual(marks.map((mark) => `${mark.tag} ${mark.kind}`), ['nldd-banner size']);
 	});
 
+	it('does not look at what lies over an element, or at an element that is behind something', () => {
+		const over = { x: 0, y: 0, w: 60, h: 100 };
+		const before = page(200, 100);
+		const after = paint(page(200, 100), 0, 0, 60, 100, INK);
+		const kinds = (box, other) => comparePages(before, [box], after, [other]).marks.map((mark) => mark.kind);
+		const wide = box('nldd-box', 10, 10, 150, 40);
+		assert.deepEqual(kinds(wide, wide), ['look', 'pixels']);
+		assert.deepEqual(kinds(wide, { ...wide, under: [over] }), ['pixels'], 'the window itself is still named');
+		const small = box('nldd-box', 10, 10, 30, 30);
+		assert.deepEqual(kinds(small, { ...small, w: 20, under: [over], hidden: true }), ['pixels']);
+	});
+
 	it('reports a block of pixels when nothing else explains a difference', () => {
 		const a = page(100, 100);
 		const b = paint(page(100, 100), 40, 40, 8, 8, INK);
