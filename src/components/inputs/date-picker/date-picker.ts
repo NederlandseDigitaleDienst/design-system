@@ -15,7 +15,7 @@
  * by keyboard, so an arrow key never silently skips a run of them.
  *
  * @element nldd-date-picker
- * @keywords calendar, kalender, datum, time, tijd, datetime
+ * @keywords calendar, kalender, datum, time, tijd, datetime, selected, current
  * @related nldd-date-field
  *
  * @attr {string} width - Width: `full` (fills the container) or a CSS length (e.g. `560px`). Empty (default) is the intrinsic width of seven day cells; the cells stretch along with the width you pass.

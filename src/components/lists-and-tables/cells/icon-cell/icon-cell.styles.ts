@@ -17,6 +17,7 @@ export const iconCellStyles = css`
 		padding-block: var(--context-cell-padding-block, 0px) !important;
 		width: var(--_icon-cell-size);
 		flex-direction: column;
+		flex-shrink: 0;
 		align-items: center;
 	}
 

@@ -819,6 +819,21 @@ describe('nldd-message-list', () => {
 		expect(atEnd()).toBe(true);
 	});
 
+	it('leaves the focus where it is when the button to the latest is pressed', async () => {
+		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
+		const field = document.createElement('input');
+		document.body.append(field);
+		onTestFinished(() => field.remove());
+		scroller().scrollTop = scroller().scrollHeight - scroller().clientHeight - 100;
+		scroller().dispatchEvent(new Event('scroll'));
+		const area = el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!;
+		await vi.waitFor(() => expect(area.hidden).toBe(false));
+		field.focus();
+		await userEvent.click(area.querySelector('nldd-icon-button')!);
+		await vi.waitFor(() => expect(area.hidden).toBe(true));
+		expect(document.activeElement).toBe(field);
+	});
+
 	it('hides the button to the latest when the end comes into view without a scroll', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
 		const button = () => el.shadowRoot!.querySelector<HTMLElement>('.message-list__go-to-latest-button')!;

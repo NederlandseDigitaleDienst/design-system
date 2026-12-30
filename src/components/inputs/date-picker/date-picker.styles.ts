@@ -36,14 +36,16 @@ export const datePickerStyles = css`
 		--_date-picker-day-is-in-range-background-color: var(--components-date-picker-day-is-in-range-background-color);
 		--_date-picker-day-is-in-range-is-hovered-background-color: var(--components-date-picker-day-is-in-range-is-hovered-background-color);
 		--_date-picker-day-is-in-range-content-color: var(--semantics-content-color);
-		--_date-picker-day-is-today-border-color: light-dark(var(--primitives-color-neutral-250), var(--primitives-color-neutral-400));
-		--_date-picker-day-is-today-is-in-range-border-color: var(--components-date-picker-day-is-today-is-in-range-border-color);
-		--_date-picker-day-is-today-is-selected-border-color: var(--components-date-picker-day-is-today-is-selected-border-color);
 		--_date-picker-day-is-hovered-background-color: light-dark(var(--primitives-color-neutral-100), var(--primitives-color-neutral-150));
-		--_date-picker-day-is-selected-background-color: var(--semantics-controls-is-selected-indicator-color);
-		--_date-picker-day-is-selected-content-color: var(--semantics-controls-is-selected-contrast-color);
-		--_date-picker-day-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-is-hovered-indicator-color);
-		--_date-picker-day-is-selected-is-hovered-content-color: var(--semantics-controls-is-selected-is-hovered-contrast-color);
+		--_date-picker-day-is-selected-background-color: var(--semantics-controls-is-selected-outlined-background-color);
+		--_date-picker-day-is-selected-border-width: var(--semantics-controls-is-selected-outlined-border-width);
+		--_date-picker-day-is-selected-border-color: var(--semantics-controls-is-selected-outlined-border-color);
+		--_date-picker-day-is-selected-content-color: var(--semantics-content-color);
+		--_date-picker-day-is-selected-is-hovered-background-color: var(--semantics-controls-is-selected-outlined-is-hovered-background-color);
+		--_date-picker-day-is-selected-is-hovered-border-color: var(--semantics-controls-is-selected-outlined-is-hovered-border-color);
+		--_date-picker-day-is-today-border-width: var(--primitives-border-width-thin);
+		--_date-picker-day-is-today-border-color: color-mix(in oklab, var(--semantics-content-color) 40%, transparent);
+		--_date-picker-day-is-today-is-in-range-border-color: var(--components-date-picker-day-is-today-is-in-range-border-color);
 		--_date-picker-day-is-outside-month-content-color: var(--semantics-content-secondary-color);
 		--_date-picker-day-is-unavailable-content-color: var(--semantics-content-secondary-color);
 
@@ -264,18 +266,6 @@ export const datePickerStyles = css`
 		position: relative;
 	}
 
-	.date-picker__day.is-today .date-picker__day-indicator {
-		border: var(--primitives-border-width-regular) solid var(--_date-picker-day-is-today-border-color);
-	}
-
-	.date-picker__day.is-today.is-in-range .date-picker__day-indicator {
-		border-color: var(--_date-picker-day-is-today-is-in-range-border-color);
-	}
-
-	.date-picker__day.is-today.is-selected .date-picker__day-indicator {
-		border-color: var(--_date-picker-day-is-today-is-selected-border-color);
-	}
-
 	/* Touch reports a hover after a tap and keeps it until you touch something
 	   else, so a day stays lit long after you picked it. Only pointers that can
 	   really hover. */
@@ -307,8 +297,8 @@ export const datePickerStyles = css`
 		box-shadow: var(--semantics-focus-ring-box-shadow);
 	}
 
-	/* These four all set the color at equal specificity, so the order is what
-	   decides: outside the month is the weakest, chosen the strongest. */
+	/* These all set the color at equal specificity, so the order is what decides:
+	   outside the month is the weakest, unavailable the strongest. */
 	.date-picker__day.is-outside-month {
 		--context-content-color: var(--_date-picker-day-is-outside-month-content-color);
 		color: var(--_date-picker-day-is-outside-month-content-color);
@@ -324,17 +314,22 @@ export const datePickerStyles = css`
 		color: var(--_date-picker-day-is-selected-content-color);
 	}
 
+	.date-picker__day.is-today .date-picker__day-indicator {
+		border: var(--_date-picker-day-is-today-border-width) solid var(--_date-picker-day-is-today-border-color);
+	}
+
+	.date-picker__day.is-today.is-in-range:not(.is-selected) .date-picker__day-indicator {
+		border-color: var(--_date-picker-day-is-today-is-in-range-border-color);
+	}
+
 	.date-picker__day.is-selected .date-picker__day-indicator {
+		border: var(--_date-picker-day-is-selected-border-width) solid var(--_date-picker-day-is-selected-border-color);
 		background-color: var(--_date-picker-day-is-selected-background-color);
 	}
 
 	@media (hover: hover) {
-		.date-picker__day.is-selected:hover {
-			--context-content-color: var(--_date-picker-day-is-selected-is-hovered-content-color);
-			color: var(--_date-picker-day-is-selected-is-hovered-content-color);
-		}
-
 		.date-picker__day.is-selected:hover .date-picker__day-indicator {
+			border-color: var(--_date-picker-day-is-selected-is-hovered-border-color);
 			background-color: var(--_date-picker-day-is-selected-is-hovered-background-color);
 		}
 	}
@@ -379,7 +374,7 @@ export const datePickerStyles = css`
 
 	@media (forced-colors: active) {
 		.date-picker__day.is-selected .date-picker__day-indicator {
-			outline: 2px solid CanvasText;
+			border-color: Highlight;
 		}
 
 		.date-picker__day:focus:not(.is-pointer-focus) .date-picker__day-indicator {

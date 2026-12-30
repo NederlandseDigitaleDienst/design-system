@@ -17,4 +17,8 @@ describe('icon categories', () => {
 	it('names only icons that exist', () => {
 		expect(categorized.filter((name) => !files.includes(name))).toEqual([]);
 	});
+
+	it('ends with the icons that fit nowhere else', () => {
+		expect(Object.keys(ICON_CATEGORIES).at(-1)).toBe('Overig');
+	});
 });

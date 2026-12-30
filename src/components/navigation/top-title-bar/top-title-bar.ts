@@ -72,10 +72,8 @@ import { SCROLLER_CHANGE_EVENT } from '../../../utilities/scroll-mode-controller
  * again, once per bar.
  */
 function checkAnchors(bars: NLDDTopTitleBar[]): void {
-	const compact = bars.map((bar) => bar._measureCompact());
-	bars.forEach((bar, i) => {
-		if (compact[i] !== null) bar.classList.toggle('is-compact', compact[i]);
-	});
+	const changes = bars.map((bar) => bar._measureChange());
+	bars.forEach((bar, i) => bar._applyChange(changes[i]));
 }
 
 const anchorPass = new LayoutPass<NLDDTopTitleBar>(checkAnchors);
@@ -89,6 +87,12 @@ type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
  */
 export interface CompactingBar {
 	readonly _compactHeight: number | undefined;
+}
+
+interface CompactChange {
+	compact: boolean;
+	/** How much higher the bar gets, in px. */
+	growth: number;
 }
 
 @customElement('nldd-top-title-bar')
@@ -354,6 +358,9 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 
 	private _teardownAnchor(): void {
 		this._pageWait++;
+		// Compact starts over with the next anchor, as the page lets go of the growth.
+		if (this._growth) this.classList.remove('is-compact');
+		this._reportGrowth(0);
 		this._gaveHeadingLevel = false;
 		setState(this, 'anchor-not-heading', false);
 		this._activeScrollTarget?.removeEventListener('scroll', this._boundOnScroll);
@@ -369,8 +376,41 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 	}
 
 	private _onScroll(): void {
+		this._applyChange(this._measureChange());
+	}
+
+	/** @internal The state the bar goes to and how much it grows by it, or null
+	 *  when it stays as it is. Reads layout, writes nothing. */
+	_measureChange(): CompactChange | null {
 		const compact = this._measureCompact();
-		if (compact !== null) this.classList.toggle('is-compact', compact);
+		if (compact === null || compact === this.classList.contains('is-compact')) return null;
+		return { compact, growth: compact ? Math.max(0, (this._compactHeight ?? 0) - this.offsetHeight) : 0 };
+	}
+
+	/** @internal The class and the growth together, with no layout in between:
+	 *  the page would be longer or shorter for a moment, and the browser could
+	 *  correct the scroll position for it. */
+	_applyChange(change: CompactChange | null): void {
+		if (!change) return;
+		this.classList.toggle('is-compact', change.compact);
+		this._reportGrowth(change.growth);
+	}
+
+	/** How much higher the bar is now than before it turned compact, in px. */
+	private _growth = 0;
+
+	/** The page that makes room for the growth. Kept, since a bar that is taken
+	 *  out of the page no longer finds it. */
+	private _grownPage: NLDDPage | null = null;
+
+	private _reportGrowth(growth: number): void {
+		this._growth = growth;
+		if (growth) {
+			const inHeader = this.closest('[slot="header"]')?.parentElement === this._pageElement;
+			this._grownPage = inHeader ? this._pageElement as NLDDPage : null;
+		}
+		this._grownPage?._setHeaderGrowth(growth);
+		if (!growth) this._grownPage = null;
 	}
 
 	/** @internal Whether the bar is compact now, or null to leave it as it is.
@@ -390,7 +430,11 @@ export class NLDDTopTitleBar extends LitElement implements CompactingBar {
 		// once in the pane, as soon as that does lay out. Leaving the class alone
 		// keeps the last known good state until the anchor is real.
 		if (anchor.width === 0 && anchor.height === 0) return null;
-		return anchor.top <= this.getBoundingClientRect().top;
+		const top = this.getBoundingClientRect().top;
+		// A bar without a height of its own covers nothing yet: a title right at
+		// the top of the page is level with it at rest, and still in view.
+		if (anchor.top === top && this.offsetHeight - this._growth <= 0) return false;
+		return anchor.top <= top;
 	}
 
 	_onToolbarSlotChange = (e: Event) => {

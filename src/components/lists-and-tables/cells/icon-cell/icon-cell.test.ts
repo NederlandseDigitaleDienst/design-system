@@ -102,4 +102,14 @@ describe('nldd-icon-cell', () => {
 		await waitForUpdate(el);
 		expect(el.shadowRoot!.querySelector('nldd-icon')?.getAttribute('icon')).toBe('star');
 	});
+
+	it('houdt zijn breedte in een rij die te vol is (#602)', async () => {
+		el = await fixture(`
+			<div style="display: flex; width: 100px">
+				<nldd-icon-cell icon="person" style="--_icon-cell-size: 24px"></nldd-icon-cell>
+				<div style="flex: 0 0 200px"></div>
+			</div>`);
+		await waitForUpdate(el);
+		expect(el.querySelector('nldd-icon-cell')!.getBoundingClientRect().width).toBe(24);
+	});
 });

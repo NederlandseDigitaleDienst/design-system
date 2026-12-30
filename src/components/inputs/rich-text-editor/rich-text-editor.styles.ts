@@ -113,7 +113,9 @@ export const richTextEditorStyles = css`
 		--_rich-text-editor-link-badge-is-active-background-color: var(--components-rich-text-editor-link-badge-is-active-background-color);
 		--_rich-text-editor-link-badge-is-hovered-highlight-border-color: var(--components-rich-text-editor-link-badge-is-hovered-highlight-border-color);
 		--_rich-text-editor-link-badge-is-active-highlight-border-color: var(--components-rich-text-editor-link-badge-is-active-highlight-border-color);
-		--_rich-text-editor-mention-icon-size: 0.95em;
+		--_rich-text-editor-mention-icon-size: var(--semantics-buttons-inherit-icon-size);
+		--_rich-text-editor-mention-token-inline-padding: var(--semantics-buttons-inherit-inline-padding);
+		--_rich-text-editor-mention-token-corner-radius: var(--semantics-controls-inherit-corner-radius);
 		--_rich-text-editor-mention-token-background-color: var(--semantics-mentions-background-color);
 		--_rich-text-editor-selection-color: var(--semantics-text-selection-background-color);
 		--_rich-text-editor-selection-content-color: var(--primitives-color-neutral-1000);
@@ -593,12 +595,12 @@ export const richTextEditorStyles = css`
 		/* Left space equals the @ icon's vertical inset (token height minus the icon,
 		   halved), so the icon sits equally clear left, top and bottom; the right keeps
 		   the normal token inset around the name. */
-		padding-inline: max(0em, (max(1.2em, 1lh) - var(--_rich-text-editor-mention-icon-size)) / 2) var(--_rich-text-editor-token-inline-padding);
+		padding-inline: max(0em, (max(1.2em, 1lh) - var(--_rich-text-editor-mention-icon-size)) / 2) var(--_rich-text-editor-mention-token-inline-padding);
 		box-shadow: inset 0 0 0 var(--_rich-text-editor-token-highlight-border-width) var(--_rich-text-editor-mention-token-highlight-border-color);
 		--context-content-color: var(--_rich-text-editor-mention-token-content-color);
 		color: var(--_rich-text-editor-mention-token-content-color);
 		background-color: var(--_rich-text-editor-mention-token-background-color);
-		border-radius: var(--_rich-text-editor-token-corner-radius);
+		border-radius: var(--_rich-text-editor-mention-token-corner-radius);
 		font-weight: 600;
 		white-space: nowrap;
 		cursor: default;
@@ -614,7 +616,7 @@ export const richTextEditorStyles = css`
 		width: var(--_rich-text-editor-mention-icon-size);
 		height: var(--_rich-text-editor-mention-icon-size);
 		margin-inline-end: 0.1em;
-		vertical-align: -0.16em;
+		vertical-align: calc(0.5cap - var(--_rich-text-editor-mention-icon-size) / 2);
 	}
 
 	/* Generated content, not a text node: Safari spellchecks a name in the

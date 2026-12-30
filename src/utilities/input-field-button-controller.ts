@@ -39,6 +39,13 @@ export class FieldButtonController implements ReactiveController {
 		this._sync();
 	}
 
+	/** Keeps a press on the button from moving focus. With delegatesFocus, Safari,
+	 *  which does not focus a button on click, focuses the text field instead, and
+	 *  on a phone that opens the keyboard. */
+	handlePress = (event: MouseEvent): void => {
+		event.preventDefault();
+	};
+
 	handleSlotChange = (): void => {
 		const hasButton = this._buttons().length > 0;
 		if (hasButton !== this.hasButton) {

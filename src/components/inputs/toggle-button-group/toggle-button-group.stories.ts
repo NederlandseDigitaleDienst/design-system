@@ -34,7 +34,7 @@ export default {
 		appearance: {
 			control: 'select',
 			options: ['neutral-tinted', 'neutral-base', 'neutral-transparent', 'accent-transparent'],
-			description: 'Visuele stijl, doorgestuurd naar alle knoppen. Geselecteerd is altijd gevuld.',
+			description: 'Visuele stijl, doorgestuurd naar alle knoppen. Geselecteerd heeft altijd een rand en een lichte tint.',
 			table: { defaultValue: { summary: 'neutral-tinted' } },
 		},
 		size: {

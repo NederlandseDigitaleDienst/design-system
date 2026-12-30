@@ -7,9 +7,11 @@
  */
 
 import { lstatSync, readFileSync, statSync } from 'node:fs';
-import { extname, relative, resolve } from 'node:path';
+import { basename, extname, relative, resolve } from 'node:path';
 import { applyFixes, attributesOf, linesNaming, renameReferences, translationKey } from './fix.js';
 import { listenerFunctions } from './listeners.js';
+import { namesPackagePath } from './package-paths.js';
+import { NOT_A_PIN } from './pins.js';
 import { BUILT_IN_RULES, GROUPS, OPT_IN_GROUPS } from './rule-data.js';
 import { DEFAULT_EXTENSIONS, MARKDOWN_EXTENSIONS, STRING_EXTENSIONS, partialExcludes, inBuildDirectory, isBuiltScript, isMinified, isRelevant, openProject, projectTokens, REFERENCE_EXTENSIONS, SCRIPT_EXTENSIONS, STYLESHEET_EXTENSIONS, UNREAD_EXTENSIONS } from './project.js';
 
@@ -86,6 +88,38 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
 	return { fixed, files: files.length, inFiles: files, remaining, names: [...renamedAttributes, ...[...renamedTags.keys()].map(translationKey)] };
 }
 
+const PATH_RULE = 'package-path-not-found';
+
+/** Larger than any file someone writes by hand. */
+const MAX_TEXT_SIZE = 1024 * 1024;
+const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|pdf|zip|gz|tgz|jar|wasm|mp[34]|webm|mov|od[tsp]|docx|xlsx|pptx|parquet|sqlite|db)$/i;
+/** What a tool wrote, and what names a path that may be gone. */
+const NOT_A_REFERENCE = /(\.(map|patch|diff)|ignore)$/i;
+
+/** The text of a file, or nothing where it is too large, no file, or not ours to read: `.env`, a key. */
+function readIfText(filename) {
+	try {
+		const stat = statSync(filename);
+		// A device has no size and may never end, and a link in the project can point at one.
+		return stat.isFile() && stat.size < MAX_TEXT_SIZE ? readFileSync(filename, 'utf8') : '';
+	} catch {
+		return '';
+	}
+}
+
+/**
+ * Every other file that names the package, of any kind: a Dockerfile or a template reads our files by
+ * path too. Without what a build or a package manager wrote. Read here and not by the project, which
+ * keeps every source it reads.
+ */
+function filesNamingPackage(project, paths, root, isRead, keep) {
+	return project.files(null, paths).flatMap((filename) => {
+		if (isRead(filename) || BINARY.test(filename) || NOT_A_REFERENCE.test(filename) || NOT_A_PIN.test(basename(filename)) || inBuildDirectory(filename, root)) return [];
+		const source = readIfText(filename);
+		return keep(filename) || (namesPackagePath(source) && !isMinified(filename, source)) ? [{ filename, source }] : [];
+	});
+}
+
 /**
  * @param {object} data - the rule data, from loadData()
  * @param {object} options
@@ -100,7 +134,7 @@ function fixReferences(renamedTags, renamedAttributes, paths, root, project) {
  * @param {boolean} [options.markdown] - a scan also reads Markdown and MDX, for the markup they render
  * @param {Function} [options.types] - from createTypes(): what the project's types say an expression in JSX renders
  * @param {(rule: object) => boolean} [options.undecided] - the rules whose undecided places each result lists
- * @returns {Promise<{ results: object[], files: number, unread: number, fixed: number, fixedFiles: number, fixedByRule: Record<string, number>,
+ * @returns {Promise<{ results: object[] (with `only` where a file was read for some rules), files: number, unread: number, fixed: number, fixedFiles: number, fixedByRule: Record<string, number>,
  *   notUtf8: string[], symlinks: string[], unstable: string[], partialExcludes: { entry: string, file: string }[], references?: { fixed: number, files: number, inFiles: string[], remaining: string[] } }>}
  */
 export async function lintProject(data, { root, paths = [], config = {}, severities, input, fix = false, keep = () => false, markdown = false, undecided, types, project = openProject(root, config.exclude) }) {
@@ -145,9 +179,13 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 	let fixedFiles = 0;
 	const fixedByRule = {};
 	const fixedIn = [];
-	if (relevant.length > 0) {
+	let linter;
+	const getLinter = async () => {
 		const { createLinter } = await import('./linter.js');
-		const linter = createLinter(data, { wrappers: config.wrappers, severities, projectTokens: projectTokens(inputs), undecided, types, listeners: listenerFunctions(inputs) });
+		return (linter ??= createLinter(data, { wrappers: config.wrappers, severities, projectTokens: projectTokens(inputs), undecided, types, listeners: listenerFunctions(inputs) }));
+	};
+	if (relevant.length > 0) {
+		await getLinter();
 		for (const { filename, source } of relevant) {
 			const options = eventsOnly(filename) ? { only: 'events' } : scannedMarkdown(filename) ? { rendered: true } : undefined;
 			const linked = fix && isSymlink(filename);
@@ -174,9 +212,28 @@ export async function lintProject(data, { root, paths = [], config = {}, severit
 	}
 	const renamedAttributes = attributesOf(data.rules, renamedTags, renamedInMarkup);
 	const references = renamedTags.size > 0 || renamedAttributes.length > 0 ? fixReferences(renamedTags, renamedAttributes, paths, root, project) : undefined;
+
+	// Paths last, from what stands there after every rename: that also corrects an import.
+	let namingFiles = 0;
+	if (severities[PATH_RULE] !== 'off') {
+		const pathsIn = async (source, filename) => (await (await getLinter()).lintSource(source, filename, { only: 'paths' })).findings;
+		const corrected = new Set(references?.inFiles);
+		for (const result of results.filter(({ filename }) => corrected.has(filename))) {
+			result.source = project.read(result.filename);
+			result.findings = [...result.findings.filter(({ rule }) => rule !== PATH_RULE), ...(await pathsIn(result.source, result.filename))].sort((a, b) => a.line - b.line || a.column - b.column);
+		}
+		const isRead = new Set(results.map(({ filename }) => filename));
+		const others = input ? inputs.filter(({ filename }) => !isRead.has(filename)) : filesNamingPackage(project, paths, root, (filename) => isRead.has(filename), keep);
+		const counted = new Set(checked.filter(({ filename }) => !countsWhenRelevant(filename)).map(({ filename }) => filename));
+		for (const { filename, source } of others) {
+			const findings = namesPackagePath(source) ? await pathsIn(source, filename) : [];
+			if (findings.length > 0 || keep(filename)) results.push({ filename, source, findings, only: [PATH_RULE] });
+			if (findings.length > 0 && !counted.has(filename)) namingFiles += 1;
+		}
+	}
 	// Not in `files`: what has our markup and was not read, so the summary can say so.
 	// Counted on the markup, so a suppressed `file-not-read` does not make it read.
 	const unread = inputs.filter(({ filename, source }) => isUnread(filename) && hasOurMarkup(source)).length;
 	const partial = input ? [] : partialExcludes(paths, root, config.exclude, scanned);
-	return { results, files, unread, fixed, fixedFiles, fixedByRule, fixedIn, notUtf8, symlinks, unstable, partialExcludes: partial, references };
+	return { results, files: files + namingFiles, unread, fixed, fixedFiles, fixedByRule, fixedIn, notUtf8, symlinks, unstable, partialExcludes: partial, references };
 }

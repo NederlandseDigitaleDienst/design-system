@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { userEvent, page } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
@@ -529,6 +529,189 @@ describe('nldd-collection while the page is parsed', () => {
 	});
 });
 
+describe('nldd-collection max-items', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const collection = async (attributes: string, count = 5) => {
+		el = await fixture(`<nldd-collection ${attributes}>${'<div>Item</div>'.repeat(count)}</nldd-collection>`);
+		await waitForUpdate(el);
+	};
+	const shown = () => [...el.children].filter((item) => !(item as HTMLElement).hidden).length;
+	const button = () => el.shadowRoot!.querySelector<HTMLElement>('nldd-button');
+
+	it('shows every item without a button to reach the rest (#596)', async () => {
+		await collection('max-items="3"');
+		expect(shown()).toBe(5);
+		await collection('', 30);
+		expect(shown()).toBe(30);
+	});
+
+	it('follows a new max-items (#596)', async () => {
+		await collection('show-load-more max-items="3"');
+		expect(shown()).toBe(3);
+		el.setAttribute('max-items', '4');
+		await waitForUpdate(el);
+		expect(shown()).toBe(4);
+		el.setAttribute('max-items', '10');
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+		expect(button()).toBeNull();
+		el.setAttribute('max-items', '2');
+		await waitForUpdate(el);
+		expect(shown()).toBe(2);
+		expect(button()).not.toBeNull();
+	});
+
+	it('keeps what the button already added when max-items changes', async () => {
+		await collection('show-load-more max-items="2"', 10);
+		button()!.click();
+		await waitForUpdate(el);
+		expect(shown()).toBe(4);
+		for (const [maxItems, expected] of [['3', 4], ['1', 4], ['6', 6], ['2', 4]] as const) {
+			el.setAttribute('max-items', maxItems);
+			await waitForUpdate(el);
+			expect(shown(), maxItems).toBe(expected);
+		}
+	});
+
+	it('keeps every item in view when max-items drops after the last page came short', async () => {
+		await collection('show-load-more max-items="10"', 25);
+		button()!.click();
+		await waitForUpdate(el);
+		button()!.click();
+		await waitForUpdate(el);
+		expect(shown()).toBe(25);
+		el.setAttribute('max-items', '5');
+		await waitForUpdate(el);
+		expect(shown()).toBe(25);
+		expect(button()).toBeNull();
+	});
+
+	it('takes a max-items that is not above 0 as the default', async () => {
+		for (const maxItems of ['0', '-3', 'many']) {
+			await collection(`show-load-more max-items="${maxItems}"`, 30);
+			expect(shown(), maxItems).toBe(24);
+			cleanup(el);
+		}
+	});
+
+	it('counts an item the app hid', async () => {
+		el = await fixture('<nldd-collection show-load-more max-items="3"><div hidden></div><div></div><div></div><div></div></nldd-collection>');
+		await waitForUpdate(el);
+		expect(shown()).toBe(2);
+	});
+
+	it('falls back to 24 when max-items is cleared', async () => {
+		await collection('show-load-more max-items="2"', 30);
+		el.removeAttribute('max-items');
+		await waitForUpdate(el);
+		expect(shown()).toBe(24);
+	});
+
+	it('hides and shows the rest as show-load-more and the layout change', async () => {
+		await collection('max-items="3"');
+		el.toggleAttribute('show-load-more', true);
+		await waitForUpdate(el);
+		expect(shown()).toBe(3);
+		el.setAttribute('layout', 'horizontal-scroll');
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+		el.setAttribute('layout', 'stack');
+		await waitForUpdate(el);
+		expect(shown()).toBe(3);
+		el.toggleAttribute('show-load-more', false);
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+	});
+
+	it('leaves an item the app hid alone', async () => {
+		await collection('');
+		(el.children[1] as HTMLElement).hidden = true;
+		el.append(document.createElement('div'));
+		await waitForUpdate(el);
+		expect(shown()).toBe(5);
+	});
+});
+
+describe('nldd-collection lazy-load', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const lazy = async (height: number, attributes = 'show-load-more lazy-load') => {
+		el = await fixture(`
+			<div style="height: 300px; overflow: auto">
+				<nldd-collection layout="stack" gap="0" max-items="4" ${attributes}>
+					${`<div style="height: ${height}px">Item</div>`.repeat(12)}
+				</nldd-collection>
+			</div>
+		`);
+		await waitForUpdate(el);
+		return el.querySelector('nldd-collection') as HTMLElement;
+	};
+	const shown = (collection: Element) => [...collection.children].filter((item) => !(item as HTMLElement).hidden).length;
+	const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+	it('loads the next items once the button scrolls into view', async () => {
+		const collection = await lazy(200);
+		let loads = 0;
+		collection.addEventListener('load-more', () => { loads++; });
+		await settle();
+		expect(shown(collection)).toBe(4);
+		el.scrollTop = el.scrollHeight;
+		await vi.waitFor(() => expect(shown(collection)).toBe(8));
+		await settle();
+		expect(loads).toBe(1);
+		el.scrollTop = el.scrollHeight;
+		await vi.waitFor(() => expect(shown(collection)).toBe(12));
+		expect(collection.shadowRoot!.querySelector('nldd-button')).toBeNull();
+	});
+
+	it('goes on while the button stays in view', async () => {
+		const collection = await lazy(5);
+		await vi.waitFor(() => expect(shown(collection)).toBe(12));
+	});
+
+	it('stops at the last item with max-items="0"', async () => {
+		el = await fixture(`<nldd-collection show-load-more lazy-load max-items="0">${'<div>Item</div>'.repeat(30)}</nldd-collection>`);
+		let loads = 0;
+		el.addEventListener('load-more', () => { loads++; });
+		await vi.waitFor(() => expect(shown(el)).toBe(30));
+		await settle();
+		expect(loads).toBeLessThanOrEqual(1);
+	});
+
+	it('waits for a click without lazy-load, also when it is turned off again', async () => {
+		const collection = await lazy(5, 'show-load-more');
+		await settle();
+		expect(shown(collection)).toBe(4);
+		const other = await lazy(200);
+		other.removeAttribute('lazy-load');
+		await waitForUpdate(other);
+		el.scrollTop = el.scrollHeight;
+		await settle();
+		expect(shown(other)).toBe(4);
+	});
+
+	it('goes on after a move in the document, with what it had loaded', async () => {
+		const collection = await lazy(200);
+		el.scrollTop = el.scrollHeight;
+		await vi.waitFor(() => expect(shown(collection)).toBe(8));
+		el.scrollTop = 0;
+		el.append(collection);
+		await settle();
+		expect(shown(collection)).toBe(8);
+		el.scrollTop = el.scrollHeight;
+		await vi.waitFor(() => expect(shown(collection)).toBe(12));
+	});
+});
+
 describe('nldd-collection paging while the page is parsed', () => {
 	let frame: HTMLIFrameElement | null = null;
 
@@ -540,6 +723,9 @@ describe('nldd-collection paging while the page is parsed', () => {
 	it('hides the items past the page as they come, before the parse is done', async () => {
 		const collection = document.createElement('nldd-collection');
 		collection.setAttribute('max-items', '2');
+		collection.setAttribute('show-load-more', '');
+		// No button: created in the document of the iframe, it cannot adopt its styles.
+		Object.defineProperty(collection, '_hasMore', { value: false });
 		document.body.append(collection);
 		await collection.updateComplete;
 		frame = document.createElement('iframe');
@@ -552,7 +738,10 @@ describe('nldd-collection paging while the page is parsed', () => {
 		footer.slot = 'footer';
 		collection.append(footer);
 		for (let i = 0; i < 4; i++) {
-			collection.append(doc.createElement('div'));
+			const item = doc.createElement('div');
+			// The app hides the last one itself.
+			item.hidden = i === 3;
+			collection.append(item);
 			for (let tick = 0; tick < 3; tick++) await Promise.resolve();
 		}
 
@@ -562,5 +751,26 @@ describe('nldd-collection paging while the page is parsed', () => {
 		expect(footer.hidden).toBe(false);
 		doc.close();
 		expect(items()).toEqual([false, false, true, true]);
+		collection.maxItems = 10;
+		await collection.updateComplete;
+		expect(items()).toEqual([false, false, false, true]);
+	});
+});
+
+describe('nldd-collection and an item it hid', () => {
+	let wrapper: HTMLElement;
+
+	afterEach(() => cleanup(wrapper));
+
+	it('shows it again in another collection and in a copy of the page', async () => {
+		wrapper = await fixture('<div><nldd-collection show-load-more max-items="1"><div>A</div><div id="b">B</div></nldd-collection><nldd-collection><div>C</div></nldd-collection></div>');
+		const [first, second] = wrapper.querySelectorAll('nldd-collection');
+		await waitForUpdate(first);
+		const item = wrapper.querySelector<HTMLElement>('#b')!;
+		expect(item.hidden).toBe(true);
+		const copy = item.cloneNode(true) as HTMLElement;
+		second.append(item, copy);
+		await waitForUpdate(second);
+		expect([item.hidden, copy.hidden]).toEqual([false, false]);
 	});
 });

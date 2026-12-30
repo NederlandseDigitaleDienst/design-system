@@ -3,6 +3,7 @@ import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './date-picker.js';
 import { datePickerStyles } from './date-picker.styles.js';
 import type { NLDDDatePicker } from './date-picker.js';
+import { loadTokens } from '../../../test-tokens.js';
 
 function days(el: NLDDDatePicker): HTMLButtonElement[] {
 	return Array.from(el.shadowRoot!.querySelectorAll('.date-picker__day'));
@@ -1088,6 +1089,25 @@ describe('nldd-date-picker', () => {
 		await waitForUpdate(el);
 		const day = dayFor(el, '2026-07-15');
 		expect(day.querySelector('.date-picker__day-indicator')).not.toBeNull();
+	});
+
+	it('geeft een gekozen dag een rand van 2px, en vandaag een van 1px met de gewone tekstkleur', async () => {
+		const now = new Date();
+		const iso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+		const other = iso.endsWith('-15') ? `${iso.slice(0, 8)}16` : `${iso.slice(0, 8)}15`;
+		const removeTokens = loadTokens();
+		el = await fixture<NLDDDatePicker>(`<nldd-date-picker value="${other}"></nldd-date-picker>`);
+		await waitForUpdate(el);
+		const border = (day: Element) => getComputedStyle(day.querySelector('.date-picker__day-indicator')!).borderTopWidth;
+		const [today, chosen] = [dayFor(el, iso), dayFor(el, other)];
+		expect(border(chosen)).toBe('2px');
+		expect(border(today)).toBe('1px');
+		expect(getComputedStyle(today).color).toBe(getComputedStyle(chosen).color);
+
+		el.value = iso;
+		await waitForUpdate(el);
+		expect(border(dayFor(el, iso))).toBe('2px');
+		removeTokens();
 	});
 
 	// The hover rule carries a pseudo-class and so outweighs a bare selected rule.

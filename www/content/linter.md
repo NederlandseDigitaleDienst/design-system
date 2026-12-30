@@ -14,6 +14,7 @@ npx @nldd/design-system lint src
 - Wat hulptechnologie mist, zoals een knop zonder naam.
 - Componenten die verkeerd in elkaar staan.
 - Tokens in je CSS die er niet zijn.
+- Verwijzingen naar een bestand of import die niet in het pakket zit, ook in een Dockerfile of een script.
 
 ## Veelgebruikt
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate, nextFrames } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './page.js';
@@ -675,6 +676,209 @@ describe('nldd-page – sticky bars and focus', () => {
 		expect(bar.classList.contains('is-compact')).toBe(true);
 		const header = el.shadowRoot!.querySelector('.page__header')!;
 		expect(el.querySelector('#anker')!.getBoundingClientRect().top).toBeGreaterThanOrEqual(header.getBoundingClientRect().bottom - 0.5);
+	});
+
+	// The title is level with the bar at rest, the tightest case.
+	it('keeps its length when a title bar turns compact while the document scrolls (#601)', async () => {
+		unloadTokens = loadTokens();
+		const root = document.documentElement;
+		// As in a browser without scroll anchoring, which would hide the jump.
+		root.style.overflowAnchor = 'none';
+		try {
+			wrapper = await fixture(`
+				<nldd-page sticky-header style="--context-scroll-mode: root">
+					<nldd-top-title-bar slot="header" text="Aanvragen" collapse-anchor="titel"></nldd-top-title-bar>
+					<h1 id="titel" style="margin: 0">Aanvragen</h1>
+					<div style="height: 3000px"></div>
+				</nldd-page>
+			`);
+			await nextFrames();
+			await nextFrames();
+			const bar = wrapper.querySelector('nldd-top-title-bar') as HTMLElement;
+			const title = wrapper.querySelector('#titel')!;
+			window.scrollTo(0, 0);
+			await nextFrames();
+			expect(bar.classList.contains('is-compact')).toBe(false);
+			const length = root.scrollHeight;
+			const top = title.getBoundingClientRect().top;
+
+			window.scrollBy(0, 14);
+			await nextFrames();
+			await nextFrames();
+			expect(bar.classList.contains('is-compact')).toBe(true);
+			expect(bar.offsetHeight).toBeGreaterThan(0);
+			expect(root.scrollHeight).toBe(length);
+			expect(title.getBoundingClientRect().top).toBeCloseTo(top - 14, 0);
+
+			window.scrollBy(0, -14);
+			await nextFrames();
+			await nextFrames();
+			expect(bar.classList.contains('is-compact')).toBe(false);
+			expect(root.scrollHeight).toBe(length);
+		} finally {
+			root.style.overflowAnchor = '';
+			window.scrollTo(0, 0);
+		}
+	});
+
+	it('lets go of the growth when a compact title bar is taken out, and takes it back with the bar', async () => {
+		unloadTokens = loadTokens();
+		wrapper = await fixture(`
+			<nldd-page sticky-header style="--context-scroll-mode: root">
+				<nldd-top-title-bar slot="header" text="Aanvragen" collapse-anchor="titel"></nldd-top-title-bar>
+				<h1 id="titel" style="margin: 0">Aanvragen</h1>
+				<div style="height: 3000px"></div>
+			</nldd-page>
+		`);
+		try {
+			await nextFrames();
+			window.scrollTo(0, 200);
+			await nextFrames();
+			await nextFrames();
+			const page = wrapper.querySelector<HTMLElement>('nldd-page') ?? wrapper;
+			const bar = page.querySelector('nldd-top-title-bar')!;
+			const growth = () => parseFloat(page.style.getPropertyValue('--_page-header-growth'));
+			const before = growth();
+			expect(before).toBeGreaterThan(0);
+			bar.remove();
+			await nextFrames();
+			expect(growth()).toBe(0);
+			page.prepend(bar);
+			await nextFrames();
+			await nextFrames();
+			expect(bar.classList.contains('is-compact')).toBe(true);
+			expect(growth()).toBe(before);
+		} finally {
+			window.scrollTo(0, 0);
+		}
+	});
+
+	describe('while the document scrolls', () => {
+		// It is there from the press of Tab until the focus has moved.
+		const padding = () => {
+			window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }));
+			const { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement);
+			return [scrollPaddingTop, scrollPaddingBottom];
+		};
+		const rootPage = async (attributes = 'sticky-header sticky-footer') => {
+			unloadTokens = loadTokens();
+			wrapper = await fixture(`
+				<div style="--context-scroll-mode: root; --context-inset-top: 60px; --context-inset-bottom: 20px">
+					<nldd-page ${attributes}>
+						<div slot="header" style="height: 50px">Kop</div>
+						<div style="height: 1500px"></div>
+						<h2 id="anker" style="margin: 0">Dakisolatie</h2>
+						<div style="height: 1500px"></div>
+						<div slot="footer" style="height: 40px">Voet</div>
+					</nldd-page>
+				</div>
+			`);
+			return wrapper.querySelector('nldd-page') ?? wrapper;
+		};
+
+		afterEach(() => window.scrollTo(0, 0));
+
+		it('scrolls an anchor clear of every bar above it', async () => {
+			const el = await rootPage();
+			// 60 around the page, 50 of its header and 24 of the fade.
+			await vi.waitFor(() => expect(padding()).toEqual(['134px', '84px']));
+			const link = document.createElement('a');
+			link.href = '#anker';
+			// As a router does it, without changing the address of the test.
+			link.addEventListener('click', (e) => {
+				e.preventDefault();
+				setTimeout(() => el.querySelector('#anker')!.scrollIntoView({ block: 'start' }), 20);
+			});
+			el.append(link);
+			await nextFrames();
+			link.click();
+			await vi.waitFor(() => expect(el.querySelector('#anker')!.getBoundingClientRect().top).toBeCloseTo(134, 0));
+		});
+
+		it('knows the full height of the bars the first time, for a page that loads at a place', async () => {
+			const read = vi.spyOn(customElements.get('nldd-page')!.prototype, '_readScrollState');
+			try {
+				await rootPage();
+				await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+				const measured = read.mock.results.map((result) => result.value.documentPadding).filter(({ top }) => top > 0);
+				expect(measured[0]).toEqual({ top: 134, bottom: 84 });
+			} finally {
+				read.mockRestore();
+			}
+		});
+
+		it('follows a bar around the page that changes height', async () => {
+			const el = await rootPage();
+			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+			el.parentElement!.style.setProperty('--context-inset-top', '90px');
+			await vi.waitFor(() => expect(padding()[0]).toBe('164px'));
+		});
+
+		it('counts only the bars around it when its own scroll away', async () => {
+			await rootPage('');
+			await vi.waitFor(() => expect(padding()).toEqual(['60px', '20px']));
+		});
+
+		it('gives the space back when it hides, scrolls itself or leaves the document', async () => {
+			const el = await rootPage() as HTMLElement & { readScrollMode(mode: string): void };
+			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+			el.hidden = true;
+			await vi.waitFor(() => expect(padding()).toEqual(['auto', 'auto']));
+			el.hidden = false;
+			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+			el.readScrollMode('nested');
+			await vi.waitFor(() => expect(padding()).toEqual(['auto', 'auto']));
+			el.readScrollMode('root');
+			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+			el.remove();
+			expect(padding()).toEqual(['auto', 'auto']);
+		});
+
+		it.each(['header', 'footer'])('stays where it is when a field in the %s gets focus and text', async (slot) => {
+			const el = await rootPage();
+			const field = document.createElement('input');
+			el.querySelector(`[slot="${slot}"]`)!.replaceChildren(field);
+			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+			window.scrollTo(0, 1000);
+			await nextFrames();
+			field.focus();
+			await userEvent.keyboard('dak');
+			await nextFrames();
+			expect(window.scrollY).toBe(1000);
+		});
+
+		it('goes where Tab leads, clear of the bars, and back to the header without a scroll', async () => {
+			const el = await rootPage();
+			el.querySelector('[slot="header"]')!.innerHTML = '<button id="kop">Kop</button>';
+			el.querySelector('#anker')!.outerHTML = '<div style="position: sticky; top: 134px"><button id="ver">Ver</button></div>';
+			await vi.waitFor(() => expect(padding()[0]).toBe('134px'));
+			await nextFrames();
+			const top = (id: string) => el.querySelector(id)!.getBoundingClientRect().top;
+			el.querySelector<HTMLElement>('#kop')!.focus();
+			await userEvent.keyboard('{Tab}');
+			await nextFrames();
+			// In a sticky element of its own, which was not in view yet.
+			expect(document.activeElement!.id).toBe('ver');
+			expect(top('#ver')).toBeGreaterThanOrEqual(133);
+			expect(top('#ver')).toBeLessThan(window.innerHeight);
+			const at = window.scrollY;
+			await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+			await nextFrames();
+			expect(document.activeElement!.id).toBe('kop');
+			expect(window.scrollY).toBe(at);
+		});
+
+		it('leaves the scroll padding of an app alone', async () => {
+			const style = document.createElement('style');
+			style.textContent = 'html { scroll-padding-top: 7px }';
+			document.head.append(style);
+			try {
+				await rootPage();
+				await vi.waitFor(() => expect(padding()).toEqual(['7px', '84px']));
+			} finally {
+				style.remove();
+			}
+		});
 	});
 
 	describe('a scroller without anything to focus', () => {
