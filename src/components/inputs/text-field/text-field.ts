@@ -81,7 +81,7 @@ function nativeMessage(value: string, pattern: string): string {
 @customElement('nldd-text-field')
 export class NLDDTextField extends DescribedBy(FormAssociated(withTranslations(LitElement, nlddTextFieldTranslations))) {
 
-	static override shadowRootOptions = {
+	static override shadowRootOptions: ShadowRootInit = {
 		...LitElement.shadowRootOptions,
 		delegatesFocus: true,
 	};

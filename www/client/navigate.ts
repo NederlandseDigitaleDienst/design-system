@@ -177,7 +177,6 @@ function focusTitle(main: Element): void {
 	heading.tabIndex = -1;
 	// Focus is there to announce the page, not to show where you are: no ring,
 	// also in Safari, where the reset of nldd-title brings back its own.
-	// @ts-expect-error lib.dom lacks focusVisible; this fails once it has it.
 	const noRing: FocusOptions = { preventScroll: true, focusVisible: false };
 	heading.focus(noRing);
 }

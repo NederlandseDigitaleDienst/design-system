@@ -85,7 +85,7 @@ import {
 @customElement('nldd-date-field')
 export class NLDDDateField extends DescribedBy(FormAssociated(withTranslations(LitElement, nlddDateFieldTranslations))) {
 
-	static override shadowRootOptions = {
+	static override shadowRootOptions: ShadowRootInit = {
 		...LitElement.shadowRootOptions,
 		delegatesFocus: true,
 	};

@@ -1336,7 +1336,7 @@ describe('nldd-combo-box: one input per keystroke', () => {
 		el = await fixture('<nldd-combo-box accessible-label="Naam"><nldd-menu></nldd-menu></nldd-combo-box>');
 		await waitForUpdate(el);
 		const details: unknown[] = [];
-		el.addEventListener('input', (e) => details.push((e as CustomEvent).detail));
+		el.addEventListener('input', (e: Event) => details.push((e as CustomEvent).detail));
 		const input = el.shadowRoot!.querySelector<HTMLInputElement>('input')!;
 		const type = async (value: string) => {
 			input.value = value;

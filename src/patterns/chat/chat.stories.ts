@@ -20,7 +20,7 @@ type Message = HTMLElement & { busy: boolean };
 function focusQuietly(element: HTMLElement): void {
 	element.tabIndex = 0;
 	element.addEventListener('blur', () => element.removeAttribute('tabindex'), { once: true });
-	const quiet: FocusOptions & { focusVisible: boolean } = { preventScroll: true, focusVisible: false };
+	const quiet: FocusOptions = { preventScroll: true, focusVisible: false };
 	element.focus(quiet);
 }
 

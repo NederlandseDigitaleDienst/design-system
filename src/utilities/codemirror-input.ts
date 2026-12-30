@@ -22,7 +22,7 @@ import { deferFocus } from './focus-defer.js';
  * `docToValue()`, `contentAttributes()` and `beforeChangeCheck()`.
  */
 export abstract class NLDDCodeMirrorInput extends DescribedBy(FormAssociated(NLDDCodeMirrorElement)) {
-	static override shadowRootOptions = {
+	static override shadowRootOptions: ShadowRootInit = {
 		...LitElement.shadowRootOptions,
 		delegatesFocus: true,
 	};

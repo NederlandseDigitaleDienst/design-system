@@ -61,7 +61,7 @@ describe('returnFocus', () => {
 		// Nothing to clear, so no blur: that would fire blur and focus events for nothing.
 		const els = setUp(); root = els.root;
 		pointer();
-		els.target.focus({ focusVisible: false } as FocusOptions);
+		els.target.focus({ focusVisible: false });
 		expect(els.target.matches(':focus-visible')).toBe(false);
 		const blur = vi.spyOn(els.target, 'blur');
 		returnFocus(els.target, els.overlay);

@@ -78,7 +78,7 @@ describe('nldd-rich-text-editor changes from outside', () => {
 	it('keeps the caret, the focus and the undo history, and fires no input', async () => {
 		el = await editor();
 		const inputs: string[] = [];
-		el.addEventListener('input', (event) => inputs.push((event as CustomEvent).detail.value));
+		el.addEventListener('input', (event: Event) => inputs.push((event as CustomEvent).detail.value));
 		el.view.dispatch({ selection: { anchor: 12 } });
 		type(el, 12, '!');
 		await waitForUpdate(el);

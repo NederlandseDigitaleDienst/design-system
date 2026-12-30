@@ -431,7 +431,6 @@ export class NLDDSlider extends DescribedBy(FormAssociated(withTranslations(LitE
 	 *  leaves off here. */
 	private _focusThumb(thumb: 'start' | 'end', pointer = false): void {
 		const input = this.shadowRoot?.querySelector<HTMLInputElement>(`.slider__input--${thumb}`);
-		// @ts-expect-error lib.dom lacks focusVisible; this fails once it has it.
 		const noRing: FocusOptions = { focusVisible: false };
 		input?.focus(pointer ? noRing : undefined);
 	}

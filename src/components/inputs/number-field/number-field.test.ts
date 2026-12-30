@@ -402,7 +402,7 @@ describe('nldd-number-field – typing & clamping on commit', () => {
 		await waitForUpdate(el);
 		const inputs: Array<number | null> = [];
 		const changes: Array<number | null> = [];
-		el.addEventListener('input', (e) => inputs.push((e as CustomEvent).detail.value));
+		el.addEventListener('input', (e: Event) => inputs.push((e as CustomEvent).detail.value));
 		el.addEventListener('change', (e) => changes.push((e as CustomEvent).detail.value));
 		const input = type(el, '5');
 		await waitForUpdate(el);
@@ -637,7 +637,7 @@ describe('nldd-number-field – spin-buttons', () => {
 	it('fires only its own input event, with the value, not the native one of the inner input', async () => {
 		el = await fixture('<nldd-number-field></nldd-number-field>');
 		const details: unknown[] = [];
-		el.addEventListener('input', (event) => details.push((event as CustomEvent).detail));
+		el.addEventListener('input', (event: Event) => details.push((event as CustomEvent).detail));
 		const input = el.shadowRoot!.querySelector('input')!;
 		input.value = '5';
 		input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));

@@ -44,7 +44,7 @@ import { nlddPasswordFieldTranslations } from './password-field.i18n.js';
 @customElement('nldd-password-field')
 export class NLDDPasswordField extends DescribedBy(FormAssociated(withTranslations(LitElement, nlddPasswordFieldTranslations))) {
 
-	static override shadowRootOptions = {
+	static override shadowRootOptions: ShadowRootInit = {
 		...LitElement.shadowRootOptions,
 		delegatesFocus: true,
 	};

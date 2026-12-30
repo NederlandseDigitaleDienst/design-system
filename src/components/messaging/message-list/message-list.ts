@@ -152,7 +152,7 @@ import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
 
 const isMessage = (el: Element | null | undefined): el is NLDDMessage => el?.localName === 'nldd-message';
 /** Whether it stands for someone who is typing, or an answer of which no text came yet. */
-const isTyping = (el: Element): boolean => isMessage(el) && el.busy && (el.hidden || !el._hasText);
+const isTyping = (el: Element): boolean => isMessage(el) && el.busy && (Boolean(el.hidden) || !el._hasText);
 
 
 // # Keys and clicks
