@@ -881,6 +881,22 @@ describe('nldd-token-field no-filter', () => {
 		expect(highlighted()).toEqual(['be']);
 	});
 
+	it('says the option that is highlighted once the app renamed the one before', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="Duitsland" value="de"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const [first, second] = el.querySelectorAll('nldd-menu-item');
+		input.focus();
+		input.value = 'land';
+		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		await expect.poll(() => input.ariaActiveDescendantElement ?? null).toBe(first);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		first.text = 'Oranje';
+		await expect.poll(() => first.hidden).toBe(true);
+		await expect.poll(() => input.ariaActiveDescendantElement ?? null).toBe(second);
+		expect(second.hasAttribute('highlighted')).toBe(true);
+	});
+
 	it('leaves the option visible with no-filter', async () => {
 		const item = await typeServerQuery('no-filter');
 		expect(item.hasAttribute('hidden')).toBe(false);

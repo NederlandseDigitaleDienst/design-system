@@ -830,12 +830,11 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		const before = this._menu;
 		if (!this._list.connect(this.shadowRoot?.querySelector('slot'))) return;
 		before?.removeEventListener('keydown', this._handleMenuKeydown);
-		// The one that went tells nothing any more, also not that it closed.
+		// The one before tells nothing any more, also not that it closed.
 		this._isOpen = false;
 		this._activeOption = null;
+		this._menu!.addEventListener('keydown', this._handleMenuKeydown);
 		this._sheet.handleMenuChange();
-		if (!this._menu) return;
-		this._menu.addEventListener('keydown', this._handleMenuKeydown);
 		this._hideSelectedMenuItems();
 	}
 
@@ -958,10 +957,15 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	 *  it is, and not on what matches best. */
 	private _filterAgain(): void {
 		const highlighted = this._menu?.getHighlighted();
+		// Let go of the option first: Safari 27.3 crashes on a hidden active
+		// descendant while something reads its accessibility tree.
+		setActiveDescendant(this._input, null);
 		this._sheet.filter(this._text);
-		if (highlighted?.hidden) return;
-		this._list.clearHighlight();
-		highlighted?.setAttribute('highlighted', '');
+		if (!highlighted?.hidden) {
+			this._list.clearHighlight();
+			highlighted?.setAttribute('highlighted', '');
+		}
+		this._updateActiveDescendant();
 	}
 
 	public _closeMenu(): void {

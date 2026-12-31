@@ -76,10 +76,9 @@ export class FieldSheetController implements ReactiveController {
 		_host.addController(this);
 	}
 
-	/** Without a menu there is nothing to put in it, and the field stays a field.
-	 *  An open sheet stays: an app can leave the menu out while it has no options. */
+	/** Without a menu there is nothing to put in it, and the field stays a field. */
 	get isUsed(): boolean {
-		return this._isSmallScreen && !this._host.readonly && (this.isOpen || this._parts.list.menu !== null);
+		return this._isSmallScreen && !this._host.readonly && this._parts.list.menu !== null;
 	}
 
 	get element(): NLDDFieldSheet | null {
@@ -258,11 +257,11 @@ export class FieldSheetController implements ReactiveController {
 
 	// — Options ————————————————————————————————————————————————————————————————
 
-	/** The menu in the sheet went, or another one took its place. */
+	/** Another menu took the place of the one in the sheet. */
 	handleMenuChange(): void {
 		const { menu } = this._parts.list;
-		if (!this.isOpen) return;
-		if (menu) menu._byTap = this._host._byTap;
+		if (!this.isOpen || !menu) return;
+		menu._byTap = this._host._byTap;
 		this.filter(this.query);
 		this.handleItemsChange();
 	}
@@ -279,6 +278,7 @@ export class FieldSheetController implements ReactiveController {
 	private _sync(): void {
 		const { list } = this._parts;
 		const { menu } = list;
+		if (!menu) return;
 		if (this._hasOptions !== list.hasVisibleItems) {
 			this._hasOptions = !this._hasOptions;
 			this._host.requestUpdate();
@@ -287,12 +287,12 @@ export class FieldSheetController implements ReactiveController {
 			this._clear();
 			return;
 		}
-		const current = menu?.getHighlighted();
-		if (menu && (!current || !menu._getVisibleItems().includes(current))) {
+		const current = menu.getHighlighted();
+		if (!current || !menu._getVisibleItems().includes(current)) {
 			list.clearHighlight();
 			if (list.hasVisibleItems) menu.moveHighlight('next');
 		}
-		const highlighted = menu?.getHighlighted() ?? null;
+		const highlighted = menu.getHighlighted();
 		// Let go of an option that went first: Safari 27.3 crashes on a hidden
 		// active descendant while something reads its accessibility tree.
 		if (!highlighted) this._host._activeOption = null;

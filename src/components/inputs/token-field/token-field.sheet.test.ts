@@ -248,5 +248,21 @@ describe('nldd-token-field on a small screen', () => {
 		expect(sheet().shadowRoot!.querySelector('dialog')!.open).toBe(true);
 		expect(sheet().input!.value).toBe('xyz');
 		expect(items()[0].getBoundingClientRect().height).toBeGreaterThan(0);
+		// The first one empties the search.
+		await userEvent.keyboard('{Escape}{Escape}');
+		await expect.poll(() => sheet().shadowRoot!.querySelector('dialog')!.open).toBe(false);
+		await userEvent.keyboard('n');
+		await expect.poll(() => sheet().input!.value).toContain('n');
+	});
+
+	it('gives the focus back in a field that takes text, also with the menu away', async () => {
+		await render('allow-custom');
+		await open();
+		el.querySelector('nldd-menu')!.remove();
+		await settle(60);
+		await userEvent.keyboard('{Escape}');
+		await expect.poll(() => sheet().shadowRoot!.querySelector('dialog')!.open).toBe(false);
+		await userEvent.keyboard('z');
+		await expect.poll(() => sheet().input!.value).toBe('z');
 	});
 });

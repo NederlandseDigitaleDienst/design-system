@@ -432,12 +432,6 @@ describe('nldd-combo-box on a small screen', () => {
 		await expect.poll(() => [...next.querySelectorAll('nldd-menu-item')].map((item) => item.hidden)).toEqual([false, true]);
 	});
 
-	it('is an ordinary field again when the menu goes', async () => {
-		await render('allow-custom');
-		menu().remove();
-		await expect.poll(() => input().inputMode).toBe('');
-	});
-
 	it('can be typed in right after the screen grew with the sheet open', async () => {
 		await render();
 		await open();
@@ -461,5 +455,21 @@ describe('nldd-combo-box on a small screen', () => {
 		expect(sheet().shadowRoot!.querySelector('dialog')!.open).toBe(true);
 		expect(sheet().input!.value).toBe('xyz');
 		expect(items()[0].getBoundingClientRect().height).toBeGreaterThan(0);
+		// The first one empties the search.
+		await userEvent.keyboard('{Escape}{Escape}');
+		await expect.poll(() => sheet().shadowRoot!.querySelector('dialog')!.open).toBe(false);
+		await userEvent.keyboard('n');
+		await expect.poll(() => sheet().input!.value).toContain('n');
+	});
+
+	it('gives the focus back in a field that takes text, also with the menu away', async () => {
+		await render('allow-custom');
+		await open();
+		el.querySelector('nldd-menu')!.remove();
+		await settle(60);
+		await userEvent.keyboard('{Escape}');
+		await expect.poll(() => sheet().shadowRoot!.querySelector('dialog')!.open).toBe(false);
+		await userEvent.keyboard('z');
+		await expect.poll(() => sheet().input!.value).toBe('z');
 	});
 });

@@ -66613,7 +66613,7 @@
                   }
                 }
               ],
-              "description": "Takes the menu in `slot`, if it is another one than it has, or lets go of\none that went."
+              "description": "Takes the menu in `slot`, if it is another one than it has. One that went\nstays: an app can leave it out while it has no options."
             },
             {
               "kind": "method",
@@ -66797,7 +66797,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Without a menu there is nothing to put in it, and the field stays a field.\nAn open sheet stays: an app can leave the menu out while it has no options.",
+              "description": "Without a menu there is nothing to put in it, and the field stays a field.",
               "readonly": true
             },
             {
@@ -66997,7 +66997,7 @@
                   "text": "void"
                 }
               },
-              "description": "The menu in the sheet went, or another one took its place."
+              "description": "Another menu took the place of the one in the sheet."
             },
             {
               "kind": "method",
