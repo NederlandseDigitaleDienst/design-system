@@ -542,6 +542,53 @@ describe('nldd-one-time-code-field', () => {
 		expect(el.value).toBe(code);
 	});
 
+	describe('filled in by the browser or the phone', () => {
+		const autofilled = () => el.shadowRoot!.querySelector('.one-time-code-field')!.classList.contains('is-autofilled');
+
+		it('shows a code that arrives as one piece of text, over what was there', async () => {
+			const unloadTokens = loadTokens();
+			el = await fixture('<nldd-one-time-code-field value="12"></nldd-one-time-code-field>');
+			const before = getComputedStyle(boxes()[0]).backgroundColor;
+			el.focus();
+			await beforeInput('insertText', '987654');
+			expect(el.value).toBe('987654');
+			expect(autofilled()).toBe(true);
+			expect(getComputedStyle(boxes()[0]).backgroundColor).not.toBe(before);
+			unloadTokens();
+		});
+
+		it('shows a code that is put in the input itself, also after a second event for it', async () => {
+			el = await fixture('<nldd-one-time-code-field></nldd-one-time-code-field>');
+			await type('123456');
+			await type('123456');
+			expect(autofilled()).toBe(true);
+		});
+
+		it('looks as typed again after a correction or a new value', async () => {
+			el = await fixture('<nldd-one-time-code-field></nldd-one-time-code-field>');
+			el.focus();
+			await beforeInput('insertText', '123456');
+			await beforeInput('deleteContentBackward');
+			expect(autofilled()).toBe(false);
+			await beforeInput('insertText', '123456');
+			el.value = '654321';
+			await el.updateComplete;
+			expect(autofilled()).toBe(false);
+		});
+
+		it('leaves a typed and a pasted code as they are', async () => {
+			el = await fixture('<nldd-one-time-code-field></nldd-one-time-code-field>');
+			el.focus();
+			for (const digit of '123456') await beforeInput('insertText', digit);
+			expect(autofilled()).toBe(false);
+			const data = new DataTransfer();
+			data.setData('text/plain', '987654');
+			input().dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertFromPaste', dataTransfer: data, cancelable: true }));
+			await el.updateComplete;
+			expect(autofilled()).toBe(false);
+		});
+	});
+
 	it('fires complete again after a correction that leaves the code full', async () => {
 		el = await fixture('<nldd-one-time-code-field length="4"></nldd-one-time-code-field>');
 		const complete = vi.fn();

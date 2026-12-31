@@ -15,6 +15,7 @@ export const oneTimeCodeFieldStyles = css`
 		--_one-time-code-field-box-width: var(--primitives-space-32);
 		--_one-time-code-field-box-corner-radius: var(--semantics-controls-md-corner-radius);
 		--_one-time-code-field-box-background-color: var(--semantics-input-fields-background-color);
+		--_one-time-code-field-content-color: var(--semantics-content-color);
 		--_one-time-code-field-font: var(--semantics-input-fields-md-text-font);
 		--_one-time-code-field-box-font: var(--primitives-font-monospace-md-regular-flat);
 		--_one-time-code-field-caret-width: var(--semantics-input-fields-caret-width);
@@ -91,6 +92,13 @@ export const oneTimeCodeFieldStyles = css`
 		opacity: var(--primitives-opacity-disabled);
 	}
 
+	.one-time-code-field.is-autofilled,
+	.one-time-code-field:has(input:-webkit-autofill),
+	.one-time-code-field:has(input:autofill) {
+		--_one-time-code-field-box-background-color: var(--semantics-input-fields-is-autofill-background-color);
+		--_one-time-code-field-content-color: var(--semantics-input-fields-is-autofill-content-color);
+	}
+
 
 	/* # Elements */
 
@@ -116,10 +124,11 @@ export const oneTimeCodeFieldStyles = css`
 		background: transparent;
 	}
 
-	.one-time-code-field__input:-webkit-autofill,
-	.one-time-code-field__input:autofill {
-		box-shadow: 0 0 0 999px transparent inset;
-		-webkit-text-fill-color: transparent;
+	/* The input lies over the boxes, and the background a browser gives it
+	   cannot be overridden: it would hide the code. */
+	:host(:not([data-fit="field"])) .one-time-code-field__input:-webkit-autofill,
+	:host(:not([data-fit="field"])) .one-time-code-field__input:autofill {
+		opacity: 0;
 	}
 
 	:host([disabled]) .one-time-code-field__input {
@@ -143,8 +152,8 @@ export const oneTimeCodeFieldStyles = css`
 		flex-shrink: 1;
 		align-items: center;
 		justify-content: center;
-		--context-content-color: var(--semantics-content-color);
-		color: var(--semantics-content-color);
+		--context-content-color: var(--_one-time-code-field-content-color);
+		color: var(--_one-time-code-field-content-color);
 		font: var(--_one-time-code-field-box-font);
 	}
 
@@ -297,8 +306,8 @@ export const oneTimeCodeFieldStyles = css`
 		min-width: 0;
 		height: 100%;
 		flex-grow: 1;
-		--context-content-color: var(--semantics-content-color);
-		color: var(--semantics-content-color);
+		--context-content-color: var(--_one-time-code-field-content-color);
+		color: var(--_one-time-code-field-content-color);
 		font: var(--_one-time-code-field-box-font);
 		letter-spacing: var(--_one-time-code-field-letter-spacing);
 		caret-color: var(--_one-time-code-field-caret-color);
