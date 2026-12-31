@@ -20,6 +20,8 @@ here; consult the commit history if you need that level of detail.
 
 ### Added
 
+- **`nldd-avatar` has a `badge` slot**, for the state of a person, such as online ([#633](https://github.com/NederlandseDigitaleDienst/design-system/issues/633)). The badge stands at the bottom right, never outside the width and height of the shape, and is part of the name: a screen reader and the tooltip say "Noor Bakker, Online". On a `decorative` avatar only the badge is heard. In `nldd-avatar-group` the list behind the "+N" button says it too.
+- **`nldd-badge outline` shows a dot as an open ring**, for the counterpart of a filled one. Offline beside online then differs in more than color. In forced colors a dot without `outline` is now filled, where it was always open.
 - **`nldd-search`** searches in an overlay. Put the button or `nldd-search-field` that opens it in the `trigger` slot. A field there opens it on a click or as soon as someone types, and what was typed goes along. Put the results in one or more `<nldd-list type="listbox">`: the arrow keys go through all of them, and Enter follows the active one. Opened with a tap, no result is active: Enter puts the on-screen keyboard away, and a tap opens a result. `filters` holds controls under the field, `suggestions` what shows before someone types, and `empty` what shows when nothing matches. Recent searches are rows as well, which the app shows while the field is empty and keeps itself. `placement="top"` puts the window over the bar the field is in.
 - **`nldd-search-field` can show suggestions while someone types.** Put an `nldd-menu` with the items that fit in the `suggestions` slot. The field opens it, handles the arrow keys, Enter and Escape, and tells a screen reader about them. Enter searches for the typed text until an arrow key picks a suggestion. A choice fires `select` on the item and leaves the value alone, so it can add a filter.
 - **`no-light-dismiss` on `nldd-sheet`** keeps the sheet open on a click beside it, as on `nldd-window`. Use it for a form with filled-in fields. Escape and the dismiss button still close it.
@@ -35,6 +37,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **`nldd-avatar` is round in forced colors.** The border it gets there came on top of its height, which made it an oval.
 - **The label of `nldd-split-button` wraps when the button does not fit**, as on `nldd-button`. It stayed on one line, so on a narrow screen with larger text the page scrolled sideways.
 - **`nldd-sheet` with `height="fit-content"` is as high as the `nldd-page` or `nldd-container` in it.** It was 0px high.
 - **`nldd-tab-bar` measures again when the text gets larger**, so tabs that no longer fit go to "Meer tabs" instead of being cut off.

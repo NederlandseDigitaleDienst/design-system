@@ -39,6 +39,7 @@ export default {
 		customColor: '',
 		size: 'md',
 		pulse: false,
+		outline: false,
 		text: '',
 		number: '3',
 		max: 99,
@@ -71,6 +72,13 @@ export default {
 		pulse: {
 			control: 'boolean',
 			description: 'Laat een ring uit de badge groeien en vervagen',
+			table: {
+				defaultValue: { summary: false },
+			},
+		},
+		outline: {
+			control: 'boolean',
+			description: 'Toont een stip als open ring. Doet niets bij tekst, een aantal of een icoon',
 			table: {
 				defaultValue: { summary: false },
 			},
@@ -117,7 +125,7 @@ export default {
 	},
 };
 
-const Template = ({ color, customColor, size, pulse, text, number, max, icon, accessibleLabel, decorative }: Record<string, any>) => {
+const Template = ({ color, customColor, size, pulse, outline, text, number, max, icon, accessibleLabel, decorative }: Record<string, any>) => {
 	const parsed = number === '' || number === null || number === undefined ? undefined : Number(number);
 	return html`
 		<nldd-badge
@@ -125,6 +133,7 @@ const Template = ({ color, customColor, size, pulse, text, number, max, icon, ac
 			custom-color=${customColor || nothing}
 			size=${size}
 			?pulse=${pulse}
+			?outline=${outline}
 			text=${text || nothing}
 			number=${Number.isFinite(parsed) ? parsed! : nothing}
 			max=${max}
@@ -289,6 +298,49 @@ export const Stip = {
 		docs: {
 			description: {
 				story: 'Zonder text of number verschijnt automatisch een stip, voor een "nieuw" of "ongelezen"-indicatie.',
+			},
+		},
+	},
+};
+
+export const OpenStip = {
+	render: () => html`
+		<nldd-container
+			layout="row"
+			gap="24"
+		>
+			<nldd-container
+				layout="row"
+				gap="8"
+				width="fit-content"
+				vertical-alignment="center"
+			>
+				<nldd-badge
+					color="success"
+					decorative
+				></nldd-badge>
+				<nldd-text text="Online"></nldd-text>
+			</nldd-container>
+			<nldd-container
+				layout="row"
+				gap="8"
+				width="fit-content"
+				vertical-alignment="center"
+			>
+				<nldd-badge
+					color="neutral"
+					outline
+					decorative
+				></nldd-badge>
+				<nldd-text text="Offline"></nldd-text>
+			</nldd-container>
+		</nldd-container>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Met `outline` is de stip open. Zo verschillen twee toestanden ook voor wie de kleur niet ziet, zoals online en offline.',
 			},
 		},
 	},

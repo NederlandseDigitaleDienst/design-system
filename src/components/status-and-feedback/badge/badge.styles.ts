@@ -22,6 +22,7 @@ export const badgeStyles = css`
 		--_badge-dot-size: var(--primitives-space-12);
 		--_badge-icon-size: var(--primitives-space-14);
 		--_badge-icon-offset-correction: var(--primitives-space-1);
+		--_badge-outline-width: var(--primitives-border-width-regular);
 		--_badge-ring-thickness: var(--semantics-surfaces-ring-thickness);
 		--_badge-ring-color: var(--context-background-color);
 		--_badge-pulse-spread: var(--primitives-space-8);
@@ -189,6 +190,25 @@ export const badgeStyles = css`
 		width: var(--_badge-dot-size);
 		height: var(--_badge-dot-size);
 		padding: 0;
+	}
+
+	/* Filled, not see-through: on a photo a hole would not read as open. */
+	.badge--outline {
+		box-shadow:
+			0 0 0 var(--_badge-ring-thickness) var(--_badge-ring-color),
+			inset 0 0 0 var(--_badge-outline-width) var(--_badge-background-color);
+		background-color: var(--_badge-ring-color);
+	}
+
+	@media (forced-colors: active) {
+		.badge--dot {
+			background-color: CanvasText;
+		}
+
+		.badge--outline {
+			border-width: var(--_badge-outline-width);
+			background-color: Canvas;
+		}
 	}
 
 	.badge--icon-only {

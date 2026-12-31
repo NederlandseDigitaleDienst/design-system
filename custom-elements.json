@@ -6014,7 +6014,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Shows several avatars as one group: they overlap, and each one gets a ring in the surface color so they stay apart where they meet. The ring uses the same mechanism as the badge, so on a colored surface you hand the color over through `--context-background-color`. Slot `nldd-avatar` elements, not bare `img`. An avatar already knows what to do with a dead image, when to fall back to initials, and how to show its name as a tooltip; a loose image would have to reproduce all of that and cannot do the last one. Set `decorative` when the names already stand beside the group as text; otherwise give every avatar a name, because the group itself describes nobody. The size applies to the whole group: it is imposed on the avatars, a slotted `img` included. That keeps the row on one line whatever a consumer hands over. Avatars that are links or buttons need size 32 or larger: they overlap, so each keeps only part of its width as a target (WCAG 2.5.8). On sm the list behind the button is a bottom sheet with a title bar, which names the group (its `accessible-label`) and closes it. The row never overflows its container. Where there is no room for every avatar, the group shows as many as fit and puts the rest behind the \"+N\" button, as `max` does; `max` is then the most it shows, not a fixed count.",
+          "description": "Shows several avatars as one group: they overlap, and each one gets a ring in the surface color so they stay apart where they meet. The ring uses the same mechanism as the badge, so on a colored surface you hand the color over through `--context-background-color`. Slot `nldd-avatar` elements, not bare `img`. An avatar already knows what to do with a dead image, when to fall back to initials, and how to show its name as a tooltip; a loose image would have to reproduce all of that and cannot do the last one. Set `decorative` when the names already stand beside the group as text; otherwise give every avatar a name, because the group itself describes nobody. An avatar keeps its badge in the group, and in the list behind the button the name has what the badge says after it. The size applies to the whole group: it is imposed on the avatars, a slotted `img` included. That keeps the row on one line whatever a consumer hands over. Avatars that are links or buttons need size 32 or larger: they overlap, so each keeps only part of its width as a target (WCAG 2.5.8). On sm the list behind the button is a bottom sheet with a title bar, which names the group (its `accessible-label`) and closes it. The row never overflows its container. Where there is no room for every avatar, the group shows as many as fit and puts the rest behind the \"+N\" button, as `max` does; `max` is then the most it shows, not a fixed count.",
           "name": "NLDDAvatarGroup",
           "members": [
             {
@@ -6150,7 +6150,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Shows one person or organization as a compact, round (person) or rounded (organization) representation. The content follows a fixed fallback chain: an image when `src` loads, otherwise the initials (from `initials` or derived from `name`), and otherwise a fallback icon. `variant` sets both the shape and the fallback icon: `person` gives a circle with a person icon, `organization` a rounded square with a building icon. The shape belongs to the meaning and cannot be set on its own. Override the fallback icon with `icon` where that helps. Without `size` the avatar scales with its container, like `nldd-icon`; a fixed size (the same spacer-aligned scale, 16 through 96) is the exception. The initials and the icon scale along. Wide initials (WW, MMM) are scaled down automatically so they stay inside the shape. Four characters fit an organization acronym such as LVVN or JenV; they read well from 40px, so below that pick a shorter form. Accessibility: the host element carries the meaning. With a `name` (and without `decorative`) it gets `role=\"img\"` with the name as its label. When the name already stands beside it as text, in an identity for instance, set `decorative` so the avatar stays hidden from assistive software. A dead `src` falls back to the initials or the icon, never to a broken-image icon.",
+          "description": "Shows one person or organization as a compact, round (person) or rounded (organization) representation. The content follows a fixed fallback chain: an image when `src` loads, otherwise the initials (from `initials` or derived from `name`), and otherwise a fallback icon. `variant` sets both the shape and the fallback icon: `person` gives a circle with a person icon, `organization` a rounded square with a building icon. The shape belongs to the meaning and cannot be set on its own. Override the fallback icon with `icon` where that helps. Without `size` the avatar scales with its container, like `nldd-icon`; a fixed size (the same spacer-aligned scale, 16 through 96) is the exception. The initials and the icon scale along. Wide initials (WW, MMM) are scaled down automatically so they stay inside the shape. Four characters fit an organization acronym such as LVVN or JenV; they read well from 40px, so below that pick a shorter form. Accessibility: the host element carries the meaning. With a `name` (and without `decorative`) it gets `role=\"img\"` with the name as its label. When the name already stands beside it as text, in an identity for instance, set `decorative` so the avatar stays hidden from assistive software. A dead `src` falls back to the initials or the icon, never to a broken-image icon. A badge in the `badge` slot shows the state of the person, such as online. It stands at the bottom right, within the width and height of the shape, and is part of the name: \"Noor Bakker, Online\", in the tooltip too. On a `decorative` avatar only the badge is heard, since the name stands beside it but the state does not. Show offline as an open dot (`outline`) where the difference matters, and leave the badge out where only who is online counts.",
           "name": "NLDDAvatar",
           "members": [
             {
@@ -6565,7 +6565,14 @@
           "related": [
             "nldd-identity",
             "nldd-avatar-group",
+            "nldd-badge",
             "nldd-image"
+          ],
+          "slots": [
+            {
+              "name": "badge",
+              "description": "An `nldd-badge` for the state of the person or organization, and nothing else. Give a dot an `accessible-label`, such as \"Online\". Use `size=\"sm\"` on an avatar under 40px, and for a count under 64px, which else covers the initials, and no badge under 24px, where it covers too much. A `decorative` badge is not heard."
+            }
           ]
         }
       ],
@@ -59835,7 +59842,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Shows the state of something, or how much of it there is: a status, a number of unread messages, a dot saying something is new. What it says is decided by the system, and it changes without anyone touching it. A badge is never interactive. It shows text, a number and/or an icon; with no content it becomes a dot. Put it in a corner of another element (an icon, for instance) or on its own. For a property someone assigns to something, such as a category, a role or a certification, use `nldd-tag`. For standalone data the user works with, such as a chosen person or an active filter, use `nldd-token`.",
+          "description": "Shows the state of something, or how much of it there is: a status, a number of unread messages, a dot saying something is new. What it says is decided by the system, and it changes without anyone touching it. A badge is never interactive. It shows text, a number and/or an icon; with no content it becomes a dot. Put it in a corner of another element (an icon, for instance) or on its own. An open dot (`outline`) beside a filled one gives two states that also differ without color, such as offline and online. For a property someone assigns to something, such as a category, a role or a certification, use `nldd-tag`. For standalone data the user works with, such as a chosen person or an active filter, use `nldd-token`.",
           "name": "NLDDBadge",
           "members": [
             {
@@ -59881,6 +59888,16 @@
             },
             {
               "kind": "field",
+              "name": "outline",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "outline",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "text",
               "type": {
                 "text": "string"
@@ -59916,7 +59933,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "icon"
+              "attribute": "icon",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -59925,7 +59943,8 @@
                 "text": "string"
               },
               "default": "''",
-              "attribute": "accessible-label"
+              "attribute": "accessible-label",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -59993,6 +60012,15 @@
               "default": "false",
               "fieldName": "pulse",
               "description": "Grows a ring out of the badge and fades it, for something happening right now (a live connection, an outage). Respects `prefers-reduced-motion`."
+            },
+            {
+              "name": "outline",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "outline",
+              "description": "Shows a dot as an open ring in its color, filled with the surface color. For the counterpart of a filled dot, such as offline beside online: the two then differ in more than color. Only for a dot; with text, a number or an icon it does nothing."
             },
             {
               "name": "text",

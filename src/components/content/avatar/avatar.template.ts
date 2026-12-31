@@ -15,7 +15,7 @@ export function avatarTemplate(component: NLDDAvatar): TemplateResult {
 	const linkHint = hintKey ? component._t(`components.avatar.${hintKey}`) : '';
 	// The control shows no text of its own, so its name comes from
 	// accessible-label (or the name it already carries), plus the link hint.
-	const controlLabel = [component.accessibleLabel || component.name, linkHint]
+	const controlLabel = [component.accessibleLabel || component.name, component._badgeLabel, linkHint]
 		.filter(Boolean).join(', ') || nothing;
 	// sizes="auto" (valid because the image is lazy) resolves srcset against the
 	// avatar's real rendered width; without a fixed size we can't know it here,
@@ -69,10 +69,11 @@ export function avatarTemplate(component: NLDDAvatar): TemplateResult {
 
 	// The name as a tooltip, like nldd-icon-button does for its label: an avatar
 	// shows no text, so without this the name is readable by assistive software
-	// and by nobody else. Decorative avatars have nothing to say here.
-	const tooltipText = component.decorative ? '' : (component.accessibleLabel || component.name);
+	// and by nobody else. A decorative avatar has only its badge to explain.
+	const tooltipText = [component.decorative ? '' : (component.accessibleLabel || component.name), component._badgeLabel]
+		.filter(Boolean).join(', ');
 
-	return tooltipText && component.tooltipTiming !== 'never'
+	const avatar = tooltipText && component.tooltipTiming !== 'never'
 		? html`
 			<nldd-tooltip
 				text=${tooltipText}
@@ -82,4 +83,18 @@ export function avatarTemplate(component: NLDDAvatar): TemplateResult {
 			</nldd-tooltip>
 		`
 		: shape;
+
+	// Beside the shape, which clips what is in it. Hidden from assistive
+	// software: what the badge says is in the name.
+	return html`
+		${avatar}
+		<div class="avatar__badge"
+			aria-hidden="true"
+		>
+			<slot
+				name="badge"
+				@slotchange=${component._syncBadge}
+			></slot>
+		</div>
+	`;
 }
