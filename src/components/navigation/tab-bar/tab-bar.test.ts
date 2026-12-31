@@ -1480,14 +1480,14 @@ describe('nldd-tab-bar – while the page loads', () => {
 	});
 });
 
-describe('nldd-tab-bar – text probe', () => {
+describe('nldd-tab-bar – text measure', () => {
 	it('stays the same element when `navigation` changes, as its size is observed', async () => {
 		const bar = await fixture<NLDDTabBar>('<nldd-tab-bar><nldd-tab-bar-item text="Een"></nldd-tab-bar-item></nldd-tab-bar>');
-		const probe = bar.shadowRoot!.querySelector('.tab-bar__text-probe');
+		const measure = bar.shadowRoot!.querySelector('.tab-bar__text-measure');
 		bar.navigation = true;
 		await bar.updateComplete;
 		expect(bar.shadowRoot!.querySelector('nav')).not.toBeNull();
-		expect(bar.shadowRoot!.querySelector('.tab-bar__text-probe')).toBe(probe);
+		expect(bar.shadowRoot!.querySelector('.tab-bar__text-measure')).toBe(measure);
 		cleanup(bar);
 	});
 });

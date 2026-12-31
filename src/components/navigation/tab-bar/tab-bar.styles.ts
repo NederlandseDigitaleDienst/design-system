@@ -58,7 +58,7 @@ export const tabBarStyles = css`
 		justify-content: center;
 	}
 
-	.tab-bar__text-probe {
+	.tab-bar__text-measure {
 		position: absolute;
 		top: 0;
 		left: 0;
@@ -68,7 +68,7 @@ export const tabBarStyles = css`
 		white-space: nowrap;
 	}
 
-	.tab-bar__text-probe::before {
+	.tab-bar__text-measure::before {
 		content: 'mm';
 	}
 

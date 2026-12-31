@@ -381,7 +381,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		// The bar shrink-wraps its tabs, so it does not grow when its container
 		// does; the parent is watched too, or tabs in the menu never come back.
 		this._sized = this.parentElement ? [this, this.parentElement] : [this];
-		if (this.hasUpdated) this._sized.push(this._textProbe);
+		if (this.hasUpdated) this._sized.push(this._textMeasure);
 		this._sized.forEach(target => observeSize(target, this));
 		this._itemObserver = new MutationObserver(this._onItemsMutated);
 		this._itemObserver.observe(this, { subtree: true, attributes: true, attributeFilter: ['text', 'icon', 'current', 'variant', 'size', ...BADGE_ATTRIBUTES] });
@@ -578,13 +578,13 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 	}
 
 	/** Changes width with the text, also when the bar and its parent do not. */
-	private get _textProbe(): Element {
-		return this.shadowRoot!.querySelector('.tab-bar__text-probe')!;
+	private get _textMeasure(): Element {
+		return this.shadowRoot!.querySelector('.tab-bar__text-measure')!;
 	}
 
 	override firstUpdated(): void {
-		this._sized.push(this._textProbe);
-		observeSize(this._textProbe, this);
+		this._sized.push(this._textMeasure);
+		observeSize(this._textMeasure, this);
 		this._hasCustomLabel = Boolean(this.accessibleLabel);
 		this._syncItems();
 	}

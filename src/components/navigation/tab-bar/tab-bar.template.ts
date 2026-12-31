@@ -69,10 +69,10 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 			</div>
 		`;
 
-	// The probe is observed, so it has to stay when `nav` and `div` swap.
+	// The measure is observed, so it has to stay when `nav` and `div` swap.
 	return html`
 		${bar}
-		<span class="tab-bar__text-probe"
+		<span class="tab-bar__text-measure"
 			aria-hidden="true"
 		></span>
 	`;
