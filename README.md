@@ -218,6 +218,8 @@ Verder horen bij dit project een [gedragscode](./docs/CODE_OF_CONDUCT.md), een [
 
 Publieke repositories van overheidsorganisaties die `@nldd/design-system` gebruiken, met de plek waar je het resultaat kunt bekijken. Een project staat hier als het de componenten of de tokens gebruikt en de broncode of de site voor iedereen te openen is. Ontbreekt jouw project? [Maak een issue aan](https://github.com/NederlandseDigitaleDienst/design-system/issues) of stuur een pull request op deze lijst.
 
+![Lijngrafiek van het aantal projecten dat het NLDD Designsysteem gebruikt, per maand opgeteld. De cijfers staan in docs/usage/projects.json.](./docs/usage/chart.svg)
+
 ### Nederlandse Digitale Dienst
 
 De [Nederlandse Digitale Dienst](https://digitaledienst.overheid.nl) is gestart met RegelRecht, Fundament en MijnOverheid Zakelijk. De broncode van Fundament en MijnOverheid Zakelijk staat in andere GitHub-organisaties dan die van de dienst.

@@ -202,6 +202,24 @@ Een voorbeeld staat altijd op een podium (`site-stage`, `www/client/stage.ts`). 
 
 `npm run test:a11y` haalt axe over elke pagina en elk voorbeeld. Een bevinding op de site zelf faalt altijd. Bevindingen in voorbeelden staan in `www/a11y-baseline.json`: een nieuwe faalt, en een opgeloste moet eruit (`npm run test:a11y -- --update`). `www/client/stories.test.ts` rendert elke story, en `www/build/site.test.mjs` controleert dat elke interne link naar een bestaande pagina gaat.
 
+## Lijst van projecten
+
+De README heeft onder "Waar het designsysteem draait" een grafiek en een lijst van projecten. De grafiek (`docs/usage/chart.svg`) komt uit `docs/usage/projects.json`, met per project de datum van de eerste commit die het pakket gebruikt. Komt er een project bij of gaat er een weg:
+
+1. **Zoek wat er mist.** De codezoeker van GitHub mist repositories. Lees dus per organisatie de `package.json` van elke publieke repository, ook in submappen, en zoek in HTML naar `@nldd/design-system` op een CDN. Kijk ook op code.overheid.nl.
+2. **Zoek de datum van de eerste commit**, in een kloon met de hele historie. Tot 30 april 2026 heette het pakket `@minbzk/storybook`:
+
+   ```bash
+   git log --reverse --format='%h %cs %s' -G'@nldd/design-system|@minbzk/storybook' -- <pad>/package.json | head -1
+   ```
+
+   Laadt het project het pakket anders, zoek dan in dat bestand (`index.html`, een script, een template). Staan er meer frontends in één repository, dan heeft elk zijn eigen regel en datum. Heeft de eerste commit van de repository het pakket al, zet dat dan in `note`. Schat nooit: is de datum niet te vinden, dan is `first` `null` en zegt de grafiek dat.
+3. **Werk de README en `projects.json` samen bij**, en zet `asOf` op de dag waarop je telde. Verschilt het aantal, dan faalt het script. Een project dat stopt, gaat uit allebei.
+4. **Draai `npm run generate:usage-chart`** en commit de grafiek mee.
+5. **Pas het aantal "in gebruik" in `www/index.html` aan.** Dat is met de hand geschreven en lager dan de lijst: tel alleen de websites en applicaties erbij, geen bibliotheek of thema.
+
+De naam van een private repository komt niet in deze bestanden. Dit is `chore:`, want een consument merkt er niets van.
+
 ## Patronen
 
 Een patroon beschrijft hoe je bestaande componenten samenstelt tot iets dat een taak afhandelt; een component beschrijft één ding. Ze staan op de website onder `/patronen/` en reizen als `skills/nldd-design-build/patterns/*.md` met de plugin mee naar consumenten.

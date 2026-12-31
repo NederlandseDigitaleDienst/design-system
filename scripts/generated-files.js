@@ -72,6 +72,11 @@ export const GENERATED = [
 		check: 'pr',
 	},
 	{
+		script: 'generate:usage-chart',
+		files: ['docs/usage/chart.svg'],
+		check: 'pr',
+	},
+	{
 		// Copied from the root CHANGELOG, which only gains its version heading
 		// from semantic-release: between releases the copy is behind on purpose.
 		script: 'generate:skill-changelog',
