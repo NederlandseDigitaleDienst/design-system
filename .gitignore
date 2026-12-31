@@ -47,8 +47,6 @@ temp/
 .claude/projects/
 # Personal, machine-specific dev server config with absolute paths.
 .claude/launch.json
-# Een eerder bericht, voor intern gebruik
-.claude/skills/release-update/example.local.md
 www-dist
 
 # ZAD CLI: project and API key of the active project (secret)
