@@ -437,4 +437,29 @@ describe('nldd-combo-box on a small screen', () => {
 		menu().remove();
 		await expect.poll(() => input().inputMode).toBe('');
 	});
+
+	it('can be typed in right after the screen grew with the sheet open', async () => {
+		await render();
+		await open();
+		await page.viewport(1280, 800);
+		await expect.poll(() => el.shadowRoot!.activeElement?.matches('.combo-box__input')).toBe(true);
+		await userEvent.keyboard('du');
+		await expect.poll(() => el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!.value).toBe('du');
+		await page.viewport(390, 800);
+	});
+
+	it('stays open while the app leaves the menu out for a moment', async () => {
+		await render('no-filter');
+		await open();
+		await userEvent.keyboard('x');
+		const menu = el.querySelector('nldd-menu')!;
+		menu.remove();
+		await settle(60);
+		el.append(menu);
+		await settle(60);
+		await userEvent.keyboard('yz');
+		expect(sheet().shadowRoot!.querySelector('dialog')!.open).toBe(true);
+		expect(sheet().input!.value).toBe('xyz');
+		expect(items()[0].getBoundingClientRect().height).toBeGreaterThan(0);
+	});
 });

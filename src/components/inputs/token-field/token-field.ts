@@ -830,13 +830,12 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		const before = this._menu;
 		if (!this._list.connect(this.shadowRoot?.querySelector('slot'))) return;
 		before?.removeEventListener('keydown', this._handleMenuKeydown);
-		if (!this._menu) {
-			this._isOpen = false;
-			this._activeOption = null;
-			return;
-		}
-		this._menu.addEventListener('keydown', this._handleMenuKeydown);
+		// The one that went tells nothing any more, also not that it closed.
+		this._isOpen = false;
+		this._activeOption = null;
 		this._sheet.handleMenuChange();
+		if (!this._menu) return;
+		this._menu.addEventListener('keydown', this._handleMenuKeydown);
 		this._hideSelectedMenuItems();
 	}
 
@@ -939,8 +938,8 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 			return;
 		}
 		// An option with another value can be one that is hidden, for the old value.
-		if (records.some((record) => record.attributeName === 'text' || record.attributeName === 'value')) this._syncMenuItems();
-		else this._hideSelectedMenuItems();
+		if (records.some((record) => record.attributeName === 'text' || record.attributeName === 'value')) this._filterAgain();
+		this._hideSelectedMenuItems();
 		if (!this._menu || this.shadowRoot?.activeElement !== this._input) return;
 		if (this._list.isOpen) {
 			if (!this._list.hasVisibleItems) this._closeMenu();
@@ -953,6 +952,16 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 			this._openMenu();
 			this._menu._announceResults();
 		}
+	}
+
+	/** The options say something else, and nobody typed: the highlight stays where
+	 *  it is, and not on what matches best. */
+	private _filterAgain(): void {
+		const highlighted = this._menu?.getHighlighted();
+		this._sheet.filter(this._text);
+		if (highlighted?.hidden) return;
+		this._list.clearHighlight();
+		highlighted?.setAttribute('highlighted', '');
 	}
 
 	public _closeMenu(): void {

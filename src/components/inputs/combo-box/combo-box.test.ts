@@ -1399,3 +1399,26 @@ describe('nldd-combo-box: a composition', () => {
 		cleanup(el);
 	});
 });
+
+describe('nldd-combo-box: another menu while the first is open', () => {
+	it('opens the new one on typing', async () => {
+		const el = await fixture<HTMLElement>('<nldd-combo-box accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-combo-box>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!;
+		const type = (text: string) => {
+			input.value = text;
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		};
+		input.focus();
+		type('n');
+		await expect.poll(() => el.querySelector('nldd-menu')!.matches(':popover-open')).toBe(true);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		const next = document.createElement('nldd-menu');
+		next.innerHTML = '<nldd-menu-item text="Nepal" value="np"></nldd-menu-item>';
+		el.querySelector('nldd-menu')!.replaceWith(next);
+		await waitForUpdate(el);
+		type('ne');
+		await expect.poll(() => next.matches(':popover-open')).toBe(true);
+		cleanup(el);
+	});
+});

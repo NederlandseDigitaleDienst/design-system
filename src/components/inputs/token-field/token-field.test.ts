@@ -859,6 +859,28 @@ describe('nldd-token-field no-filter', () => {
 		await expect.poll(() => [first.hidden, second.hidden]).toEqual([false, true]);
 	});
 
+	it('keeps the highlight when another option gets another text', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field no-filter accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="België" value="be"></nldd-menu-item><nldd-menu-item text="Duitsland" value="de"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const items = [...el.querySelectorAll('nldd-menu-item')];
+		const highlighted = () => items.filter((item) => item.hasAttribute('highlighted')).map((item) => item.value);
+		items[2].text = 'Duitsland (4)';
+		await waitForUpdate(el);
+		expect(highlighted()).toEqual([]);
+		expect(input.ariaActiveDescendantElement ?? null).toBeNull();
+		const press = () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		input.focus();
+		press();
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		await expect.poll(highlighted).toEqual(['nl']);
+		press();
+		await expect.poll(highlighted).toEqual(['be']);
+		items[2].text = 'Duitsland (5)';
+		await waitForUpdate(el);
+		expect(highlighted()).toEqual(['be']);
+	});
+
 	it('leaves the option visible with no-filter', async () => {
 		const item = await typeServerQuery('no-filter');
 		expect(item.hasAttribute('hidden')).toBe(false);
@@ -1072,6 +1094,29 @@ describe('nldd-token-field: a composition', () => {
 		expect(onChange).not.toHaveBeenCalled();
 		enter({});
 		await expect.poll(() => onChange.mock.calls.length).toBe(1);
+		cleanup(el);
+	});
+});
+
+describe('nldd-token-field: another menu while the first is open', () => {
+	it('opens the new one on typing', async () => {
+		const el = await fixture<HTMLElement>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const type = (text: string) => {
+			input.value = text;
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		};
+		input.focus();
+		type('n');
+		await expect.poll(() => el.querySelector('nldd-menu')!.matches(':popover-open')).toBe(true);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		const next = document.createElement('nldd-menu');
+		next.innerHTML = '<nldd-menu-item text="Nepal" value="np"></nldd-menu-item>';
+		el.querySelector('nldd-menu')!.replaceWith(next);
+		await waitForUpdate(el);
+		type('ne');
+		await expect.poll(() => next.matches(':popover-open')).toBe(true);
 		cleanup(el);
 	});
 });

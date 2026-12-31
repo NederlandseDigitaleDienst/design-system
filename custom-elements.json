@@ -66797,7 +66797,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Without a menu there is nothing to put in it, and the field stays a field.",
+              "description": "Without a menu there is nothing to put in it, and the field stays a field.\nAn open sheet stays: an app can leave the menu out while it has no options.",
               "readonly": true
             },
             {
@@ -66997,7 +66997,7 @@
                   "text": "void"
                 }
               },
-              "description": "Another menu took the place of the one in the sheet."
+              "description": "The menu in the sheet went, or another one took its place."
             },
             {
               "kind": "method",
