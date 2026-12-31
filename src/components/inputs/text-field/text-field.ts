@@ -45,7 +45,7 @@ import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
-import { FieldButtonController } from '../../../utilities/input-field-button-controller.js';
+import { InputFieldButtonController } from '../../../utilities/input-field-button-controller.js';
 
 export type InputType = 'text' | 'email' | 'tel' | 'url';
 
@@ -182,7 +182,7 @@ export class NLDDTextField extends DescribedBy(FormAssociated(withTranslations(L
 	private _input!: HTMLInputElement;
 
 	/** @internal The `button` slot: its size, its disabled state, and whether it is filled. */
-	_button = new FieldButtonController(this);
+	_button = new InputFieldButtonController(this);
 
 
 	override willUpdate(changed: PropertyValues): void {

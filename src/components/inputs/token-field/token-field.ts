@@ -71,7 +71,7 @@ import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
-import { FieldMenu } from '../../../utilities/field-menu.js';
+import { InputFieldMenu } from '../../../utilities/input-field-menu.js';
 import { FieldSheetController } from '../../../utilities/field-sheet-controller.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
 
@@ -203,7 +203,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	private static _idCounter = 0;
 	readonly _menuId = `nldd-token-field-menu-${NLDDTokenField._idCounter++}`;
 
-	private _list: FieldMenu = new FieldMenu(this, this._menuId, {
+	private _list: InputFieldMenu = new InputFieldMenu(this, this._menuId, {
 		toggle: (open) => this._handleMenuToggle(open),
 		select: (item) => this._handleMenuSelect(item),
 		itemsChange: (records) => this._handleMenuItemsChange(records),

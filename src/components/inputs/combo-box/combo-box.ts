@@ -108,7 +108,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
-import { FieldMenu } from '../../../utilities/field-menu.js';
+import { InputFieldMenu } from '../../../utilities/input-field-menu.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
 import { FieldSheetController } from '../../../utilities/field-sheet-controller.js';
 
@@ -232,7 +232,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	private static _idCounter = 0;
 	readonly _menuId = `nldd-combo-box-menu-${NLDDComboBox._idCounter++}`;
 
-	private _list = new FieldMenu(this, this._menuId, {
+	private _list = new InputFieldMenu(this, this._menuId, {
 		toggle: (open) => this._handleMenuToggle(open),
 		select: (item) => this._handleMenuSelect(item),
 		// The menu's own filter() writes `hidden` on every keystroke, so this comes

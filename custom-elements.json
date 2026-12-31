@@ -66555,199 +66555,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/field-menu.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "The menu of options under a field that keeps the focus, such as\nnldd-combo-box: a listbox as wide as the field, in place under it while it\nis open. What the options mean, when it opens and what Enter does stays with\nthe field.\n\nCall `disconnect()` when the field leaves the page and `connect()` when it\ncomes back: a slot that keeps its content fires no `slotchange`.",
-          "name": "FieldMenu",
-          "members": [
-            {
-              "kind": "field",
-              "name": "menu",
-              "type": {
-                "text": "NLDDMenu | null"
-              },
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_inline",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "_resizeObserver",
-              "type": {
-                "text": "ResizeObserver | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_itemsObserver",
-              "type": {
-                "text": "MutationObserver | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "method",
-              "name": "connect",
-              "return": {
-                "type": {
-                  "text": ""
-                }
-              },
-              "parameters": [
-                {
-                  "name": "slot",
-                  "type": {
-                    "text": "HTMLSlotElement | null | undefined"
-                  }
-                }
-              ],
-              "description": "Takes the menu in `slot`, if it is another one than it has. One that went\nstays: an app can leave it out while it has no options."
-            },
-            {
-              "kind": "method",
-              "name": "disconnect",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "inline",
-              "description": "The items stand in place, in a sheet of the field, and not in a popover.\nThen `open()` and `close()` are the sheet's."
-            },
-            {
-              "kind": "field",
-              "name": "isOpen",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "The state of the popover itself: `toggle` comes a moment later.",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "items",
-              "type": {
-                "text": "NLDDMenuItem[]"
-              },
-              "description": "The items of this menu, without those of a submenu: they could match\nbefore the one that was meant.",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "hasVisibleItems",
-              "type": {
-                "text": "boolean"
-              },
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "open",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "close",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "clearHighlight",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "_handleToggle",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "_handleSelect",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "_anchor",
-              "type": {
-                "text": "Element"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "fit",
-              "description": "Makes the menu as wide as what it stands under, or as `width` says."
-            },
-            {
-              "kind": "field",
-              "name": "_handleScrollOrResize",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_follow",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "The menu's width and position only matter while it is open, so the field\nonly watches its own size, the scroll and the window then. A closed field\nmeasures nothing: a page with many of them would otherwise lay out once\nper field on load, and get a scroll listener per field."
-            },
-            {
-              "kind": "method",
-              "name": "_unfollow",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "FieldMenu",
-          "declaration": {
-            "name": "FieldMenu",
-            "module": "src/utilities/field-menu.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/utilities/field-sheet-controller.ts",
       "declarations": [
         {
@@ -68726,7 +68533,7 @@
         {
           "kind": "class",
           "description": "The `button` slot of a text field: gives the button a size one step below\nthe field, so it sits inside the border, and disables it with the field.\nUsed by nldd-text-field and nldd-multi-line-text-field, and for its\n`attachment-action`, `start` and `end` slots by nldd-message-composer.",
-          "name": "FieldButtonController",
+          "name": "InputFieldButtonController",
           "members": [
             {
               "kind": "field",
@@ -68804,10 +68611,203 @@
       "exports": [
         {
           "kind": "js",
-          "name": "FieldButtonController",
+          "name": "InputFieldButtonController",
           "declaration": {
-            "name": "FieldButtonController",
+            "name": "InputFieldButtonController",
             "module": "src/utilities/input-field-button-controller.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/input-field-menu.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The menu of options under a field that keeps the focus, such as\nnldd-combo-box: a listbox as wide as the field, in place under it while it\nis open. What the options mean, when it opens and what Enter does stays with\nthe field.\n\nCall `disconnect()` when the field leaves the page and `connect()` when it\ncomes back: a slot that keeps its content fires no `slotchange`.",
+          "name": "InputFieldMenu",
+          "members": [
+            {
+              "kind": "field",
+              "name": "menu",
+              "type": {
+                "text": "NLDDMenu | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_inline",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "_resizeObserver",
+              "type": {
+                "text": "ResizeObserver | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_itemsObserver",
+              "type": {
+                "text": "MutationObserver | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "connect",
+              "return": {
+                "type": {
+                  "text": ""
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "HTMLSlotElement | null | undefined"
+                  }
+                }
+              ],
+              "description": "Takes the menu in `slot`, if it is another one than it has. One that went\nstays: an app can leave it out while it has no options."
+            },
+            {
+              "kind": "method",
+              "name": "disconnect",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "inline",
+              "description": "The items stand in place, in a sheet of the field, and not in a popover.\nThen `open()` and `close()` are the sheet's."
+            },
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The state of the popover itself: `toggle` comes a moment later.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "NLDDMenuItem[]"
+              },
+              "description": "The items of this menu, without those of a submenu: they could match\nbefore the one that was meant.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "hasVisibleItems",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "clearHighlight",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "_handleToggle",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_handleSelect",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_anchor",
+              "type": {
+                "text": "Element"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "fit",
+              "description": "Makes the menu as wide as what it stands under, or as `width` says."
+            },
+            {
+              "kind": "field",
+              "name": "_handleScrollOrResize",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_follow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The menu's width and position only matter while it is open, so the field\nonly watches its own size, the scroll and the window then. A closed field\nmeasures nothing: a page with many of them would otherwise lay out once\nper field on load, and get a scroll listener per field."
+            },
+            {
+              "kind": "method",
+              "name": "_unfollow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "InputFieldMenu",
+          "declaration": {
+            "name": "InputFieldMenu",
+            "module": "src/utilities/input-field-menu.ts"
           }
         }
       ]

@@ -55,7 +55,7 @@ import './../../actions/button/button.js';
 import './../../content/icon/icon.js';
 import '../../actions/menu/menu.js';
 import type { NLDDMenuItem } from '../../actions/menu/menu.js';
-import { FieldMenu } from '../../../utilities/field-menu.js';
+import { InputFieldMenu } from '../../../utilities/input-field-menu.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { ShortcutAvailabilityController, shortcutsAvailable } from '../../../utilities/shortcut.js';
@@ -190,7 +190,7 @@ export class NLDDSearchField extends DescribedBy(FormAssociated(withTranslations
 	 *  also those that a server sends in later. */
 	private _wantsSuggestions = false;
 
-	private _suggestions = new FieldMenu(this, this._menuId, {
+	private _suggestions = new InputFieldMenu(this, this._menuId, {
 		toggle: (open) => {
 			this._suggestionsOpen = open;
 			// Closed with suggestions left: someone clicked beside it.

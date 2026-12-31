@@ -1,7 +1,7 @@
 import type { LitElement, ReactiveController } from 'lit';
 import type { NLDDMenuItem } from '../components/actions/menu/menu.js';
 import type { FieldSheetKey, NLDDFieldSheet } from '../components/inputs/field-sheet/field-sheet.js';
-import type { FieldMenu } from './field-menu.js';
+import type { InputFieldMenu } from './input-field-menu.js';
 import { queryBreakpoints } from './breakpoints.js';
 import { isTapMode } from './input-modality.js';
 
@@ -32,7 +32,7 @@ export interface FieldSheetHost extends LitElement {
 
 /** What differs from field to field. */
 export interface FieldSheetParts {
-	list: FieldMenu;
+	list: InputFieldMenu;
 	/** Whether the options can be chosen side by side. */
 	multiple?: boolean;
 	/** Whether `text` may be a value of its own: no option or value says the same. */

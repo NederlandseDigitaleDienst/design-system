@@ -1,7 +1,7 @@
 import type { NLDDMenu, NLDDMenuItem } from '../components/actions/menu/menu.js';
 
 /** What the field does when its menu opens, closes or has something chosen. */
-export interface FieldMenuHandlers {
+export interface InputFieldMenuHandlers {
 	toggle: (open: boolean) => void;
 	select: (item: NLDDMenuItem) => void;
 	/** Items came or went, were shown or hidden, or say something else. */
@@ -21,7 +21,7 @@ export interface FieldMenuHandlers {
  * Call `disconnect()` when the field leaves the page and `connect()` when it
  * comes back: a slot that keeps its content fires no `slotchange`.
  */
-export class FieldMenu {
+export class InputFieldMenu {
 	menu: NLDDMenu | null = null;
 	private _inline = false;
 	private _resizeObserver: ResizeObserver | null = null;
@@ -30,7 +30,7 @@ export class FieldMenu {
 	constructor(
 		private readonly _field: HTMLElement,
 		private readonly _id: string,
-		private readonly _on: FieldMenuHandlers,
+		private readonly _on: InputFieldMenuHandlers,
 	) {}
 
 	/** Takes the menu in `slot`, if it is another one than it has. One that went

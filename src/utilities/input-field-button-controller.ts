@@ -12,7 +12,7 @@ interface FieldHost extends ReactiveControllerHost, HTMLElement {
  * Used by nldd-text-field and nldd-multi-line-text-field, and for its
  * `attachment-action`, `start` and `end` slots by nldd-message-composer.
  */
-export class FieldButtonController implements ReactiveController {
+export class InputFieldButtonController implements ReactiveController {
 	/** Whether the slot holds anything, so an empty one reserves no space. */
 	hasButton = false;
 
