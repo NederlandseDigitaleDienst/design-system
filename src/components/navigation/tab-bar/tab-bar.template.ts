@@ -4,6 +4,9 @@ import '../../content/tooltip/tooltip.js';
 import '../../content/icon/icon.js';
 import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 
+/** Not in the bar itself: `nav` and `div` swap, and this one has to stay. */
+const textProbe = html`<span class="tab-bar__text-probe" aria-hidden="true"></span>`;
+
 export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 	const ariaLabel = component.accessibleLabel || 'Tabs';
 	const isNavigation = component.navigation;
@@ -62,6 +65,7 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 			>
 				${itemsContainer}
 			</nav>
+			${textProbe}
 		`;
 	}
 
@@ -69,6 +73,7 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 		<div class="tab-bar">
 			${itemsContainer}
 		</div>
+		${textProbe}
 	`;
 }
 

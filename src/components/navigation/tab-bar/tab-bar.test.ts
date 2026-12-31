@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, onTestFinished, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate, nextFrames, until } from '../../../test-utils.js';
 import type { NLDDTabBar, NLDDTabBarItem } from './tab-bar.js';
 import './tab-bar.js';
@@ -1460,5 +1460,22 @@ describe('nldd-tab-bar – while the page loads', () => {
 		});
 		await new Promise(requestAnimationFrame);
 		expect(order).toEqual(['read 0', 'read 1', 'write 0', 'write 1']);
+	});
+
+	it('measures again when the text gets larger', async () => {
+		onTestFinished(loadTokens());
+		const texts = ['Overzicht', 'Leads', 'Casussen', 'Backlog', 'Updates'];
+		const root = await fixture<HTMLElement>(`<div style="width: 358px"><nldd-tab-bar variant="text">${texts.map((text, i) => `<nldd-tab-bar-item text="${text}" ${i === 1 ? 'current' : ''}></nldd-tab-bar-item>`).join('')}</nldd-tab-bar></div>`);
+		el = root as unknown as NLDDTabBar;
+		const bar = root.querySelector('nldd-tab-bar')!;
+		await waitForUpdate(bar);
+		await nextFrames();
+		const shown = () => getItems(bar).filter((item) => item.offsetWidth > 0).length;
+		const before = shown();
+		document.documentElement.style.fontSize = '150%';
+		onTestFinished(() => { document.documentElement.style.fontSize = ''; });
+		await until(() => shown() < before);
+		document.documentElement.style.fontSize = '';
+		await until(() => shown() === before);
 	});
 });

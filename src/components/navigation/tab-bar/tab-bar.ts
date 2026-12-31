@@ -280,7 +280,8 @@ function updateOverflows(bars: NLDDTabBar[]): void {
  * One ResizeObserver for every tab bar and the parent it sits in; one per bar
  * calls back once per bar. A parent can hold more than one bar.
  *
- * Only a change in width counts: what fits depends on nothing else. A parent
+ * Only a change in width counts: what fits depends on that, and on the size of
+ * the text, which a hidden line of text in the bar turns into a width. A parent
  * also grows in height with everything that is added to it, and while a page
  * loads that is every frame, for every bar in it.
  */
@@ -380,6 +381,7 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		// The bar shrink-wraps its tabs, so it does not grow when its container
 		// does; the parent is watched too, or tabs in the menu never come back.
 		this._sized = this.parentElement ? [this, this.parentElement] : [this];
+		if (this.hasUpdated) this._sized.push(this._textProbe);
 		this._sized.forEach(target => observeSize(target, this));
 		this._itemObserver = new MutationObserver(this._onItemsMutated);
 		this._itemObserver.observe(this, { subtree: true, attributes: true, attributeFilter: ['text', 'icon', 'current', 'variant', 'size', ...BADGE_ATTRIBUTES] });
@@ -575,7 +577,14 @@ export class NLDDTabBar extends withTranslations(LitElement, nlddTabBarTranslati
 		if (!open) this._menuItems = this._overflowItems;
 	}
 
+	/** Changes width with the text, also when the bar and its parent do not. */
+	private get _textProbe(): Element {
+		return this.shadowRoot!.querySelector('.tab-bar__text-probe')!;
+	}
+
 	override firstUpdated(): void {
+		this._sized.push(this._textProbe);
+		observeSize(this._textProbe, this);
 		this._hasCustomLabel = Boolean(this.accessibleLabel);
 		this._syncItems();
 	}

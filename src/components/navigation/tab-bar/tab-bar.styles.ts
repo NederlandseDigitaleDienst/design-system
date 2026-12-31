@@ -57,6 +57,20 @@ export const tabBarStyles = css`
 		justify-content: center;
 	}
 
+	.tab-bar__text-probe {
+		position: absolute;
+		top: 0;
+		left: 0;
+		visibility: hidden;
+		pointer-events: none;
+		font: var(--semantics-buttons-md-primary-text-font);
+		white-space: nowrap;
+	}
+
+	.tab-bar__text-probe::before {
+		content: 'mm';
+	}
+
 	.tab-bar__box {
 		display: flex;
 		position: relative;
