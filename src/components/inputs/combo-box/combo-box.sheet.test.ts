@@ -54,6 +54,16 @@ describe('nldd-combo-box on a small screen', () => {
 		return seen;
 	};
 
+	it.each(['insertFromPaste', 'historyUndo'])('leaves text from %s in the field and stays closed', async (inputType) => {
+		await render('allow-custom');
+		input().focus();
+		input().value = 'Bel';
+		input().dispatchEvent(new InputEvent('input', { inputType, data: null, bubbles: true, composed: true }));
+		await settle(100);
+		expect(dialog().open).toBe(false);
+		expect(el.text).toBe('Bel');
+	});
+
 	it('opens on a tap and not on focus', async () => {
 		await render();
 		el.focus();
