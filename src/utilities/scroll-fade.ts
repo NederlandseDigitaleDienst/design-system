@@ -119,7 +119,8 @@ const fadeObserver = sharedResizeObserver<ScrollFadeController>((controllers) =>
 /**
  * Calls `releaseScrollFade` for a host with one scroller: when the scroller
  * changes size, and on `release()`, which the host calls when its content
- * changed. `scroller` returns the element, or null before it is rendered.
+ * changed. `scroller` returns the element, or null before it is rendered. For
+ * `overlayScrollFade` that is the element with the fade, which has the animation.
  *
  * A scroller as high as its content, up to a limit, changes size when the
  * content gets to fit. One of a fixed height does not: `observeContent`

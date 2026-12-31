@@ -263,7 +263,7 @@ export class NLDDSegmentedControlItem extends LitElement {
 		}
 	};
 
-/** @internal The native event crosses the shadow root, before the value is
+	/** @internal The native event crosses the shadow root, before the value is
 	 *  set; the component fires its own. */
 	public _stopNativeInput = (e: Event): void => e.stopPropagation();
 

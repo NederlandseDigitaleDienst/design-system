@@ -36,11 +36,12 @@ export function searchTemplate(component: NLDDSearch): TemplateResult {
 			>
 				<div class="search__field">
 					<nldd-search-field
-						placeholder=${component.placeholder}
+						placeholder=${component.placeholder || component._t('components.search.placeholder-label')}
 						accessible-label=${component._resolvedAccessibleLabel}
 						.value=${component.value}
 						no-spellcheck
 						@input=${component._handleInput}
+						@change=${component._stopEvent}
 						@focusin=${component._handleFieldFocus}
 						@focusout=${component._handleFieldFocus}
 					></nldd-search-field>

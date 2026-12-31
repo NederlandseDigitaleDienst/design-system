@@ -332,8 +332,6 @@ export const listItemStyles = css`
 		--context-content-secondary-color: var(--semantics-list-items-is-selected-content-color);
 	}
 
-	/* .is-highlighted is set by the list: in a listbox the focus stays in the
-	   search input, so the option cannot carry the state itself. */
 	/* After the neutral press rules above, or black lands on a deep accent. */
 	:host(:is([current], [data-current]):not([disabled])) .list-item__action.is-pressed {
 		--context-content-color: var(--semantics-list-items-is-highlighted-content-color);
@@ -347,6 +345,8 @@ export const listItemStyles = css`
 		--context-background-color: var(--semantics-list-items-is-highlighted-is-active-background-color);
 	}
 
+	/* Set by the nldd-search around the list: the focus stays in its field, so the
+	   option cannot carry the state itself. */
 	.list-item.is-highlighted,
 	:host(:is([selected], [checkbox][checked])) .list-item.is-highlighted .list-item__action {
 		--_list-item-background-color: var(--semantics-list-items-is-highlighted-background-color);

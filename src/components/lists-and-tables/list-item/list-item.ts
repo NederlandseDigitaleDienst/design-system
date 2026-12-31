@@ -163,8 +163,8 @@ const NESTED_CONTROL_SELECTOR = [
  *   `<a>` / `<button>` when `current` or `selected`, with `current-type` as
  *   its value (`page` unless set)
  * - `listbox` parent    → `role="option"` + `aria-selected` reflecting `selected`.
- *   The list points its search input's `aria-activedescendant`
- *   at the active option via `_highlighted` (separate from `selected`).
+ *   The nldd-search around it marks the active option (separate from
+ *   `selected`), and points its field's `aria-activedescendant` at it.
  *
  * @element nldd-list-item
  * @keywords disclosure, rij, uitklappen, selected, current
@@ -378,8 +378,8 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		return this._rovingState === 'stop';
 	}
 
-	/** Set by the parent nldd-list in `type="listbox"`: marks this option as
-	 *  highlighted: the active descendant the search input's `aria-activedescendant`
+	/** Set by the nldd-search around a `type="listbox"` list: marks this option as
+	 *  highlighted: the active descendant its field's `aria-activedescendant`
 	 *  points at. Kept SEPARATE from `selected`: the highlight moves with the arrow
 	 *  keys, selection stays consumer-managed. Named for the visual state (not
 	 *  `_active`, which would clash with the pressed / `:active` feedback). */

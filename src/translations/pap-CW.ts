@@ -300,6 +300,7 @@ export const papCW: Record<TranslationKey, string> = {
 	'components.password-field.show-accessible-label': 'Mustra kontraseña',
 	'components.password-field.hide-accessible-label': 'Skonde kontraseña',
 	'components.search.accessible-label': 'Buska',
+	'components.search.placeholder-label': 'Buska',
 	'components.search.dismiss-action': 'Sera',
 	'components.search.scroll-to-top-action': 'Bai ariba',
 	'components.search.loading-text': 'Buskando',

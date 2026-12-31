@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { setTranslations } from '../../../utilities/translations.js';
 import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './search.js';
@@ -59,6 +60,27 @@ describe('nldd-search', () => {
 		await mount();
 		expect(el.shadowRoot).not.toBeNull();
 		expect(dialog().open).toBe(false);
+	});
+
+	it('has a translated placeholder unless the app sets one', async () => {
+		onTestFinished(() => setTranslations({}));
+		setTranslations({ 'components.search.placeholder-label': 'Search' });
+		await mount();
+		await open();
+		expect(input().placeholder).toBe('Search');
+		el.placeholder = 'Zoek een aanvraag';
+		await settle();
+		expect(input().placeholder).toBe('Zoek een aanvraag');
+	});
+
+	it('keeps the change of its field to itself', async () => {
+		await mount();
+		await open();
+		const onChange = vi.fn();
+		el.addEventListener('change', onChange);
+		await type('aan');
+		input().dispatchEvent(new Event('change', { bubbles: true }));
+		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it('opens with the focus in the field, and marks the first option once someone types', async () => {

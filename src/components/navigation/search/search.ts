@@ -41,7 +41,7 @@
  *
  * @attr {string} width - CSS width from md (default: 640px). Never wider than the screen. The window grows with its results, up to 640px high.
  * @attr {'floating'|'top'} placement - Where the window stands from md: `floating` (default) a little below the top of the screen, for a search button; `top` against the top edge, over the bar, for a search field in that bar. On sm it is a bottom sheet either way.
- * @attr {string} placeholder - Placeholder of the field (default: 'Zoeken')
+ * @attr {string} placeholder - Placeholder of the field (default: a translated 'Zoeken')
  * @attr {string} accessible-label - Accessible name of the overlay and its field: what is searched, such as 'Zoek in de documentatie'. Without it, 'Zoeken'.
  * @attr {boolean} open - Whether the search is open. Set it to open or close the search, as an alternative to show() and hide(). The search clears it itself when it closes another way, so bind it together with the close event.
  * @attr {boolean} loading - Results are being fetched: shows an activity indicator while there are no results, instead of saying there are none.
@@ -110,7 +110,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	placement: SearchPlacement = 'floating';
 
 	@property({ type: String })
-	placeholder = 'Zoeken';
+	placeholder = '';
 
 	@property({ type: String, attribute: 'accessible-label' })
 	accessibleLabel = '';
@@ -161,7 +161,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	/** Whether what is in the field was just typed, so it is not selected. */
 	private _openedByTyping = false;
 
-	private _active = new ActiveOption<NLDDListItem>(
+	private _active = new ActiveOption(
 		() => this._options,
 		() => this._field?._input,
 		() => this._field?.matches(':focus-within') ?? false,
@@ -211,6 +211,22 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		this._optionsObserver = null;
 		this._shownObserver.disconnect();
 		window.clearTimeout(this._announceTimer);
+	}
+
+	override firstUpdated(): void {
+		const body = this.shadowRoot!.querySelector('.search__body');
+		if (body) for (const fade of this._fades) fade.observeContent([body]);
+		// The results are in the page, where no id reaches the field's shadow root:
+		// the field names the element around them by reference.
+		void this._field?.updateComplete.then(() => {
+			const input = this._field?._input;
+			if (!input) return;
+			input.setAttribute('role', 'combobox');
+			input.setAttribute('aria-expanded', 'true');
+			input.setAttribute('aria-autocomplete', 'list');
+			input.setAttribute('autocomplete', 'off');
+			if (this._results) input.ariaControlsElements = [this._results];
+		});
 	}
 
 	override willUpdate(): void {
@@ -495,22 +511,6 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		if (goesOn) this.hide();
 		else if (isKeyboardMode()) this._field?.focus({ preventScroll: true });
 	};
-
-	/** The results are in the page, where no id reaches the field's shadow root:
-	 *  the field names the element around them by reference. */
-	override firstUpdated(): void {
-		const body = this.shadowRoot!.querySelector('.search__body');
-		if (body) for (const fade of this._fades) fade.observeContent([body]);
-		void this._field?.updateComplete.then(() => {
-			const input = this._field?._input;
-			if (!input) return;
-			input.setAttribute('role', 'combobox');
-			input.setAttribute('aria-expanded', 'true');
-			input.setAttribute('aria-autocomplete', 'list');
-			input.setAttribute('autocomplete', 'off');
-			if (this._results) input.ariaControlsElements = [this._results];
-		});
-	}
 
 	override render() {
 		return searchTemplate(this);

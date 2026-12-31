@@ -1582,8 +1582,9 @@ export function buildPages({ base = '/' } = {}) {
 	const lintRules = loadData().rules;
 	const pages = {};
 	const searchPages = [];
-	const findable = (section, name, path, keywords) =>
-		searchPages.push({ section, name, href: `${base === '/' ? '' : base.replace(/\/$/, '')}${path}`, keywords: keywords.filter(Boolean).join(' ').toLowerCase(), icon: SEARCH_SECTIONS[section] });
+	const prefix = base === '/' ? '' : base.replace(/\/$/, '');
+	const findable = (section, name, path, keywords, own = {}) =>
+		searchPages.push({ section, name, href: `${prefix}${path}`, keywords: keywords.filter(Boolean).join(' ').toLowerCase(), icon: SEARCH_SECTIONS[section], ...own });
 	const page = (path, title, description, main, secondary, back) => {
 		pages[`${path.slice(1)}index.html`] = withBase(layout({ title, description, path, main, secondary, back }), base);
 	};
@@ -1700,7 +1701,6 @@ export function buildPages({ base = '/' } = {}) {
 			}
 		}
 	}
-	const prefix = base === '/' ? '' : base.replace(/\/$/, '');
 	for (const [from, to] of Object.entries(MOVED)) pages[`${from.slice(1)}index.html`] = redirect(`${prefix}${to}`);
 	const componentGroups = groupBy(components, 'category').sort(([a], [b]) => a.localeCompare(b));
 	const componentList = (current) => ({
@@ -1738,8 +1738,7 @@ export function buildPages({ base = '/' } = {}) {
 	// Every icon, on its own address: the gallery opens its details.
 	for (const icon of iconCatalog().names) {
 		const aliases = Object.keys(iconAliases).filter((alias) => iconAliases[alias] === icon);
-		findable('Iconen', icon, `/iconen/?icoon=${icon}`, []);
-		Object.assign(searchPages.at(-1), { icon, ...(aliases.length ? { aliases } : {}) });
+		findable('Iconen', icon, `/iconen/?icoon=${icon}`, [], { icon, ...(aliases.length ? { aliases } : {}) });
 	}
 
 	const order = Object.keys(SEARCH_SECTIONS);

@@ -110,9 +110,7 @@ export const badgeStyles = css`
 		display: inline-flex;
 		position: relative;
 		border-radius: var(--_badge-corner-radius);
-		box-shadow:
-			0 0 0 var(--_badge-ring-thickness) var(--_badge-ring-color),
-			inset 0 0 0 var(--_badge-border-width) var(--_badge-border-color);
+		box-shadow: 0 0 0 var(--_badge-ring-thickness) var(--_badge-ring-color), inset 0 0 0 var(--_badge-border-width) var(--_badge-border-color);
 		background-color: var(--_badge-background-color);
 		min-width: var(--_badge-height);
 		height: var(--_badge-height);
@@ -194,9 +192,7 @@ export const badgeStyles = css`
 
 	/* Filled, not see-through: on a photo a hole would not read as open. */
 	.badge--outline {
-		box-shadow:
-			0 0 0 var(--_badge-ring-thickness) var(--_badge-ring-color),
-			inset 0 0 0 var(--_badge-outline-width) var(--_badge-background-color);
+		box-shadow: 0 0 0 var(--_badge-ring-thickness) var(--_badge-ring-color), inset 0 0 0 var(--_badge-outline-width) var(--_badge-background-color);
 		background-color: var(--_badge-ring-color);
 	}
 

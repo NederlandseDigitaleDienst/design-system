@@ -298,6 +298,7 @@ export const fy: Record<TranslationKey, string> = {
 	'components.password-field.show-accessible-label': 'Toan wachtwurd',
 	'components.password-field.hide-accessible-label': 'Ferbergje wachtwurd',
 	'components.search.accessible-label': 'Sykje',
+	'components.search.placeholder-label': 'Sykje',
 	'components.search.dismiss-action': 'Slút',
 	'components.search.scroll-to-top-action': 'Nei boppen',
 	'components.search.loading-text': 'Dwaande mei sykjen',

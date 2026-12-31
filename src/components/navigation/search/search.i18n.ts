@@ -1,5 +1,6 @@
 export const nlddSearchTranslations = {
 	'components.search.accessible-label': 'Zoeken',
+	'components.search.placeholder-label': 'Zoeken',
 	'components.search.dismiss-action': 'Sluit',
 	'components.search.scroll-to-top-action': 'Naar boven',
 	'components.search.loading-text': 'Bezig met zoeken',

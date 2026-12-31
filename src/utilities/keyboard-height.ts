@@ -4,7 +4,7 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit';
 const MIN_KEYBOARD_PX = 80;
 
 /** The part of the layout viewport the on-screen keyboard covers, in px. */
-export function keyboardHeight(): number {
+function keyboardHeight(): number {
 	const viewport = window.visualViewport;
 	// Zoomed in, the visual viewport is smaller without a keyboard.
 	if (!viewport || viewport.scale > 1.01) return 0;

@@ -25,6 +25,7 @@ export const avatarStyles = css`
 		   badges in a row line up. */
 		--_avatar-badge-min-inset: calc(100% * (1 - var(--_avatar-shape-scale)) / 2);
 		--_avatar-badge-edge-inset: calc(var(--_avatar-badge-min-inset) + 100% * var(--_avatar-shape-scale) * 0.1465);
+		--_avatar-badge-reach: var(--primitives-space-10);
 
 		${inheritedTextReset}
 		display: inline-flex;
@@ -177,8 +178,6 @@ export const avatarStyles = css`
 	   in where the badge would stick out to the right or below. A longer count
 	   grows to the left. The press and the hover are for the avatar. */
 	::slotted([slot="badge"]) {
-		--_avatar-badge-reach: var(--primitives-space-10);
-
 		position: absolute;
 		right: max(var(--_avatar-badge-min-inset), var(--_avatar-badge-edge-inset) - var(--_avatar-badge-reach));
 		bottom: max(var(--_avatar-badge-min-inset), var(--_avatar-badge-edge-inset) - var(--_avatar-badge-reach));

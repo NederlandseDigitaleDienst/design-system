@@ -322,6 +322,7 @@ export const enUS: Record<TranslationKey, string> = {
 	'components.password-field.show-accessible-label': 'Show password',
 	'components.password-field.hide-accessible-label': 'Hide password',
 	'components.search.accessible-label': 'Search',
+	'components.search.placeholder-label': 'Search',
 	'components.search.dismiss-action': 'Close',
 	'components.search.scroll-to-top-action': 'To top',
 	'components.search.loading-text': 'Searching',

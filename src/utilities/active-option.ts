@@ -1,37 +1,33 @@
+import type { NLDDListItem } from '../components/lists-and-tables/list-item/list-item.js';
 import { setActiveDescendant } from './aria-active-descendant.js';
 
-/** An option that can show it is the active one, as nldd-list-item does. */
-export interface ActivatableOption extends HTMLElement {
-	_highlighted: boolean;
-}
-
 /**
- * The active option of a listbox while focus stays in the field above it:
- * which one it is, the keys that move it, and what a screen reader hears of it
- * (`aria-activedescendant`). It is apart from what is selected.
+ * The active option of the lists in an nldd-search, while the focus stays in its
+ * field: which one it is, the keys that move it, and what a screen reader hears
+ * of it (`aria-activedescendant`). It is apart from what is selected.
  *
  * `options()` gives the options on screen, in the order they appear, and may
  * span more than one list. Call `sync()` when they change or the focus does.
  * While `startsOnFirst()` is false there is no active option until an arrow key.
  */
-export class ActiveOption<T extends ActivatableOption> {
+export class ActiveOption {
 	private static _count = 0;
-	private _shown: T | null = null;
-	private _option: T | null = null;
+	private _shown: NLDDListItem | null = null;
+	private _option: NLDDListItem | null = null;
 
 	constructor(
-		private readonly _options: () => T[],
+		private readonly _options: () => NLDDListItem[],
 		private readonly _input: () => Element | null | undefined,
 		private readonly _isFocused: () => boolean,
-		private readonly _startsOnFirst: () => boolean = () => true,
+		private readonly _startsOnFirst: () => boolean,
 	) {}
 
 	/** The active option, also while the field does not have the focus. */
-	get option(): T | null {
+	get option(): NLDDListItem | null {
 		return this._option;
 	}
 
-	private get _start(): T | null {
+	private get _start(): NLDDListItem | null {
 		return (this._startsOnFirst() && this._options()[0]) || null;
 	}
 
@@ -43,7 +39,7 @@ export class ActiveOption<T extends ActivatableOption> {
 	}
 
 	/** Makes `option` the active one, without scrolling to it. */
-	set(option: T | null): void {
+	set(option: NLDDListItem | null): void {
 		this._option = option;
 		this._show();
 	}

@@ -300,6 +300,7 @@ export const papAW: Record<TranslationKey, string> = {
 	'components.password-field.show-accessible-label': 'Mustra contraseña',
 	'components.password-field.hide-accessible-label': 'Sconde contraseña',
 	'components.search.accessible-label': 'Busca',
+	'components.search.placeholder-label': 'Busca',
 	'components.search.dismiss-action': 'Cera',
 	'components.search.scroll-to-top-action': 'Bay ariba',
 	'components.search.loading-text': 'Buscando',

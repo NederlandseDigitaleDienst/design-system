@@ -12,6 +12,7 @@ export const tabBarStyles = css`
 
 	:host {
 		--_tab-bar-corner-radius: var(--semantics-controls-md-corner-radius);
+		--_tab-bar-text-font: var(--semantics-buttons-md-primary-text-font);
 		--_tab-bar-gap: var(--primitives-space-1);
 		--_tab-bar-current-z-index: 1;
 		--_tab-bar-focus-z-index: 2;
@@ -63,7 +64,7 @@ export const tabBarStyles = css`
 		left: 0;
 		visibility: hidden;
 		pointer-events: none;
-		font: var(--semantics-buttons-md-primary-text-font);
+		font: var(--_tab-bar-text-font);
 		white-space: nowrap;
 	}
 
