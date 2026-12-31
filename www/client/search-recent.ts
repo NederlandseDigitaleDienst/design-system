@@ -5,7 +5,7 @@
 
 import type { SearchPage } from './search-match.js';
 
-export type RecentPage = Pick<SearchPage, 'section' | 'name' | 'href'>;
+export type RecentPage = Pick<SearchPage, 'section' | 'name' | 'href' | 'icon'>;
 
 const KEY = 'nldd-site-recent-pages';
 const MAX_PAGES = 5;
@@ -30,8 +30,8 @@ function keep(pages: RecentPage[]): void {
 	}
 }
 
-export function rememberPage({ section, name, href }: RecentPage): void {
-	keep([{ section, name, href }, ...recentPages().filter((page) => page.href !== href)].slice(0, MAX_PAGES));
+export function rememberPage({ section, name, href, icon }: RecentPage): void {
+	keep([{ section, name, href, icon }, ...recentPages().filter((page) => page.href !== href)].slice(0, MAX_PAGES));
 }
 
 export function forgetPages(): void {

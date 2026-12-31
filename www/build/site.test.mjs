@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { iconCatalog } from '../../scripts/lib/component-model.js';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -282,11 +283,16 @@ test('the accessibility page shows who does what as a list per principle, with a
 	assert.equal(page.match(/<table/g).length, 1);
 });
 
-test('the search in the toolbar leads to pages that exist, in a group it shows', () => {
-	const groups = new Set([...pages['componenten/index.html'].matchAll(/data-site-results="([^"]*)"/g)].map(([, group]) => group));
-	assert.deepEqual(new Set(searchPages.map((page) => page.section)), groups);
+test('the search in the toolbar leads to pages that exist, components first', () => {
+	assert.match(pages['componenten/index.html'], /data-site-results\s/);
+	assert.deepEqual([...new Set(searchPages.map((page) => page.section))], ['Componenten', 'Patronen', 'Handleidingen', 'Lintregels', 'Iconen']);
+	const icons = new Set(iconCatalog().names);
+	for (const { section, name, icon } of searchPages) {
+		assert.ok(icons.has(icon), `${name}: ${icon}`);
+		if (section === 'Iconen') assert.equal(icon, name);
+	}
 	for (const { name, href } of searchPages) assert.ok(`${href.slice(1).split('?')[0]}index.html` in pages, `${name}: ${href}`);
-	const magnifier = searchPages.find((page) => page.icon === 'magnifier');
+	const magnifier = searchPages.find((page) => page.section === 'Iconen' && page.name === 'magnifier');
 	assert.equal(magnifier.href, '/iconen/?icoon=magnifier');
 	assert.ok(magnifier.aliases.includes('search'));
 	assert.equal(searchPages.filter((page) => page.section === 'Componenten').length, counts.components);

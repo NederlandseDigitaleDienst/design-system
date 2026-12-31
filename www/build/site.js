@@ -384,13 +384,24 @@ function themePicker({ compact = false } = {}) {
 					</${compact ? 'nldd-icon-button' : 'nldd-button'}>`;
 }
 
-/** The sections the search in the toolbar goes through, in the order of its groups. */
-const SEARCH_SECTIONS = ['Componenten', 'Patronen', 'Handleidingen', 'Lintregels', 'Iconen'];
+/**
+ * The sections the search in the toolbar goes through, with the icon of one of
+ * their pages. The results are one list, and of two that match as well the
+ * section that is first here comes first: 400 icons do not push a component
+ * down. An icon has itself.
+ */
+const SEARCH_SECTIONS = {
+	Componenten: 'component',
+	Patronen: 'tree-structure',
+	Handleidingen: 'file-text',
+	Lintregels: 'check-mark-square',
+	Iconen: '',
+};
 
 /**
  * The search over every page: a field in the middle of the toolbar with the
  * window over it, and up to md a button. The landing page has its button in
- * the menu bar, so there the search has no trigger. www/client/search.ts fills the groups
+ * the menu bar, so there the search has no trigger. www/client/search.ts fills the list
  * from search.json.
  */
 function siteSearch({ trigger }) {
@@ -438,23 +449,17 @@ function siteSearch({ trigger }) {
 								accessible-label="Laatst gekozen"
 							></nldd-list>
 						</nldd-container>
-						${SEARCH_SECTIONS.map(
-							(section) => `<nldd-container
-							data-site-results="${section}"
+						<nldd-container
+							data-site-results
 							hidden
 						>
-							<nldd-title size="display-5">
-								<h2>${section}</h2>
-							</nldd-title>
-							<nldd-spacer size="8"></nldd-spacer>
 							<nldd-list
 								type="listbox"
 								appearance="simple"
 								dividers="never"
-								accessible-label="${section}"
+								accessible-label="Resultaten"
 							></nldd-list>
-						</nldd-container>`,
-						).join('\n\t\t\t\t\t\t')}
+						</nldd-container>
 					</nldd-search>`;
 }
 
@@ -1578,7 +1583,7 @@ export function buildPages({ base = '/' } = {}) {
 	const pages = {};
 	const searchPages = [];
 	const findable = (section, name, path, keywords) =>
-		searchPages.push({ section, name, href: `${base === '/' ? '' : base.replace(/\/$/, '')}${path}`, keywords: keywords.filter(Boolean).join(' ').toLowerCase() });
+		searchPages.push({ section, name, href: `${base === '/' ? '' : base.replace(/\/$/, '')}${path}`, keywords: keywords.filter(Boolean).join(' ').toLowerCase(), icon: SEARCH_SECTIONS[section] });
 	const page = (path, title, description, main, secondary, back) => {
 		pages[`${path.slice(1)}index.html`] = withBase(layout({ title, description, path, main, secondary, back }), base);
 	};
@@ -1736,6 +1741,9 @@ export function buildPages({ base = '/' } = {}) {
 		findable('Iconen', icon, `/iconen/?icoon=${icon}`, []);
 		Object.assign(searchPages.at(-1), { icon, ...(aliases.length ? { aliases } : {}) });
 	}
+
+	const order = Object.keys(SEARCH_SECTIONS);
+	searchPages.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
 
 	// One story on a bare page, without the site around it: what a stage shows in
 	// its frame, and what "Open in nieuw tabblad" on a stage leads to.

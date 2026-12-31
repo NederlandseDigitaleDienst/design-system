@@ -10,7 +10,7 @@ export interface SearchPage {
 	keywords: string;
 	/** Other names that count as much as `name`: the aliases of an icon. */
 	aliases?: string[];
-	/** The icon in front of the name. */
+	/** In front of the name: the icon itself, or that of the section. */
 	icon?: string;
 }
 
@@ -41,7 +41,10 @@ function matches(text: string, words: string[]): boolean {
 
 /** Lower is better: the name itself, its start, a word in it, the keywords. */
 function rank(page: SearchPage, words: string[]): number {
-	return Math.min(...[page.name, ...(page.aliases ?? [])].map((name) => rankName(name.toLowerCase(), words)));
+	const best = Math.min(...[page.name, ...(page.aliases ?? [])].map((name) => rankName(name.toLowerCase(), words)));
+	// A component has many rules that start with its name. They come after the
+	// rest, unless it is the rule itself that is typed.
+	return page.section === 'Lintregels' && best > 0 ? best + 3 : best;
 }
 
 function rankName(name: string, words: string[]): number {
@@ -52,7 +55,7 @@ function rankName(name: string, words: string[]): number {
 	return words.every((word) => has(name, word)) ? 2 : 3;
 }
 
-/** The pages that match, the best first; within a rank in the order of the site. */
+/** The pages that match, the best first; within a rank in the order of search.json. */
 export function findPages(pages: SearchPage[], query: string): SearchPage[] {
 	const words = wordsOf(query);
 	if (!words.length) return [];

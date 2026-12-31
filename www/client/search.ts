@@ -10,8 +10,8 @@ import type { NLDDListItem } from '../../src/components/lists-and-tables/list-it
 import { findPages, type SearchPage } from './search-match.js';
 import { dropMissingPages, forgetPages, recentPages, rememberPage, type RecentPage } from './search-recent.js';
 
-/** More of one section than this pushes the next section out of sight. */
-const MAX_PER_SECTION = 8;
+/** The best come first, so past this another word finds it sooner. */
+const MAX_RESULTS = 40;
 
 const SEARCH_SELECTOR = 'nldd-search[data-site-search-all]';
 
@@ -34,12 +34,9 @@ function loadPages(): Promise<SearchPage[]> {
 /** The page a row leads to. */
 const pageOf = new WeakMap<Element, RecentPage>();
 
-function row(page: RecentPage & Pick<SearchPage, 'aliases' | 'icon'>): HTMLElement {
+function row(page: RecentPage & Pick<SearchPage, 'aliases'>): HTMLElement {
 	const item = document.createElement('nldd-list-item');
 	item.setAttribute('href', page.href);
-	const text = document.createElement('nldd-text-cell');
-	// The aliases say why it was found: "search" is one of the magnifier.
-	text.setAttribute('text', page.aliases?.length ? `${page.name} (${page.aliases.join(', ')})` : page.name);
 	if (page.icon) {
 		const icon = document.createElement('nldd-icon-cell');
 		icon.setAttribute('icon', page.icon);
@@ -47,35 +44,30 @@ function row(page: RecentPage & Pick<SearchPage, 'aliases' | 'icon'>): HTMLEleme
 		space.setAttribute('size', '8');
 		item.append(icon, space);
 	}
-	item.append(text);
+	const text = document.createElement('nldd-text-cell');
+	// The aliases say why it was found: "search" is one of the magnifier.
+	text.setAttribute('text', page.aliases?.length ? `${page.name} (${page.aliases.join(', ')})` : page.name);
+	const section = document.createElement('nldd-text-cell');
+	section.setAttribute('text', page.section);
+	section.setAttribute('width', 'fit-content');
+	section.setAttribute('horizontal-alignment', 'right');
+	section.setAttribute('color', 'secondary');
+	item.append(text, section);
 	pageOf.set(item, page);
 	return item;
 }
 
-function show(search: NLDDSearch, found: SearchPage[]): void {
-	for (const group of search.querySelectorAll<HTMLElement>('[data-site-results]')) {
-		const inSection = found.filter((page) => page.section === group.dataset.siteResults).slice(0, MAX_PER_SECTION);
-		group.querySelector('nldd-list')?.replaceChildren(...inSection.map(row));
-		group.hidden = inSection.length === 0;
-	}
-}
-
-/** Only while the field is empty. Each says its section, for a name that is in two. */
-function showRecent(search: NLDDSearch, pages: RecentPage[]): void {
-	const group = search.querySelector<HTMLElement>('[data-site-recent]');
+function fill(search: NLDDSearch, selector: string, pages: RecentPage[]): void {
+	const group = search.querySelector<HTMLElement>(selector);
 	if (!group) return;
-	group.querySelector('nldd-list')?.replaceChildren(...pages.map((page) => {
-		const item = row(page);
-		const section = document.createElement('nldd-text-cell');
-		section.setAttribute('text', page.section);
-		section.setAttribute('width', 'fit-content');
-		section.setAttribute('horizontal-alignment', 'right');
-		section.setAttribute('color', 'secondary');
-		item.append(section);
-		return item;
-	}));
+	group.querySelector('nldd-list')?.replaceChildren(...pages.map(row));
 	group.hidden = pages.length === 0;
 }
+
+const show = (search: NLDDSearch, found: SearchPage[]) => fill(search, '[data-site-results]', found.slice(0, MAX_RESULTS));
+
+/** Only while the field is empty. */
+const showRecent = (search: NLDDSearch, pages: RecentPage[]) => fill(search, '[data-site-recent]', pages);
 
 /**
  * "/" or Cmd/Ctrl+K opens the search over every page, as in GitHub and most

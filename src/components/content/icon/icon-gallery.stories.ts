@@ -105,6 +105,9 @@ function writeIconToAddress(name: string | null): void {
 	history.replaceState(history.state, '', url);
 }
 
+/** The sizes an icon has in controls, cells and beside a title. */
+const PREVIEW_SIZES = ['16', '20', '24', '32', '48'];
+
 function details(iconName: string) {
 	const iconAliases = aliasesOf(iconName);
 	const rows = [
@@ -142,6 +145,28 @@ function details(iconName: string) {
 							icon=${iconName}
 							size="96"
 						></nldd-icon>
+						<nldd-spacer size="32"></nldd-spacer>
+						<nldd-container
+							layout="row"
+							gap="24"
+							horizontal-alignment="center"
+							vertical-alignment="bottom"
+						>
+							${PREVIEW_SIZES.map(size => html`
+								<nldd-container horizontal-alignment="center">
+									<nldd-icon
+										icon=${iconName}
+										size=${size}
+									></nldd-icon>
+									<nldd-spacer size="8"></nldd-spacer>
+									<nldd-text
+										size="xs"
+										color="secondary"
+										text=${size}
+									></nldd-text>
+								</nldd-container>
+							`)}
+						</nldd-container>
 					</nldd-container>
 				</nldd-box>
 				<nldd-spacer size="16"></nldd-spacer>

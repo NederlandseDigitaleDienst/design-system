@@ -25,6 +25,13 @@ describe('findPages', () => {
 		expect(findPages(icons, 'list-magnifier').map(({ name }) => name)).toEqual(['list-magnifier']);
 	});
 
+	it('puts a lint rule after the rest, unless its name is typed', () => {
+		const rule = { ...page('list-needs-name'), section: 'Lintregels' };
+		const pages = [rule, page('Message List'), page('Menu', 'list')];
+		expect(findPages(pages, 'list').map(({ name }) => name)).toEqual(['Message List', 'Menu', 'list-needs-name']);
+		expect(findPages([page('Menu', 'list needs name'), rule], 'list-needs-name')[0]).toBe(rule);
+	});
+
 	it('finds nothing without a query', () => {
 		expect(names('  ')).toEqual([]);
 	});
