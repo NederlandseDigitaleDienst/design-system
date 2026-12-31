@@ -26,10 +26,11 @@ Loop bij elk gewijzigd component langs waar het eerder misging:
 
 - **Verplaatsen in de DOM.** Wat `disconnectedCallback` afbreekt, komt terug in `connectedCallback`. Een timer, `rAF`, listener of observer overleeft het loskoppelen niet.
 - **Overlays in overlays.** Escape, Tab, een klik ernaast en de focus terug, ook bij een veld in een sheet, een popover in een sheet en een app die de sheet zelf sluit.
-- **Twee keer snel achter elkaar.** Dubbeltikken op openen of versturen, openen tijdens het sluiten, een antwoord dat na een nieuwere vraag binnenkomt.
-- **De app wijzigt iets onderweg.** Items, waarde, `disabled` of een slot verandert terwijl het open is.
+- **Twee keer snel achter elkaar.** Dubbeltikken op openen of versturen, waarbij de tweede tik valt op wat er net in beeld schuift. Een klik of Enter tijdens het sluiten, een toets die ingehouden blijft, openen tijdens het sluiten, een antwoord dat na een nieuwere vraag binnenkomt.
+- **De app wijzigt iets onderweg.** Items, waarde, `disabled`, `readonly` of een slot verandert terwijl het open is, of het element verhuist. Een framework geeft een bestaand element ook een andere tekst en waarde, zonder dat er iets bij komt of weg gaat.
 - **Events.** Eén actie geeft elk event één keer, in de volgorde van een native control. Een native event uit de shadow root lekt niet dubbel naar buiten.
-- **IME.** Enter en Escape tijdens het samenstellen van een teken doen niets.
+- **IME.** Enter en Escape tijdens het samenstellen van een teken doen niets. Kijk naar `isComposing` én naar `keyCode === 229`, want Safari zet bij de laatste Enter alleen dat laatste.
+- **Een mislukt verzoek.** Dat is iets anders dan "geen resultaten", en zegt dat ook.
 - **Importeren op de server.** Geen `window`, `document` of `matchMedia` bij het laden van een module.
 - **Randwaarden.** Nul items, één item, een heel lange tekst, dubbele waarden, een uitgeschakelde optie die iemand voluit typt.
 
@@ -77,7 +78,7 @@ Uitproberen gaat voor redeneren. In deze volgorde:
 3. **WebKit** via Playwright voor focus, overlays en container queries. Playwright-WebKit is geen Safari: het toetsenbord op iOS, autofill, VoiceOver en paginazoom vragen de simulator, echte Safari of een iPhone.
 4. **Alle controles**: `bash .claude/skills/review/check.sh`. Dat zijn de controles van `validate.yml`, met de build en axe over de hele website erbij. Draai hem op de stand die je commit, niet op die van ervoor.
 
-Verander je tijdens de ronde nog iets, dan telt de uitslag niet meer voor dat deel.
+Wijzig of genereer niets zolang `check.sh` draait: axe valt dan om op een bestand dat even weg is. Verander je toch iets, dan telt de uitslag niet meer voor dat deel.
 
 ## Verslag
 
