@@ -95,6 +95,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
+import { FieldMenu } from '../../../utilities/field-menu.js';
 
 export type ComboBoxSize = 'sm' | 'md';
 
@@ -211,10 +212,16 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	private static _idCounter = 0;
 	readonly _menuId = `nldd-combo-box-menu-${NLDDComboBox._idCounter++}`;
 
-	private _menu: NLDDMenu | null = null;
-	private _resizeObserver: ResizeObserver | null = null;
-	/** Watches the options in the menu, which a consumer can slot in at any time. */
-	private _menuObserver: MutationObserver | null = null;
+	private _list = new FieldMenu(this, this._menuId, {
+		toggle: (open) => this._handleMenuToggle(open),
+		select: (item) => this._handleMenuSelect(item),
+		// The menu's own filter() writes `hidden` on every keystroke, so this comes
+		// while typing too; the handler returns early unless there is something to decide.
+		itemsChange: (records) => this._handleMenuItemsChange(records),
+	});
+	private get _menu(): NLDDMenu | null {
+		return this._list.menu;
+	}
 	/** A keystroke wanted the menu open but there was nothing to show yet.
 	 *  Options that arrive after it, from a server answering per keystroke,
 	 *  open it then. Escape, leaving the field or opening the menu clear it. */
@@ -293,41 +300,19 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		this._unfollowAnchor();
-		this._menuObserver?.disconnect();
-		this._menuObserver = null;
-		if (this._menu) {
-			this._menu.removeEventListener('toggle', this._handleMenuToggle);
-			this._menu.removeEventListener('select', this._handleMenuSelect);
-			this._menu.removeEventListener('keydown', this._handleMenuKeydown);
-			this._menu = null;
-		}
+		this._menu?.removeEventListener('keydown', this._handleMenuKeydown);
+		this._list.disconnect();
 	}
 
 	// — Slot —————————————————————————————————————————————————————————————————
 
 	public _onSlotChange(): void {
-		const slot = this.shadowRoot?.querySelector('slot');
-		const menu = slot?.assignedElements({ flatten: true })
-			.find(el => el.tagName.toLowerCase() === 'nldd-menu') as NLDDMenu | undefined;
-
-		if (!menu || menu === this._menu) return;
-
-		this._menu = menu;
-		menu.id = this._menuId;
-		menu.anchorElement = this;
-		menu.placement = 'bottom-start';
-		menu.maxItems = this.maxItems;
-		menu.variant = 'listbox';
+		const before = this._menu;
+		if (!this._list.connect(this.shadowRoot?.querySelector('slot'))) return;
+		before?.removeEventListener('keydown', this._handleMenuKeydown);
 		// Focus stays on the input — default menu behavior (no auto-focus-item).
-		menu.addEventListener('toggle', this._handleMenuToggle);
-		menu.addEventListener('select', this._handleMenuSelect);
-		menu.addEventListener('keydown', this._handleMenuKeydown);
-		this._menuObserver?.disconnect();
-		// The menu's own filter() writes `hidden` on every keystroke, so this fires
-		// while typing too; the handler returns early unless there is something to decide.
-		this._menuObserver = new MutationObserver(this._handleMenuItemsChange);
-		this._menuObserver.observe(menu, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+		this._menu!.maxItems = this.maxItems;
+		this._menu!.addEventListener('keydown', this._handleMenuKeydown);
 
 		// First time the menu is wired up, derive a missing text from the
 		// matching item. Covers the common case where the consumer renders
@@ -352,7 +337,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			this.text = '';
 			return;
 		}
-		for (const item of this._ownMenuItems()) {
+		for (const item of this._list.items) {
 			if ((item.value || item.text) === this.value) {
 				this.text = item.text;
 				return;
@@ -360,51 +345,13 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		}
 	}
 
-	// — Menu width & position ————————————————————————————————————————————————
-
-	private _updateMenuWidth(): void {
-		if (!this._menu) return;
-		const rect = this.getBoundingClientRect();
-		this._menu.width = `${rect.width}px`;
-	}
-
-	private _handleScrollOrResize = (): void => {
-		if (!this._isOpen) return;
-		this._updateMenuWidth();
-		this._menu?.reposition();
-	};
-
-	/**
-	 * The menu's width and position only matter while it is open, so the field
-	 * only watches its own size, the scroll and the window then. A closed field
-	 * measures nothing: a page with many of them would otherwise lay out once
-	 * per field on load, and get a scroll listener per field.
-	 */
-	private _followAnchor(): void {
-		if (this._resizeObserver) return;
-		this._resizeObserver = new ResizeObserver(() => this._updateMenuWidth());
-		this._resizeObserver.observe(this);
-		window.addEventListener('scroll', this._handleScrollOrResize, true);
-		window.addEventListener('resize', this._handleScrollOrResize);
-	}
-
-	private _unfollowAnchor(): void {
-		if (!this._resizeObserver) return;
-		this._resizeObserver.disconnect();
-		this._resizeObserver = null;
-		window.removeEventListener('scroll', this._handleScrollOrResize, true);
-		window.removeEventListener('resize', this._handleScrollOrResize);
-	}
-
 	// — Menu management ——————————————————————————————————————————————————————
 
-	private _handleMenuToggle = (e: Event): void => {
-		this._isOpen = (e as ToggleEvent).newState === 'open';
-		if (!this._isOpen) {
-			this._unfollowAnchor();
+	private _handleMenuToggle(open: boolean): void {
+		this._isOpen = open;
+		if (!open) {
 			this._activeOption = null;
 		} else {
-			this._followAnchor();
 			// However it opened, there is nothing left to open later.
 			this._openPending = false;
 			// The menu clears its highlight on open; seat it on the chosen option, or
@@ -416,17 +363,16 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 				this._activeOption = this._menu?.getHighlighted() ?? null;
 			});
 		}
-	};
+	}
 
 	/** What was typed goes before the value: then the best match is next. */
 	private _highlightChosen(): void {
 		if (!this._menu || !this.value || this._typedText !== null || this._menu.getHighlighted()) return;
-		const chosen = this._ownMenuItems().find((item) => !item.hidden && !item.disabled && (item.value || item.text) === this.value);
+		const chosen = this._list.items.find((item) => !item.hidden && !item.disabled && (item.value || item.text) === this.value);
 		if (chosen) this._menu._startAt(chosen);
 	}
 
-	private _handleMenuSelect = (e: Event): void => {
-		const item = e.target as NLDDMenuItem;
+	private _handleMenuSelect(item: NLDDMenuItem): void {
 		this._typedText = null;
 		this.text = item.text;
 		this.value = item.value || item.text;
@@ -435,7 +381,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._menu?.filter('');
 		this.emitFormEvent('change', { value: this.value });
 		this._input?.focus();
-	};
+	}
 
 	/**
 	 * Keeps a highlight on a visible option while the menu is open, so Enter
@@ -448,7 +394,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		if (!this._menu) return;
 		const current = this._menu.getHighlighted();
 		if (replaced || !current || current.hidden) {
-			for (const item of this._ownMenuItems()) item.removeAttribute('highlighted');
+			this._list.clearHighlight();
 			this._menu.moveHighlight('next');
 		}
 		this._updateActiveDescendant();
@@ -470,13 +416,12 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		// With allow-custom the typed text is itself a valid value, so a menu
 		// with nothing left to offer stays closed — the "nothing found" empty
 		// state would wrongly suggest the input is invalid.
-		if (this.allowCustom && !this._hasVisibleMenuItems()) return;
+		if (this.allowCustom && !this._list.hasVisibleItems) return;
 		if (!('showPopover' in this._menu)) {
 			setState(this, 'no-popover', true);
 			return;
 		}
-		this._updateMenuWidth();
-		(this._menu as HTMLElement).showPopover();
+		this._list.open();
 	}
 
 	/**
@@ -485,10 +430,10 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	 * with allow-custom a menu whose options all went away closes again, as it
 	 * would on typing. Only while the user is still in the field.
 	 */
-	private _handleMenuItemsChange = (records: MutationRecord[]): void => {
+	private _handleMenuItemsChange(records: MutationRecord[]): void {
 		if (!this._menu || this.shadowRoot?.activeElement !== this._input) return;
 		if (this._menu.matches(':popover-open')) {
-			if (this.allowCustom && !this._hasVisibleMenuItems()) {
+			if (this.allowCustom && !this._list.hasVisibleItems) {
 				this._closeMenu();
 				return;
 			}
@@ -497,27 +442,11 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			this._menu._announceResults();
 			return;
 		}
-		if (this._openPending && this._hasVisibleMenuItems()) {
+		if (this._openPending && this._list.hasVisibleItems) {
 			this._openPending = false;
 			this._openMenu();
 			this._menu._announceResults();
 		}
-	};
-
-	/**
-	 * The items that belong to the wired menu itself. A nested nldd-menu
-	 * submenu's items are left out, so they cannot match before the intended
-	 * top-level item when values or labels overlap.
-	 */
-	private _ownMenuItems(): NLDDMenuItem[] {
-		if (!this._menu) return [];
-		return Array.from(this._menu.querySelectorAll<NLDDMenuItem>('nldd-menu-item'))
-			.filter(item => item.closest('nldd-menu') === this._menu);
-	}
-
-	/** Top-level menu items that survived the current filter. */
-	private _hasVisibleMenuItems(): boolean {
-		return this._ownMenuItems().some(item => !item.hidden);
 	}
 
 	public _closeMenu(): void {
@@ -601,7 +530,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		// The reverse of the allow-custom guard in _openMenu: typing until
 		// nothing matches closes an already-open menu instead of leaving the
 		// empty state hanging under a perfectly valid custom value.
-		if (this.allowCustom && this._isOpen && !this._hasVisibleMenuItems()) {
+		if (this.allowCustom && this._isOpen && !this._list.hasVisibleItems) {
 			this._closeMenu();
 		}
 		if (open && !this._isOpen) this._openMenu();
