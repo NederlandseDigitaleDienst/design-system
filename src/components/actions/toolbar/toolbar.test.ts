@@ -1326,7 +1326,7 @@ describe('nldd-toolbar – gap', () => {
 			<div style="width: 1000px">
 				<nldd-toolbar>
 					<nldd-toolbar-item slot="start" style="display: none"><button style="width: 44px">Terug</button></nldd-toolbar-item>
-					<nldd-toolbar-title slot="start" text="NLDD Designsysteem" min-width="0"></nldd-toolbar-title>
+					<nldd-toolbar-title slot="start" text="NLDD Designsysteem" min-width="0" max-width="400px"></nldd-toolbar-title>
 					<nldd-toolbar-item slot="center"><button style="width: 480px">Zoeken</button></nldd-toolbar-item>
 					<nldd-toolbar-item slot="end"><button style="width: 120px">Thema</button></nldd-toolbar-item>
 				</nldd-toolbar>
