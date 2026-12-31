@@ -14,7 +14,7 @@ Een review leest niet alleen de diff. De fouten die telden, kwamen uit het probe
 3. **Controleer elke bevinding zelf**, met een test of een script dat hem laat zien. Lukt dat niet, dan is het geen bevinding.
 4. **Los op** wat klopt. Een bug krijgt een test die op de oude code faalt; kijk dat na.
 5. **Draai de controles** en commit per onderwerp.
-6. **Begin opnieuw**, met de nieuwe commits en alles wat ze raken. Stop als een ronde alleen smaak of theorie oplevert.
+6. **Begin opnieuw**, met de nieuwe commits en alles wat ze raken. Een oplossing brengt vaak zelf een fout mee, dus sla die ronde niet over. Stop als een ronde alleen smaak of theorie oplevert.
 7. **Pas dan** pushen en een PR openen, en alleen als dat gevraagd is.
 8. **Lees na elke push de reviews.** De bot bewerkt één reactie en zet geen nieuwe neer, dus lees diezelfde reactie opnieuw en kijk of hij over de laatste commit gaat. Los op wat klopt, zeg bij de rest waarom niet, push en herhaal.
 
@@ -37,7 +37,7 @@ Loop bij elk gewijzigd component langs waar het eerder misging:
 ### 2. Toegankelijkheid
 
 - De naam, rol en toestand van elk element dat iets doet, en een melding voor wat alleen te zien is.
-- Alles met het toetsenbord, en na elke actie staat de focus ergens zinnigs.
+- Alles met het toetsenbord, en na elke actie staat de focus ergens zinnigs. Controleer dat door te typen, niet alleen met `activeElement`: een veld kan de focus hebben en toch niets aannemen.
 - 200% tekst, 400% zoom, `forced-colors` en `prefers-reduced-motion`.
 - Een verandering die een schermlezer raakt en die niet met een schermlezer is geprobeerd, noem je in het verslag.
 
