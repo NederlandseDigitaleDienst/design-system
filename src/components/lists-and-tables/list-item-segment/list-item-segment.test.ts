@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './list-item-segment.js';
@@ -7,6 +7,8 @@ import '../list-item/list-item.js';
 import '../list/list.js';
 import '../cells/text-cell/text-cell.js';
 import '../cells/icon-cell/icon-cell.js';
+import '../cells/cell/cell.js';
+import '../../content/tag/tag.js';
 import '../cells/spacer-cell/spacer-cell.js';
 import '../../actions/menu/menu.js';
 
@@ -27,6 +29,17 @@ describe('nldd-list-item-segment', () => {
 		for (const action of actions) await waitForUpdate(action);
 		return actions;
 	};
+
+	it('keeps a tag inside the row next to a long text', async () => {
+		onTestFinished(loadTokens());
+		await mount(`
+			<nldd-list-item-segment button width="full"><nldd-text-cell text="Aanvraag A-1042 voor dakisolatie en een warmtepomp"></nldd-text-cell></nldd-list-item-segment>
+			<nldd-list-item-segment button accessible-label="Status wijzigen"><nldd-cell><nldd-tag text="In behandeling"></nldd-tag></nldd-cell></nldd-list-item-segment>
+		`, 'appearance="box-base" style="width: 358px"');
+		const tag = root.querySelector('nldd-tag')!.getBoundingClientRect();
+		expect(tag.width).toBeGreaterThan(0);
+		expect(tag.right).toBeLessThanOrEqual(root.getBoundingClientRect().right);
+	});
 
 	const control = (action: NLDDListItemSegment): HTMLElement =>
 		action.shadowRoot!.querySelector('.list-item-segment') as HTMLElement;
