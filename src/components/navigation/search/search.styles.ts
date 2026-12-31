@@ -117,6 +117,11 @@ export const searchStyles = css`
 		flex-grow: 1;
 	}
 
+	.search__dismiss-button {
+		display: flex;
+		flex-shrink: 0;
+	}
+
 	.search__body {
 		container-name: layout-container;
 		container-type: inline-size;

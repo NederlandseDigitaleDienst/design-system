@@ -48,11 +48,13 @@ export function searchTemplate(component: NLDDSearch): TemplateResult {
 						@focusout=${component._handleFieldFocus}
 					></nldd-search-field>
 				</div>
-				<nldd-button
-					appearance="neutral-base"
-					text=${component._t('components.search.dismiss-action')}
-					@click=${component.hide}
-				></nldd-button>
+				<div class="search__dismiss-button">
+					<nldd-button
+						appearance="neutral-base"
+						text=${component._t('components.search.dismiss-action')}
+						@click=${component.hide}
+					></nldd-button>
+				</div>
 				<div class="search__start-fade"></div>
 			</div>
 			<div class="search__body ${classMap({ 'is-bare': showsDefaultSuggestions && !component._hasFilters })}">

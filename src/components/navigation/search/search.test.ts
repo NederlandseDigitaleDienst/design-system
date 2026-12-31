@@ -271,6 +271,23 @@ describe('nldd-search', () => {
 		expect(body.getBoundingClientRect().bottom).toBeCloseTo(dialog().getBoundingClientRect().bottom, 0);
 	});
 
+	it.each(['Sluit', 'Zoeken afsluiten'])('leaves the room for "%s" next to the field on a narrow screen', async (text) => {
+		const [width, height] = [window.innerWidth, window.innerHeight];
+		await page.viewport(320, 640);
+		onTestFinished(() => page.viewport(width, height));
+		await mount('');
+		el.translations = { 'components.search.dismiss-action': text };
+		await open();
+		const button = el.shadowRoot!.querySelector<HTMLElement>('.search__dismiss-button nldd-button')!;
+		const label = button.shadowRoot!.querySelector('.button__text')!;
+		expect(label.textContent!.trim()).toBe(text);
+		expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+		const shown = button.getBoundingClientRect().width;
+		button.style.width = 'max-content';
+		button.style.flexShrink = '0';
+		expect(shown).toBeCloseTo(button.getBoundingClientRect().width, 0);
+	});
+
 	it('keeps the focus in the field, and the active option marked, on a press', async () => {
 		await mount();
 		await open();
