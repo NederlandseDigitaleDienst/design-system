@@ -111,7 +111,6 @@ Zijn de postcode en het huisnummer ingevuld, dan staat het adres eronder:
         <p>
           <strong>Voorbeeldstraat 12, 1234 AB Voorbeeldstad</strong>&nbsp;
           <nldd-button
-            appearance="accent-transparent"
             size="inherit"
             text="Wijzigen"
           ></nldd-button>

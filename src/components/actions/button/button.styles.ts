@@ -404,6 +404,8 @@ export const buttonStyles = css`
 		--_button-icon-size: var(--semantics-buttons-inherit-icon-size);
 		--_button-disclosure-icon-size: var(--semantics-buttons-inherit-icon-size);
 		--_button-hit-area-min-size: var(--primitives-space-24);
+		--_button-font-weight: var(--primitives-font-weight-body-medium);
+		--_button-supporting-text-font-weight: var(--primitives-font-weight-body-regular);
 	}
 
 	:host([size="inherit"][appearance="neutral-transparent"]),
@@ -481,6 +483,7 @@ export const buttonStyles = css`
 
 	:host([size="inherit"]) .button {
 		font: inherit;
+		font-weight: var(--_button-font-weight);
 		text-align: start;
 	}
 
@@ -629,6 +632,7 @@ export const buttonStyles = css`
 
 	:host([size="inherit"]) .button__supporting-text {
 		font: inherit;
+		font-weight: var(--_button-supporting-text-font-weight);
 	}
 
 	.button:hover .button__supporting-text {

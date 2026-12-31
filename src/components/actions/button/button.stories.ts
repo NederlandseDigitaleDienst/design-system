@@ -361,7 +361,7 @@ export const GrootteInherit = {
 	`,
 	parameters: {
 		controls: { disable: true },
-		docs: { description: { story: 'Met `size="inherit"` neemt de knop het font en de regelhoogte over van de tekst waarin hij staat. Met een transparante `appearance` leest hij als tekst en krijgt hij een vlak bij hover; de andere hebben dat vlak altijd.' } },
+		docs: { description: { story: 'Met `size="inherit"` neemt de knop het font en de regelhoogte over van de tekst waarin hij staat, maar niet het gewicht. Met een transparante `appearance` leest hij als tekst en krijgt hij een vlak bij hover; de andere hebben dat vlak altijd.' } },
 	},
 };
 

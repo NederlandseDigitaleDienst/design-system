@@ -49,6 +49,7 @@ describe('patroon: adres', () => {
 		const button = help.querySelector('nldd-button')!;
 		expect(button.getAttribute('text')).toBe('Wijzigen');
 		expect(button.getAttribute('size')).toBe('inherit');
+		expect(button.appearance).toBe('neutral-tinted');
 		expect(button.hasAttribute('href')).toBe(false);
 		expect(names()).toEqual(['postcode', 'huisnummer']);
 	});

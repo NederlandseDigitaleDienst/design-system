@@ -33,7 +33,7 @@ export const messageStyles = css`
 		--_message-body-gap: var(--primitives-space-2);
 		--_message-header-gap: var(--primitives-space-8);
 		--_message-author-color: var(--semantics-content-color);
-		--_message-author-font: var(--primitives-font-body-sm-semi-bold-tight);
+		--_message-author-font: var(--primitives-font-body-sm-medium-tight);
 		--_message-header-time-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-main-gap: var(--primitives-space-4);
 		--_message-content-color: var(--semantics-content-color);
