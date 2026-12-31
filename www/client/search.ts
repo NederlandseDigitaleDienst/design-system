@@ -1,5 +1,5 @@
 /**
- * The search over every page of the documentation. The pages
+ * The search over every page of the documentation, and every icon. The pages
  * come from search.json, which the generator writes, and are fetched when the
  * search first opens. A result is a link: navigate.ts takes it from there, and
  * on the landing page the browser does.
@@ -34,11 +34,19 @@ function loadPages(): Promise<SearchPage[]> {
 /** The page a row leads to. */
 const pageOf = new WeakMap<Element, RecentPage>();
 
-function row(page: RecentPage): HTMLElement {
+function row(page: RecentPage & Pick<SearchPage, 'aliases' | 'icon'>): HTMLElement {
 	const item = document.createElement('nldd-list-item');
 	item.setAttribute('href', page.href);
 	const text = document.createElement('nldd-text-cell');
-	text.setAttribute('text', page.name);
+	// The aliases say why it was found: "search" is one of the magnifier.
+	text.setAttribute('text', page.aliases?.length ? `${page.name} (${page.aliases.join(', ')})` : page.name);
+	if (page.icon) {
+		const icon = document.createElement('nldd-icon-cell');
+		icon.setAttribute('icon', page.icon);
+		const space = document.createElement('nldd-spacer-cell');
+		space.setAttribute('size', '8');
+		item.append(icon, space);
+	}
 	item.append(text);
 	pageOf.set(item, page);
 	return item;

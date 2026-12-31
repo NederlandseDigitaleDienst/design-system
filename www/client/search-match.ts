@@ -8,6 +8,10 @@ export interface SearchPage {
 	href: string;
 	/** What else it can be found by, in lower case. */
 	keywords: string;
+	/** Other names that count as much as `name`: the aliases of an icon. */
+	aliases?: string[];
+	/** The icon in front of the name. */
+	icon?: string;
 }
 
 /** The words of a query, in lower case. */
@@ -37,7 +41,11 @@ function matches(text: string, words: string[]): boolean {
 
 /** Lower is better: the name itself, its start, a word in it, the keywords. */
 function rank(page: SearchPage, words: string[]): number {
-	const name = page.name.toLowerCase();
+	return Math.min(...[page.name, ...(page.aliases ?? [])].map((name) => rankName(name.toLowerCase(), words)));
+}
+
+function rankName(name: string, words: string[]): number {
+	name = name.replaceAll('-', ' ');
 	const query = words.join(' ');
 	if (name === query) return 0;
 	if (name.startsWith(query)) return 1;
@@ -49,7 +57,7 @@ export function findPages(pages: SearchPage[], query: string): SearchPage[] {
 	const words = wordsOf(query);
 	if (!words.length) return [];
 	return pages
-		.filter((page) => matches(`${page.name} ${page.keywords}`.toLowerCase(), words))
+		.filter((page) => matches(`${page.name} ${page.aliases?.join(' ') ?? ''} ${page.keywords}`.toLowerCase(), words))
 		.map((page) => ({ page, rank: rank(page, words) }))
 		.sort((a, b) => a.rank - b.rank)
 		.map(({ page }) => page);

@@ -285,7 +285,10 @@ test('the accessibility page shows who does what as a list per principle, with a
 test('the search in the toolbar leads to pages that exist, in a group it shows', () => {
 	const groups = new Set([...pages['componenten/index.html'].matchAll(/data-site-results="([^"]*)"/g)].map(([, group]) => group));
 	assert.deepEqual(new Set(searchPages.map((page) => page.section)), groups);
-	for (const { name, href } of searchPages) assert.ok(`${href.slice(1)}index.html` in pages, `${name}: ${href}`);
+	for (const { name, href } of searchPages) assert.ok(`${href.slice(1).split('?')[0]}index.html` in pages, `${name}: ${href}`);
+	const magnifier = searchPages.find((page) => page.icon === 'magnifier');
+	assert.equal(magnifier.href, '/iconen/?icoon=magnifier');
+	assert.ok(magnifier.aliases.includes('search'));
 	assert.equal(searchPages.filter((page) => page.section === 'Componenten').length, counts.components);
 	assert.ok(buildPages({ base: '/design-system/' }).searchPages.every((page) => page.href.startsWith('/design-system/')));
 });

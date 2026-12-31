@@ -26,6 +26,8 @@ import { codeViewer, escapeHtml, headingId, renderMarkdown } from './markdown.js
 import { controlFor } from './attribute-values.js';
 import { readCanon, sortByCanon } from '../../scripts/check-control-order.js';
 import { MARKDOWN_INSERTS } from './skills.js';
+import { iconCatalog } from '../../scripts/lib/component-model.js';
+import { aliases as iconAliases } from '../../src/components/content/icon/icon-aliases.js';
 import { DEFAULT_THEME, themesByHue } from '../../scripts/lib/themes.js';
 
 const SITE_NAME = 'NLDD Designsysteem';
@@ -383,7 +385,7 @@ function themePicker({ compact = false } = {}) {
 }
 
 /** The sections the search in the toolbar goes through, in the order of its groups. */
-const SEARCH_SECTIONS = ['Componenten', 'Patronen', 'Handleidingen', 'Lintregels'];
+const SEARCH_SECTIONS = ['Componenten', 'Patronen', 'Handleidingen', 'Lintregels', 'Iconen'];
 
 /**
  * The search over every page: a field in the middle of the toolbar with the
@@ -1726,6 +1728,13 @@ export function buildPages({ base = '/' } = {}) {
 		for (const tab of patternPages(pattern, lintRules)) {
 			page(tab.path, tab.title, firstSentence(pattern.summary), tab.main, patternList(pattern));
 		}
+	}
+
+	// Every icon, on its own address: the gallery opens its details.
+	for (const icon of iconCatalog().names) {
+		const aliases = Object.keys(iconAliases).filter((alias) => iconAliases[alias] === icon);
+		findable('Iconen', icon, `/iconen/?icoon=${icon}`, []);
+		Object.assign(searchPages.at(-1), { icon, ...(aliases.length ? { aliases } : {}) });
 	}
 
 	// One story on a bare page, without the site around it: what a stage shows in

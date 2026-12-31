@@ -247,7 +247,8 @@ document.addEventListener('click', (event) => {
 	event.preventDefault();
 	const fromSidebar = markChosen(event);
 	// The page on screen: nothing to load, unless a back button took a pane away.
-	if (url.pathname + url.search === shown) {
+	// The address rather than `shown`: the icon gallery writes the open icon in it.
+	if (url.pathname + url.search === location.pathname + location.search) {
 		if (trimmed) void go(url, { push: false, fromSidebar });
 		return;
 	}

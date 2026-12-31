@@ -1,4 +1,5 @@
-import { html, nothing } from 'lit';
+import { html, nothing, render as renderLit } from 'lit';
+import { ref } from 'lit/directives/ref.js';
 import { ICONS, aliases } from './icon.js';
 import { ICON_CATEGORIES } from './icon-categories.js';
 import { NEW_ICONS, UPDATED_ICONS } from './icon-gallery-status.js';
@@ -8,9 +9,12 @@ import '../../actions/toolbar/toolbar.js';
 import '../../actions/toolbar/toolbar-item.js';
 import '../../inputs/checkbox/checkbox.js';
 import '../../inputs/search-field/search-field.js';
+import '../../layout/box/box.js';
 import '../../layout/card/card.js';
 import '../../layout/collection/collection.js';
 import '../../layout/container/container.js';
+import '../../layout/page/page.js';
+import '../../layout/sheet/sheet.js';
 import '../../layout/spacer/spacer.js';
 import '../../lists-and-tables/cells/cell/cell.js';
 import '../../lists-and-tables/cells/spacer-cell/spacer-cell.js';
@@ -18,7 +22,9 @@ import '../../lists-and-tables/cells/text-cell/text-cell.js';
 import '../../lists-and-tables/list/list.js';
 import '../../lists-and-tables/list-item/list-item.js';
 import '../../navigation/skip-link/skip-link.js';
+import '../../navigation/top-title-bar/top-title-bar.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
+import '../code-viewer/code-viewer.js';
 import '../tag/tag.js';
 import '../text/text.js';
 import '../title/title.js';
@@ -84,6 +90,92 @@ const GROUPS: Group[] = [
 const aliasesOf = (iconName: string) => Object.entries(aliases)
 	.filter(([, target]) => target === iconName)
 	.map(([alias]) => alias);
+
+type Sheet = HTMLElement & { show(): void };
+
+/** The icon in the address: the search of the website leads to one icon. */
+const ICON_PARAM = 'icoon';
+
+/** So the address leads to what is open, and choosing the same icon again is a
+ *  step to another address. */
+function writeIconToAddress(name: string | null): void {
+	const url = new URL(location.href);
+	if (name) url.searchParams.set(ICON_PARAM, name);
+	else url.searchParams.delete(ICON_PARAM);
+	history.replaceState(history.state, '', url);
+}
+
+function details(iconName: string) {
+	const iconAliases = aliasesOf(iconName);
+	const rows = [
+		...(iconAliases.length > 0 ? [[iconAliases.length === 1 ? 'Alias' : 'Aliassen', iconAliases.join(', ')]] : []),
+		['Categorie', categoryOf.get(iconName) ?? ''],
+	];
+	// An alias says what the icon stands for, so that is the one to copy.
+	const usable = iconAliases.length > 0 ? iconAliases : [iconName];
+	return html`
+		<nldd-page sticky-header>
+			<nldd-top-title-bar
+				slot="header"
+				text=${iconName}
+				dismiss-text="Sluit"
+				collapse-anchor="icoon-titel"
+				heading-level="2"
+			></nldd-top-title-bar>
+			<nldd-container
+				padding="16"
+				padding-top="0"
+			>
+				<nldd-title
+					id="icoon-titel"
+					size="display-3"
+					text=${iconName}
+					heading-level="2"
+				></nldd-title>
+				<nldd-spacer size="16"></nldd-spacer>
+				<nldd-box>
+					<nldd-container
+						padding="32"
+						horizontal-alignment="center"
+					>
+						<nldd-icon
+							icon=${iconName}
+							size="96"
+						></nldd-icon>
+					</nldd-container>
+				</nldd-box>
+				<nldd-spacer size="16"></nldd-spacer>
+				<nldd-list
+					appearance="simple"
+					accessible-label="Gegevens"
+				>
+					${rows.map(([label, value]) => html`
+						<nldd-list-item>
+							<nldd-text-cell
+								overline=${label}
+								text=${value}
+							></nldd-text-cell>
+						</nldd-list-item>
+					`)}
+				</nldd-list>
+				<nldd-spacer size="24"></nldd-spacer>
+				<nldd-title
+					size="display-5"
+					text="Code"
+					heading-level="3"
+				></nldd-title>
+				${usable.map(name => html`
+					<nldd-spacer size="8"></nldd-spacer>
+					<nldd-code-viewer
+						language="html"
+						wrap
+						.textContent=${`<nldd-icon icon="${name}"></nldd-icon>`}
+					></nldd-code-viewer>
+				`)}
+			</nldd-container>
+		</nldd-page>
+	`;
+}
 
 type Checkable = HTMLElement & { checked: boolean };
 
@@ -174,6 +266,22 @@ export const Galerij = {
 		};
 
 		const section = (from: Element) => gallery(from) as HTMLElement & { show(): void; toggle(): void };
+
+		const showDetails = (sheet: Sheet, iconName: string) => {
+			renderLit(details(iconName), sheet);
+			writeIconToAddress(iconName);
+			sheet.show();
+		};
+
+		/** An address with an icon opens its details, once the gallery is on the page. */
+		const openFromAddress = (element?: Element) => {
+			if (!element) return;
+			queueMicrotask(() => {
+				const asked = new URLSearchParams(location.search).get(ICON_PARAM);
+				const iconName = asked && (aliases[asked] ?? asked);
+				if (iconName && iconNames.includes(iconName) && element.isConnected) showDetails(element as Sheet, iconName);
+			});
+		};
 
 		const filterGroup = (group: Group, index: number) => html`
 			${index > 0 ? html`<nldd-spacer size="24"></nldd-spacer>` : nothing}
@@ -304,9 +412,9 @@ export const Galerij = {
 							const searchTokens = [iconName, ...iconAliases, categoryOf.get(iconName) ?? ''].join(' ').toLowerCase();
 							const status = NEW_ICONS.has(iconName) ? 'new' : UPDATED_ICONS.has(iconName) ? 'updated' : undefined;
 							const statusTag = status === 'new'
-								? html`<nldd-tag size="sm" color="accent" text="Nieuw" style="position: absolute; top: -6px; right: -4px;"></nldd-tag>`
+								? html`<nldd-tag size="sm" color="accent" text="Nieuw" style="pointer-events: none; position: absolute; top: -6px; right: -4px;"></nldd-tag>`
 								: status === 'updated'
-									? html`<nldd-tag size="sm" text="Bijgewerkt" style="position: absolute; top: -6px; right: -4px;"></nldd-tag>`
+									? html`<nldd-tag size="sm" text="Bijgewerkt" style="pointer-events: none; position: absolute; top: -6px; right: -4px;"></nldd-tag>`
 									: '';
 							return html`
 								<div
@@ -314,7 +422,12 @@ export const Galerij = {
 									data-search-tokens=${searchTokens}
 									style="position: relative;"
 								>
-									<nldd-card style="height: 100%;">
+									<nldd-card
+										button
+										accessible-label=${iconName}
+										style="height: 100%;"
+										@click=${(e: Event) => showDetails(gallery(e.currentTarget as Element).querySelector<Sheet>('nldd-sheet')!, iconName)}
+									>
 										<nldd-container
 											padding-top="20"
 											padding-bottom="12"
@@ -359,6 +472,11 @@ export const Galerij = {
 						supporting-text="Pas je zoekopdracht of filters aan."
 						hidden
 					></nldd-inline-dialog>
+					<nldd-sheet
+						width="400px"
+						${ref(openFromAddress)}
+						@close=${() => writeIconToAddress(null)}
+					></nldd-sheet>
 		`;
 	},
 };

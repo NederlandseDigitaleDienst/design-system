@@ -19,6 +19,12 @@ describe('findPages', () => {
 		expect(names('toggle menu')).toEqual([]);
 	});
 
+	it('counts an alias as a name', () => {
+		const icons = [page('magnifier-document'), { ...page('magnifier'), aliases: ['search', 'zoom'] }, { ...page('list-magnifier'), keywords: 'search' }];
+		expect(findPages(icons, 'search').map(({ name }) => name)).toEqual(['magnifier', 'list-magnifier']);
+		expect(findPages(icons, 'list-magnifier').map(({ name }) => name)).toEqual(['list-magnifier']);
+	});
+
 	it('finds nothing without a query', () => {
 		expect(names('  ')).toEqual([]);
 	});
