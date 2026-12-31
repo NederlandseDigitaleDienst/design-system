@@ -15,6 +15,23 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Highlights
+
+- **New: `nldd-search`, search in an overlay.** A window on a wide screen, and on a phone a bottom sheet that is built to open together with the on-screen keyboard. The app does the searching and puts the results in as list rows. See Added.
+- **`nldd-list type="listbox"` no longer has a search field of its own.** It holds the results in an `nldd-search`. See Breaking.
+
+### Breaking
+
+- **`nldd-list type="listbox"` has no search field and no keyboard of its own.** Put it in an `nldd-search`, which has the field, the arrow keys and Enter. The attribute `height`, the slot `search-bar-end` and the `input` event of the list are gone: the overlay scrolls, filters go in its `filters` slot, and `input` comes from `nldd-search`. The translation keys `components.list.search-placeholder-label` and `components.list.clear-search-action` are gone too. `nldd lint` reports each list outside an `nldd-search` as `list-listbox-needs-search`.
+
+### Added
+
+- **`nldd-search`** searches in an overlay. Put the button or `nldd-search-field` that opens it in the `trigger` slot. A field there opens it on a click or as soon as someone types, and what was typed goes along. Put the results in one or more `<nldd-list type="listbox">`: the arrow keys go through all of them, and Enter follows the active one. `filters` holds controls under the field, `suggestions` what shows before someone types, and `empty` what shows when nothing matches. `placement="top"` puts the window over the bar the field is in.
+
+### Changed
+
+- **`nldd-sheet` and `nldd-modal-dialog` hold the focus until they have come in, on a touch device.** An `autofocus` field in a sheet that slides in pushed the page out of view on iOS.
+
 ## [0.37.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.4...v0.37.0) (2026-12-30)
 
 ### Highlights

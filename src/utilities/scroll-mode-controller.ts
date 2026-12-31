@@ -41,7 +41,7 @@ export interface ScrollModeProvider {
 
 const PROVIDER_SELECTOR = 'nldd-shell, nldd-sheet, nldd-modal-dialog';
 
-const OVERLAY_SELECTOR = 'nldd-sheet, nldd-modal-dialog, nldd-window, nldd-popover';
+const OVERLAY_SELECTOR = 'nldd-sheet, nldd-modal-dialog, nldd-window, nldd-popover, nldd-search';
 
 /**
  * Whether `host` sits in an overlay. An overlay is not the document, so what

@@ -149,6 +149,7 @@
 	"list-item-segment-icon-needs-name": {"after":"0.13.2"},
 	"list-item-segment-no-control-in-listbox": {"after":"0.13.2"},
 	"list-item-segment-no-vague-label": {"after":"0.13.2"},
+	"list-listbox-needs-search": {"after":"0.37.0"},
 	"list-needs-empty-slot": {"after":"0.13.2"},
 	"list-needs-name": {"after":"0.13.2"},
 	"list-needs-no-results-slot": {"after":"0.13.2"},

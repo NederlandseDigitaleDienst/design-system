@@ -30,6 +30,8 @@ export function searchFieldTemplate(component: NLDDSearchField): TemplateResult 
 					.value=${component.value}
 					placeholder=${component.placeholder}
 					aria-label=${component.accessibleLabel || component.placeholder || nothing}
+					aria-haspopup=${component._opensDialog ? 'dialog' : nothing}
+					inputmode=${component._opensDialog ? 'none' : nothing}
 					?disabled=${component.disabled}
 					name=${component.name || nothing}
 					spellcheck=${component.noSpellcheck ? 'false' : 'true'}

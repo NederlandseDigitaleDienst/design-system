@@ -17,7 +17,16 @@
 				logo-title="Nederlandse Digitale Dienst"
 				logo-subtitle="Ministerie van Economische Zaken en Klimaat"
 				website-title="NLDD Designsysteem"
-			></nldd-top-navigation-bar>
+			>
+				<nldd-menu-bar slot="utility">
+					<nldd-menu-bar-item
+						data-site-search-open
+						icon="search"
+						text="Zoeken"
+						haspopup="dialog"
+					></nldd-menu-bar-item>
+				</nldd-menu-bar>
+			</nldd-top-navigation-bar>
 		</nldd-skip-link>
 
 		<nldd-hero
@@ -1495,5 +1504,6 @@ otherwise it has no accessible name.</nldd-code-viewer>
 		</nldd-page-footer>
 	</nldd-page>
 </nldd-shell>
+<!-- site-search -->
 </body>
 </html>

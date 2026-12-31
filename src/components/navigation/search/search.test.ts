@@ -1,0 +1,257 @@
+import { describe, it, expect, afterEach, vi } from 'vitest';
+import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import './search.js';
+import '../../actions/button/button.js';
+import '../../lists-and-tables/list/list.js';
+import '../../lists-and-tables/cells/text-cell/text-cell.js';
+import type { NLDDSearch } from './search.js';
+import type { NLDDSearchField } from '../../inputs/search-field/search-field.js';
+
+const RESULTS = `
+	<nldd-list type="listbox" accessible-label="Aanvragen">
+		<nldd-list-item id="a" button><nldd-text-cell text="Aanvraag A-1042"></nldd-text-cell></nldd-list-item>
+		<nldd-list-item id="b" button><nldd-text-cell text="Aanvraag A-1043"></nldd-text-cell></nldd-list-item>
+	</nldd-list>
+	<nldd-list type="listbox" accessible-label="Dossiers">
+		<nldd-list-item id="c" button><nldd-text-cell text="Dossier D-318"></nldd-text-cell></nldd-list-item>
+	</nldd-list>
+`;
+
+describe('nldd-search', () => {
+	let el: NLDDSearch;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	const mount = async (inner = RESULTS, attrs = '') => {
+		el = await fixture<NLDDSearch>(`<nldd-search ${attrs}>${inner}</nldd-search>`);
+		await waitForUpdate(el);
+		return el;
+	};
+	const settle = async () => {
+		await waitForUpdate(el);
+		await waitForUpdate(el);
+	};
+	const open = async () => {
+		el.show();
+		await settle();
+	};
+	const dialog = () => el.shadowRoot!.querySelector('dialog')!;
+	const input = () => el.shadowRoot!.querySelector<NLDDSearchField>('nldd-search-field')!._input;
+	const press = async (key: string) => {
+		const event = new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true });
+		input().dispatchEvent(event);
+		await settle();
+		return event;
+	};
+	const type = async (value: string) => {
+		input().value = value;
+		input().dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		await settle();
+	};
+	const active = () => input().ariaActiveDescendantElement?.id ?? null;
+
+	it('renders without errors', async () => {
+		await mount();
+		expect(el.shadowRoot).not.toBeNull();
+		expect(dialog().open).toBe(false);
+	});
+
+	it('opens with the focus in the field and the first option active', async () => {
+		await mount();
+		await open();
+		expect(dialog().open).toBe(true);
+		expect(input().matches(':focus')).toBe(true);
+		expect(active()).toBe('a');
+	});
+
+	it('walks the options of all lists, around the ends', async () => {
+		await mount();
+		await open();
+		await press('ArrowDown');
+		await press('ArrowDown');
+		expect(active()).toBe('c');
+		await press('ArrowDown');
+		expect(active()).toBe('a');
+		await press('ArrowUp');
+		expect(active()).toBe('c');
+	});
+
+	it('skips hidden options, also in a hidden list', async () => {
+		await mount();
+		await open();
+		el.querySelector('#a')!.setAttribute('hidden', '');
+		el.querySelectorAll('nldd-list')[1].setAttribute('hidden', '');
+		await settle();
+		expect(active()).toBe('b');
+		await press('ArrowDown');
+		expect(active()).toBe('b');
+	});
+
+	it('goes back to the first option after a new query', async () => {
+		await mount();
+		await open();
+		await press('ArrowDown');
+		await type('aan');
+		expect(active()).toBe('a');
+	});
+
+	it('fires one input per keystroke, with itself as target', async () => {
+		await mount();
+		const heard: Array<[EventTarget | null, string]> = [];
+		el.addEventListener('input', (event) => heard.push([event.target, (event as unknown as CustomEvent).detail.value]));
+		await open();
+		await type('dak');
+		expect(heard).toEqual([[el, 'dak']]);
+		expect(el.value).toBe('dak');
+	});
+
+	it('Enter follows the active option and closes, without a search event', async () => {
+		await mount();
+		const chosen = vi.fn();
+		const clicked = vi.fn();
+		const searched = vi.fn();
+		el.addEventListener('choose', (event) => chosen((event as CustomEvent).detail.item.id));
+		el.querySelector('#b')!.addEventListener('click', clicked);
+		el.addEventListener('search', searched);
+		await open();
+		await press('ArrowDown');
+		await press('Enter');
+		expect(clicked).toHaveBeenCalledTimes(1);
+		expect(chosen).toHaveBeenCalledWith('b');
+		expect(searched).not.toHaveBeenCalled();
+		expect(el.open).toBe(false);
+	});
+
+	it('stays open when choose is prevented', async () => {
+		await mount();
+		el.addEventListener('choose', (event) => event.preventDefault());
+		await open();
+		await press('Enter');
+		expect(el.open).toBe(true);
+	});
+
+	it('Enter without options fires search', async () => {
+		await mount('');
+		const searched = vi.fn();
+		el.addEventListener('search', (event) => searched((event as CustomEvent).detail.value));
+		await open();
+		await type('dak');
+		await press('Enter');
+		expect(searched).toHaveBeenCalledWith('dak');
+	});
+
+	it('Escape empties the field first, and then closes', async () => {
+		await mount();
+		await open();
+		await type('dak');
+		await press('Escape');
+		expect(el.value).toBe('');
+		expect(el.open).toBe(true);
+		await press('Escape');
+		expect(el.open).toBe(false);
+	});
+
+	it('says there is nothing only once there is a query, and not while loading', async () => {
+		await mount('');
+		await open();
+		const empty = () => el.shadowRoot!.querySelector<HTMLElement>('.search__empty')!.hidden;
+		expect(empty()).toBe(true);
+		await type('zzz');
+		expect(empty()).toBe(false);
+		el.loading = true;
+		await settle();
+		expect(empty()).toBe(true);
+		expect(el.shadowRoot!.querySelector('.search__loading')).not.toBeNull();
+	});
+
+	it('shows suggestions only while the field is empty and there is nothing to show', async () => {
+		await mount('<p slot="suggestions">Dakisolatie</p>');
+		await open();
+		const shown = () => el.querySelector('p')!.checkVisibility();
+		expect(shown()).toBe(true);
+		await type('dak');
+		expect(shown()).toBe(false);
+		await press('Escape');
+		expect(shown()).toBe(true);
+		el.insertAdjacentHTML('beforeend', RESULTS);
+		await settle();
+		expect(shown()).toBe(false);
+	});
+
+	it('closes when the bar it is in goes off the screen', async () => {
+		await mount();
+		await open();
+		el.parentElement!.style.display = 'none';
+		await vi.waitFor(() => expect(el.open).toBe(false));
+	});
+
+	it('leaves no room for the results while there are none', async () => {
+		await mount('<p>Nog geen lijst</p>');
+		el.show();
+		await waitForUpdate(el);
+		const results = el.shadowRoot!.querySelector('.search__results')!;
+		expect(getComputedStyle(results).display).toBe('none');
+	});
+
+	it('is only the field in the window without suggestions, and asks for a term in the sheet', async () => {
+		await mount('');
+		el.show();
+		await waitForUpdate(el);
+		const body = el.shadowRoot!.querySelector('.search__body')!;
+		const isWindow = matchMedia('(min-width: 641px)').matches;
+		expect(getComputedStyle(body).display).toBe(isWindow ? 'none' : 'flex');
+		el.value = 'dak';
+		await waitForUpdate(el);
+		expect(getComputedStyle(body).display).toBe('flex');
+	});
+
+	describe('trigger', () => {
+		const field = () => el.querySelector<NLDDSearchField>('[slot="trigger"]')!;
+
+		it('a button opens it and says so', async () => {
+			await mount('<nldd-button slot="trigger" text="Zoek"></nldd-button>');
+			const button = el.querySelector('nldd-button')!;
+			expect(button.shadowRoot!.querySelector('button')!.getAttribute('aria-haspopup')).toBe('dialog');
+			button.click();
+			await settle();
+			expect(el.open).toBe(true);
+			expect(button.expanded).toBe(true);
+		});
+
+		it('a field does not open on focus, and does on a click', async () => {
+			await mount('<nldd-search-field slot="trigger"></nldd-search-field>');
+			field().focus();
+			await settle();
+			expect(el.open).toBe(false);
+			field()._input.click();
+			await settle();
+			expect(el.open).toBe(true);
+		});
+
+		it('typing in a field goes on in the overlay, and the app hears one input', async () => {
+			await mount('<nldd-search-field slot="trigger"></nldd-search-field>');
+			const heard: Array<[EventTarget | null, string]> = [];
+			el.addEventListener('input', (event) => heard.push([event.target, (event as unknown as CustomEvent).detail.value]));
+			field()._input.value = 'd';
+			field()._input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			await settle();
+			expect(el.open).toBe(true);
+			expect(input().value).toBe('d');
+			expect(input().selectionStart).toBe(1);
+			expect(field().value).toBe('');
+			expect(field()._input.value).toBe('');
+			expect(heard).toEqual([[el, 'd']]);
+		});
+
+		it('gives the focus back when it closes', async () => {
+			await mount('<nldd-search-field slot="trigger"></nldd-search-field>');
+			field().focus();
+			await open();
+			el.hide();
+			await vi.waitFor(() => expect(dialog().open).toBe(false));
+			expect(field()._input.matches(':focus')).toBe(true);
+		});
+	});
+});

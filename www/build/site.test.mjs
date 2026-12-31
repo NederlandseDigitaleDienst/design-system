@@ -19,7 +19,7 @@ function storyFiles(dir, found = []) {
 	return found;
 }
 
-const { pages, counts } = buildPages();
+const { pages, searchPages, counts } = buildPages();
 
 test('every component with stories gets a page', () => {
 	// The icon gallery is a stories file among the components that belongs to
@@ -37,11 +37,13 @@ test('every component has one place in the order of the list, in its own group',
 });
 
 test('the search finds a sub-element by its tag, on the page of the component it belongs to', () => {
-	const words = Object.fromEntries([...pages['componenten/index.html'].matchAll(/data-site-search="([^"]*)"\s+data-site-slug="([^"]*)"/g)].map(([, text, slug]) => [slug, text.split(' ')]));
+	const words = Object.fromEntries(searchPages.filter((page) => page.section === 'Componenten').map(({ href, keywords }) => [href.split('/')[2], keywords.split(' ')]));
 	for (const { slug, elements } of collectComponents()) {
 		for (const { tagName } of elements) assert.ok(words[slug]?.includes(tagName), `${slug}: ${tagName}`);
 	}
 	assert.ok(words['tab-bar'].includes('nldd-tab-bar-item'));
+	// A keyword finds what its name does not: a toast is a notification.
+	assert.ok(words.notification.includes('toast'));
 });
 
 test('every pattern directory gets a page', () => {
@@ -70,13 +72,15 @@ test('no page still points into Storybook', () => {
 
 test('the landing page is the one written by hand, with the head every page has', () => {
 	const written = readFileSync(resolve(repoRoot, 'www/index.html'), 'utf8');
-	// Everything from the first section on is the file as it was written.
-	const content = (html) => html.slice(html.indexOf('</nldd-skip-link>'));
+	// Everything from the first section up to the search is the file as it was written.
+	const content = (html) => html.slice(html.indexOf('</nldd-skip-link>'), html.indexOf('</nldd-shell>'));
 	assert.equal(content(pages['index.html']), content(written).replaceAll('{icon-count}', String(countIcons())));
 	assert.match(pages['index.html'], /<link rel="stylesheet" href="\/home\.css">/);
 	assert.match(pages['index.html'], /<script type="module" src="\/home\.ts"><\/script>/);
-	// The page leads to the parts of the system itself: the bar has no menus.
-	assert.doesNotMatch(pages['index.html'], /<nldd-menu-bar\b/);
+	// The page leads to the parts of the system itself: the bar has the search and no menus.
+	assert.equal(pages['index.html'].match(/<nldd-menu-bar-item\b/g).length, 1);
+	assert.match(pages['index.html'], /<nldd-menu-bar-item\s+data-site-search-open\s/);
+	assert.match(pages['index.html'], /<nldd-search\s[^>]*data-site-search-all/);
 });
 
 test('the landing page says how many icons there are, also without script', () => {
@@ -109,13 +113,6 @@ test('a page marks its section in the first sidebar, itself in the second, and g
 	const button = pages['componenten/button/index.html'];
 	assert.match(button, /<nldd-list-item href="\/componenten\/" current>/);
 	assert.match(button, /<nldd-list-item\s+href="\/componenten\/button\/"\s+current\s/);
-	assert.match(button, /<nldd-search-field\s+data-site-filter\s+placeholder="Component zoeken"\s+shortcut="\/"/);
-	assert.match(button, /data-site-search="icon button icon-button acties nldd-icon-button icoonknop knop actions"/);
-	// Each row names the pages it relates to, which the search lists under its matches.
-	assert.match(button, /data-site-slug="sheet"\s+data-site-related="modal-dialog popover window"/);
-	assert.match(button, /<nldd-container\s+data-site-filter-related\s+hidden\s*>/);
-	// A keyword finds what its name does not: a toast is a notification.
-	assert.match(button, /data-site-search="notification notification status en feedback nldd-notification toast snackbar melding status &amp; feedback"/);
 	assert.match(button, /slot="main"\s+landmarks="page"[^]*back-text="Componenten"\s+back-href="\/componenten\/"/);
 	// A page without a list of its own goes back to the sections.
 	assert.match(pages['iconen/index.html'], /slot="main"\s+landmarks="page"[^]*back-text="Documentatie"\s+back-href="\/documentatie\/"/);
@@ -283,6 +280,14 @@ test('the accessibility page shows who does what as a list per principle, with a
 	assert.match(page, /<p slot="supporting-text">[^<]*<nldd-link href="#bekende-afwijkingen" text="Bekende afwijkingen"><\/nldd-link>/);
 	// The table of ATAG stays a table.
 	assert.equal(page.match(/<table/g).length, 1);
+});
+
+test('the search in the toolbar leads to pages that exist, in a group it shows', () => {
+	const groups = new Set([...pages['componenten/index.html'].matchAll(/data-site-results="([^"]*)"/g)].map(([, group]) => group));
+	assert.deepEqual(new Set(searchPages.map((page) => page.section)), groups);
+	for (const { name, href } of searchPages) assert.ok(`${href.slice(1)}index.html` in pages, `${name}: ${href}`);
+	assert.equal(searchPages.filter((page) => page.section === 'Componenten').length, counts.components);
+	assert.ok(buildPages({ base: '/design-system/' }).searchPages.every((page) => page.href.startsWith('/design-system/')));
 });
 
 test('a page under a deploy base links within that base', () => {

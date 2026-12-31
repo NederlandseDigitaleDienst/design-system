@@ -234,10 +234,8 @@ export const Galerij = {
 							max-width="560px"
 						>
 							<nldd-search-field
-								data-site-shortcut
 								placeholder="Icoon op naam, alias of categorie zoeken"
 								accessible-label="Icoon zoeken"
-								shortcut="/"
 								no-spellcheck
 								@input=${handleSearch}
 							></nldd-search-field>

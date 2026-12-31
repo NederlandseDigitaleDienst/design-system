@@ -1,5 +1,6 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
-import { focusAutofocusTarget } from './focus-autofocus.js';
+import { findAutofocusTarget, focusAutofocusTarget } from './focus-autofocus.js';
+import { focusAfterEntrance } from './focus-after-entrance.js';
 import { isDismissFromTopTitleBar } from './top-title-bar-dismiss.js';
 import { isPointerMode } from './input-modality.js';
 import { FocusReturn } from './focus-return.js';
@@ -25,6 +26,12 @@ export interface ModalOverlayOptions {
 	lightDismiss?: () => boolean;
 	/** Runs on every show(), before the dialog opens: a name check, positioning. */
 	beforeOpen?: () => void;
+	/** The element in the host's own shadow root that gets the first focus,
+	 *  before any `[autofocus]` in the content. */
+	initialFocus?: () => HTMLElement | null | undefined;
+	/** Gets the focus back when nothing had it on opening, as after a click on
+	 *  a button in Safari. */
+	returnFocusTo?: () => HTMLElement | null | undefined;
 }
 
 /**
@@ -106,7 +113,9 @@ export class ModalOverlay implements ReactiveController {
 			// dialog stayed modal, so focus is still inside it, where it was.
 			this._settle(dialog);
 		} else {
-			this._focusReturn.remember();
+			this._focusReturn.remember(this.options.returnFocusTo?.());
+			// The dialog itself, and not the first field in it: see _focusFirst().
+			dialog.autofocus = true;
 			dialog.showModal();
 			this._focusFirst(dialog);
 		}
@@ -163,6 +172,13 @@ export class ModalOverlay implements ReactiveController {
 
 	/** An `[autofocus]` inside, else the dialog itself, with a ring only for the keyboard. */
 	private _focusFirst(dialog: HTMLDialogElement): void {
+		const own = this.options.initialFocus?.();
+		const target = own ?? findAutofocusTarget(this.host);
+		if (target && focusAfterEntrance(dialog, target)) return;
+		if (own) {
+			own.focus();
+			return;
+		}
 		if (focusAutofocusTarget(this.host, { isOpen: () => dialog.open && !this._closing })) return;
 		dialog.classList.toggle('is-pointer-focus', isPointerMode());
 		dialog.focus();

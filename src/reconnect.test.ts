@@ -136,6 +136,7 @@ const CASES: Record<string, string> = {
 	'nldd-container': '<nldd-container><div>A</div><div>B</div></nldd-container>',
 	'nldd-page': '<nldd-page><div>Inhoud</div></nldd-page>',
 	'nldd-list': '<nldd-list><nldd-list-item><span>A</span></nldd-list-item><nldd-list-item><span>B</span></nldd-list-item></nldd-list>',
+	'nldd-search': '<nldd-search><nldd-button slot="trigger" text="Zoek"></nldd-button><nldd-list type="listbox"><nldd-list-item button><span>A</span></nldd-list-item></nldd-list></nldd-search>',
 	'nldd-table': '<nldd-table><nldd-table-row><span>A</span></nldd-table-row></nldd-table>',
 	'nldd-document-tab-bar': '<nldd-document-tab-bar><nldd-document-tab-bar-item text="Een"></nldd-document-tab-bar-item><nldd-document-tab-bar-item text="Twee"></nldd-document-tab-bar-item></nldd-document-tab-bar>',
 	'nldd-menu-bar': '<nldd-menu-bar><nldd-menu-bar-item text="Een"></nldd-menu-bar-item><nldd-menu-bar-item text="Twee"></nldd-menu-bar-item></nldd-menu-bar>',

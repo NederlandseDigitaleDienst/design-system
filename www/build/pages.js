@@ -50,6 +50,8 @@ const AS_IS = {
 	...Object.fromEntries(JSON.parse(readFileSync(manifestFile, 'utf8')).icons.map(({ src }) => [src, join(faviconDir, src)])),
 };
 
+const SEARCH_FILE = 'search.json';
+
 const WATCHED = [/\.stories\.ts$/, /\.md$/, /custom-elements\.json$/, /www\/index\.html$/, /www\/build\//, /lint\/data\.generated\.json$/];
 
 function writeIfChanged(file, content) {
@@ -104,10 +106,16 @@ function writePages(pages) {
 	}
 }
 
+/** What the search in the toolbar goes through, fetched when it opens. */
+function writeSearch(searchPages) {
+	writeIfChanged(join(generatedDir, SEARCH_FILE), JSON.stringify(searchPages));
+}
+
 /** Writes every page and removes the ones whose source is gone. */
 export function generate({ base = '/' } = {}) {
-	const { pages, counts } = buildPages({ base });
+	const { pages, searchPages, counts } = buildPages({ base });
 	writePages(pages);
+	writeSearch(searchPages);
 	for (const [name, content] of Object.entries(ENTRIES)) writeIfChanged(join(generatedDir, name), content);
 	for (const file of htmlFiles(generatedDir)) {
 		if (!(relative(generatedDir, file) in pages)) rmSync(file);
@@ -133,6 +141,7 @@ export function sitePages() {
 		},
 		generateBundle() {
 			for (const [fileName, file] of Object.entries(AS_IS)) this.emitFile({ type: 'asset', fileName, source: readFileSync(file) });
+			this.emitFile({ type: 'asset', fileName: SEARCH_FILE, source: readFileSync(join(generatedDir, SEARCH_FILE)) });
 		},
 		config(config) {
 			base = config.base ?? '/';
@@ -173,7 +182,7 @@ export function sitePages() {
 						// site.js alone kept its helpers as they were. By its place in the
 						// repository: once Vite has restarted, this module runs from a
 						// bundled copy elsewhere and a relative address no longer finds it.
-						const pages = await new Promise((done, fail) => {
+						const { pages, searchPages } = await new Promise((done, fail) => {
 							const worker = new Worker(resolve(repoRoot, 'www/build/build-worker.js'), { workerData: { base } });
 							worker.once('message', done);
 							worker.once('error', fail);
@@ -181,6 +190,7 @@ export function sitePages() {
 						});
 						if (again) continue;
 						writePages(pages);
+						writeSearch(searchPages);
 						server.ws.send({ type: 'full-reload' });
 					} catch (error) {
 						server.config.logger.error(`Site niet bijgewerkt: ${error.message}`);

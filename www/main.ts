@@ -43,9 +43,13 @@ import '../src/components/lists-and-tables/cells/cell/cell.ts';
 import '../src/components/lists-and-tables/cells/icon-cell/icon-cell.ts';
 import '../src/components/lists-and-tables/cells/spacer-cell/spacer-cell.ts';
 import '../src/components/lists-and-tables/cells/step-cell/step-cell.ts';
+import '../src/components/lists-and-tables/cells/text-cell/text-cell.ts';
 import '../src/components/lists-and-tables/cells/title-cell/title-cell.ts';
 import '../src/components/lists-and-tables/list-item/list-item.ts';
 import '../src/components/lists-and-tables/list/list.ts';
+import '../src/components/navigation/menu-bar/menu-bar.ts';
+import '../src/components/navigation/menu-bar-item/menu-bar-item.ts';
+import '../src/components/navigation/search/search.ts';
 import '../src/components/navigation/skip-link/skip-link.ts';
 import '../src/components/navigation/top-navigation-bar/top-navigation-bar.ts';
 import '../src/components/status-and-feedback/badge/badge.ts';
@@ -54,6 +58,7 @@ import '../src/components/status-and-feedback/inline-dialog/inline-dialog.ts';
 import '../src/components/status-and-feedback/progress-bar/progress-bar.ts';
 import '../src/components/status-and-feedback/progress-circle/progress-circle.ts';
 import '../src/components/status-and-feedback/step-bar/step-bar.ts';
+import { wireSearch } from './client/search.ts';
 import { chooseScheme, chooseTheme, chosenScheme, chosenTheme } from './client/theme.ts';
 
 
@@ -120,3 +125,5 @@ document.querySelector('#startdatum')?.setAttribute(
 	'value',
 	`${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`,
 );
+
+wireSearch();

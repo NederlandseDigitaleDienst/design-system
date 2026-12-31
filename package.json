@@ -459,6 +459,10 @@
       "types": "./dist/components/navigation/link-group/link-group.d.ts",
       "default": "./dist/components/navigation/link-group/link-group.js"
     },
+    "./search": {
+      "types": "./dist/components/navigation/search/search.d.ts",
+      "default": "./dist/components/navigation/search/search.js"
+    },
     "./skip-link": {
       "types": "./dist/components/navigation/skip-link/skip-link.d.ts",
       "default": "./dist/components/navigation/skip-link/skip-link.js"

@@ -32,7 +32,7 @@
  * @fires search - When search is submitted via Enter or the search button; detail: { value: string }
  */
 import { LitElement, type PropertyValues } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
@@ -151,6 +151,11 @@ export class NLDDSearchField extends DescribedBy(FormAssociated(withTranslations
 
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
+
+	/** Set by an nldd-search this field opens: it says so, and keeps the
+	 *  on-screen keyboard for the field in the overlay. */
+	@state()
+	_opensDialog = false;
 
 	/** The shortcut hint, read after the help and error texts of an
 	 *  nldd-form-field and after the description the app gives. */
