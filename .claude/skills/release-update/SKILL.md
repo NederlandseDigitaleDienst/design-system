@@ -24,7 +24,7 @@ Het argument is de versie van het vorige bericht. Het nieuwe bericht gaat over a
 
 1. Lees `CHANGELOG.md` en neem elk versieblok boven de versie uit het argument. Lees ze helemaal: Highlights, Breaking, Added, Changed en Fixed.
 2. Verdeel de punten over de grote punten en de kleine wijzigingen. Groepeer per thema, niet per versie: een onderwerp dat over drie releases verspreid staat, wordt één punt.
-3. Schrijf het bericht volgens het formaat, met de toon van [example.md](example.md). Dat is het bericht over 0.35 t/m 0.37 en het voorbeeld voor lengte, woordkeus en opbouw.
+3. Schrijf het bericht volgens het formaat. Staat er naast dit bestand een `example.local.md`, dan is dat een eerder bericht en het voorbeeld voor toon, lengte, woordkeus en opbouw. Het is voor intern gebruik en staat daarom niet in git: neem het nooit op in een commit. Ontbreekt het, vraag dan om een eerder bericht.
 4. Zoek de opgeloste issues, de melders en wie wat bouwde op (zie [Opgeloste issues](#opgeloste-issues) en [Opening](#opening)).
 5. Lever het bericht in één ```markdown-kopieerblok, zonder verslag eromheen. Verandert er daarna iets, geef dan weer het hele bericht.
 
