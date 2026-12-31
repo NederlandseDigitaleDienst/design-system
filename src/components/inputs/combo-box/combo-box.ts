@@ -27,9 +27,10 @@
  * title, a search field of its own and the options with a check mark on the
  * current one, and closes on a choice. With `allow-custom` the typed text stands
  * above the options as a choice of its own. After a tap, Enter only puts the
- * on-screen keyboard away, to show the options, and chooses nothing. Closing it otherwise leaves the value
- * as it was. The markup, the value and the events are the same: `input` says what
- * is typed in the sheet, while `text` stays what the field shows.
+ * on-screen keyboard away, to show the options, and chooses nothing. Closing it
+ * otherwise leaves the value as it was. The markup, the value and the events are
+ * the same: `input` says what is typed in the sheet, while `text` stays what the
+ * field shows.
  *
  * Note: Only nldd-menu-item type="button" is supported. Radio and checkbox
  * types are not supported in this context.
@@ -387,6 +388,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			// else on the first, so it's the active descendant and Enter picks it,
 			// unless something is already highlighted.
 			requestAnimationFrame(() => {
+				if (!this._isOpen) return;
 				if (this._byTap) {
 					const chosen = this._typedText === null ? this._chosenOption : undefined;
 					if (chosen) this._menu?._scrollToItem(chosen);

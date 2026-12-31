@@ -1169,3 +1169,17 @@ describe('nldd-token-field: another menu while the first is open', () => {
 		cleanup(el);
 	});
 });
+
+describe('nldd-token-field – closed again within a frame', () => {
+	it('marks no option in a menu that is closed by then', async () => {
+		const el = await fixture<HTMLElement>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const field = el as unknown as { _handleMenuToggle(open: boolean): void; _activeOption: Element | null };
+		field._handleMenuToggle(true);
+		field._handleMenuToggle(false);
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(field._activeOption).toBeNull();
+		expect(el.querySelector('[highlighted]')).toBeNull();
+		cleanup(el);
+	});
+});

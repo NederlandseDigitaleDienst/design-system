@@ -847,6 +847,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		// However it opened, there is nothing left to open later.
 		this._openPending = false;
 		requestAnimationFrame(() => {
+			if (!this._isOpen) return;
 			// The menu clears its highlight on open; seat it on the first option
 			// by default so that option is the active descendant and Enter picks
 			// it, unless something is already highlighted.
