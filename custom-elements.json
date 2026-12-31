@@ -3836,7 +3836,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "ID of the anchor element. Positions the menu against it AND makes it a toggle: the menu listens on document click and opens/closes itself when the click lands on the anchor. Use this for a trigger that is not an nldd component, such as a plain `<button>`. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment needs no anchor: put the menu in its `popup` slot, or point its `popovertarget` at the menu, and it anchors and opens the menu itself. For a menu you open yourself (a type-ahead under a text field, say), set the `anchorElement` property instead. It positions the same way, without the toggle.",
+              "description": "ID of the anchor element. Positions the menu against it AND makes it a toggle: the menu listens on document click and opens/closes itself when the click lands on the anchor. Use this for a trigger that is not an nldd component, such as a plain `<button>`. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment needs no anchor: put the menu in its `popup` slot, or point its `popovertarget` at the menu, and it anchors and opens the menu itself. For suggestions under a search field, use the `suggestions` slot of nldd-search-field. For another menu you open yourself, set the `anchorElement` property instead. It positions the same way, without the toggle.",
               "name": "anchor",
               "default": "''",
               "fieldName": "anchor"
@@ -30212,7 +30212,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A search input with a leading search icon, an optional dismiss button, and an optional search button.",
+          "description": "A search input with a leading search icon, an optional dismiss button, and an optional search button. For suggestions while someone types, put an nldd-menu in the `suggestions` slot with only the items that fit; the field does not filter. It opens once someone typed and there are items, also when they come in later from a server. No suggestion is active at first, so Enter searches for the typed text; after an arrow key it chooses the active one. A choice fires `select` on the menu item and leaves the value alone: the app says what it means, such as adding a filter and clearing the field. Where the choice is the value, use nldd-combo-box. For results in an overlay of their own, use nldd-search.",
           "name": "NLDDSearchField",
           "members": [
             {
@@ -31142,11 +31142,20 @@
           "customElement": true,
           "keywords": [
             "zoeken",
-            "zoekveld"
+            "zoekveld",
+            "suggesties",
+            "typeahead"
           ],
           "related": [
             "nldd-combo-box",
-            "nldd-text-field"
+            "nldd-text-field",
+            "nldd-search"
+          ],
+          "slots": [
+            {
+              "name": "suggestions",
+              "description": "An nldd-menu with an nldd-menu-item per suggestion. Listen to `select` on the items for the choice."
+            }
           ]
         }
       ],
@@ -41539,6 +41548,25 @@
               "attribute": "download"
             },
             {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "To the link or button the card is, and else to the card itself."
+            },
+            {
               "kind": "field",
               "name": "translations",
               "type": {
@@ -48558,6 +48586,16 @@
             },
             {
               "kind": "field",
+              "name": "noLightDismiss",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "no-light-dismiss",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "open",
               "type": {
                 "text": "boolean"
@@ -48624,6 +48662,15 @@
               "default": "''",
               "description": "Accessible name for the dialog, forwarded as aria-label. Unset, the sheet takes the text of the nldd-top-title-bar inside it, and without one it is called 'Venster'.",
               "fieldName": "accessibleLabel"
+            },
+            {
+              "name": "no-light-dismiss",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "noLightDismiss",
+              "description": "A click on the backdrop does not close the sheet. For a sheet where dismissing by accident costs work, such as a form with filled-in fields. Escape and the dismiss button keep working."
             },
             {
               "name": "open",
@@ -66376,6 +66423,176 @@
           "declaration": {
             "name": "emojiText",
             "module": "src/utilities/emoji-text.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/field-menu.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The menu of options under a field that keeps the focus, such as\nnldd-combo-box: a listbox as wide as the field, in place under it while it\nis open. What the options mean, when it opens and what Enter does stays with\nthe field.\n\nCall `disconnect()` when the field leaves the page and `connect()` when it\ncomes back: a slot that keeps its content fires no `slotchange`.",
+          "name": "FieldMenu",
+          "members": [
+            {
+              "kind": "field",
+              "name": "menu",
+              "type": {
+                "text": "NLDDMenu | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_resizeObserver",
+              "type": {
+                "text": "ResizeObserver | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_itemsObserver",
+              "type": {
+                "text": "MutationObserver | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "method",
+              "name": "connect",
+              "return": {
+                "type": {
+                  "text": ""
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "HTMLSlotElement | null | undefined"
+                  }
+                }
+              ],
+              "description": "Takes the menu in `slot`, if it is another one than it has."
+            },
+            {
+              "kind": "method",
+              "name": "disconnect",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The state of the popover itself: `toggle` comes a moment later.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "items",
+              "type": {
+                "text": "NLDDMenuItem[]"
+              },
+              "description": "The items of this menu, without those of a submenu: they could match\nbefore the one that was meant.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "hasVisibleItems",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "close",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "clearHighlight",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "_handleToggle",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_handleSelect",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_fit",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_handleScrollOrResize",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_follow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The menu's width and position only matter while it is open, so the field\nonly watches its own size, the scroll and the window then. A closed field\nmeasures nothing: a page with many of them would otherwise lay out once\nper field on load, and get a scroll listener per field."
+            },
+            {
+              "kind": "method",
+              "name": "_unfollow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "FieldMenu",
+          "declaration": {
+            "name": "FieldMenu",
+            "module": "src/utilities/field-menu.ts"
           }
         }
       ]

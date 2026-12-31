@@ -277,7 +277,7 @@ A floating menu component using the Popover API. Positioned relative to an ancho
 | `max-items` | `number` | Maximum number of visible items before scrolling. Sets --_menu-max-items internally. Default: 0 (no limit). |
 | `empty-text` | `string` | Text of the default empty-state dialog. Falls back to Dutch i18n "Geen opties beschikbaar". |
 | `empty-supporting-text` | `string` | Supporting text of the default empty-state dialog. |
-| `anchor` | `string` | ID of the anchor element. Positions the menu against it AND makes it a toggle: the menu listens on document click and opens/closes itself when the click lands on the anchor. Use this for a trigger that is not an nldd component, such as a plain `<button>`. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment needs no anchor: put the menu in its `popup` slot, or point its `popovertarget` at the menu, and it anchors and opens the menu itself. For a menu you open yourself (a type-ahead under a text field, say), set the `anchorElement` property instead. It positions the same way, without the toggle. |
+| `anchor` | `string` | ID of the anchor element. Positions the menu against it AND makes it a toggle: the menu listens on document click and opens/closes itself when the click lands on the anchor. Use this for a trigger that is not an nldd component, such as a plain `<button>`. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment needs no anchor: put the menu in its `popup` slot, or point its `popovertarget` at the menu, and it anchors and opens the menu itself. For suggestions under a search field, use the `suggestions` slot of nldd-search-field. For another menu you open yourself, set the `anchorElement` property instead. It positions the same way, without the toggle. |
 | `filterFn` | `Function` | Custom filter function (query, item) => boolean. |
 | `translations` | `object` | Override one or more translation keys. |
 
@@ -2206,11 +2206,11 @@ A hybrid markdown editor built on CodeMirror 6 (via NLDDCodeMirrorElement): the 
 
 ### `<nldd-search-field>`
 
-A search input with a leading search icon, an optional dismiss button, and an optional search button.
+A search input with a leading search icon, an optional dismiss button, and an optional search button. For suggestions while someone types, put an nldd-menu in the `suggestions` slot with only the items that fit; the field does not filter. It opens once someone typed and there are items, also when they come in later from a server. No suggestion is active at first, so Enter searches for the typed text; after an arrow key it chooses the active one. A choice fires `select` on the menu item and leaves the value alone: the app says what it means, such as adding a filter and clearing the field. Where the choice is the value, use nldd-combo-box. For results in an overlay of their own, use nldd-search.
 
-**Keywords:** zoeken, zoekveld.
+**Keywords:** zoeken, zoekveld, suggesties, typeahead.
 
-**Related:** `<nldd-combo-box>`, `<nldd-text-field>`.
+**Related:** `<nldd-combo-box>`, `<nldd-text-field>`, `<nldd-search>`.
 
 **Rules** (`nldd lint`)
 
@@ -2243,6 +2243,12 @@ A search input with a leading search icon, an optional dismiss button, and an op
 | `translations` | `object` | Override translation keys; unset keys fall back to Dutch |
 | `accessible-description` | `string` | A description in words, read after the name, role and state, as `aria-description` would. Extra information, never the name: a button with only an icon still needs its `accessible-label`. Not shown; prefer `accessible-described-by` to text that is on the page. That one wins when it finds an element, as `aria-describedby` wins from `aria-description`. |
 | `accessible-described-by` | `string` | IDs of elements whose text describes this control, separated by spaces, as `aria-describedby` takes them. Looked up in the tree of this element and handed to the control inside, where an `aria-describedby` on the host would not reach. Read after the name, role and state, after the help and error text of an nldd-form-field. Looked up again on each render and when focus comes in, so an element added later counts from then on. |
+
+**Slots**
+
+| Slot | Description |
+| --- | --- |
+| `suggestions` | An nldd-menu with an nldd-menu-item per suggestion. Listen to `select` on the items for the choice. |
 
 **Events**
 
@@ -3601,6 +3607,7 @@ An overlay component that slides in from the side or bottom of the screen. Based
 | `height` | `string` | Custom height for bottom sheets (and for any sheet on sm viewports, where all placements collapse to bottom). Accepts: `'full'` (default: viewport minus top-inset, identical to omitting the attribute), `'fit-content'` (collapse to content size), or any CSS length/percentage (e.g. `'50dvh'`, `'480px'`, `'50%'`). Always clamped to `100dvh - top-inset` so the sheet can't extend past the dismiss-tap area. No effect on side sheets at md+. |
 | `placement` | `'left'\|'right'\|'bottom'` | Sheet position: 'left' \| 'right' \| 'bottom' (default: 'right') |
 | `accessible-label` | `string` | Accessible name for the dialog, forwarded as aria-label. Unset, the sheet takes the text of the nldd-top-title-bar inside it, and without one it is called 'Venster'. |
+| `no-light-dismiss` | `boolean` | A click on the backdrop does not close the sheet. For a sheet where dismissing by accident costs work, such as a form with filled-in fields. Escape and the dismiss button keep working. |
 | `open` | `boolean` | Whether the sheet is open. Set it to open or close the sheet, as an alternative to show() and hide(). The sheet clears it itself when it closes another way (Escape, the backdrop, the close button of its title bar), so bind it together with the close event. |
 
 **Slots**

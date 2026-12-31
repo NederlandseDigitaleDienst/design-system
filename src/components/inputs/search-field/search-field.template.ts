@@ -11,6 +11,9 @@ export function searchFieldTemplate(component: NLDDSearchField): TemplateResult 
 	// shown; an empty end would otherwise reserve its padding as a dead click
 	// zone on the right, shrinking the input's focus-on-click area.
 	const hasSearchButton = component.searchButton !== null;
+	// A combobox is not allowed on an input of type search, so this one says the
+	// same with the hints for the on-screen keyboard.
+	const suggests = component._hasSuggestions && !component._opensDialog;
 	const hasEnd = Boolean(component.value) || hasSearchButton;
 
 	return html`
@@ -26,18 +29,25 @@ export function searchFieldTemplate(component: NLDDSearchField): TemplateResult 
 					pattern=${component.pattern || nothing}
 					minlength=${component.minlength ?? nothing}
 					maxlength=${component.maxlength ?? nothing}
-					type="search"
+					type=${suggests ? 'text' : 'search'}
+					role=${suggests ? 'combobox' : nothing}
+					aria-expanded=${suggests ? String(component._suggestionsOpen) : nothing}
+					aria-controls=${suggests ? component._menuId : nothing}
+					aria-autocomplete=${suggests ? 'list' : nothing}
+					enterkeyhint=${suggests ? 'search' : nothing}
+					autocomplete=${suggests ? 'off' : nothing}
 					.value=${component.value}
 					placeholder=${component.placeholder}
 					aria-label=${component.accessibleLabel || component.placeholder || nothing}
-					aria-haspopup=${component._opensDialog ? 'dialog' : nothing}
-					inputmode=${component._opensDialog ? 'none' : nothing}
+					aria-haspopup=${component._opensDialog ? 'dialog' : suggests ? 'listbox' : nothing}
+					inputmode=${component._opensDialog ? 'none' : suggests ? 'search' : nothing}
 					?disabled=${component.disabled}
 					name=${component.name || nothing}
 					spellcheck=${component.noSpellcheck ? 'false' : 'true'}
 					@input=${component._handleInput}
 					@change=${component._handleChange}
 					@keydown=${component._handleKeydown}
+					@blur=${component._handleBlur}
 				>
 				${hasShortcut(component) && !component.value ? html`
 					<span class="search-field__shortcut">
@@ -78,5 +88,6 @@ export function searchFieldTemplate(component: NLDDSearchField): TemplateResult 
 				</div>
 			` : nothing}
 		</div>
+		<slot name="suggestions" @slotchange=${component._onSuggestionsSlotChange}></slot>
 	`;
 }

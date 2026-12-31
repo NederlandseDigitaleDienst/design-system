@@ -16,6 +16,7 @@ import './components/status-and-feedback/status-bar/status-bar.js';
 import './components/actions/menu/menu.js';
 import './components/actions/menu/menu-item.js';
 import './components/inputs/combo-box/combo-box.js';
+import './components/inputs/search-field/search-field.js';
 import './components/inputs/dropdown/dropdown.js';
 import './components/inputs/token-field/token-field.js';
 import './components/messaging/message-composer/message-composer.js';
@@ -126,6 +127,7 @@ const CASES: Record<string, string> = {
 	'nldd-status-bar': '<nldd-status-bar><span>Tekst</span></nldd-status-bar>',
 	'nldd-menu (anchor)': '<div><button id="reconnect-anchor">Open</button><nldd-menu anchor="reconnect-anchor"><nldd-menu-item text="Een"></nldd-menu-item></nldd-menu></div>',
 	'nldd-menu-item': '<nldd-menu><nldd-menu-item text="Een"></nldd-menu-item><nldd-menu-item text="Twee"></nldd-menu-item></nldd-menu>',
+	'nldd-search-field': '<nldd-search-field accessible-label="Zoek"><nldd-menu slot="suggestions"><nldd-menu-item text="Een"></nldd-menu-item></nldd-menu></nldd-search-field>',
 	'nldd-combo-box': '<nldd-combo-box accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-combo-box>',
 	'nldd-dropdown': '<nldd-dropdown accessible-label="Kies"><select><option>Een</option></select></nldd-dropdown>',
 	'nldd-token-field': '<nldd-token-field accessible-label="Kies"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-token-field>',

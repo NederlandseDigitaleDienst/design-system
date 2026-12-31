@@ -27,6 +27,8 @@ here; consult the commit history if you need that level of detail.
 ### Added
 
 - **`nldd-search`** searches in an overlay. Put the button or `nldd-search-field` that opens it in the `trigger` slot. A field there opens it on a click or as soon as someone types, and what was typed goes along. Put the results in one or more `<nldd-list type="listbox">`: the arrow keys go through all of them, and Enter follows the active one. `filters` holds controls under the field, `suggestions` what shows before someone types, and `empty` what shows when nothing matches. Recent searches are rows as well, which the app shows while the field is empty and keeps itself. `placement="top"` puts the window over the bar the field is in.
+- **`nldd-search-field` can show suggestions while someone types.** Put an `nldd-menu` with the items that fit in the `suggestions` slot. The field opens it, handles the arrow keys, Enter and Escape, and tells a screen reader about them. Enter searches for the typed text until an arrow key picks a suggestion. A choice fires `select` on the item and leaves the value alone, so it can add a filter.
+- **`no-light-dismiss` on `nldd-sheet`** keeps the sheet open on a click beside it, as on `nldd-window`. Use it for a form with filled-in fields. Escape and the dismiss button still close it.
 
 ### Changed
 
@@ -36,6 +38,11 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **`nldd-sheet` with `height="fit-content"` is as high as the `nldd-page` or `nldd-container` in it.** It was 0px high.
+- **`nldd-tab-bar` measures again when the text gets larger**, so tabs that no longer fit go to "Meer tabs" instead of being cut off.
+- **A long title in `nldd-top-title-bar` starts after the back button**, instead of sliding over it.
+- **`focus()` on an `nldd-card` with `button` or `href` works.**
+- **An `nldd-list-item-segment` keeps the width of what is in it**, so a tag next to a long text stays inside the row. A long text goes in the segment with `width="full"`, which still shrinks.
 - **A heading in `nldd-title` that an app focuses to announce a new page shows no ring.** With `tabindex="-1"` it could get the ring of the browser, which no style of the app could remove.
 - **A highlighted row in `nldd-list type="listbox"` stays in the highlight color on hover and press**, one step further each time. It turned gray.
 - **A whole code from the phone replaces what was already in `nldd-one-time-code-field`**, instead of filling the boxes from the caret on.
