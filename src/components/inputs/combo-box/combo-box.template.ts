@@ -2,7 +2,7 @@ import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDComboBox } from './combo-box.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
-import '../field-sheet/field-sheet.js';
+import { renderFieldSheet } from '../field-sheet/field-sheet.host-template.js';
 
 function renderValidationIcon(component: NLDDComboBox): TemplateResult | typeof nothing {
 	if (component.invalid) {
@@ -28,47 +28,27 @@ function renderValidationIcon(component: NLDDComboBox): TemplateResult | typeof 
 	return nothing;
 }
 
-/** The options: in a sheet on a small screen, and else in the menu itself. */
 function renderOptions(component: NLDDComboBox): TemplateResult {
-	if (!component._usesSheet) return html`<slot @slotchange=${component._onSlotChange}></slot>`;
-	const custom = component._customText;
-	return html`
-		<nldd-field-sheet
-			text=${component.accessibleLabel || component.placeholder || component._t('components.combo-box.sheet-title-text')}
-			dismiss-text=${component._t('components.combo-box.sheet-dismiss-action')}
-			search-text=${component._t('components.combo-box.sheet-search-text')}
-			prompt-text=${component._t('components.combo-box.sheet-prompt-text')}
-			.returnFocusTo=${component._input}
-			.prompts=${component._sheetPrompts}
-			@ready=${component._handleSheetReady}
-			@query=${component._handleSheetQuery}
-			@option-key=${component._sheetOptions.handleKey}
-			@closed=${component._handleSheetClosed}
-			@mousemove=${component._sheetOptions.handleHover}
-		>
-			${custom ? html`
-				<nldd-menu class="combo-box__custom-menu"
-					variant="listbox"
-					accessible-label=${component._t('components.combo-box.use-custom-value-action', { text: custom })}
-					._inline=${true}
-					._byTap=${component._byTap}
-					@select=${component._handleCustomSelect}
-				>
-					<nldd-menu-item text=${component._t('components.combo-box.use-custom-value-action', { text: custom })}></nldd-menu-item>
-				</nldd-menu>
-			` : nothing}
-			<slot
-				?hidden=${component._hidesSheetOptions}
-				@slotchange=${component._onSlotChange}
-			></slot>
-		</nldd-field-sheet>
-	`;
+	return renderFieldSheet(component._sheet, {
+		texts: {
+			title: component.accessibleLabel || component.placeholder || component._t('components.combo-box.sheet-title'),
+			dismiss: component._t('components.combo-box.sheet-dismiss-action'),
+			search: component._t('components.combo-box.sheet-search-placeholder-label'),
+			prompt: component._t('components.combo-box.sheet-prompt-text'),
+			custom: (text) => component._t('components.combo-box.use-custom-value-action', { text }),
+		},
+		byTap: component._byTap,
+		returnFocusTo: component._input,
+		maxlength: component.allowCustom ? component.maxlength : undefined,
+		handleSlotChange: () => component._onSlotChange(),
+		handleCustomSelect: component._handleCustomSelect,
+	});
 }
 
 export function comboBoxTemplate(component: NLDDComboBox): TemplateResult {
 	const iconButtonSize = component.size === 'sm' ? 'xs' : 'sm';
-	const usesSheet = component._usesSheet;
-	const isExpanded = component._isOpen || component._isSheetOpen;
+	const usesSheet = component._sheet.isUsed;
+	const isExpanded = component._isOpen || component._sheet.isOpen;
 
 	return html`
 		<div class="combo-box">
@@ -94,7 +74,7 @@ export function comboBoxTemplate(component: NLDDComboBox): TemplateResult {
 				autocomplete=${component.autocomplete || nothing}
 				spellcheck=${component.noSpellcheck ? 'false' : 'true'}
 				@input=${component._handleInput}
-				@compositionend=${component._handleCompositionEnd}
+				@compositionend=${component._sheet.handleCompositionEnd}
 				@click=${component._handleInputClick}
 				@keydown=${component._handleKeydown}
 				@blur=${component._handleBlur}

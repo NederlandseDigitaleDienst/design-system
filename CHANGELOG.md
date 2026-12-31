@@ -13,6 +13,8 @@ here; consult the commit history if you need that level of detail.
 
 - **New: `nldd-search`, search in an overlay.** A window on a wide screen, and on a phone a bottom sheet that is built to open together with the on-screen keyboard. The app does the searching and puts the results in as list rows. See Added.
 - **`nldd-list type="listbox"` no longer has a search field of its own.** It holds the results in an `nldd-search`. See Breaking.
+- **5 accessibility improvements.** The label of `nldd-split-button` and the tabs of `nldd-tab-bar` stay in reach with larger text, `focus()` works on an `nldd-card`, an `nldd-avatar` is round in forced colors, and an `nldd-badge` dot can differ in more than color. See Added, Changed and Fixed.
+- **9 issues closed:** [#627](https://github.com/NederlandseDigitaleDienst/design-system/issues/627), [#628](https://github.com/NederlandseDigitaleDienst/design-system/issues/628), [#629](https://github.com/NederlandseDigitaleDienst/design-system/issues/629), [#630](https://github.com/NederlandseDigitaleDienst/design-system/issues/630), [#631](https://github.com/NederlandseDigitaleDienst/design-system/issues/631), [#632](https://github.com/NederlandseDigitaleDienst/design-system/issues/632), [#633](https://github.com/NederlandseDigitaleDienst/design-system/issues/633), [#637](https://github.com/NederlandseDigitaleDienst/design-system/issues/637) and [#638](https://github.com/NederlandseDigitaleDienst/design-system/issues/638).
 
 ### Breaking
 
@@ -41,7 +43,8 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
-- **`nldd-search-field` leaves the keys of an unfinished composition alone.** With an input method, as for Chinese, the Enter that accepts a word no longer searches.
+- **`nldd-search-field`, `nldd-combo-box` and `nldd-token-field` leave the keys of an unfinished composition alone.** With an input method, as for Chinese, the Enter that accepts a word no longer searches or picks an option.
+- **`nldd-token-field no-filter` keeps its input when a search brings no options.** The input went away with the last option, so nobody could search for something else.
 - **`nldd-validation-list` checks again after a choice, not only while someone types** ([#637](https://github.com/NederlandseDigitaleDienst/design-system/issues/637)). A `required` item under an `nldd-combo-box` kept the form from being submitted after an option was chosen. The same item under an `nldd-token-field`, an `nldd-file-field` or an `nldd-segmented-control type="checkbox"` now sees their values too.
 - **`nldd-token-field` puts the button for its options under the validation icon when it has more than one row.** It stood loose in the row, with an empty strip beside it. On one row it stays beside the icon.
 - **`nldd-avatar` is round in forced colors.** The border it gets there came on top of its height, which made it an oval.

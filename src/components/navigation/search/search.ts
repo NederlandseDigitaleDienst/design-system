@@ -194,6 +194,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 	_modalOverlay: ModalOverlay = new ModalOverlay(this, {
 		animatedClose: true,
+		ignoresStrayPresses: true,
 		initialFocus: () => this._field,
 		returnFocusTo: () => this._trigger,
 	});
@@ -216,8 +217,6 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	}
 
 	override firstUpdated(): void {
-		const body = this.shadowRoot!.querySelector('.search__body');
-		if (body) for (const fade of this._fades) fade.observeContent([body]);
 		// The results are in the page, where no id reaches the field's shadow root:
 		// the field names the element around them by reference.
 		void this._field?.updateComplete.then(() => {
@@ -394,6 +393,8 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		this._hasMoved = false;
 		this._byTap = isTapMode();
 		this._keyboardHeight.start();
+		const body = this.shadowRoot!.querySelector('.search__body');
+		if (body) for (const fade of this._fades) fade.observeContent([body]);
 		if (this._modalOverlay.dialog) this._shownObserver.observe(this._modalOverlay.dialog);
 		this._syncTrigger();
 		this._active.reset();
@@ -411,6 +412,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	private _handleClose = (event: Event): void => {
 		if (event.target !== this) return;
 		this._keyboardHeight.stop();
+		for (const fade of this._fades) fade.observeContent([]);
 		this._shownObserver.disconnect();
 		this._syncTrigger();
 		this._isScrolled = false;
@@ -482,7 +484,9 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		const input = this._field?._input;
 		if (!input || event.composedPath()[0] !== input || event.isComposing || event.keyCode === 229) return;
 		if (!this.open) {
-			this._stopWhileClosing(event);
+			// On its way out: a second Enter would choose again.
+			event.preventDefault();
+			event.stopPropagation();
 			return;
 		}
 		if (event.key === 'Escape') {
@@ -524,13 +528,6 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 
 	// — Choosing ————————————————————————————————————————————————————————————
-
-	/** A second tap or Enter while the sheet slides out would choose again. */
-	_stopWhileClosing = (event: Event): void => {
-		if (this.open) return;
-		event.preventDefault();
-		event.stopPropagation();
-	};
 
 	_handleResultsClick = (event: MouseEvent): void => {
 		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

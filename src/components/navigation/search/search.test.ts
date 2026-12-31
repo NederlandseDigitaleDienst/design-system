@@ -498,7 +498,7 @@ describe('nldd-search', () => {
 	it('takes over an accent only once it has its letter', async () => {
 		await mount(`<nldd-search-field slot="trigger"></nldd-search-field>${RESULTS}`);
 		const onInput = vi.fn();
-		el.addEventListener('input', (event) => onInput((event as CustomEvent).detail.value));
+		el.addEventListener('input', (event) => onInput((event as unknown as CustomEvent).detail.value));
 		const field = el.querySelector<NLDDSearchField>('nldd-search-field')!;
 		const compose = (type: string) => field._input.dispatchEvent(new CompositionEvent(type, { bubbles: true, composed: true }));
 		const write = (value: string) => {

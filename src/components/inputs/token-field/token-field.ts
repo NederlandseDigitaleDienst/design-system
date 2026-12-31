@@ -72,10 +72,8 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { FieldMenu } from '../../../utilities/field-menu.js';
-import { FieldSheetOptions, smallScreenQuery, typedText } from '../../../utilities/field-sheet-options.js';
+import { FieldSheetController } from '../../../utilities/field-sheet-controller.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
-import { isTapMode } from '../../../utilities/input-modality.js';
-import type { NLDDFieldSheet } from '../field-sheet/field-sheet.js';
 
 /** Trailing control rendered on each token. */
 export type TokenFieldControl = 'dismiss' | 'menu';
@@ -197,19 +195,6 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	@state()
 	_byTap = false;
 
-	@state()
-	private _isSmallScreen = false;
-
-	@state()
-	_isSheetOpen = false;
-
-	/** What is typed in the sheet. The field itself stays empty meanwhile. */
-	@state()
-	private _sheetQuery = '';
-
-	@state()
-	_hasSheetOptions = false;
-
 	/** Which token carries the roving tabindex: the token group's single tab stop
 	 *  when the input is hidden (all values in, no custom, no options left). */
 	@state()
@@ -255,8 +240,6 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 
 	override connectedCallback(): void {
 		super.connectedCallback();
-		smallScreenQuery().addEventListener('change', this._handleScreenChange);
-		this._isSmallScreen = smallScreenQuery().matches;
 		this.addEventListener('focusout', this._handleFocusOut);
 		this._templateObserver = new MutationObserver((records) => this._onTemplateMutation(records));
 		this._templateObserver.observe(this, {
@@ -268,8 +251,6 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		smallScreenQuery().removeEventListener('change', this._handleScreenChange);
-		if (this._isSheetOpen) this._handleSheetClosed();
 		this._templateObserver?.disconnect();
 		this._templateObserver = null;
 		cancelAnimationFrame(this._announceRaf);
@@ -317,15 +298,12 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 			}
 		}
 		if (changed.has('readonly') && this.readonly) this._closeMenu();
-		// Before the render that moves the menu to the sheet or back.
-		this._list.inline = this._usesSheet;
-		if (this._menu) this._menu._multiple = this._usesSheet;
 		if (changed.has('accessibleLabel')) this.internals.ariaLabel = this.accessibleLabel || null;
 	}
 
 	override updated(): void {
-		setActiveDescendant(this._input, this._isSheetOpen ? null : this._activeOption);
-		if (this._isSheetOpen) setActiveDescendant(this._sheet?.input, this._activeOption);
+		setActiveDescendant(this._input, this._sheet.isOpen ? null : this._activeOption);
+		if (this._sheet.isOpen) setActiveDescendant(this._sheet.element?.input, this._activeOption);
 		// The input narrows/widens as tokens come and go; keep the open menu's
 		// pinned width in step with it. This reads layout (getBoundingClientRect),
 		// so it must run after render, not in willUpdate().
@@ -419,15 +397,16 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		for (const el of this.querySelectorAll(':scope > nldd-menu nldd-menu-item')) {
 			const item = el as NLDDMenuItem;
 			const v = item.value || item.text; // property, not attribute: consumers (Vue) set the property
-			if (v && (this._usesSheet || !this.values.includes(v))) n++;
+			if (v && (this._sheet.isUsed || !this.values.includes(v))) n++;
 		}
 		return n;
 	}
 
 	/** Hide the input entirely when there is nothing left to do: no options remain
-	 *  and free text is not allowed. Readonly fields never show the input. */
+	 *  and free text is not allowed. With no-filter the next search can bring other
+	 *  options. Readonly fields never show the input. */
 	public get _showInput(): boolean {
-		return !this.readonly && (this.allowCustom || this._availableOptionCount > 0);
+		return !this.readonly && (this.allowCustom || (this.noFilter && this._hasMenu) || this._availableOptionCount > 0);
 	}
 
 	/** Whether an options menu is slotted. Drives the picker button. Free-text-only
@@ -530,7 +509,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		if (!region || !values.length) return;
 		const message = values.map((value) => this._t(key, { label: this._labelFor(value) })).join(', ');
 		// Outside the open sheet everything is inert, this region too.
-		if (this._isSheetOpen) {
+		if (this._sheet.isOpen) {
 			this._menu?._announce(message);
 			return;
 		}
@@ -560,7 +539,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	public _handleInput(e: Event): void {
 		// The native `input` is composed; the field sends its own, with a value.
 		e.stopPropagation();
-		if (this._usesSheet && this._typeInSheet(e as InputEvent)) return;
+		if (this._sheet.isUsed && this._sheet.typeIn(e as InputEvent)) return;
 		this._text = (e.target as HTMLInputElement).value;
 		// A comma commits the text before it as a token (typed or pasted) — the
 		// Enter-equivalent for free text. Only meaningful with custom values.
@@ -572,8 +551,8 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		}
 		this._syncMenuItems();
 		// On a small screen this is autofill or dictation, which opens nothing.
-		if (!this._isOpen && !this._usesSheet) this._openMenu();
-		this._openPending = !this._usesSheet && this._text !== '' && !this._menu?.matches(':popover-open');
+		if (!this._isOpen && !this._sheet.isUsed) this._openMenu();
+		this._openPending = !this._sheet.isUsed && this._text !== '' && !this._list.isOpen;
 		this._menu?._announceResults();
 		this._emitInput(this._text);
 	}
@@ -614,7 +593,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	public _handleBlur(e: FocusEvent): void {
 		this._openPending = false;
 		// The focus went to the sheet, which has the options now.
-		if (this._isSheetOpen) return;
+		if (this._sheet.isOpen) return;
 		const related = e.relatedTarget as Node | null;
 		if (related && this._menu?.contains(related)) return;
 		this._readInput();
@@ -628,11 +607,13 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	}
 
 	public _handleKeydown(e: KeyboardEvent): void {
+		// Safari ends a composition with an Enter that only says 229.
+		if (e.isComposing || e.keyCode === 229) return;
 		switch (e.key) {
 			case 'ArrowDown':
 				e.preventDefault();
 				if (!this._isOpen) {
-					if (this._usesSheet) ignoreHeldKey();
+					if (this._sheet.isUsed) ignoreHeldKey();
 					this._syncMenuItems();
 					this._openMenu();
 				} else {
@@ -789,7 +770,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	public _handleFieldClick(e: Event): void {
 		const target = e.target as HTMLElement;
 		if (target.closest('nldd-token') || target.closest('.token-field__picker')) return;
-		if (this._usesSheet) this._openSheet();
+		if (this._sheet.isUsed) this._sheet.open();
 		else if (this._showInput) this._input?.focus();
 		else this._focusTokenAt(this._tokens.length - 1);
 	}
@@ -832,8 +813,8 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 
 	/** Without an event it acts as a keyboard click. */
 	public _togglePicker(event?: MouseEvent): void {
-		if (this._usesSheet) {
-			this._openSheet();
+		if (this._sheet.isUsed) {
+			this._sheet.open();
 			return;
 		}
 		this._input?.focus();
@@ -871,7 +852,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	}
 
 	private _handleMenuSelect(item: NLDDMenuItem): void {
-		if (this._isSheetOpen) this._toggleOption(item);
+		if (this._sheet.isOpen) this._toggleOption(item);
 		else this._commitValue(item.value || item.text);
 	}
 
@@ -920,31 +901,21 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 
 	public _openMenu(): void {
 		if (!this._menu || this.disabled) return;
-		if (this._usesSheet) {
-			this._openSheet();
+		if (this._sheet.isUsed) {
+			this._sheet.open();
 			return;
 		}
 		if (!('showPopover' in this._menu)) return;
 		// Nothing to show (all options selected / filtered out) — don't open an
 		// empty menu. Callers sync the items first, so the count is current.
-		if (this._visibleOptionCount === 0) return;
+		if (!this._list.hasVisibleItems) return;
 		// Guard on the real popover state, not `_isOpen`: the popover toggle event
 		// that drives `_isOpen` is async, so right after a menu-item hides the
 		// popover `_isOpen` is still stale-true — guarding on it would wrongly skip
 		// the reopen. It also prevents the throw on double-show.
 		if (this._list.isOpen) return;
-		this._noteOpening();
+		this._sheet.noteOpening();
 		this._list.open();
-	}
-
-	/** Notes how the options open, for as long as they are open. */
-	private _noteOpening(): void {
-		this._byTap = isTapMode();
-		if (!this._menu) return;
-		this._menu._byTap = this._byTap;
-		if (!this._byTap) return;
-		this._list.clearHighlight();
-		this._activeOption = null;
 	}
 
 	/**
@@ -955,23 +926,21 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	 */
 	private _handleMenuItemsChange(records: MutationRecord[]): void {
 		// Not the `hidden` this field and the menu write themselves.
-		if (!records.some((record) => record.type === 'childList')) return;
+		if (records.every((record) => record.attributeName === 'hidden')) return;
 		this.requestUpdate();
-		if (this._isSheetOpen) {
-			this._markChosen();
-			this._sheetOptions.sync();
-			this._menu?._announceResults();
+		if (this._sheet.isOpen) {
+			this._sheet.handleItemsChange();
 			return;
 		}
 		this._hideSelectedMenuItems();
 		if (!this._menu || this.shadowRoot?.activeElement !== this._input) return;
-		if (this._menu.matches(':popover-open')) {
-			if (this._visibleOptionCount === 0) this._closeMenu();
+		if (this._list.isOpen) {
+			if (!this._list.hasVisibleItems) this._closeMenu();
 			// Options that came in after the keystroke, as a server sends them.
 			else this._menu._announceResults();
 			return;
 		}
-		if (this._openPending && this._visibleOptionCount > 0) {
+		if (this._openPending && this._list.hasVisibleItems) {
 			this._openPending = false;
 			this._openMenu();
 			this._menu._announceResults();
@@ -991,33 +960,26 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		if (this._input) this._input.value = text;
 	}
 
-	/** Options currently shown in the menu (matching the filter and not already
-	 *  selected). Zero means there is nothing worth opening the menu for. */
-	private get _visibleOptionCount(): number {
-		if (!this._menu) return 0;
-		return this._menu.querySelectorAll('nldd-menu-item:not([hidden])').length;
-	}
-
 	/** Apply the text filter, then hide options already selected. Used after
 	 *  typing, selecting, and whenever `values` changes. */
 	private _syncMenuItems(): void {
 		if (!this._menu) return;
-		if (this._usesSheet) {
-			if (this._isSheetOpen) this._markChosen();
+		if (this._sheet.isUsed) {
+			if (this._sheet.isOpen) this._markChosen();
 			return;
 		}
-		this._filterMenu(this._text);
+		this._sheet.filter(this._text);
 		this._hideSelectedMenuItems();
 		this._updateActiveDescendant();
 		// Don't leave an empty menu open. Without options the empty-state dialog is
 		// noise — especially with allow-custom, where the user just types instead.
-		if (this._isOpen && this._visibleOptionCount === 0) this._closeMenu();
+		if (this._isOpen && !this._list.hasVisibleItems) this._closeMenu();
 	}
 
 	/** Hide every option whose value is already a token. The text filter unhides
 	 *  matches, so this runs after it. Moves the highlight off an item it hides. */
 	private _hideSelectedMenuItems(): void {
-		if (!this._menu || this._usesSheet) return;
+		if (!this._menu || this._sheet.isUsed) return;
 		const selected = new Set(this.values);
 		let reseat = false;
 		for (const el of this._menu.querySelectorAll('nldd-menu-item')) {
@@ -1033,92 +995,23 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		if (reseat && !this._byTap) this._menu.moveHighlight('next');
 	}
 
-	private _filterMenu(query: string): void {
-		this._menu?.filter(query, { hide: !this.noFilter });
-		// The menu highlights the best match itself.
-		if (this._byTap) this._list.clearHighlight();
-	}
-
 	// — Sheet ———————————————————————————————————————————————————————————————
 	// On a small screen a tap opens the options in a sheet with a search field of
 	// its own. The menu then stands in that sheet, with the chosen options in it,
 	// and every tap changes the value at once.
 
-	get _usesSheet(): boolean {
-		return this._isSmallScreen && !this.readonly && this._hasMenu;
-	}
-
-	private get _sheet(): NLDDFieldSheet | null {
-		return this.shadowRoot?.querySelector('nldd-field-sheet') ?? null;
-	}
-
-	/** The typed text to offer as a value of its own: with allow-custom, and
-	 *  while no option and no token says the same. */
-	get _customText(): string {
-		const text = this._sheetQuery.trim();
-		return this.allowCustom && text && !this.values.includes(text) && !this._menu?._itemNamed(text) ? text : '';
-	}
-
-	/** Nothing typed and nothing to show, as before a server has answered. */
-	get _sheetPrompts(): boolean {
-		return !this._hasSheetOptions && !this._sheetQuery.trim();
-	}
-
-	/** "No results" under the typed value would say that value is not allowed. */
-	get _hidesSheetOptions(): boolean {
-		return !this._hasSheetOptions && this._customText !== '';
-	}
-
-	readonly _sheetOptions: FieldSheetOptions = new FieldSheetOptions(this, {
+	readonly _sheet: FieldSheetController = new FieldSheetController(this, {
 		list: this._list,
-		sheet: () => this._sheet,
-		customOption: () => this.shadowRoot?.querySelector<NLDDMenuItem>('.token-field__custom-menu nldd-menu-item') ?? null,
+		multiple: true,
+		allowsCustom: (text) => this.allowCustom && !this.values.includes(text) && !this._menu?._itemNamed(text),
+		markChosen: () => this._markChosen(),
+		unmarkChosen: () => this._unmarkChosen(),
 		startHighlight: () => { this._byTap = false; },
+		restoreInput: () => this._setInputText(''),
+		emitInput: (value) => this._emitInput(value),
+		readQuery: (value) => this.allowCustom && value.includes(',') ? this._addCommaSeparated(value) : value,
+		screenChanged: () => this._syncMenuItems(),
 	});
-
-	private _handleScreenChange = (event: MediaQueryListEvent): void => {
-		const wasOpen = this._isSheetOpen;
-		if (wasOpen) this._handleSheetClosed();
-		this._closeMenu();
-		this._isSmallScreen = event.matches;
-		void this.updateComplete.then(() => {
-			this._syncMenuItems();
-			// The sheet goes with the small screen, and the focus was in it.
-			if (wasOpen) this.focus();
-		});
-	};
-
-	private _openSheet(query = ''): void {
-		if (!this._menu || !this._sheet || this._isSheetOpen || this.disabled) return;
-		// A list from a server still belongs to what was typed last.
-		const text = query || (this.noFilter ? this._sheetQuery : '');
-		this._isSheetOpen = true;
-		this._sheetQuery = text;
-		this._sheet.value = text;
-		this._noteOpening();
-		this._filterMenu(text);
-		this._markChosen();
-		this._sheetOptions.sync();
-		this._sheet.show();
-		if (query) this._emitInput(query);
-	}
-
-	/** The search field is there: it can say which option is active. */
-	_handleSheetReady = (): void => {
-		this._sheetOptions.sync();
-		this.requestUpdate();
-	};
-
-	_handleSheetClosed = (): void => {
-		this._isSheetOpen = false;
-		for (const item of this._markedOptions) item.selected = false;
-		this._markedOptions.clear();
-		this._activeOption = null;
-		this._list.clearHighlight();
-		if (this.noFilter) return;
-		this._sheetQuery = '';
-		this._menu?.filter('');
-	};
 
 	/** The options this field marked as chosen, to take the marks off again. */
 	private _markedOptions = new Set<NLDDMenuItem>();
@@ -1132,45 +1025,10 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		}
 	}
 
-	/** Takes over what is typed in the field on the page.
-	 *  @returns false for text that did not come from typing, such as autofill */
-	private _typeInSheet(event: InputEvent): boolean {
-		// An accent waits for its letter: the end of the composition opens the sheet.
-		if (event.isComposing) return true;
-		const text = typedText(event);
-		if (text === null) return false;
-		this._setInputText('');
-		this._openSheet(text);
-		return true;
+	private _unmarkChosen(): void {
+		for (const item of this._markedOptions) item.selected = false;
+		this._markedOptions.clear();
 	}
-
-	_handleCompositionEnd = (event: CompositionEvent): void => {
-		if (!this._usesSheet) return;
-		this._setInputText('');
-		if (event.data) this._openSheet(event.data);
-	};
-
-	/** @param active - the option that stays the active one, with a keyboard */
-	private _setSheetQuery(query: string, active?: NLDDMenuItem): void {
-		this._sheetQuery = query;
-		if (this._sheet) this._sheet.value = query;
-		this._sheetOptions.clear();
-		this._filterMenu(query);
-		if (active && !this._byTap) {
-			this._list.clearHighlight();
-			active.setAttribute('highlighted', '');
-		}
-		this._sheetOptions.sync();
-	}
-
-	_handleSheetQuery = (event: CustomEvent<{ value: string }>): void => {
-		const { value } = event.detail;
-		const query = this.allowCustom && value.includes(',') ? this._addCommaSeparated(value) : value;
-		this._setSheetQuery(query);
-		// An empty field shows everything again, which says nothing after a choice.
-		if (query === value) this._menu?._announceResults();
-		this._emitInput(query);
-	};
 
 	/** Adds the option, or takes it away when it was chosen already. */
 	private _toggleOption(item: NLDDMenuItem): void {
@@ -1178,21 +1036,21 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		if (this.values.includes(value)) this._removeValue(value);
 		else this._addValue(value);
 		this._markChosen();
-		if (!this._sheetQuery) return;
+		if (!this._sheet.query) return;
 		// As in the field: after a choice there is room for the next search. The
 		// option stays in view, with its check mark.
-		this._setSheetQuery('', item);
+		this._sheet.setQuery('', item);
 		void this.updateComplete.then(() => {
-			if (this._isSheetOpen && item.isConnected && !item.hidden) this._sheet?.reveal(item);
+			if (this._sheet.isOpen && item.isConnected && !item.hidden) this._sheet.element?.reveal(item);
 		});
 		this._emitInput('');
 	}
 
 	_handleCustomSelect = (event: Event): void => {
 		event.stopPropagation();
-		this._addValue(this._customText);
-		this._setSheetQuery('');
-		this._sheet?.scrollToTop();
+		this._addValue(this._sheet.customText);
+		this._sheet.setQuery('');
+		this._sheet.element?.scrollToTop();
 		this._emitInput('');
 	};
 

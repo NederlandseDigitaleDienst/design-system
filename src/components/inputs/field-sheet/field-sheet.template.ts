@@ -27,6 +27,7 @@ export function fieldSheetTemplate(component: NLDDFieldSheet): TemplateResult {
 							placeholder=${component.searchText}
 							accessible-label=${component.text}
 							.value=${component.value}
+							maxlength=${component.maxlength ?? nothing}
 							no-spellcheck
 							@input=${component._handleInput}
 							@change=${component._stopEvent}

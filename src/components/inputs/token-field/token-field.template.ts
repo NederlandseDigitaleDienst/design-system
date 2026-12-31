@@ -8,7 +8,7 @@ import '../../content/token/token.js';
 import '../../content/icon/icon.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/menu/menu.js';
-import '../field-sheet/field-sheet.js';
+import { renderFieldSheet } from '../field-sheet/field-sheet.host-template.js';
 
 function renderValidationIcon(component: NLDDTokenField): TemplateResult | typeof nothing {
 	const name = component.invalid ? 'invalid' : component.valid ? 'valid' : null;
@@ -24,8 +24,8 @@ function renderValidationIcon(component: NLDDTokenField): TemplateResult | typeo
 }
 
 function renderInput(component: NLDDTokenField): TemplateResult {
-	const usesSheet = component._usesSheet;
-	const isExpanded = component._isOpen || component._isSheetOpen;
+	const usesSheet = component._sheet.isUsed;
+	const isExpanded = component._isOpen || component._sheet.isOpen;
 	return html`
 		<input class="token-field__input"
 			type=${component.type || 'text'}
@@ -43,7 +43,7 @@ function renderInput(component: NLDDTokenField): TemplateResult {
 			placeholder=${component.placeholder || nothing}
 			?disabled=${component.disabled}
 			@input=${component._handleInput}
-			@compositionend=${component._handleCompositionEnd}
+			@compositionend=${component._sheet.handleCompositionEnd}
 			@blur=${component._handleBlur}
 			@keydown=${component._handleKeydown}
 		>
@@ -61,8 +61,8 @@ function renderPicker(component: NLDDTokenField): TemplateResult {
 					text=${component._t('components.token-field.open-menu-action')}
 					tooltip-timing="never"
 					?disabled=${component.disabled}
-					?expanded=${component._isOpen || component._isSheetOpen}
-					popup-type=${component._usesSheet ? 'dialog' : 'listbox'}
+					?expanded=${component._isOpen || component._sheet.isOpen}
+					popup-type=${component._sheet.isUsed ? 'dialog' : 'listbox'}
 					@pointerdown=${component._handlePickerPointerdown}
 					@click=${component._togglePicker}
 				></nldd-icon-button>
@@ -123,42 +123,20 @@ function renderToken(component: NLDDTokenField, value: string, index: number): T
 	`;
 }
 
-/** The options: in a sheet on a small screen, and else in the menu itself. */
 function renderOptions(component: NLDDTokenField): TemplateResult {
-	if (!component._usesSheet) return html`<slot @slotchange=${component._onSlotChange}></slot>`;
-	const custom = component._customText;
-	const customLabel = custom ? component._t('components.token-field.add-custom-value-action', { text: custom }) : '';
-	return html`
-		<nldd-field-sheet
-			text=${component.accessibleLabel || component.placeholder || component._t('components.token-field.sheet-title-text')}
-			dismiss-text=${component._t('components.token-field.sheet-dismiss-action')}
-			search-text=${component._t('components.token-field.sheet-search-text')}
-			prompt-text=${component._t('components.token-field.sheet-prompt-text')}
-			.returnFocusTo=${component._input}
-			.prompts=${component._sheetPrompts}
-			@ready=${component._handleSheetReady}
-			@query=${component._handleSheetQuery}
-			@option-key=${component._sheetOptions.handleKey}
-			@closed=${component._handleSheetClosed}
-			@mousemove=${component._sheetOptions.handleHover}
-		>
-			${custom ? html`
-				<nldd-menu class="token-field__custom-menu"
-					variant="listbox"
-					accessible-label=${customLabel}
-					._inline=${true}
-					._byTap=${component._byTap}
-					@select=${component._handleCustomSelect}
-				>
-					<nldd-menu-item text=${customLabel}></nldd-menu-item>
-				</nldd-menu>
-			` : nothing}
-			<slot
-				?hidden=${component._hidesSheetOptions}
-				@slotchange=${component._onSlotChange}
-			></slot>
-		</nldd-field-sheet>
-	`;
+	return renderFieldSheet(component._sheet, {
+		texts: {
+			title: component.accessibleLabel || component.placeholder || component._t('components.token-field.sheet-title'),
+			dismiss: component._t('components.token-field.sheet-dismiss-action'),
+			search: component._t('components.token-field.sheet-search-placeholder-label'),
+			prompt: component._t('components.token-field.sheet-prompt-text'),
+			custom: (text) => component._t('components.token-field.add-custom-value-action', { text }),
+		},
+		byTap: component._byTap,
+		returnFocusTo: component._input,
+		handleSlotChange: () => component._onSlotChange(),
+		handleCustomSelect: component._handleCustomSelect,
+	});
 }
 
 export function tokenFieldTemplate(component: NLDDTokenField): TemplateResult {

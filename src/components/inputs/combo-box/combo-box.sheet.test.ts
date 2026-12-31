@@ -146,7 +146,7 @@ describe('nldd-combo-box on a small screen', () => {
 		const seen = events();
 		await open();
 		await userEvent.keyboard('land');
-		const custom = (): NLDDMenuItem => el.shadowRoot!.querySelector('.combo-box__custom-menu nldd-menu-item')!;
+		const custom = (): NLDDMenuItem => el.shadowRoot!.querySelector('nldd-menu[data-custom] nldd-menu-item')!;
 		await expect.poll(() => custom()?.text).toBe('Gebruik "land"');
 		expect(custom().getBoundingClientRect().top).toBeLessThan(items()[0].getBoundingClientRect().top);
 		expect(active()).toBe(items()[0]);
@@ -169,7 +169,7 @@ describe('nldd-combo-box on a small screen', () => {
 		await open();
 		await userEvent.keyboard('belgie');
 		await settle(50);
-		expect(el.shadowRoot!.querySelector('.combo-box__custom-menu')).toBeNull();
+		expect(el.shadowRoot!.querySelector('nldd-menu[data-custom]')).toBeNull();
 	});
 
 	it('asks for a search term while a server has sent nothing, and shows what comes in', async () => {
@@ -306,6 +306,88 @@ describe('nldd-combo-box on a small screen', () => {
 			await closed();
 			expect(el.value).toBe('be');
 			expect(items().some((item) => item.selected)).toBe(false);
+		});
+	});
+
+	describe('while something changes around it', () => {
+		const marked = (): string[] => items().filter((item) => item.selected).map((item) => item.text);
+		const tap = (target: Element, detail = 1): boolean =>
+			target.dispatchEvent(new MouseEvent('click', { detail, bubbles: true, composed: true, cancelable: true }));
+
+		it('closes when the field is disabled: no tap would reach it any more', async () => {
+			await render();
+			await open();
+			el.disabled = true;
+			await closed();
+		});
+
+		it('goes with read-only, and opens again after it', async () => {
+			await render();
+			await open();
+			el.readonly = true;
+			await waitForUpdate(el);
+			expect(sheet()).toBeNull();
+			expect(el.shadowRoot!.activeElement).toBe(input());
+			el.readonly = false;
+			await waitForUpdate(el);
+			await open();
+			expect(dialog().open).toBe(true);
+		});
+
+		it('is an ordinary field until there is a menu', async () => {
+			await render('', '');
+			expect(input().inputMode).toBe('');
+			el.innerHTML = OPTIONS;
+			await expect.poll(() => input().inputMode).toBe('none');
+			await open();
+		});
+
+		it('marks the option that has the value, also in elements that are used again', async () => {
+			await render('value="nl" no-filter');
+			await open();
+			expect(marked()).toEqual(['Nederland']);
+			const [first, second] = items();
+			Object.assign(first, { text: 'Frankrijk', value: 'fr' });
+			Object.assign(second, { text: 'Nederland', value: 'nl' });
+			await expect.poll(marked).toEqual(['Nederland']);
+			menu().innerHTML = '<nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="Italië" value="it"></nldd-menu-item>';
+			await expect.poll(marked).toEqual(['Nederland']);
+			el.value = 'it';
+			await expect.poll(marked).toEqual(['Italië']);
+		});
+
+		it('leaves out the second tap of a double tap, and one while it closes', async () => {
+			await render();
+			input().click();
+			await expect.poll(() => dialog().open).toBe(true);
+			const seen = events();
+			const press = (index: number, detail?: number): boolean => tap(items()[index].shadowRoot!.querySelector('.menu__item')!, detail);
+			press(1, 2);
+			expect(seen).toEqual([]);
+			await settle(450);
+			press(1);
+			press(2);
+			await closed();
+			expect(seen.filter((event) => event.startsWith('change'))).toEqual(['change:be']);
+			expect(el.value).toBe('be');
+		});
+
+		it('holds a custom value to its maxlength', async () => {
+			await render('allow-custom maxlength="5"');
+			await open();
+			expect(sheet().input!.maxLength).toBe(5);
+		});
+
+		it('opens again after the field was moved with its sheet open', async () => {
+			await render();
+			await open();
+			const box = document.createElement('div');
+			el.parentElement!.append(box);
+			box.append(el);
+			await waitForUpdate(el);
+			expect(dialog().open).toBe(false);
+			await open();
+			expect(dialog().matches(':modal')).toBe(true);
 		});
 	});
 });

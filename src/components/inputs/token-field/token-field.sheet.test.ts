@@ -38,7 +38,7 @@ describe('nldd-token-field on a small screen', () => {
 	const dialog = (): HTMLDialogElement => sheet().shadowRoot!.querySelector('dialog')!;
 	const items = (): NLDDMenuItem[] => [...el.querySelectorAll<NLDDMenuItem>('nldd-menu-item')];
 	const checked = (): string[] => items().filter((item) => item.selected).map((item) => item.value);
-	const custom = (): NLDDMenuItem | null => el.shadowRoot!.querySelector('.token-field__custom-menu nldd-menu-item');
+	const custom = (): NLDDMenuItem | null => el.shadowRoot!.querySelector('nldd-menu[data-custom] nldd-menu-item');
 	const active = (): Element | null => sheet().input?.ariaActiveDescendantElement ?? null;
 	const press = (item: NLDDMenuItem): void => item.shadowRoot!.querySelector<HTMLElement>('.menu__item')!.click();
 	const open = async (tap = false): Promise<void> => {
@@ -202,5 +202,26 @@ describe('nldd-token-field on a small screen', () => {
 		expect(checked()).toEqual([]);
 		expect(el.querySelector('nldd-menu')!.hasAttribute('popover')).toBe(true);
 		await page.viewport(390, 800);
+	});
+
+	it('marks the options by value when their elements are used again', async () => {
+		await render('values="nl" no-filter');
+		await open();
+		const [first, second] = items();
+		Object.assign(first, { text: 'Frankrijk', value: 'fr' });
+		Object.assign(second, { text: 'Nederland', value: 'nl' });
+		await expect.poll(checked).toEqual(['nl']);
+		expect(second.selected).toBe(true);
+	});
+
+	it('goes with read-only and opens again after it', async () => {
+		await render();
+		await open();
+		el.readonly = true;
+		await waitForUpdate(el);
+		el.readonly = false;
+		await waitForUpdate(el);
+		await open();
+		expect(dialog().open).toBe(true);
 	});
 });

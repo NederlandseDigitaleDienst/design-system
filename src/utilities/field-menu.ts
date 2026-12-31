@@ -4,7 +4,7 @@ import type { NLDDMenu, NLDDMenuItem } from '../components/actions/menu/menu.js'
 export interface FieldMenuHandlers {
 	toggle: (open: boolean) => void;
 	select: (item: NLDDMenuItem) => void;
-	/** Items came or went, or were shown or hidden. */
+	/** Items came or went, were shown or hidden, or say something else. */
 	itemsChange: (records: MutationRecord[]) => void;
 	/** What the menu stands under, and is as wide as. The field itself without it. */
 	anchor?: () => Element;
@@ -49,7 +49,7 @@ export class FieldMenu {
 		menu.addEventListener('toggle', this._handleToggle);
 		menu.addEventListener('select', this._handleSelect);
 		this._itemsObserver = new MutationObserver((records) => this._on.itemsChange(records));
-		this._itemsObserver.observe(menu, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+		this._itemsObserver.observe(menu, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'text', 'value'] });
 		return true;
 	}
 

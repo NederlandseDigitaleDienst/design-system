@@ -839,6 +839,17 @@ describe('nldd-token-field no-filter', () => {
 		expect(item.hasAttribute('hidden')).toBe(true);
 	});
 
+	it('keeps the input with no-filter when a search brings nothing', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field no-filter accessible-label="Tags"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		input.focus();
+		el.querySelector('nldd-menu')!.replaceChildren();
+		await waitForUpdate(el);
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.activeElement).toBe(input);
+	});
+
 	it('leaves the option visible with no-filter', async () => {
 		const item = await typeServerQuery('no-filter');
 		expect(item.hasAttribute('hidden')).toBe(false);
@@ -1031,5 +1042,27 @@ describe('nldd-token-field opened with a tap, with the menu under the field', ()
 		expect(el.values).toEqual([]);
 		await type('niger');
 		expect(el.values).toEqual(['ne']);
+	});
+});
+
+describe('nldd-token-field: a composition', () => {
+	it('chooses nothing on the Enter that accepts it', async () => {
+		const el = await fixture<HTMLElement>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		input.focus();
+		input.value = 'ned';
+		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		const onChange = vi.fn();
+		el.addEventListener('change', onChange);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		await expect.poll(() => el.querySelector('nldd-menu-item')!.hasAttribute('highlighted')).toBe(true);
+		const enter = (init: KeyboardEventInit) => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }));
+		enter({ isComposing: true });
+		enter({ keyCode: 229 } as KeyboardEventInit);
+		expect(onChange).not.toHaveBeenCalled();
+		enter({});
+		await expect.poll(() => onChange.mock.calls.length).toBe(1);
+		cleanup(el);
 	});
 });

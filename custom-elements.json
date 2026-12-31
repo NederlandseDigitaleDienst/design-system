@@ -18510,6 +18510,46 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/components/inputs/field-sheet/field-sheet.host-template.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "renderFieldSheet",
+          "return": {
+            "type": {
+              "text": "TemplateResult"
+            }
+          },
+          "parameters": [
+            {
+              "name": "sheet",
+              "type": {
+                "text": "FieldSheetController"
+              }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "FieldSheetTemplateOptions"
+              }
+            }
+          ],
+          "description": "The options of a field: in a sheet on a small screen, and else the slot with\nthe menu itself. In the shadow root of the field `sheet` belongs to."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "renderFieldSheet",
+          "declaration": {
+            "name": "renderFieldSheet",
+            "module": "src/components/inputs/field-sheet/field-sheet.host-template.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/components/inputs/field-sheet/field-sheet.ts",
       "declarations": [],
       "exports": [
@@ -66708,40 +66748,257 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/field-sheet-options.ts",
+      "path": "src/utilities/field-sheet-controller.ts",
       "declarations": [
         {
-          "kind": "function",
-          "name": "smallScreenQuery",
-          "return": {
-            "type": {
-              "text": "MediaQueryList"
-            }
-          }
-        },
-        {
-          "kind": "function",
-          "name": "typedText",
-          "return": {
-            "type": {
-              "text": ""
-            }
-          },
-          "parameters": [
-            {
-              "name": "event",
-              "type": {
-                "text": "InputEvent"
-              }
-            }
-          ],
-          "description": "What someone typed in the field on the page, to go on with in the sheet:\n'' after deleting."
-        },
-        {
           "kind": "class",
-          "description": "Which option in the sheet of a field is the active one, over the options and\nthe typed text above them: with the arrow keys, Enter and the pointer. For\nnldd-combo-box and nldd-token-field.",
-          "name": "FieldSheetOptions",
+          "description": "The options of a field in a sheet on a small screen, where a tap opens them\nwith a search field of their own: when it opens, what is typed in it, and\nwhich option is the active one, with the arrow keys, Enter and the pointer.\nWhat choosing an option means stays with the field. For nldd-combo-box and\nnldd-token-field; `renderFieldSheet` is its template.",
+          "name": "FieldSheetController",
           "members": [
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What is typed in the sheet. The field on the page keeps its own text."
+            },
+            {
+              "kind": "field",
+              "name": "_hasOptions",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether an option is on screen in the sheet."
+            },
+            {
+              "kind": "field",
+              "name": "_isSmallScreen",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "isUsed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Without a menu there is nothing to put in it, and the field stays a field.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "element",
+              "type": {
+                "text": "NLDDFieldSheet | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "customText",
+              "type": {
+                "text": "string"
+              },
+              "description": "The typed text to offer as a value of its own.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "_customOption",
+              "type": {
+                "text": "NLDDMenuItem | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "prompts",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Nothing typed and nothing to show, as before a server has answered.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "hidesOptions",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "\"No results\" under the typed value would say that value is not allowed.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdate",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "_handleScreenChange",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_leave",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The sheet goes while it is open, and the focus was in it."
+            },
+            {
+              "kind": "method",
+              "name": "noteOpening",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Notes how the options open, for as long as they are open."
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "query",
+                  "default": "''"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "handleReady",
+              "description": "The search field is there: it can say which option is active."
+            },
+            {
+              "kind": "field",
+              "name": "handleClosed"
+            },
+            {
+              "kind": "method",
+              "name": "filter",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "query",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "typeIn",
+              "return": {
+                "type": {
+                  "text": ""
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "InputEvent"
+                  }
+                }
+              ],
+              "description": "Takes over what is typed in the field on the page."
+            },
+            {
+              "kind": "field",
+              "name": "handleCompositionEnd"
+            },
+            {
+              "kind": "field",
+              "name": "handleQuery"
+            },
+            {
+              "kind": "method",
+              "name": "setQuery",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "query",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "active",
+                  "optional": true,
+                  "type": {
+                    "text": "NLDDMenuItem"
+                  },
+                  "description": "the option that stays the active one, with a keyboard"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleItemsChange",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Options came, went or changed, as a server sends them."
+            },
             {
               "kind": "method",
               "name": "sync",
@@ -66795,26 +67052,10 @@
       "exports": [
         {
           "kind": "js",
-          "name": "smallScreenQuery",
+          "name": "FieldSheetController",
           "declaration": {
-            "name": "smallScreenQuery",
-            "module": "src/utilities/field-sheet-options.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "typedText",
-          "declaration": {
-            "name": "typedText",
-            "module": "src/utilities/field-sheet-options.ts"
-          }
-        },
-        {
-          "kind": "js",
-          "name": "FieldSheetOptions",
-          "declaration": {
-            "name": "FieldSheetOptions",
-            "module": "src/utilities/field-sheet-options.ts"
+            "name": "FieldSheetController",
+            "module": "src/utilities/field-sheet-controller.ts"
           }
         }
       ]
@@ -71627,6 +71868,15 @@
             },
             {
               "kind": "field",
+              "name": "_openedAt",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
               "name": "_finishClose",
               "type": {
                 "text": "(() => void) | null"
@@ -71688,6 +71938,16 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "drop",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Closes at once, without an event or a focus return: for a host that leaves\nthe page with what opened it."
             },
             {
               "kind": "method",
@@ -71763,6 +72023,11 @@
             {
               "kind": "field",
               "name": "handlePointerUp"
+            },
+            {
+              "kind": "field",
+              "name": "_dropStrayPress",
+              "privacy": "private"
             },
             {
               "kind": "field",

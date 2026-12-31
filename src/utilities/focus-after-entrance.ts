@@ -34,6 +34,8 @@ export function focusAfterEntrance(dialog: HTMLDialogElement, target: HTMLElemen
 	stand.type = 'text';
 	stand.setAttribute('aria-label', nameOf(target));
 	stand.style.cssText = `position:fixed;top:0;left:0;opacity:0;pointer-events:none;width:1px;height:1px;border:0;padding:0;font-size:${NO_ZOOM_FONT_SIZE}`;
+	// Native and composed: around the overlay it would seem to come from a field.
+	for (const type of ['input', 'change']) stand.addEventListener(type, (event) => event.stopPropagation());
 	dialog.prepend(stand);
 	stand.focus({ preventScroll: true });
 

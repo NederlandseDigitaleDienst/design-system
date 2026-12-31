@@ -1377,3 +1377,25 @@ describe('nldd-combo-box room before the button', () => {
 		expect(button.getBoundingClientRect().left - before.getBoundingClientRect().right).toBeCloseTo(room, 1);
 	});
 });
+
+describe('nldd-combo-box: a composition', () => {
+	it('chooses nothing on the Enter that accepts it', async () => {
+		const el = await fixture<HTMLElement>('<nldd-combo-box accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-combo-box>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!;
+		input.focus();
+		input.value = 'ned';
+		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		const onChange = vi.fn();
+		el.addEventListener('change', onChange);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		await expect.poll(() => el.querySelector('nldd-menu-item')!.hasAttribute('highlighted')).toBe(true);
+		const enter = (init: KeyboardEventInit) => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }));
+		enter({ isComposing: true });
+		enter({ keyCode: 229 } as KeyboardEventInit);
+		expect(onChange).not.toHaveBeenCalled();
+		enter({});
+		await expect.poll(() => onChange.mock.calls.length).toBe(1);
+		cleanup(el);
+	});
+});

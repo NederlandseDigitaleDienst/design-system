@@ -106,13 +106,11 @@ import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
-import { isTapMode } from '../../../utilities/input-modality.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { FieldMenu } from '../../../utilities/field-menu.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
-import { FieldSheetOptions, smallScreenQuery, typedText } from '../../../utilities/field-sheet-options.js';
-import type { NLDDFieldSheet } from '../field-sheet/field-sheet.js';
+import { FieldSheetController } from '../../../utilities/field-sheet-controller.js';
 
 export type ComboBoxSize = 'sm' | 'md';
 
@@ -231,20 +229,6 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	@state()
 	_byTap = false;
 
-	@state()
-	private _isSmallScreen = false;
-
-	@state()
-	_isSheetOpen = false;
-
-	/** What is typed in the sheet. The field keeps its own text meanwhile. */
-	@state()
-	private _sheetQuery = '';
-
-	/** Whether an option is on screen in the sheet. */
-	@state()
-	_hasSheetOptions = false;
-
 	private static _idCounter = 0;
 	readonly _menuId = `nldd-combo-box-menu-${NLDDComboBox._idCounter++}`;
 
@@ -270,12 +254,6 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	@query('.combo-box__input')
 	_input!: HTMLInputElement;
 
-	@query('nldd-field-sheet')
-	private _sheet!: NLDDFieldSheet | null;
-
-	@query('.combo-box__custom-menu')
-	private _customMenu!: NLDDMenu | null;
-
 
 	// — Lifecycle ————————————————————————————————————————————————————————————
 
@@ -289,8 +267,6 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		// A new value, from a choice, a commit or the consumer, settles the text:
 		// whatever stands in the field now is not something left to commit.
 		if (changedProperties.has('value')) this._typedText = null;
-		// Before the render that moves the menu to the sheet or back.
-		this._list.inline = this._usesSheet;
 	}
 
 	override updated(changedProperties: Map<string, unknown>): void {
@@ -309,8 +285,9 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			this.commitFormValue();
 		}
 		if (changedProperties.has('text')) this._knownInput = this._input.value;
-		setActiveDescendant(this._input, this._isSheetOpen ? null : this._activeOption);
-		if (this._isSheetOpen) setActiveDescendant(this._sheet?.input, this._activeOption);
+		if (changedProperties.has('value') && (this._sheet.isOpen || (this._isOpen && this._byTap))) this._markChosen();
+		setActiveDescendant(this._input, this._sheet.isOpen ? null : this._activeOption);
+		if (this._sheet.isOpen) setActiveDescendant(this._sheet.element?.input, this._activeOption);
 	}
 
 	override formValue(): FormValue {
@@ -339,16 +316,12 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	override connectedCallback(): void {
 		super.connectedCallback();
-		smallScreenQuery().addEventListener('change', this._handleScreenChange);
-		this._isSmallScreen = smallScreenQuery().matches;
 		// Moved in the DOM: the slot keeps its content, so no slotchange comes.
 		if (this.hasUpdated) this._onSlotChange();
 	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
-		smallScreenQuery().removeEventListener('change', this._handleScreenChange);
-		if (this._isSheetOpen) this._handleSheetClosed();
 		this._menu?.removeEventListener('keydown', this._handleMenuKeydown);
 		this._list.disconnect();
 	}
@@ -359,6 +332,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		const before = this._menu;
 		if (!this._list.connect(this.shadowRoot?.querySelector('slot'))) return;
 		before?.removeEventListener('keydown', this._handleMenuKeydown);
+		// On a small screen the sheet comes with the menu.
+		this.requestUpdate();
 		// Focus stays on the input — default menu behavior (no auto-focus-item).
 		this._menu!.maxItems = this.maxItems;
 		this._menu!.addEventListener('keydown', this._handleMenuKeydown);
@@ -436,6 +411,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	private _markChosen(): void {
 		const chosen = this._chosenOption;
+		// A list from a server can give an option another value.
+		if (this._markedOption !== chosen) this._unmarkChosen();
 		if (!chosen || chosen.selected) return;
 		chosen.selected = true;
 		this._markedOption = chosen;
@@ -446,38 +423,20 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._markedOption = null;
 	}
 
-	/** Notes how the options open, for as long as they are open. */
-	private _noteOpening(): void {
-		this._byTap = isTapMode();
-		if (!this._menu) return;
-		this._menu._byTap = this._byTap;
-		this._menu._marksChoice = this._byTap;
-		if (this._byTap || this._usesSheet) this._markChosen();
-		if (!this._byTap) return;
-		this._list.clearHighlight();
-		this._activeOption = null;
-	}
-
 	/** An arrow key after a tap: from here on there is a highlight, which starts
 	 *  at the current choice. */
 	private _startHighlight(): void {
 		if (!this._byTap) return;
 		this._byTap = false;
-		if (!this._isSheetOpen || !this._sheetQuery) this._highlightChosen();
-	}
-
-	private _filterMenu(query: string): void {
-		this._menu?.filter(query, { hide: !this.noFilter });
-		// The menu highlights the best match itself.
-		if (this._byTap) this._list.clearHighlight();
+		if (!this._sheet.isOpen || !this._sheet.query) this._highlightChosen();
 	}
 
 	private _handleMenuSelect(item: NLDDMenuItem): void {
 		this._typedText = null;
 		this.text = item.text;
 		this.value = item.value || item.text;
-		if (this._usesSheet) {
-			this._sheet?.hide();
+		if (this._sheet.isUsed) {
+			this._sheet.element?.hide();
 			this.emitFormEvent('change', { value: this.value });
 			return;
 		}
@@ -523,8 +482,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		// Read-only keeps the value where it is: no list to pick a different one
 		// from, however you asked for it (arrow key, typing, the picker button).
 		if (this.readonly) return;
-		if (this._usesSheet) {
-			this._openSheet();
+		if (this._sheet.isUsed) {
+			this._sheet.open();
 			return;
 		}
 		// With allow-custom the typed text is itself a valid value, so a menu
@@ -535,7 +494,9 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			setState(this, 'no-popover', true);
 			return;
 		}
-		this._noteOpening();
+		this._sheet.noteOpening();
+		this._menu._marksChoice = this._byTap;
+		if (this._byTap) this._markChosen();
 		this._list.open();
 	}
 
@@ -546,18 +507,18 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	 * would on typing. Only while the user is still in the field.
 	 */
 	private _handleMenuItemsChange(records: MutationRecord[]): void {
-		if (this._isSheetOpen) {
-			this._sheetOptions.sync();
-			this._menu?._announceResults();
+		if (this._sheet.isOpen) {
+			this._sheet.handleItemsChange();
 			return;
 		}
 		if (!this._menu || this.shadowRoot?.activeElement !== this._input) return;
-		if (this._menu.matches(':popover-open')) {
+		if (this._list.isOpen) {
 			if (this.allowCustom && !this._list.hasVisibleItems) {
 				this._closeMenu();
 				return;
 			}
 			// Options that came in after the keystroke, as a server sends them.
+			if (this._byTap) this._markChosen();
 			this._seatHighlight(records.some((record) => Array.from(record.removedNodes).some((node) => node.nodeType === Node.ELEMENT_NODE)));
 			this._menu._announceResults();
 			return;
@@ -570,8 +531,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	}
 
 	public _closeMenu(): void {
-		if (!this._menu || !this._isOpen) return;
-		(this._menu as HTMLElement).hidePopover();
+		this._list.close();
 	}
 
 	/** The picker button opens and closes the list; typing opens it too. */
@@ -588,8 +548,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	/** Without an event it acts as a keyboard click. */
 	public _toggleMenu(event?: MouseEvent): void {
-		if (this._usesSheet) {
-			this._openSheet();
+		if (this._sheet.isUsed) {
+			this._sheet.open();
 			return;
 		}
 		this._picker.setOverlay(this._menu as InvokableOverlay | null);
@@ -606,121 +566,38 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	// its own. The menu then stands in that sheet, and the field on the page keeps
 	// the value as it is until something is chosen.
 
-	get _usesSheet(): boolean {
-		return this._isSmallScreen && !this.readonly;
-	}
+	readonly _sheet: FieldSheetController = new FieldSheetController(this, {
+		list: this._list,
+		allowsCustom: (text) => this.allowCustom && !this._menu?._itemNamed(text),
+		markChosen: () => this._markChosen(),
+		unmarkChosen: () => this._unmarkChosen(),
+		startHighlight: () => this._startHighlight(),
+		restoreInput: () => this._writeInput(this.text),
+		emitInput: (value) => this.emitFormEvent('input', { value }),
+		ready: () => this._showChosen(),
+	});
 
-	/** The typed text to offer as a value of its own: with allow-custom, and
-	 *  while no option says the same. */
-	get _customText(): string {
-		const text = this._sheetQuery.trim();
-		return this.allowCustom && text && !this._menu?._itemNamed(text) ? text : '';
-	}
-
-	/** Nothing typed and nothing to show, as before a server has answered. */
-	get _sheetPrompts(): boolean {
-		return !this._hasSheetOptions && !this._sheetQuery.trim();
-	}
-
-	/** "No results" under the typed value would say that value is not allowed. */
-	get _hidesSheetOptions(): boolean {
-		return !this._hasSheetOptions && this._customText !== '';
-	}
-
-	private _handleScreenChange = (event: MediaQueryListEvent): void => {
-		const wasOpen = this._isSheetOpen;
-		if (wasOpen) this._handleSheetClosed();
-		this._closeMenu();
-		this._isSmallScreen = event.matches;
-		// The sheet goes with the small screen, and the focus was in it.
-		if (wasOpen) void this.updateComplete.then(() => this._input?.focus());
-	};
-
-	private _openSheet(query = ''): void {
-		if (!this._menu || !this._sheet || this._isSheetOpen || this.disabled) return;
-		// A list from a server still belongs to what was typed last.
-		const text = query || (this.noFilter ? this._sheetQuery : '');
-		this._isSheetOpen = true;
-		this._sheetQuery = text;
-		this._sheet.value = text;
-		this._noteOpening();
-		this._filterMenu(text);
-		this._sheetOptions.sync();
-		this._sheet.show();
-		if (query) this.emitFormEvent('input', { value: query });
-	}
-
-	/** The search field is there: it can say which option is active. */
-	_handleSheetReady = (): void => {
-		if (!this._sheetQuery) {
-			this._list.clearHighlight();
-			if (!this._byTap) this._highlightChosen();
-			const chosen = this._chosenOption;
-			if (chosen && !chosen.hidden) this._sheet?.reveal(chosen);
-		}
-		this._sheetOptions.sync();
-		this.requestUpdate();
-	};
-
-	_handleSheetClosed = (): void => {
-		this._isSheetOpen = false;
-		this._unmarkChosen();
-		this._activeOption = null;
+	/** Opened without a search: the current choice is in view, and highlighted
+	 *  for a keyboard. */
+	private _showChosen(): void {
+		if (this._sheet.query) return;
 		this._list.clearHighlight();
-		if (this.noFilter) return;
-		this._sheetQuery = '';
-		this._menu?.filter('');
-	};
-
-	/** Takes over what is typed in the field on the page.
-	 *  @returns false for text that did not come from typing, such as autofill */
-	private _typeInSheet(event: InputEvent): boolean {
-		// An accent waits for its letter: the end of the composition opens the sheet.
-		if (event.isComposing) return true;
-		const text = typedText(event);
-		if (text === null || !this._menu) return false;
-		this._writeInput(this.text);
-		this._openSheet(text);
-		return true;
+		if (!this._byTap) this._highlightChosen();
+		const chosen = this._chosenOption;
+		if (chosen && !chosen.hidden) this._sheet.element?.reveal(chosen);
 	}
-
-	_handleCompositionEnd = (event: CompositionEvent): void => {
-		if (!this._usesSheet) return;
-		this._writeInput(this.text);
-		if (event.data) this._openSheet(event.data);
-	};
 
 	/** A tap opens the sheet; focus alone, as with Tab, does not. */
 	_handleInputClick = (): void => {
-		if (this._usesSheet) this._openSheet();
-	};
-
-	readonly _sheetOptions: FieldSheetOptions = new FieldSheetOptions(this, {
-		list: this._list,
-		sheet: () => this._sheet,
-		customOption: () => this._customOption,
-		startHighlight: () => this._startHighlight(),
-	});
-
-	private get _customOption(): NLDDMenuItem | null {
-		return this._customMenu?.querySelector('nldd-menu-item') ?? null;
-	}
-
-	_handleSheetQuery = (event: CustomEvent<{ value: string }>): void => {
-		this._sheetQuery = event.detail.value;
-		this._sheetOptions.clear();
-		this._filterMenu(this._sheetQuery);
-		this._sheetOptions.sync();
-		this._menu?._announceResults();
-		this.emitFormEvent('input', { value: this._sheetQuery });
+		if (this._sheet.isUsed) this._sheet.open();
 	};
 
 	_handleCustomSelect = (event: Event): void => {
 		event.stopPropagation();
-		const value = this._customText;
+		const value = this._sheet.customText;
 		this._typedText = null;
 		this._writeInput(value);
-		this._sheet?.hide();
+		this._sheet.element?.hide();
 		if (value === this.value) return;
 		this.value = value;
 		this.emitFormEvent('change', { value });
@@ -767,16 +644,16 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	public _handleInput(e: Event): void {
 		// The native `input` is composed; the field sends its own, with a value.
 		e.stopPropagation();
-		if (this._usesSheet && this._typeInSheet(e as InputEvent)) return;
+		if (this._sheet.isUsed && this._sheet.typeIn(e as InputEvent)) return;
 		// Without the menu: on a small screen this is autofill or dictation.
-		this._acceptTyped((e.target as HTMLInputElement).value, { open: !this._usesSheet });
+		this._acceptTyped((e.target as HTMLInputElement).value, { open: !this._sheet.isUsed });
 	}
 
 	private _acceptTyped(text: string, { open = true }: { open?: boolean } = {}): void {
 		this.text = text;
 		this._typedText = text;
 		this._knownInput = text;
-		this._filterMenu(this.text);
+		this._sheet.filter(this.text);
 		this._updateActiveDescendant();
 		// The reverse of the allow-custom guard in _openMenu: typing until
 		// nothing matches closes an already-open menu instead of leaving the
@@ -785,7 +662,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			this._closeMenu();
 		}
 		if (open && !this._isOpen) this._openMenu();
-		this._openPending = open && this.text !== '' && !this._menu?.matches(':popover-open');
+		this._openPending = open && this.text !== '' && !this._list.isOpen;
 		this._menu?._announceResults();
 		this.emitFormEvent('input', { value: this.text });
 	}
@@ -809,7 +686,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		// the text back from the value, and finds nothing.
 		this._openPending = false;
 		// The focus went to the sheet, which filters the options now.
-		if (this.readonly || this._isSheetOpen) return;
+		if (this.readonly || this._sheet.isOpen) return;
 		this._readInput({ open: false });
 		const relatedTarget = e.relatedTarget as Node | null;
 		const focusMovedIntoMenu = !!relatedTarget && !!this._menu?.contains(relatedTarget);
@@ -878,6 +755,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	}
 
 	public _handleKeydown(e: KeyboardEvent): void {
+		// Safari ends a composition with an Enter that only says 229.
+		if (e.isComposing || e.keyCode === 229) return;
 		// Whatever arrives after Escape does not open the menu: the user said stop.
 		if (e.key === 'Escape') this._openPending = false;
 		// Read-only takes no keys of its own: no menu to open, nothing to commit.
@@ -893,14 +772,14 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			e.stopPropagation();
 			if (this._typedOption() || (this.allowCustom && this._hasTypedCustomText())) {
 				this._commitTypedText();
-				if (this._menu?.matches(':popover-open')) (this._menu as HTMLElement).hidePopover();
+				this._closeMenu();
 			}
 			return;
 		}
 		if (!this._isOpen) {
 			if (e.key === 'ArrowDown') {
 				e.preventDefault();
-				if (this._usesSheet) ignoreHeldKey();
+				if (this._sheet.isUsed) ignoreHeldKey();
 				this._openMenu();
 			} else if (e.key === 'Enter' && this.allowCustom && this._hasTypedCustomText()) {
 				// With allow-custom the menu closes as soon as nothing matches

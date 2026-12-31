@@ -50,6 +50,10 @@ export class NLDDFieldSheet extends LitElement {
 	@property({ attribute: false })
 	value = '';
 
+	/** Most characters the typed text may have, when it can become the value. */
+	@property({ type: Number })
+	maxlength?: number;
+
 	/** Asks to type something, in place of the options: there are none yet. */
 	@property({ type: Boolean })
 	prompts = false;
@@ -87,6 +91,7 @@ export class NLDDFieldSheet extends LitElement {
 	_modalOverlay: ModalOverlay = new ModalOverlay(this, {
 		animatedClose: true,
 		titleBarDismiss: true,
+		ignoresStrayPresses: true,
 		initialFocus: () => this._field,
 		returnFocusTo: () => this.returnFocusTo,
 	});
@@ -118,6 +123,12 @@ export class NLDDFieldSheet extends LitElement {
 		this._modalOverlay.hide();
 	}
 
+	/** Closes at once and without a word, when the field leaves the page. */
+	drop(): void {
+		this._modalOverlay.drop();
+		this._rest();
+	}
+
 	/** Puts `option` in the middle of what is in view, for the current choice. */
 	reveal(option: Element): void {
 		const dialog = this._modalOverlay.dialog;
@@ -139,6 +150,7 @@ export class NLDDFieldSheet extends LitElement {
 		event.stopPropagation();
 		if (event.target !== this) return;
 		this._keyboardHeight.start();
+		for (const fade of this._fades) fade.observeContent([this._options]);
 		if (this._header) this.style.setProperty('--_field-sheet-header-height', `${this._header.offsetHeight}px`);
 		void this._field?.updateComplete.then(() => {
 			const { input } = this;
@@ -156,9 +168,15 @@ export class NLDDFieldSheet extends LitElement {
 	private _handleClose = (event: Event): void => {
 		event.stopPropagation();
 		if (event.target !== this) return;
-		this._keyboardHeight.stop();
+		this._rest();
 		this._tell('closed');
 	};
+
+	/** A page can have many of these fields: a closed sheet watches nothing. */
+	private _rest(): void {
+		this._keyboardHeight.stop();
+		for (const fade of this._fades) fade.observeContent([]);
+	}
 
 	_stopEvent = (event: Event): void => {
 		event.stopPropagation();
@@ -182,7 +200,13 @@ export class NLDDFieldSheet extends LitElement {
 
 	_handleKeydown = (event: KeyboardEvent): void => {
 		const { input } = this;
-		if (!input || event.composedPath()[0] !== input || event.isComposing) return;
+		if (!input || event.composedPath()[0] !== input || event.isComposing || event.keyCode === 229) return;
+		if (!this.open) {
+			// On its way out: a second Enter would choose again.
+			event.preventDefault();
+			event.stopPropagation();
+			return;
+		}
 		if (event.key === 'Escape') {
 			// Not left to the dialog: a browser can keep the key for its own field.
 			event.preventDefault();
@@ -203,10 +227,6 @@ export class NLDDFieldSheet extends LitElement {
 		event.stopPropagation();
 		this._tell('option-key', { key: event.key });
 	};
-
-	override firstUpdated(): void {
-		for (const fade of this._fades) fade.observeContent([this._options]);
-	}
 
 	override updated(changed: PropertyValues): void {
 		if (changed.has('value') && this._field && this._field.value !== this.value) this._field.value = this.value;

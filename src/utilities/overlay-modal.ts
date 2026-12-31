@@ -10,6 +10,9 @@ import { FocusReturn } from './focus-return.js';
  *  animation does not leave the overlay stuck. */
 const CLOSE_TIMEOUT_MS = 1000;
 
+/** Two presses closer together than this can be one double tap. */
+const DOUBLE_TAP_MS = 400;
+
 /** An overlay built on a modal `<dialog>` in its shadow root. */
 export interface ModalOverlayHost extends ReactiveControllerHost, HTMLElement {
 	open: boolean;
@@ -20,6 +23,9 @@ export interface ModalOverlayHost extends ReactiveControllerHost, HTMLElement {
 export interface ModalOverlayOptions {
 	/** Plays the closing animation (`.is-closing` on the dialog) before it closes. */
 	animatedClose?: boolean;
+	/** Drops a press right after opening, the second of a double tap on what was
+	 *  under the finger before, and every press while the overlay closes. */
+	ignoresStrayPresses?: boolean;
 	/** Closes on the dismiss button of an nldd-top-title-bar inside. */
 	titleBarDismiss?: boolean;
 	/** Whether a press on the backdrop closes the overlay, read on every click. */
@@ -56,6 +62,7 @@ export class ModalOverlay implements ReactiveController {
 	 *  itself is still open here until its close event: a render in between
 	 *  must not read that as a request to open it again. */
 	private _known = false;
+	private _openedAt = 0;
 	/** The close in progress, for whichever of its three routes ends it first. */
 	private _finishClose: (() => void) | null = null;
 
@@ -72,6 +79,12 @@ export class ModalOverlay implements ReactiveController {
 
 	hostConnected(): void {
 		if (this.options.titleBarDismiss) this.host.addEventListener('dismiss', this._handleDismiss);
+		// Moved in the DOM while open: the dialog keeps `open` but is modal no more.
+		const { dialog } = this;
+		if (!dialog?.open || !this._known) return;
+		dialog.close();
+		dialog.showModal();
+		this._focusFirst(dialog);
 	}
 
 	hostDisconnected(): void {
@@ -116,6 +129,10 @@ export class ModalOverlay implements ReactiveController {
 			this._focusReturn.remember(this.options.returnFocusTo?.());
 			// The dialog itself, and not the first field in it: see _focusFirst().
 			dialog.autofocus = true;
+			if (this.options.ignoresStrayPresses) {
+				this._openedAt = performance.now();
+				dialog.addEventListener('click', this._dropStrayPress, true);
+			}
 			dialog.showModal();
 			this._focusFirst(dialog);
 		}
@@ -170,6 +187,18 @@ export class ModalOverlay implements ReactiveController {
 		this._closeFallback = window.setTimeout(finish, CLOSE_TIMEOUT_MS);
 	}
 
+	/** Closes at once, without an event or a focus return: for a host that leaves
+	 *  the page with what opened it. */
+	drop(): void {
+		const { dialog } = this;
+		this._known = false;
+		this.host.open = false;
+		this._closeEmitted = true;
+		if (!dialog?.open) return;
+		this._settle(dialog);
+		dialog.close();
+	}
+
 	/** An `[autofocus]` inside, else the dialog itself, with a ring only for the keyboard. */
 	private _focusFirst(dialog: HTMLDialogElement): void {
 		const own = this.options.initialFocus?.();
@@ -219,6 +248,16 @@ export class ModalOverlay implements ReactiveController {
 
 	handlePointerUp = (e: PointerEvent): void => {
 		this._upOnBackdrop = this._onBackdrop(e);
+	};
+
+	private _dropStrayPress = (e: MouseEvent): void => {
+		// A click from code or a key has no `detail`; iOS counts every tap as the
+		// first, so there it is one while the overlay still slides in.
+		const isDoubleTap = performance.now() - this._openedAt < DOUBLE_TAP_MS
+			&& (e.detail > 1 || (e.detail === 1 && this.dialog!.getAnimations().length > 0));
+		if (!isDoubleTap && !this._closing) return;
+		e.preventDefault();
+		e.stopImmediatePropagation();
 	};
 
 	/** Closes only when the press and the release both land on the backdrop: a

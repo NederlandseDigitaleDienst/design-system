@@ -39,6 +39,11 @@ describe('focusAfterEntrance', () => {
 		stand.value = 'dak';
 		const heard = vi.fn();
 		target.addEventListener('input', heard);
+		// What the stand-in hears itself is nobody else's: the app would see a native event.
+		const leaked = vi.fn();
+		dialog.addEventListener('input', leaked, { once: true });
+		stand.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		expect(leaked).not.toHaveBeenCalled();
 		end();
 		expect(document.activeElement).toBe(target);
 		expect(target.value).toBe('dak');
