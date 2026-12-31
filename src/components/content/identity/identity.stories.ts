@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import './identity.js';
 import '../avatar-group/avatar-group.js';
 import '../avatar/avatar.js';
+import '../../status-and-feedback/badge/badge.js';
 import '../../navigation/link/link.js';
 import '../../layout/container/container.js';
 import '../../layout/page-sections/hero/hero.js';
@@ -97,6 +98,52 @@ export const EnkeleAvatarViaAttribuut = {
 			text="Jan Jansen"
 			supporting-text="Redacteur · 13 juli 2026"
 		></nldd-identity>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Een `nldd-badge` op de avatar toont of iemand online is. De avatar is
+ * `decorative`, want de naam staat ernaast: een schermlezer leest dan alleen de
+ * badge voor, en daarna de naam.
+ */
+export const MetBadge = {
+	render: () => html`
+		<nldd-container gap="24">
+			<nldd-identity
+				text="Anke Jacobs"
+				supporting-text="Redacteur"
+			>
+				<nldd-avatar
+					slot="avatars"
+					name="Anke Jacobs"
+					decorative
+				>
+					<nldd-badge
+						slot="badge"
+						color="success"
+						accessible-label="Online"
+					></nldd-badge>
+				</nldd-avatar>
+			</nldd-identity>
+			<nldd-identity
+				text="Jan Jansen"
+				supporting-text="Eindredacteur"
+			>
+				<nldd-avatar
+					slot="avatars"
+					name="Jan Jansen"
+					decorative
+				>
+					<nldd-badge
+						slot="badge"
+						color="neutral"
+						outline
+						accessible-label="Offline"
+					></nldd-badge>
+				</nldd-avatar>
+			</nldd-identity>
+		</nldd-container>
 	`,
 	parameters: { controls: { disable: true } },
 };
