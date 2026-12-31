@@ -1733,7 +1733,7 @@
                 "text": "'top' | 'bottom' | 'left' | 'right'"
               },
               "default": "'bottom'",
-              "description": "Forwarded to the inner nldd-tooltip's `placement` (default: 'bottom'), for a button with something below it that the tooltip would cover, such as the button to the latest message above a message composer.",
+              "description": "Forwarded to the inner nldd-tooltip's `placement` (default: 'bottom'), for a button with something below it that the tooltip would cover.",
               "fieldName": "tooltipPlacement",
               "expandedType": {
                 "text": "'bottom' | 'left' | 'right' | 'top'"
@@ -58025,7 +58025,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Search in an overlay: a field at the top, room for filters under it, and the results below. From md it is a window near the top of the screen, on sm a bottom sheet that opens together with the on-screen keyboard. The overlay scrolls as a whole; the field stays in place. Put the button or the nldd-search-field that opens it in the `trigger` slot. A button opens it on a click. A field opens it on a click, on Enter and as soon as someone types, and what was typed goes along; focus alone does nothing, so Tab goes past it. Does the button stand somewhere else, such as an nldd-menu-bar-item in the bar of a website, leave the slot empty and call show() on its click. The app does the searching. Listen to `input` and show what matches: as nldd-list-item rows (with `href` or `button`) in one or more `<nldd-list type=\"listbox\">` in the default slot. Several lists make groups; the arrow keys go through all of them. Hide a row that does not match with `hidden`, or render the rows anew. Set `loading` while results are fetched. Focus stays in the field. ArrowUp and ArrowDown move the active option, which is the first one until then, and Enter follows it. Escape empties the field, and closes the search when it is empty. For a field that filters a list or table on the page itself, use nldd-search-field.",
+          "description": "Search in an overlay: a field at the top, room for filters under it, and the results below. From md it is a window near the top of the screen, on sm a bottom sheet that opens together with the on-screen keyboard. The overlay scrolls as a whole; the field stays in place. Put the button or the nldd-search-field that opens it in the `trigger` slot. A button opens it on a click. A field opens it on a click, on Enter and as soon as someone types, and what was typed goes along; focus alone does nothing, so Tab goes past it. Does the button stand somewhere else, such as an nldd-menu-bar-item in the bar of a website, leave the slot empty and call show() on its click. The app does the searching. Listen to `input` and show what matches: as nldd-list-item rows (with `href` or `button`) in one or more `<nldd-list type=\"listbox\">` in the default slot. Several lists make groups; the arrow keys go through all of them. Hide a row that does not match with `hidden`, or render the rows anew. Set `loading` while results are fetched. Recent searches or pages are rows too: show them while the field is empty, and replace them once someone types. For a recent search, call preventDefault() on `choose` and set `value`. The app keeps them, so think of who else uses the device, and give a way to clear them. Focus stays in the field. ArrowUp and ArrowDown move the active option, which is the first one until then, and Enter follows it. Escape empties the field, and closes the search when it is empty. For a field that filters a list or table on the page itself, use nldd-search-field.",
           "name": "NLDDSearch",
           "members": [
             {
@@ -58112,6 +58112,24 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ]
             },
             {
               "kind": "field",
@@ -58266,6 +58284,10 @@
             {
               "name": "hide()",
               "description": "Closes the search"
+            },
+            {
+              "name": "focus()",
+              "description": "Focuses the field while the search is open, such as after a button in the results that goes away, and else what opens it"
             }
           ],
           "slots": [

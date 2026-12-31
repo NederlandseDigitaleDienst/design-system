@@ -6,7 +6,9 @@
  */
 
 import type { NLDDSearch } from '../../src/components/navigation/search/search.js';
+import type { NLDDListItem } from '../../src/components/lists-and-tables/list-item/list-item.js';
 import { findPages, type SearchPage } from './search-match.js';
+import { dropMissingPages, forgetPages, recentPages, rememberPage, type RecentPage } from './search-recent.js';
 
 /** More of one section than this pushes the next section out of sight. */
 const MAX_PER_SECTION = 8;
@@ -29,12 +31,16 @@ function loadPages(): Promise<SearchPage[]> {
 	return pages;
 }
 
-function row(page: SearchPage): HTMLElement {
+/** The page a row leads to. */
+const pageOf = new WeakMap<Element, RecentPage>();
+
+function row(page: RecentPage): HTMLElement {
 	const item = document.createElement('nldd-list-item');
 	item.setAttribute('href', page.href);
 	const text = document.createElement('nldd-text-cell');
 	text.setAttribute('text', page.name);
 	item.append(text);
+	pageOf.set(item, page);
 	return item;
 }
 
@@ -44,6 +50,23 @@ function show(search: NLDDSearch, found: SearchPage[]): void {
 		group.querySelector('nldd-list')?.replaceChildren(...inSection.map(row));
 		group.hidden = inSection.length === 0;
 	}
+}
+
+/** Only while the field is empty. Each says its section, for a name that is in two. */
+function showRecent(search: NLDDSearch, pages: RecentPage[]): void {
+	const group = search.querySelector<HTMLElement>('[data-site-recent]');
+	if (!group) return;
+	group.querySelector('nldd-list')?.replaceChildren(...pages.map((page) => {
+		const item = row(page);
+		const section = document.createElement('nldd-text-cell');
+		section.setAttribute('text', page.section);
+		section.setAttribute('width', 'fit-content');
+		section.setAttribute('horizontal-alignment', 'right');
+		section.setAttribute('color', 'secondary');
+		item.append(section);
+		return item;
+	}));
+	group.hidden = pages.length === 0;
 }
 
 /**
@@ -87,9 +110,12 @@ export function wireSearch(): void {
 		const update = async () => {
 			const query = search.value;
 			if (!query.trim()) {
-				// Fetches ahead, without a loading state that comes and goes.
-				loadPages().catch(() => {});
 				show(search, []);
+				showRecent(search, recentPages());
+				// Fetches ahead, without a loading state that comes and goes.
+				loadPages().then((all) => {
+					if (dropMissingPages(all) && !search.value.trim()) showRecent(search, recentPages());
+				}, () => {});
 				search.loading = false;
 				return;
 			}
@@ -97,14 +123,32 @@ export function wireSearch(): void {
 			const found = await loadPages().then((all) => findPages(all, query), () => []);
 			// Something else was typed in the meantime.
 			if (query !== search.value) return;
+			showRecent(search, []);
 			show(search, found);
 			search.loading = false;
 		};
+		let hasChosen = false;
 		search.addEventListener('open', (event) => {
 			if (event.target === search) void update();
 		});
 		search.addEventListener('input', (event) => {
 			if (event.target === search) void update();
+		});
+		search.addEventListener('choose', (event) => {
+			const page = pageOf.get((event as CustomEvent<{ item: NLDDListItem }>).detail.item);
+			if (page) rememberPage(page);
+			hasChosen = true;
+		});
+		// The next search starts with the pages last chosen, not with what was found.
+		search.addEventListener('close', (event) => {
+			if (event.target !== search || !hasChosen) return;
+			hasChosen = false;
+			search.value = '';
+		});
+		search.querySelector('[data-site-forget]')?.addEventListener('click', () => {
+			forgetPages();
+			showRecent(search, []);
+			search.focus();
 		});
 	}
 }

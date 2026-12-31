@@ -413,6 +413,29 @@ function siteSearch({ trigger }) {
 						></nldd-search-field>`,
 							}[trigger] ?? ''
 						}
+						<nldd-container
+							data-site-recent
+							hidden
+						>
+							<nldd-title size="display-5">
+								<h2>Laatst gekozen</h2>
+								<nldd-button
+									slot="end"
+									data-site-forget
+									size="xs"
+									appearance="accent-transparent"
+									text="Wis"
+									accessible-label="Wis laatst gekozen"
+								></nldd-button>
+							</nldd-title>
+							<nldd-spacer size="8"></nldd-spacer>
+							<nldd-list
+								type="listbox"
+								appearance="simple"
+								dividers="never"
+								accessible-label="Laatst gekozen"
+							></nldd-list>
+						</nldd-container>
 						${SEARCH_SECTIONS.map(
 							(section) => `<nldd-container
 							data-site-results="${section}"

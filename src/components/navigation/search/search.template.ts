@@ -50,6 +50,7 @@ export function searchTemplate(component: NLDDSearch): TemplateResult {
 					text=${component._t('components.search.dismiss-action')}
 					@click=${component.hide}
 				></nldd-button>
+				<div class="search__start-fade"></div>
 			</div>
 			<div class="search__body ${classMap({ 'is-bare': showsDefaultSuggestions && !component._hasFilters })}">
 				<div class="search__filters"
@@ -92,14 +93,17 @@ export function searchTemplate(component: NLDDSearch): TemplateResult {
 					</slot>
 				</div>
 			</div>
+			<div class="search__end-fade"></div>
 			<div class="search__scroll-to-top"
 				?hidden=${!component._isScrolled}
 			>
 				<div class="search__scroll-to-top-button">
 					<nldd-icon-button
 						appearance="neutral-tinted"
+						size="sm"
 						icon="arrow-up"
 						text=${component._t('components.search.scroll-to-top-action')}
+						tooltip-timing="never"
 						@pointerdown=${component._keepFocus}
 						@click=${component._handleScrollToTop}
 					></nldd-icon-button>

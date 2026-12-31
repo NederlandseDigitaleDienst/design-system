@@ -26,11 +26,20 @@ here; consult the commit history if you need that level of detail.
 
 ### Added
 
-- **`nldd-search`** searches in an overlay. Put the button or `nldd-search-field` that opens it in the `trigger` slot. A field there opens it on a click or as soon as someone types, and what was typed goes along. Put the results in one or more `<nldd-list type="listbox">`: the arrow keys go through all of them, and Enter follows the active one. `filters` holds controls under the field, `suggestions` what shows before someone types, and `empty` what shows when nothing matches. `placement="top"` puts the window over the bar the field is in.
+- **`nldd-search`** searches in an overlay. Put the button or `nldd-search-field` that opens it in the `trigger` slot. A field there opens it on a click or as soon as someone types, and what was typed goes along. Put the results in one or more `<nldd-list type="listbox">`: the arrow keys go through all of them, and Enter follows the active one. `filters` holds controls under the field, `suggestions` what shows before someone types, and `empty` what shows when nothing matches. Recent searches are rows as well, which the app shows while the field is empty and keeps itself. `placement="top"` puts the window over the bar the field is in.
 
 ### Changed
 
 - **`nldd-sheet` and `nldd-modal-dialog` hold the focus until they have come in, on a touch device.** An `autofocus` field in a sheet that slides in pushed the page out of view on iOS.
+- **A code that the browser or the phone fills in shows in the autofill color in `nldd-one-time-code-field`**, as in the other fields, until it changes.
+- **The arrow to the latest message in `nldd-message-list` has no tooltip.** It keeps its name for a screen reader.
+
+### Fixed
+
+- **A heading in `nldd-title` that an app focuses to announce a new page shows no ring.** With `tabindex="-1"` it could get the ring of the browser, which no style of the app could remove.
+- **A highlighted row in `nldd-list type="listbox"` stays in the highlight color on hover and press**, one step further each time. It turned gray.
+- **A whole code from the phone replaces what was already in `nldd-one-time-code-field`**, instead of filling the boxes from the caret on.
+- **The title in `nldd-toolbar` no longer ends in an ellipsis while there is room.** When an item came in beside it, such as a back button on a wider screen, the title could stay a fraction of a pixel too narrow.
 
 ## [0.37.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.4...v0.37.0) (2026-12-30)
 

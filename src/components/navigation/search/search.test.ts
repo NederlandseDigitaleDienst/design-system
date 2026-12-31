@@ -1,5 +1,7 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { loadTokens } from '../../../test-tokens.js';
 import './search.js';
 import '../../actions/button/button.js';
 import '../../lists-and-tables/list/list.js';
@@ -205,6 +207,98 @@ describe('nldd-search', () => {
 		el.value = 'dak';
 		await waitForUpdate(el);
 		expect(getComputedStyle(body).display).toBe('flex');
+	});
+
+	it('puts what it says in the sheet in the middle under the field', async () => {
+		const [width, height] = [window.innerWidth, window.innerHeight];
+		await page.viewport(390, 800);
+		onTestFinished(() => page.viewport(width, height));
+		await mount('');
+		await open();
+		const middle = (selector: string) => {
+			const { top, height } = el.shadowRoot!.querySelector(`${selector} nldd-inline-dialog`)!.getBoundingClientRect();
+			return top + height / 2;
+		};
+		const header = el.shadowRoot!.querySelector('.search__header')!.getBoundingClientRect();
+		const body = el.shadowRoot!.querySelector('.search__body')!;
+		const room = () => (header.bottom + parseFloat(getComputedStyle(body).paddingTop) + body.getBoundingClientRect().bottom - parseFloat(getComputedStyle(body).paddingBottom)) / 2;
+		expect(Math.abs(middle('.search__suggestions') - room())).toBeLessThan(1);
+		await type('xyz');
+		expect(Math.abs(middle('.search__empty') - room())).toBeLessThan(1);
+		expect(body.getBoundingClientRect().bottom).toBeCloseTo(dialog().getBoundingClientRect().bottom, 0);
+	});
+
+	it('keeps the focus in the field, and the active option marked, on a press', async () => {
+		await mount();
+		await open();
+		const row = el.querySelector('#a')!.shadowRoot!;
+		row.querySelector('.list-item__action')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, cancelable: true }));
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
+		expect(row.querySelector('.list-item')!.classList.contains('is-highlighted')).toBe(true);
+		window.dispatchEvent(new PointerEvent('pointerup'));
+	});
+
+	it('gives loading and no results the same room in the window', async () => {
+		onTestFinished(loadTokens());
+		const [width, height] = [window.innerWidth, window.innerHeight];
+		await page.viewport(1100, 800);
+		onTestFinished(() => page.viewport(width, height));
+		await mount('');
+		await open();
+		await type('xyz');
+		const empty = dialog().offsetHeight;
+		expect(el.shadowRoot!.querySelector<HTMLElement>('.search__empty')!.offsetHeight).toBe(160);
+		el.loading = true;
+		await waitForUpdate(el);
+		expect(dialog().offsetHeight).toBe(empty);
+	});
+
+	it('leaves room under the header for the ring of what comes first', async () => {
+		onTestFinished(loadTokens());
+		await mount();
+		await open();
+		const header = el.shadowRoot!.querySelector('.search__header')!.getBoundingClientRect();
+		const results = el.shadowRoot!.querySelector('.search__results')!.getBoundingClientRect();
+		expect(results.top - header.bottom).toBeGreaterThanOrEqual(4);
+	});
+
+	it('fades the edge where more content waits, and not when all of it fits', async () => {
+		onTestFinished(loadTokens());
+		await mount(`${RESULTS}<div id="long" style="height: 2000px"></div>`);
+		await open();
+		const opacity = (edge: string) => Number(getComputedStyle(el.shadowRoot!.querySelector(`.search__${edge}-fade`)!).opacity);
+		await vi.waitFor(() => expect([opacity('start'), opacity('end')]).toEqual([0, 1]));
+		dialog().scrollTop = 200;
+		await vi.waitFor(() => expect([opacity('start'), opacity('end')]).toEqual([1, 1]));
+		dialog().scrollTop = dialog().scrollHeight;
+		await vi.waitFor(() => expect([opacity('start'), opacity('end')]).toEqual([1, 0]));
+		dialog().scrollTop = 200;
+		el.querySelector<HTMLElement>('#long')!.style.height = '0';
+		await vi.waitFor(() => expect([opacity('start'), opacity('end')]).toEqual([0, 0]));
+	});
+
+	it('goes through recent searches with an empty field, and stays open for the one chosen', async () => {
+		await mount();
+		el.addEventListener('choose', (event) => {
+			event.preventDefault();
+			el.value = 'Aanvraag';
+		});
+		await open();
+		expect(active()).toBe('a');
+		await press('Enter');
+		expect(el.open).toBe(true);
+		expect(input().value).toBe('Aanvraag');
+	});
+
+	it('focuses the field while open, and else what opens it', async () => {
+		await mount('<nldd-button slot="trigger" text="Zoeken"></nldd-button>' + RESULTS);
+		el.focus();
+		expect(document.activeElement).toBe(el.querySelector('nldd-button'));
+		await open();
+		input().blur();
+		el.focus();
+		expect(el.shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
 	});
 
 	describe('trigger', () => {

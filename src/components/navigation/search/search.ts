@@ -19,6 +19,11 @@
  * the arrow keys go through all of them. Hide a row that does not match with
  * `hidden`, or render the rows anew. Set `loading` while results are fetched.
  *
+ * Recent searches or pages are rows too: show them while the field is empty, and
+ * replace them once someone types. For a recent search, call preventDefault() on
+ * `choose` and set `value`. The app keeps them, so think of who else uses the
+ * device, and give a way to clear them.
+ *
  * Focus stays in the field. ArrowUp and ArrowDown move the active option, which
  * is the first one until then, and Enter follows it. Escape empties the field,
  * and closes the search when it is empty.
@@ -54,6 +59,7 @@
  *
  * @method show() - Opens the search
  * @method hide() - Closes the search
+ * @method focus() - Focuses the field while the search is open, such as after a button in the results that goes away, and else what opens it
  */
 
 import { LitElement, PropertyValues } from 'lit';
@@ -64,6 +70,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { ModalOverlay } from '../../../utilities/overlay-modal.js';
 import { KeyboardHeightController } from '../../../utilities/keyboard-height.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
+import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
 import { ActiveOption } from '../../../utilities/active-option.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
 import { isKeyboardMode } from '../../../utilities/input-modality.js';
@@ -164,6 +171,11 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 	/** In a bar that gives way at another width, the search goes with it, and an
 	 *  open dialog nobody sees would keep the page inert. */
+	/** Both follow the content, which can come to fit while the overlay keeps its size. */
+	private _fades = ['.search__start-fade', '.search__end-fade'].map(
+		(selector) => new ScrollFadeController(this, () => this.shadowRoot!.querySelector<HTMLElement>(selector)),
+	);
+
 	private _shownObserver = new ResizeObserver(() => {
 		const dialog = this._modalOverlay.dialog;
 		if (this.open && dialog?.open && !dialog.checkVisibility()) this.hide();
@@ -216,6 +228,10 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 	hide(): void {
 		this._modalOverlay.hide();
+	}
+
+	override focus(options?: FocusOptions): void {
+		(this.open ? this._field : this._trigger)?.focus(options);
 	}
 
 
@@ -463,6 +479,8 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	/** The results are in the page, where no id reaches the field's shadow root:
 	 *  the field names the element around them by reference. */
 	override firstUpdated(): void {
+		const body = this.shadowRoot!.querySelector('.search__body');
+		if (body) for (const fade of this._fades) fade.observeContent([body]);
 		void this._field?.updateComplete.then(() => {
 			const input = this._field?._input;
 			if (!input) return;

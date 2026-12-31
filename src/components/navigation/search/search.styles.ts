@@ -23,13 +23,16 @@ export const searchStyles = css`
 		--_search-top: max(12dvh, var(--_search-viewport-inset));
 		--_search-keyboard-height: 0px;
 		--_search-header-padding: var(--primitives-space-16);
-		--_search-header-height: calc(var(--semantics-controls-md-min-size) + var(--_search-header-padding) * 2);
+		--_search-header-height: calc(var(--semantics-controls-md-min-size) + var(--_search-header-padding));
 		--_search-header-gap: var(--primitives-space-8);
 		--_search-header-z-index: 2;
 		--_search-body-padding: var(--primitives-space-16);
 		--_search-body-gap: var(--primitives-space-16);
+		--_search-message-min-height: var(--primitives-area-160);
+		--_search-fade-size: var(--primitives-space-24);
+		--_search-end-fade-z-index: 1;
 		--_search-scroll-to-top-z-index: 1;
-		--_search-scroll-to-top-corner-radius: var(--semantics-controls-md-corner-radius);
+		--_search-scroll-to-top-corner-radius: var(--semantics-controls-sm-corner-radius);
 
 		/* On sm the keyboard covers the end of the sheet, from md the window is
 		   shorter instead. */
@@ -63,6 +66,11 @@ export const searchStyles = css`
 		to { transform: translateY(0); }
 	}
 
+	@keyframes search-fade-in {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+
 	@keyframes search-slide-out {
 		from { transform: translateY(0); }
 		to { transform: translateY(100%); }
@@ -89,7 +97,7 @@ export const searchStyles = css`
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
-		scroll-padding-block: var(--_search-header-height) calc(var(--_search-covered-height) + var(--_search-body-padding));
+		scroll-padding-block: calc(var(--_search-header-height) + var(--_search-fade-size)) calc(var(--_search-covered-height) + var(--_search-fade-size));
 		padding: 0;
 		flex-direction: column;
 
@@ -153,10 +161,61 @@ export const searchStyles = css`
 		z-index: var(--_search-header-z-index);
 		background-color: var(--_search-background-color);
 		height: var(--_search-header-height);
-		padding: var(--_search-header-padding);
+		padding: var(--_search-header-padding) var(--_search-header-padding) 0;
 		flex-shrink: 0;
 		gap: var(--_search-header-gap);
 		align-items: center;
+	}
+
+	/* Behind what is in the header, so the focus ring of the field, which reaches
+	   past the header, stays on top. */
+	.search__start-fade {
+		position: absolute;
+		top: 100%;
+		right: 0;
+		left: 0;
+		z-index: -1;
+		opacity: 0;
+		background: linear-gradient(to bottom, var(--_search-background-color), transparent);
+		pointer-events: none;
+		height: var(--_search-fade-size);
+	}
+
+	/* No height of its own, so it does not make the content longer. */
+	.search__end-fade {
+		position: sticky;
+		bottom: var(--_search-covered-height);
+		z-index: var(--_search-end-fade-z-index);
+		opacity: 0;
+		pointer-events: none;
+		height: 0;
+		flex-shrink: 0;
+	}
+
+	.search__end-fade::before {
+		content: '';
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		background: linear-gradient(to top, var(--_search-background-color), transparent);
+		height: var(--_search-fade-size);
+	}
+
+	/* As the mask in scroll-fade.ts, but in the color of the surface: the overlay
+	   scrolls and paints itself, and a mask would take its surface along. */
+	@supports (animation-timeline: scroll()) {
+		.search__start-fade {
+			animation: search-fade-in linear both;
+			animation-timeline: scroll(nearest block);
+			animation-range: 0 var(--_search-fade-size);
+		}
+
+		.search__end-fade {
+			animation: search-fade-in linear both reverse;
+			animation-timeline: scroll(nearest block);
+			animation-range: calc(100% - var(--_search-fade-size)) 100%;
+		}
 	}
 
 	.search__field {
@@ -168,10 +227,30 @@ export const searchStyles = css`
 		container-name: layout-container;
 		container-type: inline-size;
 		display: flex;
-		padding: 0 var(--_search-body-padding) calc(var(--_search-body-padding) + var(--_search-covered-height));
+		padding: var(--_search-body-padding) var(--_search-body-padding) calc(var(--_search-body-padding) + var(--_search-covered-height));
+		flex-grow: 1;
 		flex-shrink: 0;
 		flex-direction: column;
 		gap: var(--_search-body-gap);
+	}
+
+	/* In the middle of what the sheet has left above the keyboard. */
+	.search__loading,
+	.search__suggestions.is-default,
+	.search__empty {
+		display: flex;
+		flex-grow: 1;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	/* The window is as high as what is in it, and a line on its own looks lost.
+	   The same for both, so it does not jump when loading ends in no results. */
+	.search__loading,
+	.search__empty {
+		@media (min-width: ${mdMin}) {
+			min-height: var(--_search-message-min-height);
+		}
 	}
 
 	.search__filters[hidden],
@@ -183,10 +262,15 @@ export const searchStyles = css`
 
 	/* The window is as high as what is in it, so without suggestions it is only
 	   the field. The sheet has the room anyway, and there it says what to do. */
-	.search__body.is-bare,
 	.search__suggestions.is-default {
 		@media (min-width: ${mdMin}) {
 			display: none;
+		}
+	}
+
+	.search__body.is-bare {
+		@media (min-width: ${mdMin}) {
+			padding-bottom: 0;
 		}
 	}
 
