@@ -66,6 +66,21 @@ describe('ModalOverlay', () => {
 		expect(onOpen).toHaveBeenCalledOnce();
 	});
 
+	it.each([{}, { animatedClose: true }])('stays modal without a close when it moves in the DOM while open, with %o', async (opts) => {
+		const el = await mount(opts, '<button>Verder</button>');
+		el.show();
+		const onClose = vi.fn();
+		el.addEventListener('close', onClose);
+		const target = document.createElement('div');
+		document.body.append(target);
+		target.append(el);
+		// The close event of the dialog is queued, so it comes after the move.
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(dialogOf(el).matches(':modal')).toBe(true);
+		expect(el.open).toBe(true);
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
 	it('says it is open when its dialog was opened without it', async () => {
 		const el = await mount();
 		dialogOf(el).showModal();
