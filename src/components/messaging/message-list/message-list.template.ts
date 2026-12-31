@@ -49,7 +49,7 @@ export function messageListTemplate(component: NLDDMessageList): TemplateResult 
 								size="sm"
 								icon="arrow-down"
 								text=${component._t('components.message-list.go-to-latest-action')}
-								tooltip-placement="top"
+								tooltip-timing="never"
 								@click=${() => component.scrollToLatest()}
 							></nldd-icon-button>
 						`}
