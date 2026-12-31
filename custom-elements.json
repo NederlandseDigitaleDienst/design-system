@@ -68464,7 +68464,7 @@
         {
           "kind": "variable",
           "name": "inputFieldSheetStyles",
-          "default": "css` ${bottomSheet('input-field-sheet')} /* The dialog itself scrolls, so the scrollbar is at the edge of the sheet. */ .input-field-sheet { --_input-field-sheet-background-color: var(--semantics-surfaces-base-background-color); --_input-field-sheet-header-height: 0px; --_input-field-sheet-fade-size: var(--primitives-space-24); --_input-field-sheet-covered-height: 0px; --_input-field-sheet-header-z-index: 2; --_input-field-sheet-padding: var(--primitives-space-16); --_input-field-sheet-end-fade-z-index: 1; height: calc(100dvh - var(--semantics-sheets-bottom-top-inset)); max-height: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: calc(var(--_input-field-sheet-header-height) + var(--_input-field-sheet-fade-size)) calc(var(--_input-field-sheet-covered-height) + var(--_input-field-sheet-fade-size)); } .input-field-sheet__header { position: sticky; top: 0; z-index: var(--_input-field-sheet-header-z-index); background-color: var(--_input-field-sheet-background-color); flex-shrink: 0; } .input-field-sheet__search-field { padding-inline: var(--_input-field-sheet-padding); } ${overlayScrollFade('input-field-sheet')} .input-field-sheet__options { display: flex; padding: var(--_input-field-sheet-padding) var(--_input-field-sheet-padding) calc(var(--_input-field-sheet-padding) + var(--_input-field-sheet-covered-height)); flex-grow: 1; flex-shrink: 0; flex-direction: column; } .input-field-sheet__options slot[hidden] { display: none; } /* In the middle of what the sheet has left above the keyboard. */ .input-field-sheet__prompt { display: flex; flex-grow: 1; flex-direction: column; justify-content: center; } @media (forced-colors: active) { .input-field-sheet { border: 1px solid CanvasText; } } `",
+          "default": "css` ${bottomSheet('input-field-sheet')} /* The dialog itself scrolls, so the scrollbar is at the edge of the sheet. */ .input-field-sheet { --_input-field-sheet-background-color: var(--semantics-surfaces-base-background-color); --_input-field-sheet-header-height: 0px; --_input-field-sheet-fade-size: var(--primitives-space-24); --_input-field-sheet-covered-height: 0px; --_input-field-sheet-header-z-index: 2; --_input-field-sheet-padding: var(--primitives-space-16); --_input-field-sheet-end-fade-z-index: 1; height: calc(100dvh - var(--semantics-sheets-bottom-top-inset)); max-height: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: calc(var(--_input-field-sheet-header-height) + var(--_input-field-sheet-fade-size)) calc(var(--_input-field-sheet-covered-height) + var(--_input-field-sheet-fade-size)); } .input-field-sheet__header { position: sticky; top: 0; z-index: var(--_input-field-sheet-header-z-index); background-color: var(--_input-field-sheet-background-color); flex-shrink: 0; } .input-field-sheet__search-field { padding-inline: var(--_input-field-sheet-padding); } ${scrollFadeGradient('input-field-sheet')} .input-field-sheet__options { display: flex; padding: var(--_input-field-sheet-padding) var(--_input-field-sheet-padding) calc(var(--_input-field-sheet-padding) + var(--_input-field-sheet-covered-height)); flex-grow: 1; flex-shrink: 0; flex-direction: column; } .input-field-sheet__options slot[hidden] { display: none; } /* In the middle of what the sheet has left above the keyboard. */ .input-field-sheet__prompt { display: flex; flex-grow: 1; flex-direction: column; justify-content: center; } @media (forced-colors: active) { .input-field-sheet { border: 1px solid CanvasText; } } `",
           "description": "For in the styles of the field."
         },
         {
@@ -73469,6 +73469,102 @@
           "declaration": {
             "name": "onAncestorScroll",
             "module": "src/utilities/scroll-ancestor.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/scroll-fade-gradient.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "scrollFadeGradient",
+          "return": {
+            "type": {
+              "text": "CSSResult"
+            }
+          },
+          "parameters": [
+            {
+              "name": "block",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The fades of an overlay that scrolls as a whole: under its sticky header once\nyou have scrolled, and at the end while there is more. As `scrollFadeMask`,\nbut in the color of the surface: such an overlay paints itself, and a mask\nwould take its surface along.\n\n`block` is the BEM block of the overlay. It needs `__start-fade` as the last\nchild of the sticky header and `__end-fade` as the last child of what\nscrolls, and the local variables `-background-color`, `-fade-size`,\n`-end-fade-z-index` and `-covered-height`: what the on-screen keyboard covers.\nBoth elements need a `ScrollFadeController`."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "scrollFadeGradient",
+          "declaration": {
+            "name": "scrollFadeGradient",
+            "module": "src/utilities/scroll-fade-gradient.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/scroll-fade-mask.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "scrollFadeSize",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "scroller",
+              "type": {
+                "text": "Element"
+              }
+            }
+          ],
+          "description": "How far the fade reaches into `scroller`: what a caret needs to stay\nclear of it. The same token as the animation range below."
+        },
+        {
+          "kind": "function",
+          "name": "scrollFadeMask",
+          "parameters": [
+            {
+              "name": "scroller",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "{ grip, axis = 'block' }",
+              "default": "{}",
+              "type": {
+                "text": "{ grip?: string; axis?: 'block' | 'inline' }"
+              }
+            }
+          ],
+          "description": "A fade at the edge of a scroll container where more content waits: at the\nbottom while you can scroll down, at the top once you have scrolled. With\n`axis: 'inline'`, for a row that scrolls sideways, at its end and its start.\nIt is a mask on the content, so it fades into whatever lies behind,\nwhatever its color. Put it on an element that scrolls and paints no surface\nof its own: the mask would fade that surface, and its shadow, with it. For\none that does, there is `scrollFadeGradient`.\n\nDriven by a scroll timeline; a browser without one shows no fade. A\n`ScrollFadeController` takes the fade away once everything fits.\n\n`scroller` is the selector of the element that scrolls, such as\n`.menu__scroller`. `grip` is the selector of that element while it shows a\nresize grip, as a textarea does: the mask covers the whole element, so the\nbottom-end corner is kept out of it, or the grip would fade with the text."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "scrollFadeSize",
+          "declaration": {
+            "name": "scrollFadeSize",
+            "module": "src/utilities/scroll-fade-mask.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "scrollFadeMask",
+          "declaration": {
+            "name": "scrollFadeMask",
+            "module": "src/utilities/scroll-fade-mask.ts"
           }
         }
       ]

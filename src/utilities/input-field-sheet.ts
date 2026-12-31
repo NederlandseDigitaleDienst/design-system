@@ -7,7 +7,7 @@ import { bottomSheet } from './bottom-sheet.js';
 import { queryBreakpoints } from './breakpoints.js';
 import { isTapMode } from './input-modality.js';
 import { ModalOverlay } from './overlay-modal.js';
-import { overlayScrollFade } from './overlay-scroll-fade.js';
+import { scrollFadeGradient } from './scroll-fade-gradient.js';
 import { SearchOverlayController } from './search-overlay.js';
 
 const OPTION_KEYS: readonly string[] = ['ArrowDown', 'ArrowUp', 'Enter'];
@@ -49,7 +49,7 @@ export const inputFieldSheetStyles = css`
 		padding-inline: var(--_input-field-sheet-padding);
 	}
 
-	${overlayScrollFade('input-field-sheet')}
+	${scrollFadeGradient('input-field-sheet')}
 
 	.input-field-sheet__options {
 		display: flex;

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { wrapUiText } from '../../../utilities/text-wrap.js';
-import { scrollFade } from '../../../utilities/scroll-fade.js';
+import { scrollFadeMask } from '../../../utilities/scroll-fade-mask.js';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { surfaceContent } from '../../../utilities/surface-content.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
@@ -254,7 +254,7 @@ export const menuStyles = css`
 		${visuallyHidden}
 	}
 
-	${scrollFade('.menu__scroller')}
+	${scrollFadeMask('.menu__scroller')}
 
 	:host([data-inline]) .menu__scroller {
 		mask-image: none;

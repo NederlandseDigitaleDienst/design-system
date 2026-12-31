@@ -50,7 +50,7 @@ src/components/{categorie}/{naam}/
 
 Wat meer componenten delen, staat in `src/utilities/`, elk in één bestand en zonder submappen. De naam begint met het onderwerp, zodat bestanden over hetzelfde bij elkaar staan: `focus-defer.ts` en `focus-return.ts`, `form-owner.ts`, `markdown-from-html.ts` en `markdown-escape.ts`, `codemirror-input.ts`. De functie erin houdt de naam die in code het best leest (`deferFocus`, `sanitizeUrl`). De importregel toont ze allebei.
 
-Ook CSS die componenten in hun eigen stijlen opnemen staat hier, op onderwerp: `shadow-resets.ts`, `surface-content.ts`, `visually-hidden.ts`, `text-wrap.ts`, `scroll-fade.ts`. Een utility mag naast CSS ook code leveren, zoals de controller in `scroll-fade.ts`.
+Ook CSS die componenten in hun eigen stijlen opnemen staat hier, op onderwerp: `shadow-resets.ts`, `surface-content.ts`, `visually-hidden.ts`, `text-wrap.ts`, `scroll-fade-mask.ts`. Een utility mag naast CSS ook code leveren, zoals de template en de controller in `input-field-sheet.ts`.
 
 In `src/assets/styles/` staan alleen de stylesheets die het pakket meelevert: de tokens in `theme-base.css`, de kleurschalen in `colors/`, de fonts in `fonts/`, de thema's in `themes/` en wat over de hele pagina gaat (de reset en de FOUC-guard) in `document/`.
 

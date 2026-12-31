@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
-import { scrollFade } from '../../../utilities/scroll-fade.js';
+import { scrollFadeMask } from '../../../utilities/scroll-fade-mask.js';
 
 export const messageListStyles = css`
 
@@ -82,7 +82,7 @@ export const messageListStyles = css`
 		overscroll-behavior: contain;
 	}
 
-	${scrollFade('.message-list__scroller')}
+	${scrollFadeMask('.message-list__scroller')}
 
 	/* Not on the scroller: its fade would take the ring along. */
 	.message-list:has(.message-list__scroller:focus-visible)::after {

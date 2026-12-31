@@ -2,9 +2,9 @@ import { css, unsafeCSS, type CSSResult } from 'lit';
 
 /**
  * The fades of an overlay that scrolls as a whole: under its sticky header once
- * you have scrolled, and at the end while there is more. As `scrollFade`, but in
- * the color of the surface: such an overlay paints itself, and a mask would take
- * its surface along.
+ * you have scrolled, and at the end while there is more. As `scrollFadeMask`,
+ * but in the color of the surface: such an overlay paints itself, and a mask
+ * would take its surface along.
  *
  * `block` is the BEM block of the overlay. It needs `__start-fade` as the last
  * child of the sticky header and `__end-fade` as the last child of what
@@ -12,7 +12,7 @@ import { css, unsafeCSS, type CSSResult } from 'lit';
  * `-end-fade-z-index` and `-covered-height`: what the on-screen keyboard covers.
  * Both elements need a `ScrollFadeController`.
  */
-export function overlayScrollFade(block: string): CSSResult {
+export function scrollFadeGradient(block: string): CSSResult {
 	const b = unsafeCSS(block);
 	return css`
 	/* Behind what is in the header, so the focus ring of a field in it, which
@@ -52,19 +52,19 @@ export function overlayScrollFade(block: string): CSSResult {
 
 	@supports (animation-timeline: scroll()) {
 		.${b}__start-fade {
-			animation: overlay-scroll-fade-in linear both;
+			animation: scroll-fade-gradient-in linear both;
 			animation-timeline: scroll(nearest block);
 			animation-range: 0 var(--_${b}-fade-size);
 		}
 
 		.${b}__end-fade {
-			animation: overlay-scroll-fade-in linear both reverse;
+			animation: scroll-fade-gradient-in linear both reverse;
 			animation-timeline: scroll(nearest block);
 			animation-range: calc(100% - var(--_${b}-fade-size)) 100%;
 		}
 	}
 
-	@keyframes overlay-scroll-fade-in {
+	@keyframes scroll-fade-gradient-in {
 		from { opacity: 0; }
 		to { opacity: 1; }
 	}`;

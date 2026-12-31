@@ -1,5 +1,5 @@
 import { css, unsafeCSS } from 'lit';
-import { scrollFade } from '../../../utilities/scroll-fade.js';
+import { scrollFadeMask } from '../../../utilities/scroll-fade-mask.js';
 import { surfaceContent } from '../../../utilities/surface-content.js';
 import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 
@@ -150,5 +150,5 @@ export const popoverStyles = css`
 		}
 	}
 
-	${scrollFade('.popover__scroller')}
+	${scrollFadeMask('.popover__scroller')}
 `;

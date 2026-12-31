@@ -2,7 +2,7 @@ import { css, unsafeCSS } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { bottomSheet } from '../../../utilities/bottom-sheet.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
-import { overlayScrollFade } from '../../../utilities/overlay-scroll-fade.js';
+import { scrollFadeGradient } from '../../../utilities/scroll-fade-gradient.js';
 import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
@@ -110,7 +110,7 @@ export const searchStyles = css`
 		align-items: center;
 	}
 
-	${overlayScrollFade('search')}
+	${scrollFadeGradient('search')}
 
 	.search__field {
 		min-width: 0;

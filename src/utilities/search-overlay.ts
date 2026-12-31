@@ -4,7 +4,7 @@ import { KeyboardHeightController } from './keyboard-height.js';
 import { ScrollFadeController } from './scroll-fade.js';
 
 export interface SearchOverlayOptions {
-	/** The BEM block of the overlay, as for `overlayScrollFade`. */
+	/** The BEM block of the overlay, as for `scrollFadeGradient`. */
 	block: string;
 	field: () => NLDDSearchField | null;
 	/** What scrolls under the field, for the fades. */
