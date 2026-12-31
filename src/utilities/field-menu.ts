@@ -8,6 +8,8 @@ export interface FieldMenuHandlers {
 	itemsChange: (records: MutationRecord[]) => void;
 	/** What the menu stands under, and is as wide as. The field itself without it. */
 	anchor?: () => Element;
+	/** Its width in px, where that is not the width of what it stands under. */
+	width?: () => number;
 }
 
 /**
@@ -121,9 +123,9 @@ export class FieldMenu {
 		return this._on.anchor?.() ?? this._field;
 	}
 
-	/** Makes the menu as wide as what it stands under. */
+	/** Makes the menu as wide as what it stands under, or as `width` says. */
 	fit = (): void => {
-		if (this.menu && !this._inline) this.menu.width = `${this._anchor.getBoundingClientRect().width}px`;
+		if (this.menu && !this._inline) this.menu.width = `${this._on.width?.() ?? this._anchor.getBoundingClientRect().width}px`;
 	};
 
 	private _handleScrollOrResize = (): void => {

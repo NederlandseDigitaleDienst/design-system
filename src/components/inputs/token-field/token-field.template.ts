@@ -53,18 +53,20 @@ function renderInput(component: NLDDTokenField): TemplateResult {
 function renderPicker(component: NLDDTokenField): TemplateResult {
 	return html`
 		<div class="token-field__picker">
-			<nldd-icon-button
-				appearance="neutral-tinted"
-				size="sm"
-				icon="chevron-down"
-				text=${component._t('components.token-field.open-menu-action')}
-				tooltip-timing="never"
-				?disabled=${component.disabled}
-				?expanded=${component._isOpen || component._isSheetOpen}
-				popup-type=${component._usesSheet ? 'dialog' : 'listbox'}
-				@pointerdown=${component._handlePickerPointerdown}
-				@click=${component._togglePicker}
-			></nldd-icon-button>
+			<div class="token-field__picker-button">
+				<nldd-icon-button
+					appearance="neutral-tinted"
+					size="sm"
+					icon="chevron-down"
+					text=${component._t('components.token-field.open-menu-action')}
+					tooltip-timing="never"
+					?disabled=${component.disabled}
+					?expanded=${component._isOpen || component._isSheetOpen}
+					popup-type=${component._usesSheet ? 'dialog' : 'listbox'}
+					@pointerdown=${component._handlePickerPointerdown}
+					@click=${component._togglePicker}
+				></nldd-icon-button>
+			</div>
 		</div>
 	`;
 }

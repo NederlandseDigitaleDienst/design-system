@@ -22,6 +22,7 @@ export const tokenFieldStyles = css`
 		--_token-field-validation-icon-area-size: calc(var(--_token-field-min-size) - var(--semantics-input-fields-border-width) * 2);
 		--_token-field-gap: calc((var(--semantics-controls-md-min-size) - var(--semantics-controls-sm-min-size) - 2 * var(--semantics-input-fields-border-width)) / 2);
 		--_token-field-nested-control-corner-radius: calc(var(--_token-field-corner-radius) - var(--_token-field-gap) - var(--semantics-input-fields-border-width));
+		--_token-field-picker-button-size: var(--semantics-controls-sm-min-size);
 		--_token-field-input-min-width: var(--primitives-area-200);
 
 		${inheritedTextReset}
@@ -171,6 +172,30 @@ export const tokenFieldStyles = css`
 	.token-field__picker:focus-within {
 		position: relative;
 		z-index: 1;
+	}
+
+	/* Beside the validation icon on one row, and under it once the field is high
+	   enough for both. The picker spans the frame here, so its button can compare
+	   that height; the input area keeps the place the button has on one row. */
+	.token-field:is([data-invalid], [data-valid]) .token-field__input-area:has(.token-field__picker) {
+		padding-inline-end: calc(var(--_token-field-picker-button-size) + var(--_token-field-gap));
+	}
+
+	.token-field:is([data-invalid], [data-valid]) .token-field__picker {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		container-type: size;
+	}
+
+	.token-field:is([data-invalid], [data-valid]) .token-field__picker-button {
+		position: absolute;
+		inset-block-end: var(--_token-field-gap);
+		inset-inline-end: clamp(var(--_token-field-gap), (var(--_token-field-validation-icon-area-size) + var(--_token-field-picker-button-size) - 100cqb) * 999, var(--_token-field-validation-icon-area-size));
+	}
+
+	:host(:not([disabled])) .token-field__picker-button {
+		pointer-events: auto;
 	}
 
 

@@ -225,6 +225,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		// The input + picker wrapper: the menu lines up under that row, wherever
 		// it sits after the tokens.
 		anchor: (): Element => this._inputArea ?? this._input ?? this,
+		width: (): number => this._menuWidth,
 	});
 	private get _menu(): NLDDMenu | null {
 		return this._list.menu;
@@ -379,6 +380,14 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	 *  the whole area (including the picker), not just the input. */
 	private get _inputArea(): HTMLElement | null {
 		return this.shadowRoot?.querySelector<HTMLElement>('.token-field__input-area') ?? null;
+	}
+
+	/** From the start of the input area to the end of the picker, which stands
+	 *  beside that area when it is under the validation icon. */
+	private get _menuWidth(): number {
+		const area = (this._inputArea ?? this._input ?? this).getBoundingClientRect();
+		const picker = this.shadowRoot?.querySelector('.token-field__picker-button')?.getBoundingClientRect() ?? area;
+		return Math.max(area.right, picker.right) - Math.min(area.left, picker.left);
 	}
 
 	/** Programmatic focus goes to the inner input, or, when it is hidden (all values

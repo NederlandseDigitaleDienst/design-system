@@ -43,6 +43,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **`nldd-token-field` puts the button for its options under the validation icon when it has more than one row.** It stood loose in the row, with an empty strip beside it. On one row it stays beside the icon.
 - **`nldd-avatar` is round in forced colors.** The border it gets there came on top of its height, which made it an oval.
 - **The label of `nldd-split-button` wraps when the button does not fit**, as on `nldd-button`. It stayed on one line, so on a narrow screen with larger text the page scrolled sideways.
 - **`nldd-sheet` with `height="fit-content"` is as high as the `nldd-page` or `nldd-container` in it.** It was 0px high.
