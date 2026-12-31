@@ -180,7 +180,7 @@ export const searchStyles = css`
 	}
 
 	/* No height of its own, so it does not make the content longer. */
-	.search__scroll-to-top {
+	.search__scroll-to-top-button-anchor {
 		display: flex;
 		position: sticky;
 		bottom: calc(var(--_search-body-padding) + var(--_search-covered-height));
@@ -193,7 +193,7 @@ export const searchStyles = css`
 		justify-content: flex-end;
 	}
 
-	.search__scroll-to-top[hidden] {
+	.search__scroll-to-top-button-anchor[hidden] {
 		display: none;
 	}
 

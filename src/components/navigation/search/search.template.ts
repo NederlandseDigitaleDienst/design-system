@@ -95,7 +95,7 @@ export function searchTemplate(component: NLDDSearch): TemplateResult {
 				</div>
 			</div>
 			<div class="search__end-fade"></div>
-			<div class="search__scroll-to-top"
+			<div class="search__scroll-to-top-button-anchor"
 				?hidden=${!component._isScrolled}
 			>
 				<div class="search__scroll-to-top-button">
