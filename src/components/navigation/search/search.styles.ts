@@ -32,8 +32,8 @@ export const searchStyles = css`
 		--_search-message-min-height: var(--primitives-area-160);
 		--_search-fade-size: var(--primitives-space-24);
 		--_search-end-fade-z-index: 1;
-		--_search-scroll-to-top-z-index: 1;
-		--_search-scroll-to-top-corner-radius: var(--semantics-controls-sm-corner-radius);
+		--_search-scroll-to-top-button-anchor-z-index: 1;
+		--_search-scroll-to-top-button-corner-radius: var(--semantics-controls-sm-corner-radius);
 
 		/* On sm the keyboard covers the end of the sheet, from md the window is
 		   shorter instead. */
@@ -184,7 +184,7 @@ export const searchStyles = css`
 		display: flex;
 		position: sticky;
 		bottom: calc(var(--_search-body-padding) + var(--_search-covered-height));
-		z-index: var(--_search-scroll-to-top-z-index);
+		z-index: var(--_search-scroll-to-top-button-anchor-z-index);
 		pointer-events: none;
 		height: 0;
 		padding-inline: var(--_search-body-padding);
@@ -198,7 +198,7 @@ export const searchStyles = css`
 	}
 
 	.search__scroll-to-top-button {
-		border-radius: var(--_search-scroll-to-top-corner-radius);
+		border-radius: var(--_search-scroll-to-top-button-corner-radius);
 		box-shadow: var(--semantics-overlays-box-shadow);
 		background-color: var(--_search-background-color);
 		pointer-events: auto;
