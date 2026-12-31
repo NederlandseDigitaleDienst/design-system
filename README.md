@@ -293,6 +293,8 @@ De soevereine overheidscloud. Alle frontends staan in [fundament-oss/fundament](
 | Wat | Live | Broncode |
 | --- | ---- | -------- |
 | Waggle, een persoonlijk overzicht van je bewaarde Mattermost-berichten | [waggle.rijksapp.nl](https://waggle.rijksapp.nl) | [DigiGilde/waggle](https://github.com/DigiGilde/waggle) |
+| Interoperabiliteits- en architectuurassessment op basis van NeRDS en andere kaders (proof of concept) | [toon.rijks.app/nldd/iea-assessment](https://toon.rijks.app/nldd/iea-assessment/) | [patrickknoester/NeRDS-IEA-assessment](https://github.com/patrickknoester/NeRDS-IEA-assessment) |
+| Digipoolkaart, een kaart van de digitaliseringspools binnen de overheid | [michaela-tan.github.io/digipoolkaart](https://michaela-tan.github.io/digipoolkaart/) | [michaela-tan/digipoolkaart](https://github.com/michaela-tan/digipoolkaart) |
 
 ## Elke release een pull request
 
