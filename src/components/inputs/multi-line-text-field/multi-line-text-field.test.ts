@@ -360,7 +360,7 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 	it('shows no fade once the text fits again', async () => {
 		el = await fixture('<nldd-multi-line-text-field max-rows="3" accessible-label="Bericht"></nldd-multi-line-text-field>');
 		const textarea = el.shadowRoot!.querySelector('textarea')!;
-		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-start');
+		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-mask-start');
 		(el as any).value = Array.from({ length: 10 }, (_, i) => `Regel ${i + 1}`).join('\n');
 		await waitForUpdate(el);
 		textarea.scrollTop = textarea.scrollHeight;
@@ -422,7 +422,7 @@ describe('nldd-multi-line-text-field – scroll fade', () => {
 		(el as any).maxRows = 3;
 		await waitForUpdate(el);
 		const textarea = el.shadowRoot!.querySelector('textarea')!;
-		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-start');
+		const fade = () => getComputedStyle(textarea).getPropertyValue('--_scroll-fade-mask-start');
 		(el as any).value = Array.from({ length: 10 }, (_, i) => `Regel ${i + 1}`).join('\n');
 		await waitForUpdate(el);
 		textarea.scrollTop = textarea.scrollHeight;

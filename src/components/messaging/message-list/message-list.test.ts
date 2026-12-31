@@ -765,7 +765,7 @@ describe('nldd-message-list', () => {
 
 	it('shows no fade once the messages fit again', async () => {
 		await make(Array.from({ length: 10 }, (_, i) => message('Anouk', `Bericht ${i}`)).join(''));
-		const fades = () => ['start', 'end'].map((edge) => getComputedStyle(scroller()).getPropertyValue(`--_scroll-fade-${edge}`));
+		const fades = () => ['start', 'end'].map((edge) => getComputedStyle(scroller()).getPropertyValue(`--_scroll-fade-mask-${edge}`));
 		// Scrolled back, with a fade at both edges: from the end it would go by itself.
 		scroller().scrollTop = 200;
 		await vi.waitFor(() => expect(fades()).not.toContain('0px'));

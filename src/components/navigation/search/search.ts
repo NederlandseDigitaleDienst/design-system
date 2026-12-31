@@ -74,7 +74,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { ModalOverlay } from '../../../utilities/overlay-modal.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
 import { SearchOverlayController, writeSearchField } from '../../../utilities/search-overlay.js';
-import { ActiveOption } from '../../../utilities/active-option.js';
+import { ListActiveOption } from '../../../utilities/list-active-option.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
 import { isKeyboardMode, isTapMode } from '../../../utilities/input-modality.js';
 import { searchStyles } from './search.styles.js';
@@ -165,7 +165,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 	private _isTriggerComposing = false;
 
-	private _active = new ActiveOption(
+	private _active = new ListActiveOption(
 		() => this._options,
 		() => this._field?._input,
 		() => this._field?.matches(':focus-within') ?? false,

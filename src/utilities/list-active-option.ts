@@ -10,7 +10,7 @@ import { setActiveDescendant } from './aria-active-descendant.js';
  * span more than one list. Call `sync()` when they change or the focus does.
  * While `startsOnFirst()` is false there is no active option until an arrow key.
  */
-export class ActiveOption {
+export class ListActiveOption {
 	private static _count = 0;
 	private _shown: NLDDListItem | null = null;
 	private _option: NLDDListItem | null = null;
@@ -70,7 +70,7 @@ export class ActiveOption {
 		if (next) {
 			next._highlighted = true;
 			// Where element references are not supported, the id stands in.
-			next.id ||= `nldd-option-${ActiveOption._count++}`;
+			next.id ||= `nldd-option-${ListActiveOption._count++}`;
 		}
 		this._shown = next;
 		setActiveDescendant(this._input(), next);

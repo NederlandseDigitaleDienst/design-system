@@ -1445,7 +1445,7 @@ describe('nldd-popover vervaagt waar hij scrollt', () => {
 		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.popover__scroller')!;
 		const fade = () => {
 			const style = getComputedStyle(scroller);
-			return [style.getPropertyValue('--_scroll-fade-start'), style.getPropertyValue('--_scroll-fade-end')];
+			return [style.getPropertyValue('--_scroll-fade-mask-start'), style.getPropertyValue('--_scroll-fade-mask-end')];
 		};
 		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 		// The surface does not scroll: a mask on it would fade its shadow too.
@@ -1466,7 +1466,7 @@ describe('nldd-popover vervaagt waar hij scrollt', () => {
 		el.showPopover();
 		await waitForUpdate(el);
 		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.popover__scroller')!;
-		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-mask-start');
 		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 		scroller.scrollTop = scroller.scrollHeight;
 		await vi.waitFor(() => expect(fade()).toBe('24px'));

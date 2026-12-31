@@ -3,7 +3,7 @@ import { css, unsafeCSS } from 'lit';
 // Registered once for the document, so the mask stops can animate; a
 // registration in a shadow root's stylesheet would not count. The names carry
 // the helper's name, not a component's: every component with the fade shares them.
-for (const name of ['--_scroll-fade-start', '--_scroll-fade-end']) {
+for (const name of ['--_scroll-fade-mask-start', '--_scroll-fade-mask-end']) {
 	try {
 		CSS.registerProperty({ name, syntax: '<length>', inherits: false, initialValue: '0px' });
 	} catch {
@@ -16,14 +16,14 @@ for (const name of ['--_scroll-fade-start', '--_scroll-fade-end']) {
 const fade = (to: string) => css`linear-gradient(
 	to ${unsafeCSS(to)},
 	transparent 0,
-	black var(--_scroll-fade-start),
-	black calc(100% - var(--_scroll-fade-end)),
+	black var(--_scroll-fade-mask-start),
+	black calc(100% - var(--_scroll-fade-mask-end)),
 	transparent 100%
 )`;
 
 /** How far the fade reaches into `scroller`: what a caret needs to stay
  *  clear of it. The same token as the animation range below. */
-export function scrollFadeSize(scroller: Element): number {
+export function scrollFadeMaskSize(scroller: Element): number {
 	return parseFloat(getComputedStyle(scroller).getPropertyValue('--primitives-space-24')) || 0;
 }
 
@@ -53,7 +53,7 @@ export function scrollFadeMask(scroller: string, { grip, axis = 'block' }: { gri
 		@supports (animation-timeline: scroll()) {
 			${s} {
 				mask-image: ${fade(inline ? 'right' : 'bottom')};
-				animation: scroll-fade-start linear both, scroll-fade-end linear both;
+				animation: scroll-fade-mask-start linear both, scroll-fade-mask-end linear both;
 				animation-timeline: ${timeline}, ${timeline};
 				animation-range: 0 var(--primitives-space-24), calc(100% - var(--primitives-space-24)) 100%;
 			}
@@ -78,14 +78,14 @@ export function scrollFadeMask(scroller: string, { grip, axis = 'block' }: { gri
 			` : css``}
 		}
 
-		@keyframes scroll-fade-start {
-			from { --_scroll-fade-start: 0px; }
-			to { --_scroll-fade-start: var(--primitives-space-24); }
+		@keyframes scroll-fade-mask-start {
+			from { --_scroll-fade-mask-start: 0px; }
+			to { --_scroll-fade-mask-start: var(--primitives-space-24); }
 		}
 
-		@keyframes scroll-fade-end {
-			from { --_scroll-fade-end: var(--primitives-space-24); }
-			to { --_scroll-fade-end: 0px; }
+		@keyframes scroll-fade-mask-end {
+			from { --_scroll-fade-mask-end: var(--primitives-space-24); }
+			to { --_scroll-fade-mask-end: 0px; }
 		}
 	`;
 }

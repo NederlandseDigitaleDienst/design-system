@@ -62737,142 +62737,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/active-option.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "The active option of the lists in an nldd-search, while the focus stays in its\nfield: which one it is, the keys that move it, and what a screen reader hears\nof it (`aria-activedescendant`). It is apart from what is selected.\n\n`options()` gives the options on screen, in the order they appear, and may\nspan more than one list. Call `sync()` when they change or the focus does.\nWhile `startsOnFirst()` is false there is no active option until an arrow key.",
-          "name": "ActiveOption",
-          "members": [
-            {
-              "kind": "field",
-              "name": "_count",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "static": true,
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "_shown",
-              "type": {
-                "text": "NLDDListItem | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "_option",
-              "type": {
-                "text": "NLDDListItem | null"
-              },
-              "privacy": "private",
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "option",
-              "type": {
-                "text": "NLDDListItem | null"
-              },
-              "description": "The active option, also while the field does not have the focus.",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "_start",
-              "type": {
-                "text": "NLDDListItem | null"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "sync",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Keeps the active option while it is on screen, and else starts over."
-            },
-            {
-              "kind": "method",
-              "name": "set",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "option",
-                  "type": {
-                    "text": "NLDDListItem | null"
-                  }
-                }
-              ],
-              "description": "Makes `option` the active one, without scrolling to it."
-            },
-            {
-              "kind": "method",
-              "name": "reset",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Back to the start, for a new query."
-            },
-            {
-              "kind": "method",
-              "name": "handleKey",
-              "return": {
-                "type": {
-                  "text": ""
-                }
-              },
-              "parameters": [
-                {
-                  "name": "key",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ],
-              "description": "Moves the active option for an arrow key, around the ends."
-            },
-            {
-              "kind": "method",
-              "name": "_show",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Shown only while the field has the focus: it is that field's focus."
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "ActiveOption",
-          "declaration": {
-            "name": "ActiveOption",
-            "module": "src/utilities/active-option.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/utilities/after-parse.ts",
       "declarations": [
         {
@@ -70288,6 +70152,142 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/list-active-option.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The active option of the lists in an nldd-search, while the focus stays in its\nfield: which one it is, the keys that move it, and what a screen reader hears\nof it (`aria-activedescendant`). It is apart from what is selected.\n\n`options()` gives the options on screen, in the order they appear, and may\nspan more than one list. Call `sync()` when they change or the focus does.\nWhile `startsOnFirst()` is false there is no active option until an arrow key.",
+          "name": "ListActiveOption",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_count",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "static": true,
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "_shown",
+              "type": {
+                "text": "NLDDListItem | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "_option",
+              "type": {
+                "text": "NLDDListItem | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "option",
+              "type": {
+                "text": "NLDDListItem | null"
+              },
+              "description": "The active option, also while the field does not have the focus.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "_start",
+              "type": {
+                "text": "NLDDListItem | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "sync",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Keeps the active option while it is on screen, and else starts over."
+            },
+            {
+              "kind": "method",
+              "name": "set",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "option",
+                  "type": {
+                    "text": "NLDDListItem | null"
+                  }
+                }
+              ],
+              "description": "Makes `option` the active one, without scrolling to it."
+            },
+            {
+              "kind": "method",
+              "name": "reset",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Back to the start, for a new query."
+            },
+            {
+              "kind": "method",
+              "name": "handleKey",
+              "return": {
+                "type": {
+                  "text": ""
+                }
+              },
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Moves the active option for an arrow key, around the ends."
+            },
+            {
+              "kind": "method",
+              "name": "_show",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Shown only while the field has the focus: it is that field's focus."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "ListActiveOption",
+          "declaration": {
+            "name": "ListActiveOption",
+            "module": "src/utilities/list-active-option.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/list-items.ts",
       "declarations": [
         {
@@ -73513,7 +73513,7 @@
       "declarations": [
         {
           "kind": "function",
-          "name": "scrollFadeSize",
+          "name": "scrollFadeMaskSize",
           "return": {
             "type": {
               "text": "number"
@@ -73553,9 +73553,9 @@
       "exports": [
         {
           "kind": "js",
-          "name": "scrollFadeSize",
+          "name": "scrollFadeMaskSize",
           "declaration": {
-            "name": "scrollFadeSize",
+            "name": "scrollFadeMaskSize",
             "module": "src/utilities/scroll-fade-mask.ts"
           }
         },

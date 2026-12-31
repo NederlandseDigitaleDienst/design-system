@@ -4894,7 +4894,7 @@ describe('nldd-menu fade where it scrolls', () => {
 		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.menu__scroller')!;
 		// What Floating UI does for a menu with an anchor and little room.
 		el.style.setProperty('--_menu-max-height', '200px');
-		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-mask-start');
 		await vi.waitFor(() => expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight));
 		scroller.scrollTop = scroller.scrollHeight;
 		await vi.waitFor(() => expect(fade()).toBe('24px'));
