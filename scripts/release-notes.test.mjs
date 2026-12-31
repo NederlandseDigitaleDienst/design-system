@@ -1,7 +1,7 @@
 /**
  * The release notes semantic-release writes into CHANGELOG.md are only the
  * version heading; the sections under it are written by hand (see Changelog in
- * CLAUDE.md). CI never runs a release, so this runs the notes generator a
+ * AGENTS.md). CI never runs a release, so this runs the notes generator a
  * release would load, with the config in .releaserc.json, on made-up commits.
  *
  *   node --test scripts/release-notes.test.mjs

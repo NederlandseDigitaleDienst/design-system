@@ -669,6 +669,7 @@
     "dist",
     "lint",
     "!lint/**/*.test.mjs",
+    "!lint/AGENTS.md",
     "custom-elements.json",
     "LICENSE",
     "NOTICES.md"
