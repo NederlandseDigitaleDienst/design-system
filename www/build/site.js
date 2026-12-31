@@ -21,7 +21,7 @@ import { OPT_IN_GROUPS } from '../../lint/rule-data.js';
 import { WCAG, compareCriteria } from '../../lint/wcag.js';
 import { WCAG_NL, WCAG_NL_URL } from './wcag.js';
 import { loadData } from '../../lint/linter.js';
-import { collectComponents, collectPatterns, countIcons, parseStoryFile, repoRoot } from './sources.js';
+import { collectComponents, collectPatterns, countElements, countIcons, parseStoryFile, repoRoot } from './sources.js';
 import { codeViewer, escapeHtml, headingId, renderMarkdown } from './markdown.js';
 import { controlFor } from './attribute-values.js';
 import { readCanon, sortByCanon } from '../../scripts/check-control-order.js';
@@ -103,7 +103,8 @@ const THEMES = [
 /**
  * The landing page is written by hand in www/index.html and is shown as it is,
  * with its head replaced, so it loads from the same place as every other page,
- * the number of icons in place of `{icon-count}`, and the search
+ * the numbers of components, elements and icons in place of
+ * `{component-count}`, `{element-count}` and `{icon-count}`, and the search
  * over every page in place of its comment.
  * It keeps a stylesheet and a script of its own, and a bar with only the logo,
  * the name and the search: the page itself leads to the parts of the system, section by
@@ -116,6 +117,8 @@ function homePage() {
 	return html
 		.replace(/<head>[^]*?<\/head>/, head({ title, description, entry: 'home.ts', stylesheet: 'home.css', theme: false }))
 		.replace('<!-- site-search -->', () => siteSearch({ trigger: '' }))
+		.replaceAll('{component-count}', String(collectComponents().length))
+		.replaceAll('{element-count}', String(countElements()))
 		.replaceAll('{icon-count}', String(countIcons()));
 }
 

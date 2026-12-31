@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { buildPages } from './site.js';
-import { collectComponents, countIcons, repoRoot, storyName } from './sources.js';
+import { collectComponents, countElements, countIcons, repoRoot, storyName } from './sources.js';
 import { COMPONENT_ORDER } from './component-order.js';
 import { controlFor } from './attribute-values.js';
 import { headingId, renderMarkdown } from './markdown.js';
@@ -75,7 +75,11 @@ test('the landing page is the one written by hand, with the head every page has'
 	const written = readFileSync(resolve(repoRoot, 'www/index.html'), 'utf8');
 	// Everything from the first section up to the search is the file as it was written.
 	const content = (html) => html.slice(html.indexOf('</nldd-skip-link>'), html.indexOf('</nldd-shell>'));
-	assert.equal(content(pages['index.html']), content(written).replaceAll('{icon-count}', String(countIcons())));
+	const filled = content(written)
+		.replaceAll('{component-count}', String(collectComponents().length))
+		.replaceAll('{element-count}', String(countElements()))
+		.replaceAll('{icon-count}', String(countIcons()));
+	assert.equal(content(pages['index.html']), filled);
 	assert.match(pages['index.html'], /<link rel="stylesheet" href="\/home\.css">/);
 	assert.match(pages['index.html'], /<script type="module" src="\/home\.ts"><\/script>/);
 	// The page leads to the parts of the system itself: the bar has the search and no menus.
@@ -84,9 +88,11 @@ test('the landing page is the one written by hand, with the head every page has'
 	assert.match(pages['index.html'], /<nldd-search\s[^>]*data-site-search-all/);
 });
 
-test('the landing page says how many icons there are, also without script', () => {
+test('the landing page says how many components, elements and icons there are, also without script', () => {
+	assert.match(pages['index.html'], new RegExp(`<span>${collectComponents().length}</span>`));
+	assert.match(pages['index.html'], new RegExp(`samen ${countElements()} elementen`));
 	assert.match(pages['index.html'], new RegExp(`<h2>${countIcons()} iconen in één stijl</h2>`));
-	assert.doesNotMatch(pages['index.html'], /\{icon-count\}/);
+	assert.doesNotMatch(pages['index.html'], /\{\w+-count\}/);
 });
 
 test('every page behind the landing page is an application: a toolbar around a split view, without the bar of the landing page', () => {
