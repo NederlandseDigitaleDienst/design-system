@@ -1,5 +1,5 @@
 severity: hint
-context: 'nldd-page > :not([slot], nldd-container, nldd-messenger, nldd-simple-section, nldd-full-bleed-section, nldd-sidebar-section, nldd-one-half-one-half-section, nldd-one-third-two-thirds-section, nldd-two-thirds-one-third-section, nldd-hero, nldd-top-navigation-bar, nldd-top-title-bar, nldd-skip-link, nldd-page-footer, nldd-sheet, nldd-modal-dialog, nldd-window, nldd-popover, nldd-notification)'
+context: 'nldd-page > :not([slot], nldd-container, nldd-messenger, nldd-simple-section, nldd-full-bleed-section, nldd-sidebar-section, nldd-one-half-one-half-section, nldd-one-third-two-thirds-section, nldd-two-thirds-one-third-section, nldd-hero, nldd-top-navigation-bar, nldd-top-title-bar, nldd-skip-link, nldd-page-footer, nldd-sheet, nldd-modal-dialog, nldd-window, nldd-popover, nldd-search, nldd-notification)'
 message: 'Put this in a section, such as nldd-simple-section, which sets the width and the white space, or in an nldd-container to set the space yourself.'
 see: patronen/page-structure
 examples:

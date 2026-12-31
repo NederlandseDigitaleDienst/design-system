@@ -1368,10 +1368,16 @@ describe('nldd-button – size inherit', () => {
 		return range.getBoundingClientRect().left;
 	};
 
-	it('takes the font of the text and leaves the line as high as it was', async () => {
-		const root = await setup('<nldd-button size="inherit" text="Bram" start-icon="plus"></nldd-button>');
+	it.each([
+		['neutral-tinted', '475', '400'],
+		['neutral-transparent', '600', '600'],
+		['accent-transparent', '600', '600'],
+		['critical-transparent', '600', '600'],
+	])('takes the font of the text, its weight only when transparent, with %s, and leaves the line as high as it was', async (appearance, weight, supportingWeight) => {
+		const root = await setup(`<nldd-button size="inherit" appearance="${appearance}" text="Bram" supporting-text="team" start-icon="plus"></nldd-button>`, `${STYLE}; --primitives-font-weight-body-medium: 475; --primitives-font-weight-body-regular: 400`);
 		const style = getComputedStyle(root.querySelector('.button__text')!);
-		expect([style.fontSize, style.fontWeight, style.lineHeight]).toEqual(['20px', '600', '30px']);
+		expect([style.fontSize, style.fontWeight, style.lineHeight]).toEqual(['20px', weight, '30px']);
+		expect(getComputedStyle(root.querySelector('.button__supporting-text')!).fontWeight).toBe(supportingWeight);
 		expect(root.querySelector('.button')!.getBoundingClientRect().height).toBe(30);
 		expect(el.getBoundingClientRect().height).toBe(30);
 		el.querySelector('nldd-button')!.expandable = true;

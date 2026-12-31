@@ -26,7 +26,7 @@ import '../../layout/container/container.js';
 /**
  * `nldd-list` is de container voor rijen van `nldd-list-item`. Met `type` kies
  * je wat de lijst is: een gewone lijst, een keuze uit opties, een boom, een
- * navigatie, een formulier of een filterbare listbox.
+ * navigatie, een formulier of de resultaten van een zoekopdracht.
  */
 export default {
 	title: 'Components/Lists & Tables/List',
@@ -35,7 +35,6 @@ export default {
 	args: {
 		appearance: 'simple',
 		dividers: 'always',
-		height: '',
 		reorderable: false,
 		accessibleLabel: '',
 		type: 'list',
@@ -53,12 +52,6 @@ export default {
 			description: 'Wanneer de scheidingslijnen tussen de items getekend worden. `on-touch` alleen waar met een vinger wordt bediend, onder `(pointer: coarse)`: een aanwijzer heeft de hover-highlight om het ene item van het andere te scheiden en een vinger heeft niets. `never` verbergt ze overal.',
 			table: { defaultValue: { summary: 'always' } },
 		},
-		height: {
-			control: 'text',
-			description: 'Alleen bij `type="listbox"`: maximale hoogte van het scrollbare opties-gebied (elke CSS-lengte, bijv. "320px"). Het zoekveld blijft erboven staan en de opties scrollen. Leeg = geen limiet.',
-			table: { type: { summary: 'string' } },
-			if: { arg: 'type', eq: 'listbox' },
-		},
 		reorderable: {
 			control: 'boolean',
 			description: 'Rijen verslepen om de volgorde te veranderen. Alleen bij `type="list"`: de pijltjes verplaatsen dan rijen in plaats van de focus.',
@@ -68,12 +61,12 @@ export default {
 		accessibleLabel: {
 			name: 'accessible-label',
 			control: 'text',
-			description: 'Toegankelijke naam van de lijst, bij `type="listbox"` van het zoekveld en bij `type="navigation"` van het navigatiegebied.',
+			description: 'Toegankelijke naam van de lijst, bij `type="listbox"` van de groep resultaten en bij `type="navigation"` van het navigatiegebied.',
 		},
 		type: {
 			control: 'select',
 			options: ['list', 'navigation', 'listbox', 'form'],
-			description: 'A11y-semantiek: `list` (role="list"), `navigation` (landmark met `aria-current` op het actieve item), `listbox` (filterbare listbox met eigen zoekveld, combobox-patroon) of `form` (rijen die zelf geen actie zijn, met de controls erin; geen pijltjesnavigatie)',
+			description: 'A11y-semantiek: `list` (role="list"), `navigation` (landmark met `aria-current` op het actieve item), `listbox` (de resultaten in een `nldd-search`) of `form` (rijen die zelf geen actie zijn, met de controls erin; geen pijltjesnavigatie)',
 			table: { defaultValue: { summary: 'list' } },
 		},
 	},
@@ -85,7 +78,7 @@ export default {
 
 - **\`list\`** (default): een semantische lijst (\`role="list"\`) zonder speciaal toetsenbordgedrag. Items kunnen individueel knoppen of links zijn. Gebruik dit voor instellingen-lijsten, data-overzichten en lijsten van kaarten.
 - **\`navigation\`**: way-finding tussen pagina's of app-secties. Items zijn links of knoppen, elk afzonderlijk focusbaar via Tab. Het actieve item krijgt \`aria-current="page"\` op basis van de \`selected\`-prop. Gebruik dit voor sidebars, in-app menu's en master/detail pickers.
-- **\`listbox\`**: een toegankelijke, filterbare listbox (combobox-patroon). De lijst rendert zijn **eigen zoekveld** (\`role="combobox"\`) bovenaan; \`.list__items\` wordt \`role="listbox"\` en items worden \`role="option"\`. Focus blijft in het zoekveld, de actieve optie verschuift via \`aria-activedescendant\` (pijltjes/Home/End), Enter activeert de actieve optie, Escape wist de zoekterm. Filteren is consumer-werk: luister naar het \`input\`-event (\`{ detail: { value } }\`) en zet \`[hidden]\` op items die niet matchen.
+- **\`listbox\`**: de resultaten in een \`nldd-search\`. De items worden \`role="option"\`, en het zoekveld van \`nldd-search\` verzet en volgt de actieve optie. Zonder \`nldd-search\` eromheen doet dit type niets.
 
 Selectie-state wordt **altijd door de consumer beheerd**: de lijst muteert nooit zelf \`selected\`.
 				`.trim(),
@@ -99,7 +92,6 @@ export const Standaard = {
 		<nldd-list
 			appearance=${args.appearance}
 			dividers=${args.dividers}
-			height=${args.type === 'listbox' && args.height ? args.height : nothing}
 			?reorderable=${args.type === 'list' && args.reorderable}
 			accessible-label=${args.accessibleLabel || nothing}
 			type=${args.type}
@@ -384,142 +376,6 @@ export const NavigatieMetSubpaginas = {
 		},
 	},
 };
-
-// Type: listbox
-
-// Shared imperative builder for the listbox stories: the consumer's filter
-// handler toggles [hidden] on items in response to the list's `input` event
-// (a stateless Lit template cannot). Parameterised by appearance so the box and
-// simple stories share one implementation (search field, toolbar filter, scroll).
-const buildListbox = (appearance: 'box' | 'simple') => {
-	// Consumer's own data: a searchable label plus a category the toolbar filters on.
-	const data = [
-		{ label: 'Aardappelen', category: 'groente' },
-		{ label: 'Broccoli', category: 'groente' },
-		{ label: 'Courgette', category: 'groente' },
-		{ label: 'Doperwten', category: 'groente' },
-		{ label: 'Erwten', category: 'groente' },
-		{ label: 'Frambozen', category: 'fruit' },
-		{ label: 'Granaatappel', category: 'fruit' },
-		{ label: 'Honingmeloen', category: 'fruit' },
-		{ label: 'IJsbergsla', category: 'groente' },
-		{ label: 'Knoflook', category: 'groente' },
-		{ label: 'Limoen', category: 'fruit' },
-		{ label: 'Mango', category: 'fruit' },
-		{ label: 'Nectarine', category: 'fruit' },
-		{ label: 'Olijven', category: 'fruit' },
-		{ label: 'Paprika', category: 'groente' },
-	];
-
-	const el = document.createElement('div');
-
-	// Consumer-managed filtering: combine the search query with the toolbar's
-	// category radio. An item stays visible when it matches the text AND the
-	// selected category ("all" = no category filter). The list resets the
-	// active option to the first visible one after the set changes.
-	let query = '';
-	let category = 'all';
-	const apply = () => {
-		el.querySelectorAll('nldd-list-item').forEach((item: Element, i: number) => {
-			const matchesText = query === '' || data[i].label.toLowerCase().includes(query);
-			const matchesCategory = category === 'all' || data[i].category === category;
-			item.toggleAttribute('hidden', !(matchesText && matchesCategory));
-		});
-	};
-
-	const onInput = (e: Record<string, any>) => {
-		query = String(e.detail.value).toLowerCase();
-		apply();
-	};
-
-	// Toolbar radio: nldd-toggle-button-group (type="radio") bubbles `change`
-	// ({ selected, value }) for the newly selected button; switch the category.
-	const onCategoryChange = (e: Record<string, any>) => {
-		if (e.detail.selected) category = e.detail.value;
-		apply();
-	};
-
-	// Consumer-managed selection: a click sets `selected` on the activated
-	// option (Enter triggers the item's inner button, which clicks through here).
-	const onClick = (e: Record<string, any>) => {
-		const item = e.target.closest('nldd-list-item');
-		if (!item) return;
-		const list = item.closest('nldd-list');
-		list.querySelectorAll('nldd-list-item').forEach((i: any) => i.removeAttribute('selected'));
-		item.setAttribute('selected', '');
-	};
-
-	render(html`
-		<nldd-list
-			type="listbox"
-			accessible-label="Producten"
-			appearance=${appearance}
-			height="280px"
-			@input=${onInput}
-			@click=${onClick}
-		>
-			<nldd-toggle-button-group
-				slot="toolbar"
-				type="radio"
-				name="categorie"
-				size="sm"
-				accessible-label="Filter op categorie"
-				@change=${onCategoryChange}
-			>
-				<nldd-toggle-button
-					value="all"
-					text="Alles"
-					selected
-				></nldd-toggle-button>
-				<nldd-toggle-button
-					value="groente"
-					text="Groente"
-				></nldd-toggle-button>
-				<nldd-toggle-button
-					value="fruit"
-					text="Fruit"
-				></nldd-toggle-button>
-			</nldd-toggle-button-group>
-			${data.map(({ label }) => html`
-				<nldd-list-item button>
-					<nldd-text-cell text="${label}"></nldd-text-cell>
-				</nldd-list-item>
-			`)}
-			<nldd-inline-dialog
-				slot="no-results"
-				icon="magnifier"
-				text="Niets gevonden"
-				supporting-text="Probeer een andere zoekterm of een andere categorie."
-			></nldd-inline-dialog>
-		</nldd-list>
-	`, el);
-	return el;
-};
-
-export const Listbox = {
-	render: () => buildListbox('box'),
-	parameters: {
-		controls: { disable: true },
-		docs: {
-			description: {
-				story: 'Met `type="listbox"` rendert de lijst zijn eigen zoekveld (combobox-patroon) en wordt `.list__items` een `role="listbox"` met `role="option"`-items. Focus blijft in het zoekveld; ArrowUp/ArrowDown lopen door de zichtbare opties (wrappend), Home/End springen naar eerste/laatste, Enter activeert de actieve optie en Escape wist de zoekterm. De actieve optie verschuift via `aria-activedescendant` en blijft in beeld dankzij `scrollIntoView`. Filteren wordt door de consumer beheerd: deze story luistert naar `input` en zet `[hidden]` op niet-matchende items. `height` maakt van de opties een scrollgebied onder het gepinde zoekveld.',
-			},
-		},
-	},
-};
-
-export const ListboxEenvoudig = {
-	render: () => buildListbox('simple'),
-	parameters: {
-		controls: { disable: true },
-		docs: {
-			description: {
-				story: 'Dezelfde filterbare listbox als `Listbox` (inclusief de toolbar-filter en scroll), maar met `appearance="simple"`: een platte strip zonder box-kader. Handig om de highlight-indicator, de afgeronde hoeken en de uitlijning van de opties t.o.v. het zoekveld in de simple-variant te vergelijken met de box-variant.',
-			},
-		},
-	},
-};
-
 
 // Reorderable
 

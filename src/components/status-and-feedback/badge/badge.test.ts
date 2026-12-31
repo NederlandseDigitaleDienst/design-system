@@ -291,3 +291,16 @@ describe('nldd-badge – color', () => {
 		expect(el.hasAttribute('data-color-fallback')).toBe(false);
 	});
 });
+
+describe('nldd-badge outline', () => {
+	it('opens a dot, and leaves a badge with content as it is', async () => {
+		const el = await fixture('<nldd-badge color="neutral" outline style="--context-background-color: rgb(1, 2, 3)"></nldd-badge>');
+		await waitForUpdate(el);
+		const badge = () => el.shadowRoot!.querySelector('.badge')!;
+		expect(getComputedStyle(badge()).backgroundColor).toBe('rgb(1, 2, 3)');
+		el.setAttribute('number', '3');
+		await waitForUpdate(el);
+		expect(badge().classList.contains('badge--outline')).toBe(false);
+		cleanup(el);
+	});
+});

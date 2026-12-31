@@ -1,5 +1,7 @@
 {
 	"components.date-field.cancel-action": {"last":"0.23.0","use":"components.date-field.confirm-action"},
+	"components.list.clear-search-action": {"last":"0.37.0"},
+	"components.list.search-placeholder-label": {"last":"0.37.0"},
 	"components.split-button.menu-action": {"last":"0.15.0","use":"components.split-button.show-options-action"},
 	"components.text-editor.annotation-count-label": {"last":"0.33.0","use":"components.rich-text-editor.annotation-count-label"},
 	"components.text-editor.annotation-plural-lowercase": {"last":"0.33.0","use":"components.rich-text-editor.annotation-plural-lowercase"},

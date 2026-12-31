@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { loadTokens } from '../../../test-tokens.js';
 import { fixture, cleanup, waitForUpdate, deepActiveElement, nextFrames } from '../../../test-utils.js';
 import type { NLDDComboBox } from './combo-box.js';
@@ -13,6 +14,12 @@ async function totHighlight(combo: NLDDComboBox): Promise<void> {
 		await nextFrames();
 	}
 }
+
+// The menu under the field: on a small screen the options are in a sheet, which
+// combo-box.sheet.test.ts covers.
+const ownViewport = { width: window.innerWidth, height: window.innerHeight };
+beforeAll(() => page.viewport(1280, 800));
+afterAll(() => page.viewport(ownViewport.width, ownViewport.height));
 
 describe('nldd-combo-box', () => {
 	let el: HTMLElement;
@@ -1368,5 +1375,82 @@ describe('nldd-combo-box room before the button', () => {
 		const button = el.shadowRoot!.querySelector('.combo-box__picker-button')!;
 		const before = button.previousElementSibling ?? el.shadowRoot!.querySelector('.combo-box__input')!;
 		expect(button.getBoundingClientRect().left - before.getBoundingClientRect().right).toBeCloseTo(room, 1);
+	});
+});
+
+describe('nldd-combo-box: a composition', () => {
+	it('chooses nothing on the Enter that accepts it', async () => {
+		const el = await fixture<HTMLElement>('<nldd-combo-box accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-combo-box>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!;
+		input.focus();
+		input.value = 'ned';
+		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		const onChange = vi.fn();
+		el.addEventListener('change', onChange);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		await expect.poll(() => el.querySelector('nldd-menu-item')!.hasAttribute('highlighted')).toBe(true);
+		const enter = (init: KeyboardEventInit) => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }));
+		enter({ isComposing: true });
+		enter({ keyCode: 229 } as KeyboardEventInit);
+		expect(onChange).not.toHaveBeenCalled();
+		enter({});
+		await expect.poll(() => onChange.mock.calls.length).toBe(1);
+		cleanup(el);
+	});
+});
+
+describe('nldd-combo-box: another menu while the first is open', () => {
+	it('opens the same one again after it was away for a moment', async () => {
+		const el = await fixture<HTMLElement>('<nldd-combo-box no-filter accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-combo-box>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!;
+		const menu = el.querySelector('nldd-menu')!;
+		input.focus();
+		await userEvent.keyboard('n');
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		menu.remove();
+		await expect.poll(() => el.shadowRoot!.querySelector('input')?.getAttribute('aria-expanded') ?? 'false').toBe('false');
+		el.append(menu);
+		await waitForUpdate(el);
+		el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!.focus();
+		await userEvent.keyboard('e');
+		await expect.poll(() => menu.matches(':popover-open')).toBe(true);
+		cleanup(el);
+	});
+
+	it('opens the new one on typing', async () => {
+		const el = await fixture<HTMLElement>('<nldd-combo-box accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-combo-box>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!;
+		const type = (text: string) => {
+			input.value = text;
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		};
+		input.focus();
+		type('n');
+		await expect.poll(() => el.querySelector('nldd-menu')!.matches(':popover-open')).toBe(true);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		const next = document.createElement('nldd-menu');
+		next.innerHTML = '<nldd-menu-item text="Nepal" value="np"></nldd-menu-item>';
+		el.querySelector('nldd-menu')!.replaceWith(next);
+		await waitForUpdate(el);
+		type('ne');
+		await expect.poll(() => next.matches(':popover-open')).toBe(true);
+		cleanup(el);
+	});
+});
+
+describe('nldd-combo-box – closed again within a frame', () => {
+	it('marks no option in a menu that is closed by then', async () => {
+		const el = await fixture<HTMLElement>('<nldd-combo-box accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-combo-box>');
+		await waitForUpdate(el);
+		const field = el as unknown as { _handleMenuToggle(open: boolean): void; _activeOption: Element | null };
+		field._handleMenuToggle(true);
+		field._handleMenuToggle(false);
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(field._activeOption).toBeNull();
+		expect(el.querySelector('[highlighted]')).toBeNull();
+		cleanup(el);
 	});
 });

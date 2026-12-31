@@ -34,6 +34,9 @@
  * each with a label of their own, are fields in an nldd-form-field-row. More
  * than one question are more fields.
  *
+ * An answer that is already known and cannot change is text in a field without a
+ * `label`, with what to say about it in `help-text`.
+ *
  * The accessible name is the label, followed by "optioneel" when the field is
  * `optional`. The accessible description follows the order on screen: the
  * supporting label, then what is wrong, then the help text, from the slot or

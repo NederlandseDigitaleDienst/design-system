@@ -78,6 +78,7 @@ export function menuTemplate(this: NLDDMenu, isEmpty: boolean, variant: MenuVari
 					` : nothing}
 					<div class="menu__list"
 						role=${menuRole}
+						aria-multiselectable=${variant === 'listbox' && this._multiple ? 'true' : nothing}
 						aria-label=${this._listLabel || nothing}
 					>
 						<slot @slotchange=${this._claimItems}></slot>
@@ -119,7 +120,8 @@ export function menuTemplate(this: NLDDMenu, isEmpty: boolean, variant: MenuVari
 export function menuItemTemplate(this: NLDDMenuItem, variant: MenuVariant | null = null) {
 	const hasCheckState = (this.type === 'checkbox' || this.type === 'radio') && variant === 'menu';
 	// A plain item keeps the column empty when its menu has checkable items.
-	const hasCheckColumn = hasCheckState || (this.checkColumn && variant === 'menu');
+	const marksSelected = this.marksSelected && variant === 'listbox';
+	const hasCheckColumn = hasCheckState || marksSelected || (this.checkColumn && variant === 'menu');
 	// No role until a menu claims this item. `menuitem` says there is a menu
 	// around you, and an item sitting on its own cannot make that true: it is
 	// then a button, and says so. aria-checked and aria-selected fall away with
@@ -146,7 +148,7 @@ export function menuItemTemplate(this: NLDDMenuItem, variant: MenuVariant | null
 	// hold hundreds of items, and every cell is a shadow root of its own.
 	const content = html`
 		${hasCheckColumn ? html`
-			<span class="menu__item-check-mark-icon">${hasCheckState && this.selected ? html`<nldd-icon icon="check-mark"></nldd-icon>` : nothing}</span>
+			<span class="menu__item-check-mark-icon">${(hasCheckState || marksSelected) && this.selected ? html`<nldd-icon icon="check-mark"></nldd-icon>` : nothing}</span>
 		` : nothing}
 		<span class="menu__item-icon"
 			?hidden=${!hasIcon}

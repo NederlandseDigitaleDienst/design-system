@@ -8,6 +8,10 @@ import '../../content/token/token.js';
 import '../../content/icon/icon.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/menu/menu.js';
+import '../../navigation/top-title-bar/top-title-bar.js';
+import '../../status-and-feedback/inline-dialog/inline-dialog.js';
+import '../search-field/search-field.js';
+import { renderInputFieldSheet } from '../../../utilities/input-field-sheet.js';
 
 function renderValidationIcon(component: NLDDTokenField): TemplateResult | typeof nothing {
 	const name = component.invalid ? 'invalid' : component.valid ? 'valid' : null;
@@ -23,6 +27,8 @@ function renderValidationIcon(component: NLDDTokenField): TemplateResult | typeo
 }
 
 function renderInput(component: NLDDTokenField): TemplateResult {
+	const usesSheet = component._sheet.isUsed;
+	const isExpanded = component._isOpen || component._sheet.isOpen;
 	return html`
 		<input class="token-field__input"
 			type=${component.type || 'text'}
@@ -30,15 +36,17 @@ function renderInput(component: NLDDTokenField): TemplateResult {
 			spellcheck=${component.noSpellcheck ? 'false' : nothing}
 			role=${component._hasMenu ? 'combobox' : nothing}
 			aria-label=${component.accessibleLabel || nothing}
-			aria-haspopup=${component._hasMenu ? 'listbox' : nothing}
-			aria-autocomplete=${component._hasMenu ? 'list' : nothing}
-			aria-controls=${component._hasMenu ? component._menuId : nothing}
-			aria-expanded=${component._hasMenu ? (component._isOpen ? 'true' : 'false') : nothing}
+			aria-haspopup=${component._hasMenu ? (usesSheet ? 'dialog' : 'listbox') : nothing}
+			aria-autocomplete=${component._hasMenu && !usesSheet ? 'list' : nothing}
+			aria-controls=${component._hasMenu && !usesSheet ? component._menuId : nothing}
+			aria-expanded=${component._hasMenu ? (isExpanded ? 'true' : 'false') : nothing}
+			inputmode=${usesSheet ? 'none' : nothing}
 			aria-invalid=${component.invalid ? 'true' : nothing}
 			.value=${component._text}
 			placeholder=${component.placeholder || nothing}
 			?disabled=${component.disabled}
 			@input=${component._handleInput}
+			@compositionend=${component._sheet.handleCompositionEnd}
 			@blur=${component._handleBlur}
 			@keydown=${component._handleKeydown}
 		>
@@ -48,18 +56,20 @@ function renderInput(component: NLDDTokenField): TemplateResult {
 function renderPicker(component: NLDDTokenField): TemplateResult {
 	return html`
 		<div class="token-field__picker">
-			<nldd-icon-button
-				appearance="neutral-tinted"
-				size="sm"
-				icon="chevron-down"
-				text=${component._t('components.token-field.open-menu-action')}
-				tooltip-timing="never"
-				?disabled=${component.disabled}
-				?expanded=${component._isOpen}
-				popup-type="listbox"
-				@pointerdown=${component._handlePickerPointerdown}
-				@click=${component._togglePicker}
-			></nldd-icon-button>
+			<div class="token-field__picker-button">
+				<nldd-icon-button
+					appearance="neutral-tinted"
+					size="sm"
+					icon="chevron-down"
+					text=${component._t('components.token-field.open-menu-action')}
+					tooltip-timing="never"
+					?disabled=${component.disabled}
+					?expanded=${component._isOpen || component._sheet.isOpen}
+					popup-type=${component._sheet.isUsed ? 'dialog' : 'listbox'}
+					@pointerdown=${component._handlePickerPointerdown}
+					@click=${component._togglePicker}
+				></nldd-icon-button>
+			</div>
 		</div>
 	`;
 }
@@ -116,6 +126,20 @@ function renderToken(component: NLDDTokenField, value: string, index: number): T
 	`;
 }
 
+function renderOptions(component: NLDDTokenField): TemplateResult {
+	return renderInputFieldSheet(component._sheet, {
+		texts: {
+			title: component.accessibleLabel || component.placeholder || component._t('components.token-field.sheet-title'),
+			dismiss: component._t('components.token-field.sheet-dismiss-action'),
+			search: component._t('components.token-field.sheet-search-placeholder-label'),
+			prompt: component._t('components.token-field.sheet-prompt-text'),
+			custom: (text) => component._t('components.token-field.add-custom-value-action', { text }),
+		},
+		handleSlotChange: () => component._onSlotChange(),
+		handleCustomSelect: component._handleCustomSelect,
+	});
+}
+
 export function tokenFieldTemplate(component: NLDDTokenField): TemplateResult {
 	return html`
 		<div class="token-field"
@@ -147,6 +171,6 @@ export function tokenFieldTemplate(component: NLDDTokenField): TemplateResult {
 			aria-live="polite"
 			aria-atomic="true"
 		></div>
-		<slot @slotchange=${component._onSlotChange}></slot>
+		${renderOptions(component)}
 	`;
 }

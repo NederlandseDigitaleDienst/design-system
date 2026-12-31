@@ -17,7 +17,16 @@
 				logo-title="Nederlandse Digitale Dienst"
 				logo-subtitle="Ministerie van Economische Zaken en Klimaat"
 				website-title="NLDD Designsysteem"
-			></nldd-top-navigation-bar>
+			>
+				<nldd-menu-bar slot="utility">
+					<nldd-menu-bar-item
+						data-site-search-open
+						icon="search"
+						text="Zoeken"
+						haspopup="dialog"
+					></nldd-menu-bar-item>
+				</nldd-menu-bar>
+			</nldd-top-navigation-bar>
 		</nldd-skip-link>
 
 		<nldd-hero
@@ -74,13 +83,13 @@
 						></nldd-icon>
 						<nldd-spacer size="4"></nldd-spacer>
 						<nldd-text size="display-1">
-							<span>127</span>
+							<span>{component-count}</span>
 						</nldd-text>
 						<nldd-text
 							color="secondary"
 							line-height="tight"
 						>
-							<p><a href="/componenten/">componenten</a>, samen 147 elementen</p>
+							<p><a href="/componenten/">componenten</a>, samen {element-count} elementen</p>
 						</nldd-text>
 					</nldd-container>
 				</nldd-card>
@@ -1495,5 +1504,6 @@ otherwise it has no accessible name.</nldd-code-viewer>
 		</nldd-page-footer>
 	</nldd-page>
 </nldd-shell>
+<!-- site-search -->
 </body>
 </html>

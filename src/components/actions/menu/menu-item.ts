@@ -141,6 +141,12 @@ export class NLDDMenuItem extends withTranslations(LitElement, nlddMenuItemTrans
 	@state()
 	checkColumn = false;
 
+	/** Whether an option shows a check mark while it is selected, as in the
+	 *  sheet of a field, where the field itself is out of sight. Set by that
+	 *  nldd-menu. Not part of the public API. */
+	@state()
+	marksSelected = false;
+
 	/** Tracks whether this item's submenu (if any) is currently open. Set by
 	 * the parent nldd-menu via the `submenu-open`/`submenu-close` lifecycle. */
 	@state()

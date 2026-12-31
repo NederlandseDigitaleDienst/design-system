@@ -21,6 +21,7 @@
  * @attr {boolean} required - Marks the group as required. Enforced in radio mode; in checkbox mode only announced.
  * @attr {boolean} disabled - Disabled state for all items
  *
+ * @fires input - Right before `change`, with the same detail
  * @fires change - When selection changes; detail: { value: string } for radio, detail: { values: string[] } for checkbox
  *
  * @slot - nldd-segmented-control-item elements
@@ -261,6 +262,10 @@ export class NLDDSegmentedControlItem extends LitElement {
 			return;
 		}
 	};
+
+	/** @internal The native event crosses the shadow root, before the value is
+	 *  set; the component fires its own. */
+	public _stopNativeInput = (e: Event): void => e.stopPropagation();
 
 	public _handleChange(e: Event): void {
 		const input = e.target as HTMLInputElement;
@@ -553,11 +558,13 @@ export class NLDDSegmentedControl extends FormAssociated(LitElement) {
 				: current.filter(v => v !== e.detail.value);
 			this.values = updated;
 			this._syncItems();
+			this.emitFormEvent('input', { values: updated });
 			this.emitFormEvent('change', { values: updated });
 		} else {
 			if (e.detail.value === this.value) return;
 			this.value = e.detail.value;
 			this._syncItems();
+			this.emitFormEvent('input', { value: this.value });
 			this.emitFormEvent('change', { value: this.value });
 		}
 	};

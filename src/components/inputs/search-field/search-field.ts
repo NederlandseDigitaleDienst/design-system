@@ -4,9 +4,18 @@
  * A search input with a leading search icon, an optional dismiss button,
  * and an optional search button.
  *
+ * For suggestions while someone types, put an nldd-menu in the `suggestions`
+ * slot with only the items that fit; the field does not filter. It opens once
+ * someone typed and there are items, also when they come in later from a
+ * server. No suggestion is active at first, so Enter searches for the typed
+ * text; after an arrow key it chooses the active one. A choice fires `select`
+ * on the menu item and leaves the value alone: the app says what it means, such
+ * as adding a filter and clearing the field. Where the choice is the value, use
+ * nldd-combo-box. For results in an overlay of their own, use nldd-search.
+ *
  * @element nldd-search-field
- * @keywords zoeken, zoekveld
- * @related nldd-combo-box, nldd-text-field
+ * @keywords zoeken, zoekveld, suggesties, typeahead
+ * @related nldd-combo-box, nldd-text-field, nldd-search
  * @attr {'sm'|'md'} size - Field size: 'sm' | 'md' (default: 'md')
  * @attr {string} width - Optional fixed width (any CSS length, e.g. "240px"). Default: stretches to fill container.
  * @attr {string} placeholder - Placeholder text for the input
@@ -27,12 +36,14 @@
  * @attr {boolean} disabled - Disabled state
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
+ * @slot suggestions - An nldd-menu with an nldd-menu-item per suggestion. Listen to `select` on the items for the choice.
+ *
  * @fires input - When the input value changes; detail: { value: string }
  * @fires change - When the input value is committed; detail: { value: string }
  * @fires search - When search is submitted via Enter or the search button; detail: { value: string }
  */
 import { LitElement, type PropertyValues } from 'lit';
-import { property, query } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue } from '../../../utilities/form-associated-mixin.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
@@ -42,6 +53,10 @@ import { nlddSearchFieldTranslations } from './search-field.i18n.js';
 import './../../actions/icon-button/icon-button.js';
 import './../../actions/button/button.js';
 import './../../content/icon/icon.js';
+import '../../actions/menu/menu.js';
+import type { NLDDMenuItem } from '../../actions/menu/menu.js';
+import { InputFieldMenu } from '../../../utilities/input-field-menu.js';
+import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { ShortcutAvailabilityController, shortcutsAvailable } from '../../../utilities/shortcut.js';
 import '../../content/keyboard-shortcut/keyboard-shortcut.js';
@@ -152,6 +167,40 @@ export class NLDDSearchField extends DescribedBy(FormAssociated(withTranslations
 	@property({ type: Boolean, reflect: true })
 	disabled = false;
 
+	/** Set by an nldd-search this field opens: it says so, and keeps the
+	 *  on-screen keyboard for the field in the overlay. */
+	@state()
+	_opensDialog = false;
+
+	private static _idCounter = 0;
+	readonly _menuId = `nldd-search-field-menu-${NLDDSearchField._idCounter++}`;
+
+	/** There is a menu in the slot, so the input is a combobox. */
+	@state()
+	_hasSuggestions = false;
+
+	@state()
+	_suggestionsOpen = false;
+
+	/** The suggestion the arrow keys are on, which the input points at. */
+	@state()
+	private _activeSuggestion: NLDDMenuItem | null = null;
+
+	/** Someone typed and did not close the menu since, so suggestions may show,
+	 *  also those that a server sends in later. */
+	private _wantsSuggestions = false;
+
+	private _suggestions = new InputFieldMenu(this, this._menuId, {
+		toggle: (open) => {
+			this._suggestionsOpen = open;
+			// Closed with suggestions left: someone clicked beside it.
+			if (!open && this._suggestions.hasVisibleItems) this._wantsSuggestions = false;
+			this._syncActiveSuggestion();
+		},
+		select: () => this._handleSuggestionSelect(),
+		itemsChange: () => this._syncSuggestions(),
+	});
+
 	/** The shortcut hint, read after the help and error texts of an
 	 *  nldd-form-field and after the description the app gives. */
 	override ownDescriptions(): readonly Element[] {
@@ -168,6 +217,105 @@ export class NLDDSearchField extends DescribedBy(FormAssociated(withTranslations
 				this.style.removeProperty('--_search-field-width');
 			}
 		}
+		// Only its own: in an nldd-search the overlay sets it on this input.
+		if (this._hasSuggestions || changed.has('_hasSuggestions')) setActiveDescendant(this._input, this._activeSuggestion);
+	}
+
+	override connectedCallback(): void {
+		super.connectedCallback();
+		// Moved in the DOM: the slot keeps its content, so no slotchange comes.
+		if (this.hasUpdated) this._onSuggestionsSlotChange();
+	}
+
+	override disconnectedCallback(): void {
+		super.disconnectedCallback();
+		this._suggestions.disconnect();
+		this._suggestionsOpen = false;
+		this._activeSuggestion = null;
+		this._wantsSuggestions = false;
+	}
+
+
+	// — Suggestions ——————————————————————————————————————————————————————————
+
+	public _onSuggestionsSlotChange(): void {
+		const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="suggestions"]');
+		if (!slot?.assignedElements({ flatten: true }).length) this._suggestions.disconnect();
+		else this._suggestions.connect(slot);
+		this._hasSuggestions = this._suggestions.menu !== null;
+	}
+
+	/** Shows the suggestions while there are any and someone is typing. */
+	private _syncSuggestions(): void {
+		const { menu, items } = this._suggestions;
+		if (!menu) return;
+		for (const item of items) item.query = this.value.trim();
+		const shows = this._wantsSuggestions && this._suggestions.hasVisibleItems && this.shadowRoot?.activeElement === this._input;
+		if (shows) {
+			this._suggestions.open();
+			menu._announceResults();
+		} else {
+			this._suggestions.close();
+		}
+		this._syncActiveSuggestion();
+	}
+
+	private _syncActiveSuggestion(): void {
+		const active = this._suggestions.isOpen ? this._suggestions.menu?.getHighlighted() : null;
+		this._activeSuggestion = active && !active.hidden ? active : null;
+	}
+
+	private _closeSuggestions(): void {
+		this._wantsSuggestions = false;
+		this._suggestions.close();
+		this._suggestions.clearHighlight();
+		this._syncActiveSuggestion();
+	}
+
+	/** The value stays as it is: the app says what a choice means. */
+	private _handleSuggestionSelect(): void {
+		// Not when the app already moved the focus on.
+		const focused = document.activeElement;
+		const returnsFocus = !focused || focused === document.body || this._suggestions.menu!.contains(focused);
+		this._closeSuggestions();
+		if (returnsFocus) this._input?.focus();
+	}
+
+	/** @returns whether the key was for the suggestions */
+	private _handleSuggestionKey(key: string): boolean {
+		const { menu, isOpen } = this._suggestions;
+		if (!menu) return false;
+		if (key === 'ArrowDown' || key === 'ArrowUp') {
+			if (!this._suggestions.hasVisibleItems) return false;
+			if (isOpen) {
+				menu.moveHighlight(key === 'ArrowDown' ? 'next' : 'prev');
+				this._syncActiveSuggestion();
+			} else {
+				this._wantsSuggestions = true;
+				this._syncSuggestions();
+			}
+			return true;
+		}
+		if (key === 'Enter' && isOpen && this._activeSuggestion) {
+			this._activeSuggestion.select();
+			return true;
+		}
+		if (key === 'Escape' && isOpen) {
+			this._closeSuggestions();
+			return true;
+		}
+		// The input is no longer of type search, which clears on Escape itself.
+		if (key === 'Escape' && this.value) {
+			this._handleClear();
+			return true;
+		}
+		return false;
+	}
+
+	public _handleBlur(event: FocusEvent): void {
+		// A press on a suggestion moves the focus into the menu before it chooses.
+		if (this._suggestions.menu?.contains(event.relatedTarget as Node | null)) return;
+		this._closeSuggestions();
 	}
 
 	override formValue(): FormValue {
@@ -188,7 +336,11 @@ export class NLDDSearchField extends DescribedBy(FormAssociated(withTranslations
 		e.stopPropagation();
 		const input = e.target as HTMLInputElement;
 		this.value = input.value;
+		// Another text, other suggestions: Enter searches again until an arrow key.
+		this._wantsSuggestions = this.value !== '';
+		this._suggestions.clearHighlight();
 		this.emitFormEvent('input', { value: this.value });
+		this._syncSuggestions();
 	}
 
 	public _handleChange(e: Event): void {
@@ -199,13 +351,23 @@ export class NLDDSearchField extends DescribedBy(FormAssociated(withTranslations
 	}
 
 	public _handleKeydown(e: KeyboardEvent): void {
+		// Safari ends a composition with an Enter that only says 229.
+		if (e.isComposing || e.keyCode === 229) return;
+		if (this._handleSuggestionKey(e.key)) {
+			// Meant for the menu: not a submit, nor a cue for the sheet around it.
+			e.preventDefault();
+			e.stopPropagation();
+			return;
+		}
 		if (e.key === 'Enter') {
+			this._closeSuggestions();
 			this._dispatchSearch();
 		}
 	}
 
 	public _handleClear(): void {
 		this.value = '';
+		this._closeSuggestions();
 		this.emitFormEvent('input', { value: '' });
 		this.dispatchEvent(new CustomEvent('change', {
 			detail: { value: '' },
@@ -216,6 +378,7 @@ export class NLDDSearchField extends DescribedBy(FormAssociated(withTranslations
 	}
 
 	public _handleSearch(): void {
+		this._closeSuggestions();
 		this._dispatchSearch();
 	}
 

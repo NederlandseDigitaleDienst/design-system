@@ -851,20 +851,6 @@ describe('nldd-list', () => {
 		expect(branch._roving).toBe('stop');
 	});
 
-	it('search-bar-end slot: hidden when empty (listbox)', async () => {
-		el = await fixture('<nldd-list type="listbox"></nldd-list>');
-		await waitForUpdate(el);
-		const end = el.shadowRoot!.querySelector<HTMLElement>('.list__search-bar-end')!;
-		expect(end.hasAttribute('hidden')).toBe(true);
-	});
-
-	it('search-bar-end slot: visible when filled', async () => {
-		el = await fixture('<nldd-list type="listbox"><button slot="search-bar-end">Filter</button></nldd-list>');
-		await waitForUpdate(el);
-		const end = el.shadowRoot!.querySelector<HTMLElement>('.list__search-bar-end')!;
-		expect(end.hasAttribute('hidden')).toBe(false);
-	});
-
 	it('accessible-label labels the inner role=list (type=list)', async () => {
 		el = await fixture('<nldd-list accessible-label="Mijn meldingen"></nldd-list>');
 		await waitForUpdate(el);
@@ -872,11 +858,10 @@ describe('nldd-list', () => {
 		expect(items.getAttribute('aria-label')).toBe('Mijn meldingen');
 	});
 
-	it('accessible-label labels the search input (type=listbox)', async () => {
-		el = await fixture('<nldd-list type="listbox" accessible-label="Zoek een gemeente"></nldd-list>');
+	it('accessible-label labels the inner role=listbox (type=listbox)', async () => {
+		el = await fixture('<nldd-list type="listbox" accessible-label="Gemeenten"></nldd-list>');
 		await waitForUpdate(el);
-		const input = el.shadowRoot!.querySelector('.list__search-field-input')!;
-		expect(input.getAttribute('aria-label')).toBe('Zoek een gemeente');
+		expect(el.shadowRoot!.querySelector('.list__items')!.getAttribute('aria-label')).toBe('Gemeenten');
 	});
 });
 
@@ -1144,266 +1129,26 @@ describe('nldd-list – listbox', () => {
 		<nldd-list type="listbox">
 			<nldd-list-item button selected><nldd-text-cell text="Aardappelen"></nldd-text-cell></nldd-list-item>
 			<nldd-list-item button><nldd-text-cell text="Broccoli"></nldd-text-cell></nldd-list-item>
-			<nldd-list-item button><nldd-text-cell text="Courgette"></nldd-text-cell></nldd-list-item>
 		</nldd-list>
 	`;
 
-	// The list pushes _highlighted onto items in a microtask, then the items render.
-	// waitForUpdate(list) drains the list + a macrotask but not the items'
-	// follow-up render, so additionally await each item's updateComplete.
-	async function settle(list: HTMLElement) {
-		await waitForUpdate(list);
-		const items = [...list.querySelectorAll('nldd-list-item')] as (HTMLElement & { updateComplete: Promise<boolean> })[];
-		await Promise.all(items.map(i => i.updateComplete));
-		// The active-option highlight + aria-activedescendant only show while the
-		// search input is focused (listbox virtual focus), so focus it for these tests.
-		el.shadowRoot?.querySelector<HTMLInputElement>('.list__search-field-input')?.focus();
-		await waitForUpdate(list);
-		await Promise.all(items.map(i => i.updateComplete));
-		return items;
-	}
-
-	const searchInput = () => el.shadowRoot!.querySelector<HTMLInputElement>('.list__search-field-input')!;
-	const itemsEl = () => el.shadowRoot!.querySelector('.list__items')!;
-	const keydown = (key: string) => searchInput().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-
 	it('sets role="listbox" on .list__items and role="option" on items', async () => {
 		el = await fixture(MARKUP);
-		await settle(el);
-		expect(itemsEl().getAttribute('role')).toBe('listbox');
-		// The host carries no widget role — the listbox role lives on .list__items.
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.querySelector('.list__items')!.getAttribute('role')).toBe('listbox');
 		expect(el.hasAttribute('role')).toBe(false);
-		const items = el.querySelectorAll('nldd-list-item');
-		items.forEach(i => expect(i.getAttribute('role')).toBe('option'));
+		const items = [...el.querySelectorAll('nldd-list-item')];
+		expect(items.map((item) => item.getAttribute('role'))).toEqual(['option', 'option']);
+		expect(items.map((item) => item.getAttribute('aria-selected'))).toEqual(['true', 'false']);
 	});
 
-	it('reflects selected as aria-selected on the option', async () => {
+	it('leaves the tab stop and the arrows to the field of the search around it', async () => {
 		el = await fixture(MARKUP);
-		await settle(el);
-		const items = el.querySelectorAll('nldd-list-item');
-		expect(items[0].getAttribute('aria-selected')).toBe('true');
-		expect(items[1].getAttribute('aria-selected')).toBe('false');
-	});
-
-	it('renders the search input with role="combobox" and aria-controls pointing at .list__items', async () => {
-		el = await fixture(MARKUP);
-		await settle(el);
-		const input = searchInput();
-		expect(input).not.toBeNull();
-		expect(input.getAttribute('role')).toBe('combobox');
-		expect(input.getAttribute('aria-expanded')).toBe('true');
-		expect(input.getAttribute('aria-controls')).toBe(itemsEl().id);
-		expect(itemsEl().id).toBeTruthy();
-	});
-
-	it('sets aria-expanded="false" when no options are visible (popup hidden)', async () => {
-		el = await fixture(MARKUP);
-		await settle(el);
-		// Three options visible: the listbox popup is shown.
-		expect(searchInput().getAttribute('aria-expanded')).toBe('true');
-		// Consumer filters to no matches by hiding every option; .list__items is
-		// hidden, so per the APG combobox pattern the input must report collapsed.
-		el.querySelectorAll('nldd-list-item').forEach(i => i.setAttribute('hidden', ''));
-		await settle(el);
-		expect(searchInput().getAttribute('aria-expanded')).toBe('false');
-	});
-
-	it('assigns an id to options that lack one and seeds the first as active', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		items.forEach(i => expect(i.id).toBeTruthy());
-		// First visible option is active on first render; aria-activedescendant
-		// points at it.
-		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
-	});
-
-	it('ArrowDown moves the active option and updates aria-activedescendant', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		keydown('ArrowDown');
-		await settle(el);
-		expect(searchInput().ariaActiveDescendantElement).toBe(items[1]);
-		expect(items[1].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
-		expect(items[0].shadowRoot!.querySelector('.list-item.is-highlighted')).toBeNull();
-	});
-
-	it('ArrowUp from the first option wraps to the last', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		keydown('ArrowUp');
-		await settle(el);
-		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
-	});
-
-	it('Home and End jump to the first and last option', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		keydown('End');
-		await settle(el);
-		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
-		keydown('Home');
-		await settle(el);
-		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
-	});
-
-	it('Enter activates the active option by clicking its inner action', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		keydown('ArrowDown'); // active = items[1]
-		await settle(el);
-		let clicked = false;
-		items[1].addEventListener('click', () => { clicked = true; });
-		keydown('Enter');
-		expect(clicked).toBe(true);
-	});
-
-	it('dispatches a composed, bubbling input event with { value } on search input', async () => {
-		el = await fixture(MARKUP);
-		await settle(el);
-		let detailValue: string | null = null;
-		el.addEventListener('input', (e: Event) => { detailValue = (e as CustomEvent).detail.value; });
-		const input = searchInput();
-		input.value = 'bro';
-		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-		expect(detailValue).toBe('bro');
-	});
-
-	it('resets the active option to the first visible one after [hidden] filtering', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		// Simulate a consumer filter that hides the first option.
-		items[0].setAttribute('hidden', '');
-		await settle(el);
-		// Active falls back to the first VISIBLE option (now items[1]).
-		expect(searchInput().ariaActiveDescendantElement).toBe(items[1]);
-		expect(items[1].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
-	});
-
-	it('with an empty search and no visible options, clears aria-activedescendant and keeps the empty state and .list__main hidden', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		items.forEach(i => i.setAttribute('hidden', ''));
-		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(null);
-		// An empty search has no "no results" meaning yet → the empty state is
-		// suppressed and .list__main collapses, so only the search field shows.
-		const empty = el.shadowRoot!.querySelector<HTMLElement>('.list__empty')!;
-		expect(empty.hasAttribute('hidden')).toBe(true);
-		const main = el.shadowRoot!.querySelector<HTMLElement>('.list__main')!;
-		expect(main.hasAttribute('hidden')).toBe(true);
-		// .list__items keeps role="listbox" but is hidden (no visible options).
-		expect(itemsEl().getAttribute('role')).toBe('listbox');
-		expect(itemsEl().hasAttribute('hidden')).toBe(true);
-	});
-
-	it('shows the empty state when a search query is present but nothing matches', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		// A query with no matches: set the search value, then the consumer hides all.
-		const input = searchInput();
-		input.value = 'zzz';
-		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-		items.forEach(i => i.setAttribute('hidden', ''));
-		await settle(el);
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(null);
-
-		const empty = el.shadowRoot!.querySelector<HTMLElement>('.list__empty')!;
-		const main = el.shadowRoot!.querySelector<HTMLElement>('.list__main')!;
-		// Nothing in [slot="empty"] is nothing to show: a bare box under the
-		// search field reads as a skeleton that never loaded. The field stays.
-		expect(empty.hasAttribute('hidden')).toBe(true);
-		expect(main.hasAttribute('hidden')).toBe(true);
-		expect(getComputedStyle(el).display).not.toBe('none');
-
-		const dialog = document.createElement('nldd-inline-dialog');
-		dialog.setAttribute('slot', 'empty');
-		dialog.setAttribute('text', 'Niets gevonden');
-		el.appendChild(dialog);
-		await settle(el);
-
-		expect(empty.hasAttribute('hidden')).toBe(false);
-		expect(main.hasAttribute('hidden')).toBe(false);
-	});
-
-	it('Escape clears the search value and refires input', async () => {
-		el = await fixture(MARKUP);
-		await settle(el);
-		const input = searchInput();
-		input.value = 'bro';
-		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
-		await settle(el);
-		let cleared: string | null = null;
-		el.addEventListener('input', (e: Event) => { cleared = (e as CustomEvent).detail.value; });
-		keydown('Escape');
-		await settle(el);
-		expect(cleared).toBe('');
-		expect(input.value).toBe('');
-	});
-
-	it('sets the inner action tabindex to -1 so only the search input is a tab stop', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		items.forEach(i => {
-			const action = i.shadowRoot!.querySelector<HTMLElement>('.list-item__action')!;
-			expect(action.getAttribute('tabindex')).toBe('-1');
-		});
-	});
-
-	it('height sets a max-height and scroll on .list__items', async () => {
-		el = await fixture('<nldd-list type="listbox" height="200px"><nldd-list-item button><nldd-text-cell text="Een"></nldd-text-cell></nldd-list-item></nldd-list>');
-		await settle(el);
-		const items = itemsEl() as HTMLElement;
-		expect(getComputedStyle(items).maxHeight).toBe('200px');
-		expect(getComputedStyle(items).overflowY).toBe('auto');
-	});
-
-	it('ignores an invalid height (no cap)', async () => {
-		el = await fixture('<nldd-list type="listbox" height="not-a-length"><nldd-list-item button><nldd-text-cell text="Een"></nldd-text-cell></nldd-list-item></nldd-list>');
-		await settle(el);
-		expect(el.style.getPropertyValue('--_list-max-height')).toBe('');
-	});
-
-	it('does not run roving arrow-navigation in listbox mode', async () => {
-		el = await fixture('<nldd-list type="listbox" arrow-navigation><nldd-list-item button><nldd-text-cell text="Een"></nldd-text-cell></nldd-list-item></nldd-list>');
-		await settle(el);
-		// arrow-navigation is superseded by the listbox keyboard: no aria-keyshortcuts.
+		await waitForUpdate(el);
+		for (const item of el.querySelectorAll('nldd-list-item')) {
+			expect(item.shadowRoot!.querySelector('.list-item__action')!.getAttribute('tabindex')).toBe('-1');
+		}
 		expect(el.hasAttribute('aria-keyshortcuts')).toBe(false);
-	});
-
-	it('hides the active highlight + aria-activedescendant when the input blurs', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		expect(searchInput().ariaActiveDescendantElement).toBe(items[0]);
-		searchInput().blur();
-		await waitForUpdate(el);
-		await Promise.all(items.map(i => i.updateComplete));
-		expect(searchInput().getAttribute('aria-activedescendant')).toBe(null);
-		expect(items[0].shadowRoot!.querySelector('.list-item.is-highlighted')).toBeNull();
-	});
-
-	it('clicking an option moves the active descendant there (resumes on refocus)', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		// Click the third option; the click moves focus out of the input.
-		items[2].shadowRoot!.querySelector<HTMLElement>('.list-item__action')!.click();
-		// Refocusing resumes the highlight at the clicked option, not the first.
-		searchInput().focus();
-		await waitForUpdate(el);
-		await Promise.all(items.map(i => i.updateComplete));
-		expect(searchInput().ariaActiveDescendantElement).toBe(items[2]);
-		expect(items[2].shadowRoot!.querySelector('.list-item.is-highlighted')).not.toBeNull();
-		expect(items[0].shadowRoot!.querySelector('.list-item.is-highlighted')).toBeNull();
-	});
-
-	it('keeps focus on the search input after Enter activates an option', async () => {
-		el = await fixture(MARKUP);
-		const items = await settle(el);
-		let clicked = false;
-		items[0].addEventListener('click', () => { clicked = true; });
-		keydown('Enter');
-		await waitForUpdate(el);
-		expect(clicked).toBe(true);
-		expect(el.shadowRoot!.activeElement).toBe(searchInput());
 	});
 });
 
@@ -1659,10 +1404,8 @@ describe('nldd-list roving and the controls in a row', () => {
 });
 
 // Two ways to show nothing, and they are not the same state. Rows filtered away
-// is "no results": the search field and the toolbar are the way back, so they
-// stay. No rows at all is "empty": there is nothing to search or filter, so the
-// controls go with them — except in a listbox, where the search field is what
-// the rows come from.
+// is "no results": the toolbar is the way back, so it stays. No rows at all is
+// "empty": there is nothing to filter, so the controls go with them.
 describe('nldd-list – empty and no-results', () => {
 	let el: HTMLElement;
 
@@ -1674,7 +1417,6 @@ describe('nldd-list – empty and no-results', () => {
 	const shown = (node: Element | null) => !!node && node.getClientRects().length > 0;
 	const surface = (list: Element) => shown((list as HTMLElement & { shadowRoot: ShadowRoot })
 		.shadowRoot.querySelector('.list__main'));
-	const row = '<nldd-list-item><nldd-text-cell text="Appel"></nldd-text-cell></nldd-list-item>';
 	const hiddenRow = '<nldd-list-item hidden><nldd-text-cell text="Appel"></nldd-text-cell></nldd-list-item>';
 	const toolbar = '<nldd-button slot="toolbar" text="Sorteer"></nldd-button>';
 	const emptyState = '<nldd-inline-dialog slot="empty" text="Nog geen assets"></nldd-inline-dialog>';
@@ -1723,37 +1465,6 @@ describe('nldd-list – empty and no-results', () => {
 		expect(surface(el)).toBe(false);
 	});
 
-	it('keeps a listbox and its search field when no options arrived at all', async () => {
-		el = await fixture(`<nldd-list type="listbox" appearance="box">${noResults}</nldd-list>`);
-		await waitForUpdate(el);
-		expect(display(el)).not.toBe('none');
-		expect(shown(el.shadowRoot!.querySelector('.list__search-field-input'))).toBe(true);
-	});
-
-	it('says nothing in a listbox until a query asks the question', async () => {
-		el = await fixture(`<nldd-list type="listbox" appearance="box">${emptyState}</nldd-list>`);
-		await waitForUpdate(el);
-		expect(shown(el.querySelector('[slot="empty"]'))).toBe(false);
-
-		const field = el.shadowRoot!.querySelector<HTMLInputElement>('.list__search-field-input')!;
-		field.value = 'zzz';
-		field.dispatchEvent(new Event('input', { bubbles: true }));
-		await waitForUpdate(el);
-		expect(shown(el.querySelector('[slot="empty"]'))).toBe(true);
-	});
-
-	it('keeps a listbox search field when a query matches nothing', async () => {
-		el = await fixture(`<nldd-list type="listbox" appearance="box">${noResults}${row}</nldd-list>`);
-		await waitForUpdate(el);
-		const field = el.shadowRoot!.querySelector<HTMLInputElement>('.list__search-field-input')!;
-		field.value = 'zzz';
-		field.dispatchEvent(new Event('input', { bubbles: true }));
-		el.querySelector('nldd-list-item')!.setAttribute('hidden', '');
-		await waitForUpdate(el);
-
-		expect(shown(field)).toBe(true);
-		expect(shown(el.querySelector('[slot="no-results"]'))).toBe(true);
-	});
 });
 
 describe('nldd-list – a focusable element of your own in a row', () => {

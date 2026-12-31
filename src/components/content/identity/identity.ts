@@ -31,6 +31,10 @@
  * `--context-background-color` so the ring follows it. Set the avatars to decorative (or an `img` to `alt=""`) when the
  * names already stand in the text.
  *
+ * To show whether someone is online, slot the avatar with an `nldd-badge` in its
+ * `badge` slot. The avatar stays decorative: only the badge is then heard, before
+ * the name.
+ *
  * On narrow widths (an sm container, 640px and under) with more than one avatar
  * the row of avatars moves above the names, so the text keeps the full width.
  * With one avatar the identity stays on a single line.
@@ -41,7 +45,7 @@
  *
  * @element nldd-identity
  * @keywords avatar, auteur, afzender
- * @related nldd-avatar, nldd-avatar-group
+ * @related nldd-avatar, nldd-avatar-group, nldd-badge
  *
  * @attr {string} text - Name line (e.g. "Jan Jansen and Piet Pietersen"); the fallback when the text slot is empty
  * @attr {string} supporting-text - Supporting text under the name line (a role or a date, for instance); the fallback when the supporting-text slot is empty

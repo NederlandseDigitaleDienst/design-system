@@ -27,7 +27,9 @@ export const listItemSegmentStyles = css`
 		   area and fill reach the row's top and bottom edges. */
 		align-self: stretch;
 		flex-grow: 0;
-		flex-shrink: 1;
+		/* As wide as what is in it: a cell keeps its width and would stick out.
+		   A long text goes in the segment with width="full", which does shrink. */
+		flex-shrink: 0;
 		/* Square floor from the row's control size, so an icon-only action is still
 		   a touch target. On the host, not the control: the host is the flex item,
 		   so a floor on the control would be measured against a host that had
@@ -45,6 +47,7 @@ export const listItemSegmentStyles = css`
 	   truncate instead of pushing its siblings out. */
 	:host([width="full"]) {
 		flex-grow: 1;
+		flex-shrink: 1;
 		min-width: 0;
 	}
 

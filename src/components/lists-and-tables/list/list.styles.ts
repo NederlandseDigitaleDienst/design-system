@@ -25,7 +25,6 @@ export const listStyles = css`
 		--_list-drag-clone-z-index: 100;
 		--_list-drag-clone-width: 0px;
 		--_list-drag-clone-height: 0px;
-		--_list-max-height: none;
 		--_list-background-color: transparent;
 		--_list-highlight-border-color: transparent;
 		--_list-box-padding: var(--primitives-space-4);
@@ -33,12 +32,6 @@ export const listStyles = css`
 		--context-list-item-corner-radius: var(--semantics-list-items-indicator-corner-radius);
 		--context-list-item-inline-inset: var(--semantics-list-items-indicator-inline-inset);
 		--_list-gap: var(--primitives-space-8);
-		--_list-search-field-min-size: var(--semantics-controls-md-min-size);
-		--_list-search-field-icon-size: var(--primitives-space-24);
-		--_list-search-field-end-padding-right: calc((var(--_list-search-field-min-size) - var(--semantics-controls-sm-min-size)) / 2 - var(--semantics-input-fields-border-width));
-		--_list-search-field-nested-control-corner-radius: calc(var(--semantics-controls-md-corner-radius) - var(--_list-search-field-end-padding-right) - var(--semantics-input-fields-border-width));
-		--_list-search-field-button-focus-z-index: 1;
-		--_list-search-bar-gap: var(--primitives-space-8);
 		--_list-toolbar-gap: var(--primitives-space-8);
 		--_list-empty-padding: var(--primitives-space-16);
 		--_list-drag-placeholder-background-color: light-dark(var(--primitives-color-neutral-50), var(--primitives-color-neutral-150));
@@ -104,10 +97,6 @@ export const listStyles = css`
 		display: none;
 	}
 
-	.list__search-bar[hidden] {
-		display: none;
-	}
-
 	.list__main {
 		--context-list-background-color: var(--context-background-color);
 		display: flex;
@@ -125,14 +114,6 @@ export const listStyles = css`
 		${surfaceContent}
 		background-color: var(--_list-background-color);
 		box-shadow: inset 0 0 0 1px var(--_list-highlight-border-color);
-	}
-
-	/* Listbox: give the options a bit more breathing room from the pinned
-	   search bar (and toolbar) above them than the default inter-row gap, so
-	   the search field reads as a zone distinct from the scrolling options. */
-
-	:host([type="listbox"]) .list__main {
-		margin-block-start: var(--primitives-space-8);
 	}
 
 	.list__main[hidden] {
@@ -153,141 +134,12 @@ export const listStyles = css`
 		padding-block: var(--_list-box-padding);
 	}
 
-	:host([type="listbox"]) .list__items {
-		max-height: var(--_list-max-height);
-		overflow-x: hidden;
-		overflow-y: auto;
-	}
-
-	:host([type="listbox"]:not([appearance^="box"])) .list__items {
-		padding-inline: var(--context-list-item-inline-inset);
-	}
-
-	/* A scrolling listbox clips its rows to the frame's corner and draws the
-	   border on top, so a row scrolling past neither pokes out nor covers it. */
-	:host([type="listbox"][appearance^="box"]) .list__main {
-		box-shadow: none;
-	}
-
-	:host([type="listbox"][appearance^="box"]) .list__main::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		box-shadow: inset 0 0 0 1px var(--_list-highlight-border-color);
-		pointer-events: none;
-	}
-
-	:host([type="listbox"][appearance^="box"]) .list__items {
-		border-radius: inherit;
-	}
-
 	.list__empty {
 		padding: var(--_list-empty-padding);
 	}
 
 	.list__empty[hidden] {
 		display: none;
-	}
-
-	.list__search-bar {
-		display: flex;
-		flex-direction: row;
-		align-items: center;
-		gap: var(--_list-search-bar-gap);
-	}
-
-	.list__search-bar-end {
-		display: flex;
-		flex-shrink: 0;
-		flex-direction: row;
-		align-items: center;
-		gap: var(--_list-search-bar-gap);
-	}
-
-	.list__search-bar-end[hidden] {
-		display: none;
-	}
-
-	.list__search-field {
-		box-sizing: border-box;
-		display: flex;
-		position: relative;
-		border: var(--semantics-input-fields-border);
-		border-radius: var(--semantics-controls-md-corner-radius);
-		background-color: var(--semantics-input-fields-background-color);
-		width: 100%;
-		min-width: 0;
-		min-height: var(--_list-search-field-min-size);
-		flex-direction: row;
-		align-items: center;
-	}
-
-	.list__search-field:has(.list__search-field-input:focus-visible) {
-		outline: var(--semantics-focus-ring-outline);
-		outline-offset: var(--semantics-focus-ring-outline-offset);
-		box-shadow: var(--semantics-focus-ring-box-shadow);
-	}
-
-	.list__search-field-label {
-		display: flex;
-		min-width: 0;
-		flex-grow: 1;
-		align-self: stretch;
-		flex-direction: row;
-		align-items: center;
-	}
-
-	.list__search-field-icon {
-		display: flex;
-		margin-inline: calc((var(--_list-search-field-min-size) - var(--_list-search-field-icon-size)) / 2 - var(--semantics-input-fields-border-width));
-		width: var(--_list-search-field-icon-size);
-		height: var(--_list-search-field-icon-size);
-		flex-shrink: 0;
-		align-items: center;
-		justify-content: center;
-		--context-content-color: var(--semantics-content-secondary-color);
-		color: var(--semantics-content-secondary-color);
-	}
-
-	.list__search-field-input {
-		box-sizing: border-box;
-		margin: 0;
-		outline: none;
-		border: none;
-		background: transparent;
-		min-width: 0;
-		padding: 0;
-		flex-grow: 1;
-		flex-shrink: 1;
-		flex-basis: 0;
-		align-self: stretch;
-		--context-content-color: var(--semantics-content-color);
-		color: var(--semantics-content-color);
-		font: var(--semantics-input-fields-md-text-font);
-		appearance: none;
-	}
-
-	.list__search-field-input::placeholder {
-		--context-content-color: var(--semantics-input-fields-placeholder-color);
-		color: var(--semantics-input-fields-placeholder-color);
-	}
-
-	.list__search-field-end {
-		display: flex;
-		position: relative;
-		padding-right: var(--_list-search-field-end-padding-right);
-		flex-shrink: 0;
-		align-items: center;
-	}
-
-	.list__search-field-end :is(nldd-button, nldd-icon-button, nldd-token) {
-		--context-control-corner-radius: var(--_list-search-field-nested-control-corner-radius);
-	}
-
-	.list__search-field-clear:focus-within {
-		position: relative;
-		z-index: var(--_list-search-field-button-focus-z-index);
 	}
 
 	::slotted(.nldd-list-drag-placeholder) {

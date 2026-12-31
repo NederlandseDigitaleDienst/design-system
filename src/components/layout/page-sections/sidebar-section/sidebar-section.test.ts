@@ -519,7 +519,7 @@ describe('nldd-sidebar-section fade where the sidebar scrolls', () => {
 		const section = host.querySelector('nldd-sidebar-section') as NLDDSidebarSection;
 		await waitForUpdate(section);
 		const scroller = section.shadowRoot!.querySelector<HTMLElement>('.sidebar-section__sidebar-scroller')!;
-		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-mask-start');
 		await vi.waitFor(() => expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight));
 		scroller.scrollTop = scroller.scrollHeight;
 		await vi.waitFor(() => expect(fade()).toBe('24px'));

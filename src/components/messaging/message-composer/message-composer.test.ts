@@ -2077,7 +2077,7 @@ describe('nldd-message-composer', () => {
 			el.style.width = '320px';
 			await waitForUpdate(el);
 			const row = el.shadowRoot!.querySelector<HTMLElement>('.message-composer__attachments')!;
-			const fade = () => getComputedStyle(row).getPropertyValue('--_scroll-fade-start');
+			const fade = () => getComputedStyle(row).getPropertyValue('--_scroll-fade-mask-start');
 			row.scrollLeft = row.scrollWidth;
 			await vi.waitFor(() => expect(fade()).not.toBe('0px'));
 			el.querySelector('nldd-attachment')!.remove();

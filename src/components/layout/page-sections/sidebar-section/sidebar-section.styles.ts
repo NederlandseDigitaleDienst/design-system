@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import { queryBreakpoints } from '../../../../utilities/breakpoints.js';
-import { scrollFade } from '../../../../utilities/scroll-fade.js';
+import { scrollFadeMask } from '../../../../utilities/scroll-fade-mask.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
 const mdMin = unsafeCSS(queryBreakpoints.mdMin);
@@ -188,5 +188,5 @@ export const sidebarSectionStyles = css`
 		}
 	}
 
-	${scrollFade('.sidebar-section__sidebar-scroller')}
+	${scrollFadeMask('.sidebar-section__sidebar-scroller')}
 `;

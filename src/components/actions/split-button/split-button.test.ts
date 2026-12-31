@@ -135,17 +135,22 @@ describe('nldd-split-button', () => {
 		expect(split.getBoundingClientRect().width).toBe(400);
 	});
 
-	it('keeps the label on one line', async () => {
-		el = await fixture('<div style="width: 120px"><nldd-split-button text="Bewaar en sluit het dossier"><nldd-menu slot="popup"></nldd-menu></nldd-split-button></div>');
-		const split = el.querySelector<HTMLElement>('nldd-split-button')!;
-		await waitForUpdate(split);
-		const action = split.shadowRoot!.querySelector('nldd-button')!;
-		await (action as unknown as { updateComplete: Promise<unknown> }).updateComplete;
-		const text = action.shadowRoot!.querySelector<HTMLElement>('.button__text')!;
-		expect(getComputedStyle(text).whiteSpace).toBe('nowrap');
-		// No ellipsis: the split button grows to fit its label instead.
-		expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+	it('keeps the label on one line while it fits, and wraps it when it does not', async () => {
+		const button = '<nldd-split-button text="Bewaar en sluit het dossier"><nldd-menu slot="popup"></nldd-menu></nldd-split-button>';
+		el = await fixture(`<div><div style="width: 600px">${button}</div><div style="width: 160px">${button}</div><div style="display: flex; width: 160px">${button}</div></div>`);
+		const [wide, ...narrow] = [...el.querySelectorAll('nldd-split-button')];
+		await Promise.all([wide, ...narrow].map((split) => waitForUpdate(split)));
+		const chevron = (split: Element) => split.shadowRoot!.querySelector('nldd-icon-button')!.getBoundingClientRect();
+		const oneLine = wide.getBoundingClientRect().height;
+		for (const split of narrow) {
+			const box = split.getBoundingClientRect();
+			expect(box.width).toBeLessThanOrEqual(160);
+			expect(box.height).toBeGreaterThan(oneLine);
+			expect(chevron(split).width).toBe(chevron(wide).width);
+			expect(chevron(split).right).toBeLessThanOrEqual(box.right + 0.5);
+		}
 	});
+
 
 	it('gives the buttons inside the meaning of an alias, not the alias', async () => {
 		el = await fixture('<nldd-split-button text="Opslaan" appearance="secondary"></nldd-split-button>');

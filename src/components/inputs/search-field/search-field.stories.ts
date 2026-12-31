@@ -1,6 +1,9 @@
 import { html, nothing } from 'lit';
 import './search-field.js';
 import '../../layout/container/container.js';
+import '../../actions/menu/menu.js';
+import '../../content/text/text.js';
+import '../../layout/spacer/spacer.js';
 
 /**
  * `nldd-search-field` is een zoekveld met zoekicoon, een optionele dismiss knop
@@ -244,4 +247,43 @@ export const MetSneltoets = {
 	name: 'Met shortcut',
 	render: Template,
 	args: { placeholder: 'Zoek een aanvraag', shortcut: '/' },
+};
+
+const CLIENTS = ['Ministerie van BZK', 'Ministerie van VRO', 'Belastingdienst', 'Rijkswaterstaat'];
+
+// What an app does itself: decide what fits, and what a choice means.
+const suggest = (event: Event) => {
+	const field = event.currentTarget as HTMLElement & { value: string };
+	const query = field.value.trim().toLowerCase();
+	const fitting = query ? CLIENTS.filter((name) => name.toLowerCase().includes(query)) : [];
+	field.querySelector('nldd-menu')!.replaceChildren(...fitting.map((name) => {
+		const item = document.createElement('nldd-menu-item');
+		item.text = name;
+		return item;
+	}));
+};
+
+const choose = (event: Event) => {
+	const field = (event.currentTarget as HTMLElement).closest('nldd-search-field')!;
+	const chosen = (event.target as HTMLElement & { text: string }).text;
+	field.value = '';
+	field.parentElement!.querySelector('nldd-text')!.text = `Filter: ${chosen}`;
+};
+
+export const MetSuggesties = {
+	name: 'Met suggesties',
+	render: () => html`
+		<nldd-search-field
+			placeholder="Zoek op opdrachtgever"
+			@input=${suggest}
+		>
+			<nldd-menu
+				slot="suggestions"
+				@select=${choose}
+			></nldd-menu>
+		</nldd-search-field>
+		<nldd-spacer size="16"></nldd-spacer>
+		<nldd-text text='Typ bijvoorbeeld "min".'></nldd-text>
+	`,
+	parameters: { controls: { disable: true } },
 };

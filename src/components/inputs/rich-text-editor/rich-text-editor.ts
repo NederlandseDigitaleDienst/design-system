@@ -267,7 +267,8 @@ import { tasks } from './rich-text-editor.tasks.js';
 import { codeCopy } from './rich-text-editor.code-copy.js';
 import { setState, styleState } from '../../../utilities/element-state.js';
 import { overflowsBlock } from '../../../utilities/scroll-overflow.js';
-import { ScrollFadeController, scrollFadeSize } from '../../../utilities/scroll-fade.js';
+import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
+import { scrollFadeMaskSize } from '../../../utilities/scroll-fade-mask.js';
 import { ToolbarBinding, StuckToolbar } from './rich-text-editor.toolbar.js';
 
 /** One change for `applyChanges()`: the text from `from` to `to` becomes
@@ -1188,7 +1189,7 @@ export class NLDDRichTextEditor extends withTranslations(NLDDCodeMirrorInput, nl
 		const box = scroller.getBoundingClientRect();
 		// Clear of the padding and of the fade, which falls over the text while
 		// there is more to scroll; past the last line, that is the end.
-		const fade = scrollFadeSize(scroller);
+		const fade = scrollFadeMaskSize(scroller);
 		const top = box.top + Math.max(parseFloat(style.paddingTop), fade);
 		const bottom = box.bottom - Math.max(parseFloat(style.paddingBottom), fade);
 		if (caret.bottom > bottom) scroller.scrollTop += caret.bottom - bottom;

@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll } from 'vitest';
+import { page } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './menu.js';
 import '../../inputs/combo-box/combo-box.js';
@@ -26,6 +27,11 @@ const options = `
 		<nldd-menu-item value="de" text="Duitsland"></nldd-menu-item>
 	</nldd-menu>
 `;
+
+// The menu under the field: on a small screen the options are in a sheet.
+const ownViewport = { width: window.innerWidth, height: window.innerHeight };
+beforeAll(() => page.viewport(1280, 800));
+afterAll(() => page.viewport(ownViewport.width, ownViewport.height));
 
 describe('nldd-menu – the number of options, for a screen reader', () => {
 	let el: HTMLElement;

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
-import { scrollFade } from '../../../utilities/scroll-fade.js';
+import { scrollFadeMask } from '../../../utilities/scroll-fade-mask.js';
 
 export const richTextEditorStyles = css`
 
@@ -386,7 +386,7 @@ export const richTextEditorStyles = css`
 		overflow-y: auto;
 	}
 
-	${scrollFade(':host(:state(max-rows)) .cm-scroller', { grip: ':host(:state(max-rows)[resize="vertical"]) .cm-scroller' })}
+	${scrollFadeMask(':host(:state(max-rows)) .cm-scroller', { grip: ':host(:state(max-rows)[resize="vertical"]) .cm-scroller' })}
 
 	:host([resize="none"]) .cm-editor {
 		height: calc(var(--_rich-text-editor-min-rows) * 1lh + 2 * var(--_rich-text-editor-padding-block));

@@ -68,6 +68,8 @@ Staat het adres al vast, dan is het tekst en geen vraag:
 
 <!-- voorbeeld: Bekend -->
 
+**Zet de tekst in een [`nldd-form-field`](/componenten/form-field/) zonder `label`.** De uitleg is dan de hulptekst, zoals bij elk ander veld. Losse teksten in een formulier staan net zo ver uit elkaar als twee vragen.
+
 **Zeg eronder wat iemand kan doen als het niet klopt.** Hoe dat werkt, staat bij [start](/patronen/form-start/). Mag iemand een ander adres opgeven, zoals een postadres, dan is dat een eigen vraag.
 
 ## Toegankelijkheid

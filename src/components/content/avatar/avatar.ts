@@ -24,9 +24,16 @@
  * `decorative` so the avatar stays hidden from assistive software. A dead `src`
  * falls back to the initials or the icon, never to a broken-image icon.
  *
+ * A badge in the `badge` slot shows the state of the person, such as online. It
+ * stands at the bottom right, within the width and height of the shape, and is
+ * part of the name: "Noor Bakker, Online", in the tooltip too. On a `decorative` avatar only the
+ * badge is heard, since the name stands beside it but the state does not. Show
+ * offline as an open dot (`outline`) where the difference matters, and leave the
+ * badge out where only who is online counts.
+ *
  * @element nldd-avatar
  * @keywords profile picture, profielfoto
- * @related nldd-identity, nldd-avatar-group, nldd-image
+ * @related nldd-identity, nldd-avatar-group, nldd-badge, nldd-image
  *
  * @attr {'person'|'organization'} variant - `person` (the default: a circle, person icon) or `organization` (a rounded square, building icon)
  * @attr {string} color - `neutral` (the default, a neutral fill) or `content` (fill in the content color: the `--context-content-color` a surface, a button or a selected row sets; text in the contrast color, so the avatar can replace an icon in a button for instance)
@@ -46,6 +53,8 @@
  * @attr {string} target - Link target for href (e.g. '_blank'); completes rel and announces "Opens in a new tab". An `href` to another origin than the page (another website, a subdomain too) adds a visually hidden "andere website", in one sentence with the new-tab announcement when both apply; there is no way to switch it off.
  * @attr {string} rel - Link rel for href; with target '_blank', 'noopener noreferrer' is added to whatever you set
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
+ *
+ * @slot badge - An `nldd-badge` for the state of the person or organization, and nothing else. Give a dot an `accessible-label`, such as "Online". Use `size="sm"` on an avatar under 40px, and for a count under 64px, which else covers the initials, and no badge under 24px, where it covers too much. A `decorative` badge is not heard.
  *
  * @example
  * ```html
@@ -68,6 +77,13 @@
  * 	name="Bart van de Biezen"
  * 	href="/profiel/"
  * ></nldd-avatar>
+ * <nldd-avatar name="Anke Jacobs" size="40">
+ * 	<nldd-badge
+ * 		slot="badge"
+ * 		color="success"
+ * 		accessible-label="Online"
+ * 	></nldd-badge>
+ * </nldd-avatar>
  * <nldd-avatar
  * 	name="Bart van de Biezen"
  * 	button
@@ -85,6 +101,7 @@ import { nlddAvatarTranslations } from './avatar.i18n.js';
 import { avatarStyles } from './avatar.styles.js';
 import { avatarTemplate } from './avatar.template.js';
 import '../icon/icon.js';
+import type { NLDDBadge } from '../../status-and-feedback/badge/badge.js';
 
 export type AvatarVariant = 'person' | 'organization';
 
@@ -233,6 +250,31 @@ export class NLDDAvatar extends withTranslations(LitElement, nlddAvatarTranslati
 	@state()
 	_imageFailed = false;
 
+	/** What the badge says, '' without one or when it is decorative. */
+	@state()
+	_badgeLabel = '';
+
+	/** Its attributes: what it says can change while it stands there. */
+	private _badgeObserver: MutationObserver | null = null;
+
+	_syncBadge = (): void => {
+		const badge = this.querySelector<NLDDBadge>(':scope > nldd-badge[slot="badge"]');
+		this._badgeObserver?.disconnect();
+		this._badgeObserver = null;
+		if (badge) {
+			this._badgeObserver = new MutationObserver(this._syncBadge);
+			this._badgeObserver.observe(badge, { attributes: true });
+			// It has no label until it is loaded.
+			if (!customElements.get('nldd-badge')) void customElements.whenDefined('nldd-badge').then(this._syncBadge);
+		}
+		this._badgeLabel = badge && !badge.hidden && !badge.decorative ? badge._ariaLabel?.trim() ?? '' : '';
+	};
+
+	/** @internal The name with what the badge says after it. */
+	get _fullName(): string {
+		return [this.name.trim(), this._badgeLabel].filter(Boolean).join(', ');
+	}
+
 	/** Initials shown when there is no image: an explicit `initials` wins,
 	 *  otherwise the first letter of the first and last word of `name`. */
 	get resolvedInitials(): string {
@@ -277,12 +319,17 @@ export class NLDDAvatar extends withTranslations(LitElement, nlddAvatarTranslati
 	override connectedCallback(): void {
 		super.connectedCallback();
 		connected.add(this);
-		if (this.hasUpdated) fitPass.schedule(this, this.ownerDocument);
+		if (!this.hasUpdated) return;
+		fitPass.schedule(this, this.ownerDocument);
+		// Moved in the DOM: the slot keeps its content, so no slotchange comes.
+		this._syncBadge();
 	}
 
 	override disconnectedCallback(): void {
 		super.disconnectedCallback();
 		connected.delete(this);
+		this._badgeObserver?.disconnect();
+		this._badgeObserver = null;
 		fitPass.cancel(this);
 		shapeObserver.unobserveAll(this);
 		this._observedShape = null;
@@ -292,7 +339,7 @@ export class NLDDAvatar extends withTranslations(LitElement, nlddAvatarTranslati
 		// Trim to match resolvedInitials: a whitespace-only name yields no
 		// initials (so the icon shows), and must not claim role="img" with a
 		// blank label either — that reads as an unnamed image.
-		const labeled = !this.decorative && this.name.trim() !== '';
+		const label = this.decorative ? this._badgeLabel : this._fullName;
 		if (this.isInteractive) {
 			// The link or button in the shadow root carries the name, so the host must
 			// not put a second one (role="img") beside it, and hiding the host would
@@ -301,9 +348,9 @@ export class NLDDAvatar extends withTranslations(LitElement, nlddAvatarTranslati
 			this.removeAttribute('aria-label');
 			this.removeAttribute('aria-hidden');
 		}
-		else if (labeled) {
+		else if (label) {
 			this.setAttribute('role', 'img');
-			this.setAttribute('aria-label', this.name);
+			this.setAttribute('aria-label', label);
 			this.removeAttribute('aria-hidden');
 		}
 		else {

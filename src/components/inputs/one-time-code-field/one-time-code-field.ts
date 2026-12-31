@@ -231,6 +231,14 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 	@state()
 	_box = 0;
 
+	/**
+	 * Whether the browser or the phone filled the code in, until it changes.
+	 * Kept here, since writing the value back drops the browser's own
+	 * `:autofill`, and a code from a text message arrives as typed text.
+	 */
+	@state()
+	_autofilled = false;
+
 	/** The last complete code `complete` fired for, so the same code fires once. */
 	private _completed = '';
 
@@ -302,7 +310,10 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 			const clean = this._clean(this.value ?? '');
 			if (clean !== this.value) this.value = clean;
 			const own = this._chars.join('');
-			if (this.value !== own || this._chars.length !== this.boxes) this._chars = this._charsOf(this.value);
+			if (this.value !== own || this._chars.length !== this.boxes) {
+				this._chars = this._charsOf(this.value);
+				this._autofilled = false;
+			}
 		}
 	}
 
@@ -470,7 +481,10 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 			case 'insertText': {
 				e.preventDefault();
 				const typed = this._clean(e.data ?? '');
-				if (typed) this._write(typed, false);
+				// Nobody types a whole code in one go: the phone filled it in.
+				const whole = this.boxes > 1 && typed.length === this.boxes;
+				if (whole) this._setChars(typed.split(''), this.boxes - 1, true);
+				else if (typed) this._write(typed, false);
 				return;
 			}
 			case 'insertFromPaste':
@@ -528,7 +542,7 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 	}
 
 	/** Reads the text field back into the code, keeping the caret where it was. */
-	private _syncFromField(): void {
+	private _syncFromField(autofilled = false): void {
 		const input = this._input;
 		const caret = input.selectionStart ?? input.value.length;
 		const clean = this._clean(input.value);
@@ -537,7 +551,7 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 			input.value = clean;
 			input.setSelectionRange(at, at);
 		}
-		this._setChars(this._charsOf(clean), Math.min(clean.length, this.boxes - 1));
+		this._setChars(this._charsOf(clean), Math.min(clean.length, this.boxes - 1), autofilled);
 	}
 
 	private get _asField(): boolean {
@@ -597,14 +611,23 @@ export class NLDDOneTimeCodeField extends DescribedBy(FormAssociated(LitElement)
 	public _handleInput(e: Event): void {
 		e.stopPropagation();
 		if (this._asField) {
-			this._syncFromField();
+			this._syncFromField(this._isFilledIn());
 			return;
 		}
 		const clean = this._clean(this._input.value);
-		this._setChars(this._charsOf(clean), Math.min(clean.length, this.boxes - 1));
+		this._setChars(this._charsOf(clean), Math.min(clean.length, this.boxes - 1), this._isFilledIn());
 	}
 
-	private _setChars(chars: string[], box: number): void {
+	/** Whether the input holds a code nobody typed: marked by the browser, or whole while more than one character was missing. */
+	private _isFilledIn(): boolean {
+		// A browser that does not know the selector throws on it.
+		const marked = [':autofill', ':-webkit-autofill'].some((selector) => CSS.supports(`selector(${selector})`) && this._input.matches(selector));
+		return marked || (this._clean(this._input.value).length === this.boxes && this.value.length < this.boxes - 1);
+	}
+
+	private _setChars(chars: string[], box: number, autofilled = false): void {
+		// A second event for the same code changes nothing.
+		if (autofilled || chars.join('') !== this.value) this._autofilled = autofilled;
 		this._chars = chars;
 		this._moveTo(box);
 		const value = chars.join('');

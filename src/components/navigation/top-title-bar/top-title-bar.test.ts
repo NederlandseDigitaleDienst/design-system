@@ -1,8 +1,10 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDTopTitleBar } from './top-title-bar.js';
 import './top-title-bar.js';
 import '../../layout/page/page.js';
+import '../../actions/icon-button/icon-button.js';
+import { loadTokens } from '../../../test-tokens.js';
 
 
 /* ============================================================
@@ -502,5 +504,27 @@ describe('nldd-top-title-bar – click on the title', () => {
 		const { bar } = await scrolledPage('collapse-anchor="title-click-anchor"');
 		const group = bar.shadowRoot!.querySelector<HTMLElement>('.top-title-bar__title-group')!;
 		expect(group.offsetWidth).toBeLessThan(bar.offsetWidth / 2);
+	});
+});
+
+describe('nldd-top-title-bar with a long title', () => {
+	let el: HTMLElement;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	it('starts a long title after the back button', async () => {
+		onTestFinished(loadTokens());
+		el = await fixture(`<div style="width: 390px"><nldd-top-title-bar back-text="Aanvragen" text="Aanvraag A-1042 voor dakisolatie en een warmtepomp">
+			<nldd-icon-button slot="toolbar" icon="search" text="Zoek"></nldd-icon-button>
+			<nldd-icon-button slot="toolbar" icon="ellipsis" text="Meer"></nldd-icon-button>
+		</nldd-top-title-bar></div>`);
+		const bar = el.querySelector('nldd-top-title-bar') as NLDDTopTitleBar;
+		await waitForUpdate(bar);
+		await vi.waitFor(() => expect(bar.classList.contains('is-compact')).toBe(true));
+		const box = (name: string) => bar.shadowRoot!.querySelector(`.top-title-bar__${name}`)!.getBoundingClientRect();
+		expect(box('title').width).toBeGreaterThan(0);
+		expect(box('title').left).toBeGreaterThanOrEqual(box('divider').right);
 	});
 });

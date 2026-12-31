@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { inputFieldSheetStyles } from '../../../utilities/input-field-sheet.js';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 
 export const comboBoxStyles = css`
@@ -199,4 +200,9 @@ export const comboBoxStyles = css`
 		position: relative;
 		z-index: var(--_combo-box-button-focus-z-index);
 	}
+
+
+	/* # Sheet */
+
+	${inputFieldSheetStyles}
 `;

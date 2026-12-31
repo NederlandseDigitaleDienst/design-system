@@ -318,4 +318,19 @@ describe('<nldd-card> with download', () => {
 		await card.updateComplete;
 		expect(card.shadowRoot!.querySelector('a')!.getAttribute('href')).toBe('data:text/csv,a');
 	});
+
+	it.each(['button', 'href="#aanvraag"'])('takes the focus from code with %s', async (attribute) => {
+		el = await fixture<NLDDCard>(`<nldd-card ${attribute} accessible-label="Aanvraag A-1042"></nldd-card>`);
+		await waitForUpdate(el);
+		el.focus();
+		expect(document.activeElement).toBe(el);
+		expect(el.shadowRoot!.activeElement).toBe(el.shadowRoot!.querySelector('.card__action'));
+	});
+
+	it('leaves the focus of a plain card to the browser', async () => {
+		el = await fixture<NLDDCard>('<nldd-card tabindex="-1"></nldd-card>');
+		await waitForUpdate(el);
+		el.focus();
+		expect(document.activeElement).toBe(el);
+	});
 });

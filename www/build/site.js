@@ -21,11 +21,13 @@ import { OPT_IN_GROUPS } from '../../lint/rule-data.js';
 import { WCAG, compareCriteria } from '../../lint/wcag.js';
 import { WCAG_NL, WCAG_NL_URL } from './wcag.js';
 import { loadData } from '../../lint/linter.js';
-import { collectComponents, collectPatterns, countIcons, parseStoryFile, repoRoot } from './sources.js';
+import { collectComponents, collectPatterns, countElements, countIcons, parseStoryFile, repoRoot } from './sources.js';
 import { codeViewer, escapeHtml, headingId, renderMarkdown } from './markdown.js';
 import { controlFor } from './attribute-values.js';
 import { readCanon, sortByCanon } from '../../scripts/check-control-order.js';
 import { MARKDOWN_INSERTS } from './skills.js';
+import { iconCatalog } from '../../scripts/lib/component-model.js';
+import { aliases as iconAliases } from '../../src/components/content/icon/icon-aliases.js';
 import { DEFAULT_THEME, themesByHue } from '../../scripts/lib/themes.js';
 
 const SITE_NAME = 'NLDD Designsysteem';
@@ -101,9 +103,11 @@ const THEMES = [
 /**
  * The landing page is written by hand in www/index.html and is shown as it is,
  * with its head replaced, so it loads from the same place as every other page,
- * and the number of icons in place of `{icon-count}`.
- * It keeps a stylesheet and a script of its own, and a bar with only the logo
- * and the name: the page itself leads to the parts of the system, section by
+ * the numbers of components, elements and icons in place of
+ * `{component-count}`, `{element-count}` and `{icon-count}`, and the search
+ * over every page in place of its comment.
+ * It keeps a stylesheet and a script of its own, and a bar with only the logo,
+ * the name and the search: the page itself leads to the parts of the system, section by
  * section.
  */
 function homePage() {
@@ -112,6 +116,9 @@ function homePage() {
 	const description = html.match(/<meta name="description" content="([^"]*)">/)?.[1] ?? '';
 	return html
 		.replace(/<head>[^]*?<\/head>/, head({ title, description, entry: 'home.ts', stylesheet: 'home.css', theme: false }))
+		.replace('<!-- site-search -->', () => siteSearch({ trigger: '' }))
+		.replaceAll('{component-count}', String(collectComponents().length))
+		.replaceAll('{element-count}', String(countElements()))
 		.replaceAll('{icon-count}', String(countIcons()));
 }
 
@@ -127,7 +134,7 @@ const NAVIGATION = [
 		'Bibliotheek',
 		'Bibliotheek',
 		[
-			['Componenten', '/componenten/', 'blocks-9'],
+			['Componenten', '/componenten/', 'component'],
 			['Patronen', '/patronen/', 'tree-structure'],
 			['Iconen', '/iconen/', 'triangle-square-circle'],
 			['Lintregels', '/lintregels/', 'checkbox-list'],
@@ -381,8 +388,87 @@ function themePicker({ compact = false } = {}) {
 }
 
 /**
+ * The sections the search in the toolbar goes through, with the icon of one of
+ * their pages. The results are one list, and of two that match as well the
+ * section that is first here comes first: 400 icons do not push a component
+ * down. An icon has itself.
+ */
+const SEARCH_SECTIONS = {
+	Componenten: 'component',
+	Patronen: 'tree-structure',
+	Handleidingen: 'file-text',
+	Lintregels: 'check-mark-square',
+	Iconen: '',
+};
+
+/**
+ * The search over every page: a field in the middle of the toolbar with the
+ * window over it, and up to md a button. The landing page has its button in
+ * the menu bar, so there the search has no trigger. www/client/search.ts fills the list
+ * from search.json.
+ */
+function siteSearch({ trigger }) {
+	return `<nldd-search
+						accessible-label="Zoek in de documentatie"
+						placeholder="Zoek in de documentatie"${trigger === 'field' ? '\n\t\t\t\t\t\tplacement="top"' : ''}
+						data-site-search-all
+					>
+						${
+							{
+								button: `<nldd-icon-button
+							slot="trigger"
+							appearance="secondary"
+							icon="search"
+							text="Zoek in de documentatie"
+						></nldd-icon-button>`,
+								field: `<nldd-search-field
+							slot="trigger"
+							width="480px"
+							placeholder="Zoek in de documentatie"
+							shortcut="/"
+						></nldd-search-field>`,
+							}[trigger] ?? ''
+						}
+						<nldd-container
+							slot="suggestions"
+							data-site-recent
+							hidden
+						>
+							<nldd-title size="display-5">
+								<h2>Laatst gekozen</h2>
+								<nldd-button
+									slot="end"
+									data-site-forget
+									size="xs"
+									appearance="accent-transparent"
+									text="Wis"
+									accessible-label="Wis laatst gekozen"
+								></nldd-button>
+							</nldd-title>
+							<nldd-spacer size="8"></nldd-spacer>
+							<nldd-list
+								appearance="simple"
+								dividers="never"
+								accessible-label="Laatst gekozen"
+							></nldd-list>
+						</nldd-container>
+						<nldd-container
+							data-site-results
+							hidden
+						>
+							<nldd-list
+								type="listbox"
+								appearance="simple"
+								dividers="never"
+								accessible-label="Resultaten"
+							></nldd-list>
+						</nldd-container>
+					</nldd-search>`;
+}
+
+/**
  * The main toolbar, around the panes: back to the landing page and the name
- * of the site at the start, the theme at the end. The way back shows where
+ * of the site at the start, the search in the middle, the theme at the end. The way back shows where
  * both sidebars fit beside main; below that width it is in the title bar of
  * the sections, as on a phone (main.ts switches between the two). Up to md the
  * theme is an icon button, so the name has room.
@@ -417,6 +503,17 @@ function toolbar({ compact = false } = {}) {
 					href="/"
 					min-width="0"
 				></nldd-toolbar-title>
+				<nldd-toolbar-item
+					slot="${compact ? 'end' : 'center'}"
+					priority="4"
+				>
+					${siteSearch({ trigger: compact ? 'button' : 'field' })}
+					<nldd-menu-item
+						slot="overflow"
+						text="${DOCS}"
+						href="${DOCS_PATH}"
+					></nldd-menu-item>
+				</nldd-toolbar-item>
 				<nldd-toolbar-item
 					slot="end"
 					priority="2"
@@ -736,17 +833,10 @@ function elementApi(element) {
 	return stack([heading, ...about, tables], 16);
 }
 
-/**
- * The sidebar of a component, a pattern or a version: every sibling, by group.
- * With `search`, a field above the groups shortens the list as you type; each
- * row carries what it can be found by: its name, its slug (the tag) and its
- * group. When nothing is left, a message takes the height of the pane.
- * With `idle`, the groups only show while you search, and `idle` (another
- * list) stands in their place until then.
- */
-function siblingNav(groups, current, hrefOf, { label, search, idle } = {}) {
+/** The sidebar of a component, a pattern or a version: every sibling, by group. */
+function siblingNav(groups, current, hrefOf, { label } = {}) {
 	const lists = groups.map(
-		([group, items]) => `<nldd-container${search ? ' data-site-filter-group' : ''}>
+		([group, items]) => `<nldd-container>
 					${
 						group
 							? `<nldd-title size="display-4">
@@ -764,11 +854,7 @@ function siblingNav(groups, current, hrefOf, { label, search, idle } = {}) {
 						${items
 							.map(
 								(item) => `<nldd-list-item
-							href="${hrefOf(item)}"${item === current ? '\n\t\t\t\t\t\t\tcurrent' : ''}${
-								search ? `\n\t\t\t\t\t\t\tdata-site-search="${escapeHtml([item.name, item.slug, group, ...(item.keywords ?? [])].join(' ').toLowerCase())}"` : ''
-							}${search ? `\n\t\t\t\t\t\t\tdata-site-slug="${item.slug}"` : ''}${
-								search && item.related?.length ? `\n\t\t\t\t\t\t\tdata-site-related="${item.related.join(' ')}"` : ''
-							}
+							href="${hrefOf(item)}"${item === current ? '\n\t\t\t\t\t\t\tcurrent' : ''}
 						>
 							<nldd-text-cell text="${escapeHtml(item.name)}"></nldd-text-cell>
 							<nldd-spacer-cell size="12"></nldd-spacer-cell>${
@@ -794,41 +880,9 @@ function siblingNav(groups, current, hrefOf, { label, search, idle } = {}) {
 					</nldd-list>
 				</nldd-container>`,
 	);
-	// Under the matches, the search lists what they name as their alternatives,
-	// so a search for one overlay also shows the others to weigh it against.
-	const related = search
-		? `<nldd-container
-					data-site-filter-related
-					hidden
-				>
-					<nldd-title size="display-4">
-						<h3>Gerelateerd</h3>
-					</nldd-title>
-					<nldd-spacer size="8"></nldd-spacer>
-					<nldd-list
-						type="navigation"
-						appearance="simple"
-						dividers="never"
-						accessible-label="Gerelateerd"
-					></nldd-list>
-				</nldd-container>`
-		: '';
-	const groupList = `<nldd-container gap="24"${idle ? '\n\t\t\t\tdata-site-filter-results\n\t\t\t\thidden' : ''}>
-				${[...lists, related].filter(Boolean).join('\n\t\t\t\t')}
+	return `<nldd-container gap="24">
+				${lists.join('\n\t\t\t\t')}
 			</nldd-container>`;
-	if (!search) return groupList;
-	return `<nldd-search-field
-					data-site-filter
-					placeholder="${escapeHtml(search.placeholder)}"
-					shortcut="/"
-				></nldd-search-field>
-				<nldd-spacer size="24"></nldd-spacer>${idle ? `\n\t\t\t\t<nldd-container data-site-filter-idle>\n\t\t\t\t${idle}\n\t\t\t\t</nldd-container>` : ''}
-				${groupList}
-				<nldd-inline-dialog
-					data-site-filter-empty
-					hidden
-					text="${escapeHtml(search.none)}"
-				></nldd-inline-dialog>`;
 }
 
 /**
@@ -1530,6 +1584,10 @@ export function buildPages({ base = '/' } = {}) {
 	const patterns = collectPatterns();
 	const lintRules = loadData().rules;
 	const pages = {};
+	const searchPages = [];
+	const prefix = base === '/' ? '' : base.replace(/\/$/, '');
+	const findable = (section, name, path, keywords, own = {}) =>
+		searchPages.push({ section, name, href: `${prefix}${path}`, keywords: keywords.filter(Boolean).join(' ').toLowerCase(), icon: SEARCH_SECTIONS[section], ...own });
 	const page = (path, title, description, main, secondary, back) => {
 		pages[`${path.slice(1)}index.html`] = withBase(layout({ title, description, path, main, secondary, back }), base);
 	};
@@ -1597,6 +1655,7 @@ export function buildPages({ base = '/' } = {}) {
 				]
 			: [];
 		if (examples) rendered.headings.push({ id: 'voorbeelden', text: examples });
+		findable('Handleidingen', title ?? rendered.title, path, [description, ...rendered.headings.map((heading) => heading.text)]);
 		page(
 			path,
 			title ?? rendered.title,
@@ -1616,33 +1675,24 @@ export function buildPages({ base = '/' } = {}) {
 		question,
 		rules: lintRules.filter((rule) => rule.group === group),
 	})).filter((group) => group.rules.length);
-	// A search finds a rule in any group, by its id and the words of its message.
-	const ruleItems = new Map(lintRules.map((rule) => [rule, { name: rule.id, slug: rule.id, keywords: [rule.message.replace(/[`*]/g, '')] }]));
-	const ruleNav = (current, currentRule) => ({
+	const ruleNav = (current) => ({
 		title: 'Lintregels',
 		path: '/lintregels/',
 		empty: 'Kies een groep',
 		opensFirst: true,
-		nav: siblingNav(
-			ruleGroups.map((group) => [group.name, group.rules.map((rule) => ruleItems.get(rule))]),
-			currentRule && ruleItems.get(currentRule),
-			(item) => `/lintregels/${item.slug}/`,
-			{
-				search: { placeholder: 'Regel zoeken', none: 'Geen regel gevonden' },
-				idle: siblingNav([['', ruleGroups]], current, (group) => `/lintregels/${group.slug}/`, { label: 'Groepen van regels' }),
-			},
-		),
+		nav: siblingNav([['', ruleGroups]], current, (group) => `/lintregels/${group.slug}/`, { label: 'Groepen van regels' }),
 	});
 	page('/lintregels/', 'Lintregels', `De ${lintRules.length} regels van nldd lint, in zes groepen.`, undefined, ruleNav());
 	for (const group of ruleGroups) {
 		page(`/lintregels/${group.slug}/`, group.name, `${group.question} ${countRules(group.rules)}.`, ruleGroupPage(group), ruleNav(group));
 		for (const rule of group.rules) {
+			findable('Lintregels', rule.id, rulePath(rule), [rule.message.replace(/[`*]/g, '')]);
 			page(
 				rulePath(rule),
 				rule.id,
 				rule.message.replace(/`/g, ''),
 				rulePage(rule, { byTag, patternNames }),
-				ruleNav(group, rule),
+				ruleNav(group),
 				{ text: group.name, href: `/lintregels/${group.slug}/`, always: true },
 			);
 			// A rule had its page under the linter, and links to it are out there.
@@ -1654,24 +1704,17 @@ export function buildPages({ base = '/' } = {}) {
 			}
 		}
 	}
-	const prefix = base === '/' ? '' : base.replace(/\/$/, '');
 	for (const [from, to] of Object.entries(MOVED)) pages[`${from.slice(1)}index.html`] = redirect(`${prefix}${to}`);
-	// What the search shows under its matches: the pages they name in @related.
-	for (const component of components) {
-		const tags = component.elements.flatMap((element) => element.related ?? []);
-		component.related = [...new Set(tags.map((tag) => byTag.get(tag)?.slug))].filter((slug) => slug && slug !== component.slug);
-	}
 	const componentGroups = groupBy(components, 'category').sort(([a], [b]) => a.localeCompare(b));
 	const componentList = (current) => ({
 		title: 'Componenten',
 		path: '/componenten/',
 		empty: 'Kies een component',
-		nav: siblingNav(componentGroups, current, (c) => `/componenten/${c.slug}/`, {
-			search: { placeholder: 'Component zoeken', none: 'Geen component gevonden' },
-		}),
+		nav: siblingNav(componentGroups, current, (c) => `/componenten/${c.slug}/`),
 	});
 	page('/componenten/', 'Componenten', `${components.length} web components voor de Rijksoverheid.`, undefined, componentList());
 	for (const component of components) {
+		findable('Componenten', component.name, `/componenten/${component.slug}/`, [component.slug, component.category, ...(component.keywords ?? [])]);
 		const description = firstSentence(component.description || component.elements[0]?.description || component.name);
 		for (const tab of componentPages(component, lintRules, byTag)) {
 			page(tab.path, tab.title, description, tab.main, componentList(component));
@@ -1685,15 +1728,24 @@ export function buildPages({ base = '/' } = {}) {
 		empty: 'Kies een patroon',
 		nav: siblingNav(patternGroups, current, (p) => `/patronen/${p.slug}/`, {
 			label: 'Patronen',
-			search: { placeholder: 'Patroon zoeken', none: 'Geen patroon gevonden' },
 		}),
 	});
 	page('/patronen/', 'Patronen', 'Hoe je componenten samenstelt.', undefined, patternList());
 	for (const pattern of patterns) {
+		findable('Patronen', pattern.name, `/patronen/${pattern.slug}/`, [pattern.slug, pattern.group, ...(pattern.keywords ?? [])]);
 		for (const tab of patternPages(pattern, lintRules)) {
 			page(tab.path, tab.title, firstSentence(pattern.summary), tab.main, patternList(pattern));
 		}
 	}
+
+	// Every icon, on its own address: the gallery opens its details.
+	for (const icon of iconCatalog().names) {
+		const aliases = Object.keys(iconAliases).filter((alias) => iconAliases[alias] === icon);
+		findable('Iconen', icon, `/iconen/?icoon=${icon}`, [], { icon, ...(aliases.length ? { aliases } : {}) });
+	}
+
+	const order = Object.keys(SEARCH_SECTIONS);
+	searchPages.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
 
 	// One story on a bare page, without the site around it: what a stage shows in
 	// its frame, and what "Open in nieuw tabblad" on a stage leads to.
@@ -1709,6 +1761,7 @@ ${head({ title: 'Voorbeeld', description: 'Een voorbeeld op een pagina van zichz
 
 	return {
 		pages,
+		searchPages,
 		counts: {
 			components: components.length,
 			patterns: patterns.length,

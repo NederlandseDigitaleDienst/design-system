@@ -1,5 +1,6 @@
 import { html, nothing } from 'lit';
 import './avatar-group.js';
+import '../../status-and-feedback/badge/badge.js';
 import '../avatar/avatar.js';
 import '../../layout/container/container.js';
 import { LEYSTER, REMBRANDT, VAN_GOGH } from '../../../docs/story-portraits.js';
@@ -181,6 +182,41 @@ export const PastInDeBreedte = {
 		docs: {
 			description: {
 				story: 'De rij loopt nooit uit zijn container. Is er geen ruimte voor alle avatars, dan toont de groep er zoveel als passen en gaat de rest achter de knop, zoals bij `max`. `max` is dan het meeste dat hij toont.',
+			},
+		},
+	},
+};
+
+export const MetBadges = {
+	render: () => html`
+		<nldd-avatar-group
+			max="4"
+			accessible-label="Redactie"
+		>
+			${[
+				{ name: 'Anke Jacobs', online: true },
+				{ name: 'Jan Jansen', online: false },
+				{ name: 'Anna Ismaili', online: true },
+				{ name: 'Petra van der Berg', online: true },
+				{ name: 'Sanne de Vries', online: false },
+				{ name: 'Piet Pietersen', online: true },
+			].map(({ name, online }) => html`
+				<nldd-avatar name=${name}>
+					<nldd-badge
+						slot="badge"
+						color=${online ? 'success' : 'neutral'}
+						?outline=${!online}
+						accessible-label=${online ? 'Online' : 'Offline'}
+					></nldd-badge>
+				</nldd-avatar>
+			`)}
+		</nldd-avatar-group>
+	`,
+	parameters: {
+		controls: { disable: true },
+		docs: {
+			description: {
+				story: 'Een avatar houdt in de groep zijn `nldd-badge`. In de lijst achter de knop staat wat de badge zegt ook achter de naam.',
 			},
 		},
 	},

@@ -52,6 +52,15 @@ describe('nldd-title', () => {
 		expect(el.shadowRoot!.querySelector<HTMLSlotElement>('slot:not([name])')!.assignedElements().length).toBeGreaterThan(0);
 	});
 
+	it('shows no ring on a heading that an app focuses to announce the page', async () => {
+		el = await fixture('<nldd-title><h1 tabindex="-1">Aanvraag A-1042</h1></nldd-title>');
+		const heading = el.querySelector('h1')!;
+		heading.focus({ focusVisible: true } as FocusOptions);
+		expect(document.activeElement).toBe(heading);
+		expect(heading.matches(':focus-visible')).toBe(true);
+		expect(getComputedStyle(heading).outlineStyle).toBe('none');
+	});
+
 	it('renders slotted overline content', async () => {
 		el = await fixture('<nldd-title><p slot="overline">Overline</p></nldd-title>');
 		await waitForUpdate(el);

@@ -4,6 +4,7 @@ import type { AvatarSize } from './avatar.js';
 import { ICONS } from '../icon/icon.js';
 import '../../layout/container/container.js';
 import '../text/text.js';
+import '../../status-and-feedback/badge/badge.js';
 import { VERMEER } from '../../../docs/story-portraits.js';
 
 const SIZES: AvatarSize[] = ['24', '32', '40', '48', '64', '96'];
@@ -490,6 +491,68 @@ export const LinkOfKnop = {
 				size="48"
 				href="#team-beleid"
 			></nldd-avatar>
+		</nldd-container>
+	`,
+	parameters: { controls: { disable: true } },
+};
+
+/**
+ * Een `nldd-badge` in het slot `badge` toont de toestand van de persoon. Hij
+ * staat rechtsonder, binnen de vorm, en telt mee in de naam: "Anke Jacobs, Online",
+ * ook in de tooltip. Een open stip (`outline`) voor offline verschilt ook zonder
+ * kleur van online. Gebruik onder 40px een badge met `size="sm"`.
+ */
+export const MetBadge = {
+	render: () => html`
+		<nldd-container
+			layout="row"
+			gap="24"
+			vertical-alignment="center"
+		>
+			<nldd-avatar
+				name="Anke Jacobs"
+				size="48"
+			>
+				<nldd-badge
+					slot="badge"
+					color="success"
+					accessible-label="Online"
+				></nldd-badge>
+			</nldd-avatar>
+			<nldd-avatar
+				name="Meisje met de parel"
+				src=${VERMEER}
+				size="48"
+			>
+				<nldd-badge
+					slot="badge"
+					color="neutral"
+					outline
+					accessible-label="Offline"
+				></nldd-badge>
+			</nldd-avatar>
+			<nldd-avatar
+				variant="organization"
+				name="Team Uitvoering"
+				size="48"
+			>
+				<nldd-badge
+					slot="badge"
+					number="12"
+					accessible-label="12 nieuwe berichten"
+				></nldd-badge>
+			</nldd-avatar>
+			<nldd-avatar
+				name="Anna Ismaili"
+				size="32"
+			>
+				<nldd-badge
+					slot="badge"
+					color="success"
+					size="sm"
+					accessible-label="Online"
+				></nldd-badge>
+			</nldd-avatar>
 		</nldd-container>
 	`,
 	parameters: { controls: { disable: true } },

@@ -28,6 +28,7 @@
  * @attr {boolean} required - Something has to be chosen
  * @attr {boolean} disabled - Disabled state for all swatches
  *
+ * @fires input - Right before `change`, with the same detail
  * @fires change - When the choice changes; detail: { value: string }
  *
  * @slot - nldd-swatch-picker-item elements
@@ -411,6 +412,7 @@ export class NLDDSwatchPicker extends FormAssociated(LitElement) {
 		if (this.disabled || e.detail.value === this.value) return;
 		this.value = e.detail.value;
 		this._syncItems();
+		this.emitFormEvent('input', { value: this.value });
 		this.emitFormEvent('change', { value: this.value });
 	};
 

@@ -79,7 +79,9 @@ describe('nldd-radio-button – change event', () => {
 		expect(el.getAttribute('aria-checked')).toBe('true');
 	});
 
-	it('checks itself when the space bar is pressed', async () => {
+	// Retried for the runner: this key comes so early that Vitest can still send it
+	// to the iframe of the file before, which has the same name, and is gone.
+	it('checks itself when the space bar is pressed', { retry: 2 }, async () => {
 		el = await fixture<NLDDRadioButton>('<nldd-radio-button accessible-label="Optie"></nldd-radio-button>');
 		await waitForUpdate(el);
 		(el as NLDDRadioButton).focus();

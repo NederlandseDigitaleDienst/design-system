@@ -8,7 +8,7 @@ import { nlddMenuTranslations } from './menu.i18n.js';
 import '../../content/icon/icon.js';
 import '../../content/keyboard-shortcut/keyboard-shortcut.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
-import { isKeyboardMode, isTouchMode } from '../../../utilities/input-modality.js';
+import { isKeyboardMode, isTapMode, isTouchMode } from '../../../utilities/input-modality.js';
 import { FocusReturn } from '../../../utilities/focus-return.js';
 import { ancestorsAcross } from '../../../utilities/ancestor-walk.js';
 import { OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
@@ -101,7 +101,7 @@ function menuAround(node: Node): NLDDMenu | null {
  * @attr {number} max-items - Maximum number of visible items before scrolling. Sets --_menu-max-items internally. Default: 0 (no limit).
  * @attr {string} empty-text - Text of the default empty-state dialog. Falls back to Dutch i18n "Geen opties beschikbaar".
  * @attr {string} empty-supporting-text - Supporting text of the default empty-state dialog.
- * @attr {string} anchor - ID of the anchor element. Positions the menu against it AND makes it a toggle: the menu listens on document click and opens/closes itself when the click lands on the anchor. Use this for a trigger that is not an nldd component, such as a plain `<button>`. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment needs no anchor: put the menu in its `popup` slot, or point its `popovertarget` at the menu, and it anchors and opens the menu itself. For a menu you open yourself (a type-ahead under a text field, say), set the `anchorElement` property instead. It positions the same way, without the toggle.
+ * @attr {string} anchor - ID of the anchor element. Positions the menu against it AND makes it a toggle: the menu listens on document click and opens/closes itself when the click lands on the anchor. Use this for a trigger that is not an nldd component, such as a plain `<button>`. An nldd-button, nldd-icon-button, nldd-split-button or nldd-list-item-segment needs no anchor: put the menu in its `popup` slot, or point its `popovertarget` at the menu, and it anchors and opens the menu itself. For suggestions under a search field, use the `suggestions` slot of nldd-search-field. For another menu you open yourself, set the `anchorElement` property instead. It positions the same way, without the toggle.
  * @attr {Function} filterFn - Custom filter function (query, item) => boolean.
  * @attr {object} translations - Override one or more translation keys.
  *
@@ -146,6 +146,75 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 */
 	@property({ attribute: false })
 	anchorElement: Element | null = null;
+
+	/**
+	 * @internal Shows the items in place instead of in a popover, for a field
+	 * that puts its options in a sheet of its own. What opens, positions and
+	 * closes the popover then does nothing; filtering, the highlight, the empty
+	 * text and what a screen reader hears work as they do in the popover.
+	 */
+	get _inline(): boolean {
+		return this.hasAttribute('data-inline');
+	}
+
+	set _inline(inline: boolean) {
+		if (inline === this._inline) return;
+		if (inline && this.matches(':popover-open')) this.hidePopover();
+		this.toggleAttribute('data-inline', inline);
+		if (inline) {
+			this.removeAttribute('popover');
+			this._startInline();
+		} else {
+			this._itemsObserver.disconnect();
+			this._clearHighlight();
+			this.setAttribute('popover', '');
+			this._claimItems();
+		}
+	}
+
+	/**
+	 * @internal The field was opened with a tap, and its options are chosen with
+	 * one: a tap then highlights nothing.
+	 */
+	get _byTap(): boolean {
+		return this.hasAttribute('data-by-tap');
+	}
+
+	set _byTap(byTap: boolean) {
+		this.toggleAttribute('data-by-tap', byTap);
+	}
+
+	/** @internal Puts a check mark on the chosen option, as it always does inline. */
+	get _marksChoice(): boolean {
+		return this._withCheckMark;
+	}
+
+	set _marksChoice(marks: boolean) {
+		if (marks === this._withCheckMark) return;
+		this._withCheckMark = marks;
+		this._claimItems();
+	}
+
+	private _withCheckMark = false;
+
+	/** @internal More than one option can be chosen, as in nldd-token-field. */
+	@property({ attribute: false })
+	_multiple = false;
+
+	/** The enter and move events a tap brings along are not a pointer moving. */
+	private get _ignoresHover(): boolean {
+		return isTouchMode() || (this._byTap && isTapMode());
+	}
+
+	/** What an open does for a popover, without the placing. */
+	private _startInline(): void {
+		this._pointerAtRest = true;
+		this._updateGroupVisibility();
+		this._updateDividerVisibility();
+		this._updateEmptyState();
+		this._claimItems();
+		this._itemsObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+	}
 
 	/**
 	 * Maximum number of visible items before the menu scrolls.
@@ -622,7 +691,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (this._pointerAtRest) return;
 		// Touch suppress: synthesised mouseenter from touch (e.g. lifting
 		// after a scroll gesture on a long menu) shouldn't paint a highlight.
-		if (isTouchMode()) return;
+		if (this._ignoresHover) return;
 		const item = (event.target as Element).closest('nldd-menu-item') as NLDDMenuItem | null;
 		if (!item) return;
 		this._activateItem(item);
@@ -742,7 +811,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			this._pointerAtRest = false;
 			// Its mouseenter was passed over, so the item takes over now.
 			const entered = (event.target as Element).closest('nldd-menu-item') as NLDDMenuItem | null;
-			if (entered && !isTouchMode()) this._activateItem(entered);
+			if (entered && !this._ignoresHover) this._activateItem(entered);
 		}
 		const item = this._hoverOpenItem;
 		if (!item || !event.composedPath().includes(item)) return;
@@ -954,7 +1023,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	private _pressedByTouch = false;
 	private _notePress = (event: Event): void => {
 		this._pressedByTouch = event.type === 'pointerdown' && (event as PointerEvent).pointerType === 'touch';
-		if (!this._pressedByTouch) return;
+		if (!this._pressedByTouch || this._byTap) return;
 		// The press highlight of a tap is :active, which ends when the finger
 		// lifts, before the click selects: the item went dark between press and
 		// hold. Highlighted from the press, it stays lit until the menu closes.
@@ -1104,7 +1173,9 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			// Auto-id so submenu openers can reference us via aria-controls.
 			this.id = `nldd-menu-${NLDDMenu._menuIdCounter++}`;
 		}
-		if (!this.hasAttribute('popover')) {
+		if (this._inline) {
+			this._startInline();
+		} else if (!this.hasAttribute('popover')) {
 			this.setAttribute('popover', '');
 		}
 		this.addEventListener('beforetoggle', this._handleBeforeToggle);
@@ -1215,7 +1286,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 
 	// — Internal helpers ——————————————————————————————————————————————————————
 
-	private _getVisibleItems(): NLDDMenuItem[] {
+	/** @internal Also for a field that adds an option of its own around these. */
+	_getVisibleItems(): NLDDMenuItem[] {
 		// Light-DOM querySelectorAll returns ALL menu-item descendants — items
 		// inside nested submenus included. Filter to items that belong directly
 		// to this menu (closest enclosing nldd-menu === this), so navigation
@@ -1442,7 +1514,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		clearTimeout(this._announceResultsTimer);
 		this._announceResultsTimer = window.setTimeout(() => {
 			this._announceResultsTimer = 0;
-			if (!this.isConnected || !this.matches(':popover-open')) return;
+			if (!this.isConnected || !(this._inline || this.matches(':popover-open'))) return;
 			const count = Array.from(this.querySelectorAll('nldd-menu-item:not([hidden])'))
 				.filter((item) => item.closest('nldd-menu') === this).length;
 			let text: string;
@@ -1965,6 +2037,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const checkColumn = this.variant === 'menu' && own.some(item => item.type === 'checkbox' || item.type === 'radio');
 		own.forEach(item => {
 			item.checkColumn = checkColumn;
+			item.marksSelected = this._inline || this._withCheckMark;
 		});
 	};
 
@@ -2071,8 +2144,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * anchor's side: close to the button, with the choices before it still in
 	 * view. Only the menu's own scroller moves: `scrollIntoView` would scroll
 	 * the page behind it as well.
+	 *
+	 * @internal Also called by nldd-combo-box.
 	 */
-	private _scrollToItem(selected: NLDDMenuItem | undefined): void {
+	_scrollToItem(selected: NLDDMenuItem | undefined): void {
 		const scroller = this.shadowRoot?.querySelector<HTMLElement>('.menu__scroller');
 		if (!scroller || !selected || scroller.scrollHeight <= scroller.clientHeight) return;
 		const item = selected.getBoundingClientRect();

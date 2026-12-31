@@ -1,6 +1,8 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './token-field.js';
+import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
 import { loadTokens } from '../../../test-tokens.js';
 
 type TokenFieldEl = HTMLElement & {
@@ -13,6 +15,12 @@ type TokenFieldEl = HTMLElement & {
 	setCustomValidity(message: string): void;
 	internals: ElementInternals;
 };
+
+// The menu under the field: on a small screen the options are in a sheet, which
+// token-field.sheet.test.ts covers.
+const ownViewport = { width: window.innerWidth, height: window.innerHeight };
+beforeAll(() => page.viewport(1280, 800));
+afterAll(() => page.viewport(ownViewport.width, ownViewport.height));
 
 describe('nldd-token-field', () => {
 	let el: TokenFieldEl;
@@ -831,6 +839,79 @@ describe('nldd-token-field no-filter', () => {
 		expect(item.hasAttribute('hidden')).toBe(true);
 	});
 
+	it('keeps the input with no-filter when a search brings nothing', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field no-filter accessible-label="Tags"><nldd-menu><nldd-menu-item text="Een" value="1"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		input.focus();
+		el.querySelector('nldd-menu')!.replaceChildren();
+		await waitForUpdate(el);
+		await waitForUpdate(el);
+		expect(el.shadowRoot!.activeElement).toBe(input);
+	});
+
+	it('shows a hidden option again once it stands for another value', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field no-filter values="nl" accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="Italië" value="it"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		const [first, second] = el.querySelectorAll('nldd-menu-item');
+		await expect.poll(() => first.hidden).toBe(true);
+		Object.assign(first, { text: 'Frankrijk', value: 'fr' });
+		Object.assign(second, { text: 'Nederland', value: 'nl' });
+		await expect.poll(() => [first.hidden, second.hidden]).toEqual([false, true]);
+	});
+
+	it('keeps the highlight when another option gets another text', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field no-filter accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="België" value="be"></nldd-menu-item><nldd-menu-item text="Duitsland" value="de"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const items = [...el.querySelectorAll('nldd-menu-item')];
+		const highlighted = () => items.filter((item) => item.hasAttribute('highlighted')).map((item) => item.value);
+		items[2].text = 'Duitsland (4)';
+		await waitForUpdate(el);
+		expect(highlighted()).toEqual([]);
+		expect(input.ariaActiveDescendantElement ?? null).toBeNull();
+		const press = () => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		input.focus();
+		press();
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		await expect.poll(highlighted).toEqual(['nl']);
+		press();
+		await expect.poll(highlighted).toEqual(['be']);
+		items[2].text = 'Duitsland (5)';
+		await waitForUpdate(el);
+		expect(highlighted()).toEqual(['be']);
+	});
+
+	it('says the option that is highlighted once the app renamed the one before', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="Duitsland" value="de"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const [first, second] = el.querySelectorAll('nldd-menu-item');
+		input.focus();
+		input.value = 'land';
+		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		await expect.poll(() => input.ariaActiveDescendantElement ?? null).toBe(first);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		first.text = 'Oranje';
+		await expect.poll(() => first.hidden).toBe(true);
+		await expect.poll(() => input.ariaActiveDescendantElement ?? null).toBe(second);
+		expect(second.hasAttribute('highlighted')).toBe(true);
+	});
+
+	it('takes the highlight off an option that becomes a chosen value', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field no-filter values="it" accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="Duitsland" value="de"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const [first, second] = el.querySelectorAll('nldd-menu-item');
+		input.focus();
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		await expect.poll(() => input.ariaActiveDescendantElement ?? null).toBe(first);
+		Object.assign(first, { text: 'Italië', value: 'it' });
+		await expect.poll(() => first.hidden).toBe(true);
+		expect(first.hasAttribute('highlighted')).toBe(false);
+		await expect.poll(() => input.ariaActiveDescendantElement ?? null).toBe(second);
+	});
+
 	it('leaves the option visible with no-filter', async () => {
 		const item = await typeServerQuery('no-filter');
 		expect(item.hasAttribute('hidden')).toBe(false);
@@ -991,6 +1072,114 @@ describe('nldd-token-field: active descendant on a choice', () => {
 
 		expect(el.values).toEqual(['nl']);
 		expect(atHide).toBeNull();
+		cleanup(el);
+	});
+});
+
+describe('nldd-token-field opened with a tap, with the menu under the field', () => {
+	let el: TokenFieldEl;
+
+	beforeEach(_resetInputModalityForTesting);
+	afterEach(() => {
+		cleanup(el);
+		_resetInputModalityForTesting();
+	});
+
+	it('highlights nothing, and Enter takes only an option typed in full', async () => {
+		el = await fixture('<nldd-token-field accessible-label="Landen"><nldd-menu><nldd-menu-item value="ne" text="Niger"></nldd-menu-item><nldd-menu-item value="ng" text="Nigeria"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('input')!;
+		input.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, composed: true }));
+		const type = async (value: string) => {
+			input.focus();
+			input.value = value;
+			input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+			await vi.waitFor(() => expect(el._isOpen).toBe(true));
+			await waitForUpdate(el);
+			expect(el.querySelector('[highlighted]')).toBeNull();
+			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true }));
+			await vi.waitFor(() => expect(el._isOpen).toBe(false));
+		};
+		await type('nig');
+		expect(el.values).toEqual([]);
+		await type('niger');
+		expect(el.values).toEqual(['ne']);
+	});
+});
+
+describe('nldd-token-field: a composition', () => {
+	it('chooses nothing on the Enter that accepts it', async () => {
+		const el = await fixture<HTMLElement>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		input.focus();
+		input.value = 'ned';
+		input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		const onChange = vi.fn();
+		el.addEventListener('change', onChange);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		await expect.poll(() => el.querySelector('nldd-menu-item')!.hasAttribute('highlighted')).toBe(true);
+		const enter = (init: KeyboardEventInit) => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init }));
+		enter({ isComposing: true });
+		enter({ keyCode: 229 } as KeyboardEventInit);
+		expect(onChange).not.toHaveBeenCalled();
+		enter({});
+		await expect.poll(() => onChange.mock.calls.length).toBe(1);
+		cleanup(el);
+	});
+});
+
+describe('nldd-token-field: another menu while the first is open', () => {
+	it('opens the same one again after it was away for a moment', async () => {
+		const el = await fixture<HTMLElement>('<nldd-token-field no-filter accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const menu = el.querySelector('nldd-menu')!;
+		input.focus();
+		await userEvent.keyboard('n');
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		menu.remove();
+		await expect.poll(() => el.shadowRoot!.querySelector('input')?.getAttribute('aria-expanded') ?? 'false').toBe('false');
+		el.append(menu);
+		await waitForUpdate(el);
+		el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!.focus();
+		await userEvent.keyboard('e');
+		await expect.poll(() => menu.matches(':popover-open')).toBe(true);
+		cleanup(el);
+	});
+
+	it('opens the new one on typing', async () => {
+		const el = await fixture<HTMLElement>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const type = (text: string) => {
+			input.value = text;
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		};
+		input.focus();
+		type('n');
+		await expect.poll(() => el.querySelector('nldd-menu')!.matches(':popover-open')).toBe(true);
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		const next = document.createElement('nldd-menu');
+		next.innerHTML = '<nldd-menu-item text="Nepal" value="np"></nldd-menu-item>';
+		el.querySelector('nldd-menu')!.replaceWith(next);
+		await waitForUpdate(el);
+		type('ne');
+		await expect.poll(() => next.matches(':popover-open')).toBe(true);
+		cleanup(el);
+	});
+});
+
+describe('nldd-token-field – closed again within a frame', () => {
+	it('marks no option in a menu that is closed by then', async () => {
+		const el = await fixture<HTMLElement>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const field = el as unknown as { _handleMenuToggle(open: boolean): void; _activeOption: Element | null };
+		field._handleMenuToggle(true);
+		field._handleMenuToggle(false);
+		await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+		expect(field._activeOption).toBeNull();
+		expect(el.querySelector('[highlighted]')).toBeNull();
 		cleanup(el);
 	});
 });

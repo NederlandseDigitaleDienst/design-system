@@ -1320,4 +1320,25 @@ describe('nldd-toolbar – gap', () => {
 		await waitForUpdate(el);
 		expect(gap(el)).toBe('4px');
 	});
+
+	it('gives a title its full width again when an item comes in beside it', async () => {
+		el = await fixture(`
+			<div style="width: 1000px">
+				<nldd-toolbar>
+					<nldd-toolbar-item slot="start" style="display: none"><button style="width: 44px">Terug</button></nldd-toolbar-item>
+					<nldd-toolbar-title slot="start" text="NLDD Designsysteem" min-width="0" max-width="400px"></nldd-toolbar-title>
+					<nldd-toolbar-item slot="center"><button style="width: 480px">Zoeken</button></nldd-toolbar-item>
+					<nldd-toolbar-item slot="end"><button style="width: 120px">Thema</button></nldd-toolbar-item>
+				</nldd-toolbar>
+			</div>
+		`);
+		await waitForUpdate(el);
+		const title = el.querySelector('nldd-toolbar-title')!.shadowRoot!.querySelector('.toolbar__title')!;
+		const text = document.createRange();
+		text.selectNodeContents(title);
+		el.querySelector<HTMLElement>('nldd-toolbar-item[slot="start"]')!.style.display = '';
+		el.style.width = '1200px';
+		await new Promise(resolve => setTimeout(resolve, 200));
+		expect(title.getBoundingClientRect().width).toBeCloseTo(text.getBoundingClientRect().width, 2);
+	});
 });

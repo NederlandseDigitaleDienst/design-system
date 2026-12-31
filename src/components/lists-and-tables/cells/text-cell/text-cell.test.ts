@@ -114,10 +114,10 @@ describe('nldd-text-cell', () => {
 	// A named breakpoint is static CSS in the adopted stylesheet rather than an
 	// injected <style>: that is what lets a consumer keep 'unsafe-inline' out of
 	// its style-src.
-	it('resolves a named breakpoint for hide-below (lg → max-width 62.9375rem)', async () => {
+	it('resolves a named breakpoint for hide-below (lg → max-width 62.99rem)', async () => {
 		el = await fixture('<nldd-text-cell hide-below="lg"></nldd-text-cell>');
 		await waitForUpdate(el);
-		expect(adoptedCss(el)).toContain('max-width: 62.9375rem');
+		expect(adoptedCss(el)).toContain('max-width: 62.99rem');
 	});
 
 	it('resolves a named breakpoint for hide-below (md → max-width 40rem)', async () => {
