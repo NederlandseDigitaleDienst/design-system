@@ -310,7 +310,7 @@ nldd-rich-text dl {
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	@container (min-width: 40.0625rem) {
+	@container (min-width: 40.01rem) {
 		grid-template-columns: var(--_rich-text-dt-width) minmax(0, 1fr);
 	}
 }
@@ -319,7 +319,7 @@ nldd-rich-text dt {
 	font-weight: var(--primitives-font-weight-body-bold);
 	overflow-wrap: break-word;
 
-	@container (min-width: 40.0625rem) {
+	@container (min-width: 40.01rem) {
 		grid-column: 1;
 	}
 }
@@ -329,7 +329,7 @@ nldd-rich-text dd {
 	overflow-wrap: break-word;
 	text-wrap: pretty;
 
-	@container (min-width: 40.0625rem) {
+	@container (min-width: 40.01rem) {
 		grid-column: 2;
 	}
 }
@@ -345,7 +345,7 @@ nldd-rich-text dd + dt {
    its row with that group-starting dt, so it needs the same top margin to
    stay aligned. */
 nldd-rich-text dd + dt + dd {
-	@container (min-width: 40.0625rem) {
+	@container (min-width: 40.01rem) {
 		margin-top: var(--_rich-text-dl-gap);
 	}
 }

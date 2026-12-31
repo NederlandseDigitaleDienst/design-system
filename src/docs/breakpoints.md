@@ -6,18 +6,18 @@ Het designsysteem definieert vijf vaste breakpoints die door alle responsive com
 | ------- | -------- | ------------- | ------------------------------------------------- |
 | `smMin` | `320px`  | `20rem`       | Kleinste ondersteunde viewport (kleine telefoons) |
 | `smMax` | `640px`  | `40rem`       | Bovengrens van het sm-bereik                      |
-| `mdMin` | `641px`  | `40.0625rem`  | Ondergrens van het md-bereik (tablets)            |
-| `mdMax` | `1007px` | `62.9375rem`  | Bovengrens van het md-bereik                      |
+| `mdMin` | `641px`  | `40.01rem`    | Ondergrens van het md-bereik (tablets)            |
+| `mdMax` | `1007px` | `62.99rem`    | Bovengrens van het md-bereik                      |
 | `lgMin` | `1008px` | `63rem`       | Ondergrens van het lg-bereik (desktops en breder) |
 
-De componenten schrijven hun queries in `rem`. Met paginazoom rekent Safari de breedte van een container in gezoomde pixels, waardoor een query in `px` een smalle container voor een brede aanziet. Een query in `rem` schaalt mee. Bij de standaardlettergrootte van 16px zijn de twee gelijk. Wie een grotere standaardlettergrootte instelt, krijgt de smallere indeling eerder.
+De componenten schrijven hun queries in `rem`. Met paginazoom rekent Safari de breedte van een container in gezoomde pixels, waardoor een query in `px` een smalle container voor een brede aanziet. Een query in `rem` schaalt mee. Bij de standaardlettergrootte van 16px gaan de twee op dezelfde hele pixel in. Wie een grotere standaardlettergrootte instelt, krijgt de smallere indeling eerder.
 
 ## Gebruik in CSS
 
 In `@media` of `@container` query conditions moeten altijd **letterlijke waardes** staan — CSS-spec staat geen `var(--…)` toe in query conditions. Componenten in het designsysteem schrijven dus expliciet:
 
 ```css
-@media (min-width: 40.0625rem) { … } /* mdMin */
+@media (min-width: 40.01rem) { … } /* mdMin */
 @container (min-width: 63rem) { … }  /* lgMin */
 ```
 
