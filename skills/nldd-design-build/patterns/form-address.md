@@ -109,10 +109,10 @@ Zijn de postcode en het huisnummer ingevuld, dan staat het adres eronder:
       </nldd-form-field>
       <nldd-text slot="help-text">
         <p>
-          <strong>Voorbeeldstraat 12, 1234 AB Voorbeeldstad</strong>
+          <strong>Voorbeeldstraat 12, 1234 AB Voorbeeldstad</strong>&nbsp;
           <nldd-button
             appearance="accent-transparent"
-            size="xs"
+            size="inherit"
             text="Wijzigen"
           ></nldd-button>
         </p>
@@ -284,16 +284,16 @@ Staat het adres al vast, dan is het tekst en geen vraag:
       size="display-4"
     ></nldd-title>
 
-    <nldd-text
-      text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"
-    ></nldd-text>
-    <nldd-text
-      color="secondary"
-      text="Dit adres hebben we van je gemeente. Klopt het niet, geef dan een verhuizing door bij je gemeente."
-    ></nldd-text>
+    <nldd-form-field
+      help-text="Dit adres hebben we van je gemeente. Klopt het niet, geef dan een verhuizing door bij je gemeente."
+    >
+      <nldd-text text="Voorbeeldstraat 12, 1234 AB Voorbeeldstad"></nldd-text>
+    </nldd-form-field>
   </nldd-form-section>
 </nldd-form>
 ```
+
+**Zet de tekst in een [`nldd-form-field`](../../nldd-design/reference.md#nldd-form-field) zonder `label`.** De uitleg is dan de hulptekst, zoals bij elk ander veld. Losse teksten in een formulier staan net zo ver uit elkaar als twee vragen.
 
 **Zeg eronder wat iemand kan doen als het niet klopt.** Hoe dat werkt, staat bij [start](form-start.md). Mag iemand een ander adres opgeven, zoals een postadres, dan is dat een eigen vraag.
 
