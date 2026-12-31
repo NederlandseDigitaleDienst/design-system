@@ -36,6 +36,7 @@
  */
 
 import { LitElement } from 'lit';
+import { deferFocus } from '../../../utilities/focus-defer.js';
 import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
@@ -157,6 +158,14 @@ export class NLDDCard extends withTranslations(LitElement, nlddCardTranslations)
 		this.removeEventListener('pointerdown', this._onPointerDown);
 		this._clearPressed();
 		super.disconnectedCallback();
+	}
+
+	/** To the link or button the card is, and else to the card itself. */
+	override focus(options?: FocusOptions): void {
+		if (deferFocus(this, options)) return;
+		const action = this.shadowRoot?.querySelector<HTMLElement>('.card__action');
+		if (action) action.focus(options);
+		else super.focus(options);
 	}
 
 	override render() {
