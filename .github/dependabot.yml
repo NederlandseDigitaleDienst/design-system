@@ -40,7 +40,7 @@ updates:
     # Without a prefix Dependabot writes "Bump x from 1 to 2", which
     # .releaserc.json treats as an unrecognised type and releases as a patch.
     # This repo squash-merges, so that title lands on main verbatim. The split
-    # follows CLAUDE.md's criterion - does the bump change what consumers get?
+    # follows AGENTS.md's criterion - does the bump change what consumers get?
     # `dependencies` reach consumers either way (bundled into dist/, or
     # installed alongside it - the module build leaves lit and @floating-ui/dom
     # as imports), so `build` (patch); devDependencies are build tooling
@@ -68,7 +68,7 @@ updates:
           - patch
     # The release-notes preset stays on 10.2.1, pinned in package.json and in
     # `overrides` (#220). The release notes are meant to be only the version
-    # heading (see Changelog in CLAUDE.md), and .releaserc.json gets there by
+    # heading (see Changelog in AGENTS.md), and .releaserc.json gets there by
     # hiding every type and recognizing no breaking change. Preset 10.4.1
     # detects a `!` header on its own and lists that commit anyway. (The
     # earlier reason, writer 8 making generateNotes fail on 10.4, is gone:

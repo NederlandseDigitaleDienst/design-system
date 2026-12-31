@@ -55,7 +55,7 @@ test('throws on a changelog without any version block', () => {
 
 test('handwritten sections above the newest block do not shadow it', () => {
 	// Manual entries go above the newest version block as `###` sections, per
-	// CLAUDE.md. Only a stray `##` would be picked up in their place.
+	// AGENTS.md. Only a stray `##` would be picked up in their place.
 	const changelog = `${preamble}### Added\n- iets handmatigs\n\n${newStyle('0.8.91', '0.8.90', '2026-09-20')}\n`;
 	assert.equal(parseReleaseDate(changelog), '2026-09-20');
 });
