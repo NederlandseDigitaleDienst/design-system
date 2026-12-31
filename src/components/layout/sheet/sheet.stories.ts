@@ -28,6 +28,7 @@ export default {
 		height: '',
 		placement: 'right',
 		accessibleLabel: '',
+		noLightDismiss: false,
 		open: false,
 	},
 	argTypes: {
@@ -51,6 +52,12 @@ export default {
 			control: 'text',
 			description: 'Toegankelijke naam van de sheet. Zonder label neemt de sheet de tekst van zijn titelbalk over.',
 			table: { defaultValue: { summary: 'titelbalk, anders "Venster"' } },
+		},
+		noLightDismiss: {
+			name: 'no-light-dismiss',
+			control: 'boolean',
+			description: 'Een klik naast de sheet sluit hem niet. Escape en de sluitknop blijven werken.',
+			table: { defaultValue: { summary: false } },
 		},
 		open: {
 			control: 'boolean',
@@ -92,6 +99,7 @@ const Template = (args: Record<string, any>) => {
 			height=${args.height || nothing}
 			placement=${args.placement}
 			accessible-label=${args.accessibleLabel || nothing}
+			?no-light-dismiss=${args.noLightDismiss}
 			?open=${args.open}
 			@open=${() => updateArgs({ open: true })}
 			@close=${() => updateArgs({ open: false })}

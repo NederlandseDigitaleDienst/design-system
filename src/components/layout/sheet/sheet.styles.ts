@@ -218,4 +218,10 @@ export const sheetStyles = css`
 		flex-shrink: 1;
 		flex-basis: 0;
 	}
+
+	/* The sheet takes its height from them here, so theirs has to count. */
+	:host([height="fit-content"]) ::slotted(nldd-page),
+	:host([height="fit-content"]) ::slotted(nldd-container) {
+		flex-basis: auto;
+	}
 `;
