@@ -11,6 +11,7 @@
  * request) is left to the browser, as an ordinary navigation.
  */
 
+import { focusTitle } from './focus-title.js';
 import loaders from 'virtual:site-components';
 import { fragmentId } from './fragment.js';
 
@@ -157,16 +158,6 @@ async function settle(
 		if (shown.length) focusPane(shown[shown.length - 1]!);
 	}
 	document.dispatchEvent(new CustomEvent('site-navigate', { detail: { main } }));
-}
-
-export function focusTitle(main: Element): void {
-	const heading = main.querySelector<HTMLElement>('#pagina-titel :is(h1, h2)') ?? main.querySelector<HTMLElement>('nldd-page');
-	if (!heading) return;
-	heading.tabIndex = -1;
-	// Focus is there to announce the page, not to show where you are: no ring.
-	// nldd-title leaves it out on a heading; this is for the page.
-	const noRing: FocusOptions = { preventScroll: true, focusVisible: false };
-	heading.focus(noRing);
 }
 
 let pending: AbortController | null = null;

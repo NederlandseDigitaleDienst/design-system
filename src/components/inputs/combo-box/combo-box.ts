@@ -334,9 +334,15 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		before?.removeEventListener('keydown', this._handleMenuKeydown);
 		// On a small screen the sheet comes with the menu.
 		this.requestUpdate();
+		if (!this._menu) {
+			this._isOpen = false;
+			this._activeOption = null;
+			return;
+		}
 		// Focus stays on the input — default menu behavior (no auto-focus-item).
-		this._menu!.maxItems = this.maxItems;
-		this._menu!.addEventListener('keydown', this._handleMenuKeydown);
+		this._menu.maxItems = this.maxItems;
+		this._menu.addEventListener('keydown', this._handleMenuKeydown);
+		this._sheet.handleMenuChange();
 
 		// First time the menu is wired up, derive a missing text from the
 		// matching item. Covers the common case where the consumer renders

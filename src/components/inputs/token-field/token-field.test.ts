@@ -850,6 +850,15 @@ describe('nldd-token-field no-filter', () => {
 		expect(el.shadowRoot!.activeElement).toBe(input);
 	});
 
+	it('shows a hidden option again once it stands for another value', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field no-filter values="nl" accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="Italië" value="it"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		const [first, second] = el.querySelectorAll('nldd-menu-item');
+		await expect.poll(() => first.hidden).toBe(true);
+		Object.assign(first, { text: 'Frankrijk', value: 'fr' });
+		Object.assign(second, { text: 'Nederland', value: 'nl' });
+		await expect.poll(() => [first.hidden, second.hidden]).toEqual([false, true]);
+	});
+
 	it('leaves the option visible with no-filter', async () => {
 		const item = await typeServerQuery('no-filter');
 		expect(item.hasAttribute('hidden')).toBe(false);

@@ -42,6 +42,8 @@ export function focusAfterEntrance(dialog: HTMLDialogElement, target: HTMLElemen
 	const finish = (event?: Event): void => {
 		// animationend bubbles: only the dialog's own counts.
 		if (event && event.target !== dialog) return;
+		// Of an earlier close: the dialog moved in the DOM and is open again.
+		if (event?.type === 'close' && dialog.open) return;
 		window.clearTimeout(timer);
 		dialog.removeEventListener('animationend', finish);
 		dialog.removeEventListener('close', finish);

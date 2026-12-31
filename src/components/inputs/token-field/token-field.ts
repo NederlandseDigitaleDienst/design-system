@@ -830,7 +830,13 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		const before = this._menu;
 		if (!this._list.connect(this.shadowRoot?.querySelector('slot'))) return;
 		before?.removeEventListener('keydown', this._handleMenuKeydown);
-		this._menu!.addEventListener('keydown', this._handleMenuKeydown);
+		if (!this._menu) {
+			this._isOpen = false;
+			this._activeOption = null;
+			return;
+		}
+		this._menu.addEventListener('keydown', this._handleMenuKeydown);
+		this._sheet.handleMenuChange();
 		this._hideSelectedMenuItems();
 	}
 
@@ -932,7 +938,9 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 			this._sheet.handleItemsChange();
 			return;
 		}
-		this._hideSelectedMenuItems();
+		// An option with another value can be one that is hidden, for the old value.
+		if (records.some((record) => record.attributeName === 'text' || record.attributeName === 'value')) this._syncMenuItems();
+		else this._hideSelectedMenuItems();
 		if (!this._menu || this.shadowRoot?.activeElement !== this._input) return;
 		if (this._list.isOpen) {
 			if (!this._list.hasVisibleItems) this._closeMenu();

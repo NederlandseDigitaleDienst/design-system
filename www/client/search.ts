@@ -7,7 +7,7 @@
 
 import type { NLDDSearch } from '../../src/components/navigation/search/search.js';
 import type { NLDDListItem } from '../../src/components/lists-and-tables/list-item/list-item.js';
-import { focusTitle } from './navigate.js';
+import { focusTitle } from './focus-title.js';
 import { findPages, type SearchPage } from './search-match.js';
 import { forgetPages, recentPages, refreshPages, rememberPage, type RecentPage } from './search-recent.js';
 

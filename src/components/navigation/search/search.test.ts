@@ -220,6 +220,18 @@ describe('nldd-search', () => {
 		await vi.waitFor(() => expect(el.open).toBe(false));
 	});
 
+	it('still closes when it is hidden after it was moved while open', async () => {
+		await mount();
+		await open();
+		const box = document.createElement('div');
+		el.parentElement!.append(box);
+		box.append(el);
+		await settle();
+		expect(el.open).toBe(true);
+		box.style.display = 'none';
+		await vi.waitFor(() => expect(el.open).toBe(false));
+	});
+
 	it('leaves no room for the results while there are none', async () => {
 		await mount('<p>Nog geen lijst</p>');
 		el.show();

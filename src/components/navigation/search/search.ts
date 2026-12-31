@@ -204,6 +204,8 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		this.addEventListener('open', this._handleOpen);
 		this.addEventListener('close', this._handleClose);
 		this._watchOptions();
+		// Moved in the DOM while open: no `open` event comes.
+		if (this.open) this._watchShown();
 	}
 
 	override disconnectedCallback(): void {
@@ -388,6 +390,10 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 	// — Overlay —————————————————————————————————————————————————————————————
 
+	private _watchShown(): void {
+		if (this._modalOverlay.dialog) this._shownObserver.observe(this._modalOverlay.dialog);
+	}
+
 	private _handleOpen = (event: Event): void => {
 		if (event.target !== this) return;
 		this._hasMoved = false;
@@ -395,7 +401,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		this._keyboardHeight.start();
 		const body = this.shadowRoot!.querySelector('.search__body');
 		if (body) for (const fade of this._fades) fade.observeContent([body]);
-		if (this._modalOverlay.dialog) this._shownObserver.observe(this._modalOverlay.dialog);
+		this._watchShown();
 		this._syncTrigger();
 		this._active.reset();
 		void this.updateComplete.then(() => this._field?.updateComplete).then(() => {

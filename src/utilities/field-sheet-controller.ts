@@ -143,6 +143,8 @@ export class FieldSheetController implements ReactiveController {
 
 	/** The sheet goes while it is open, and the focus was in it. */
 	private _leave(): void {
+		// Also when it was closing already: its end would come during the next one.
+		this.element?.drop();
 		this.handleClosed();
 		void this._host.updateComplete.then(() => this._host.focus());
 	}
@@ -164,22 +166,23 @@ export class FieldSheetController implements ReactiveController {
 		const { element, _host: host, _parts: parts } = this;
 		if (!parts.list.menu || !element || this.isOpen || host.disabled) return;
 		this.isOpen = true;
+		// Before the sheet hears anything: its options have to be there to scroll to.
+		host.requestUpdate();
 		// A list from a server still belongs to what was typed last.
 		this.query = query || (host.noFilter ? this.query : '');
 		element.value = this.query;
 		this.noteOpening();
 		this.filter(this.query);
 		parts.markChosen();
-		this.sync();
+		this._sync();
 		element.show();
-		host.requestUpdate();
 		if (query) parts.emitInput(query);
 	}
 
 	/** The search field is there: it can say which option is active. */
 	handleReady = (): void => {
 		this._parts.ready?.();
-		this.sync();
+		this._sync();
 		this._host.requestUpdate();
 	};
 
@@ -236,29 +239,38 @@ export class FieldSheetController implements ReactiveController {
 	setQuery(query: string, active?: NLDDMenuItem): void {
 		this.query = query;
 		if (this.element) this.element.value = query;
-		this.clear();
+		this._clear();
 		this.filter(query);
 		if (active && !this._host._byTap) {
 			this._parts.list.clearHighlight();
 			active.setAttribute('highlighted', '');
 		}
-		this.sync();
+		this._sync();
 		this._host.requestUpdate();
 	}
 
 
 	// — Options ————————————————————————————————————————————————————————————————
 
+	/** Another menu took the place of the one in the sheet. */
+	handleMenuChange(): void {
+		const { menu } = this._parts.list;
+		if (!this.isOpen || !menu) return;
+		menu._byTap = this._host._byTap;
+		this.filter(this.query);
+		this.handleItemsChange();
+	}
+
 	/** Options came, went or changed, as a server sends them. */
 	handleItemsChange(): void {
 		this._parts.markChosen();
-		this.sync();
+		this._sync();
 		this._parts.list.menu?._announceResults();
 	}
 
 	/** Keeps the highlight on an option on screen, so Enter picks something.
 	 *  After a tap there is none, and Enter only puts the keyboard away. */
-	sync(): void {
+	private _sync(): void {
 		const { list } = this._parts;
 		const { menu } = list;
 		if (!menu) return;
@@ -267,7 +279,7 @@ export class FieldSheetController implements ReactiveController {
 			this._host.requestUpdate();
 		}
 		if (this._host._byTap) {
-			this.clear();
+			this._clear();
 			return;
 		}
 		const items = menu._getVisibleItems();
@@ -289,7 +301,7 @@ export class FieldSheetController implements ReactiveController {
 		});
 	}
 
-	clear(): void {
+	private _clear(): void {
 		this._parts.list.clearHighlight();
 		this._customOption?.removeAttribute('highlighted');
 		this._host._activeOption = null;

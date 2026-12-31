@@ -66613,7 +66613,7 @@
                   }
                 }
               ],
-              "description": "Takes the menu in `slot`, if it is another one than it has."
+              "description": "Takes the menu in `slot`, if it is another one than it has, or lets go of\none that went."
             },
             {
               "kind": "method",
@@ -66991,6 +66991,16 @@
             },
             {
               "kind": "method",
+              "name": "handleMenuChange",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Another menu took the place of the one in the sheet."
+            },
+            {
+              "kind": "method",
               "name": "handleItemsChange",
               "return": {
                 "type": {
@@ -67001,7 +67011,8 @@
             },
             {
               "kind": "method",
-              "name": "sync",
+              "name": "_sync",
+              "privacy": "private",
               "return": {
                 "type": {
                   "text": "void"
@@ -67011,7 +67022,8 @@
             },
             {
               "kind": "method",
-              "name": "clear",
+              "name": "_clear",
+              "privacy": "private",
               "return": {
                 "type": {
                   "text": "void"

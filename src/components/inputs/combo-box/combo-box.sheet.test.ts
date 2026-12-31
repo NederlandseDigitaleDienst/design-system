@@ -41,6 +41,10 @@ describe('nldd-combo-box on a small screen', () => {
 		await expect.poll(() => active() ?? null).not.toBeNull();
 		await expect.poll(() => sheet().input!.getRootNode() instanceof ShadowRoot && sheet().shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
 	};
+	const type = (text: string): void => {
+		sheet().input!.value = text;
+		sheet().input!.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+	};
 	const closed = (): Promise<void> => expect.poll(() => dialog().open).toBe(false) as unknown as Promise<void>;
 	const events = (): string[] => {
 		const seen: string[] = [];
@@ -389,5 +393,48 @@ describe('nldd-combo-box on a small screen', () => {
 			await open();
 			expect(dialog().matches(':modal')).toBe(true);
 		});
+	});
+
+	it('starts afresh after read-only took a sheet that was closing', async () => {
+		await render();
+		await open();
+		sheet().hide();
+		el.readonly = true;
+		await waitForUpdate(el);
+		el.readonly = false;
+		await waitForUpdate(el);
+		await open();
+		// Longer than a close may take.
+		await settle(1200);
+		expect(dialog().open).toBe(true);
+		expect(input().getAttribute('aria-expanded')).toBe('true');
+	});
+
+	it('scrolls to the choice after a search that found nothing', async () => {
+		await render('value="60"', `<nldd-menu>${Array.from({ length: 80 }, (_, i) => `<nldd-menu-item text="Optie ${i}" value="${i}"></nldd-menu-item>`).join('')}</nldd-menu>`);
+		await open();
+		await expect.poll(() => dialog().scrollTop).toBeGreaterThan(500);
+		type('zzz');
+		await settle(100);
+		sheet().hide();
+		await closed();
+		await open();
+		await expect.poll(() => dialog().scrollTop).toBeGreaterThan(500);
+	});
+
+	it('searches on in a menu that took the place of the other', async () => {
+		await render();
+		await open();
+		type('ned');
+		const next = document.createElement('nldd-menu');
+		next.innerHTML = '<nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="Spanje" value="es"></nldd-menu-item>';
+		menu().replaceWith(next);
+		await expect.poll(() => [...next.querySelectorAll('nldd-menu-item')].map((item) => item.hidden)).toEqual([false, true]);
+	});
+
+	it('is an ordinary field again when the menu goes', async () => {
+		await render('allow-custom');
+		menu().remove();
+		await expect.poll(() => input().inputMode).toBe('');
 	});
 });

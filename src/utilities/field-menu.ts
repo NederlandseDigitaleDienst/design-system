@@ -33,13 +33,15 @@ export class FieldMenu {
 		private readonly _on: FieldMenuHandlers,
 	) {}
 
-	/** Takes the menu in `slot`, if it is another one than it has.
+	/** Takes the menu in `slot`, if it is another one than it has, or lets go of
+	 *  one that went.
 	 *  @returns whether it did */
 	connect(slot: HTMLSlotElement | null | undefined): boolean {
 		const menu = slot?.assignedElements({ flatten: true })
 			.find((el) => el.tagName.toLowerCase() === 'nldd-menu') as NLDDMenu | undefined;
-		if (!menu || menu === this.menu) return false;
+		if ((menu ?? null) === this.menu) return false;
 		this.disconnect();
+		if (!menu) return true;
 		this.menu = menu;
 		menu.id = this._id;
 		menu.anchorElement = this._field;

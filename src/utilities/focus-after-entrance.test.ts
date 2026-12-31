@@ -58,6 +58,19 @@ describe('focusAfterEntrance', () => {
 		expect(document.activeElement).not.toBe(target);
 	});
 
+	it('waits on when the dialog closes and opens again at once, as on a move', async () => {
+		const target = mount(true);
+		dialog.close();
+		dialog.showModal();
+		focusAfterEntrance(dialog, target);
+		const stand = document.activeElement;
+		// The close event comes in a task of its own.
+		await new Promise((resolve) => { setTimeout(resolve, 50); });
+		expect(document.activeElement).toBe(stand);
+		end();
+		expect(document.activeElement).toBe(target);
+	});
+
 	it('leaves nothing behind when the dialog closes first', async () => {
 		const target = mount(true);
 		focusAfterEntrance(dialog, target);
