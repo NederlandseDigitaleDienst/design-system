@@ -112,6 +112,7 @@
  * @prop {File[]} files - The chosen files. Read-only: browsers forbid setting a file input's value, so there is no `value` attribute and no way to preselect a file.
  * @prop {string[]} paths - Where each of `files` sat, in the same order: its name, or for a file from a dropped folder the path from that folder down. Read-only.
  *
+ * @fires input - Right before `change`, with the same detail
  * @fires change - When the chosen files change, including a clear; detail: { files: File[], paths: string[] }
  */
 import { LitElement, type PropertyValues } from 'lit';
@@ -613,6 +614,10 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 		this._folderInput?.click();
 	}
 
+	/** @internal The native event crosses the shadow root, before the value is
+	 *  set; the component fires its own. */
+	public _stopNativeInput = (e: Event): void => e.stopPropagation();
+
 	/** @internal */
 	public _handleInputChange(e: Event): void {
 		e.stopPropagation();
@@ -793,6 +798,7 @@ export class NLDDFileField extends DescribedBy(FormAssociated(withTranslations(L
 	}
 
 	private _commit(): void {
+		this.emitFormEvent('input', { files: this._files, paths: this._paths });
 		this.emitFormEvent('change', { files: this._files, paths: this._paths });
 	}
 

@@ -5,6 +5,12 @@ import './validation-list.js';
 import '../form-field/form-field.js';
 import '../form/form.js';
 import '../../inputs/text-field/text-field.js';
+import '../../inputs/combo-box/combo-box.js';
+import '../../inputs/token-field/token-field.js';
+import '../../inputs/segmented-control/segmented-control.js';
+import '../../inputs/swatch-picker/swatch-picker.js';
+import '../../inputs/file-field/file-field.js';
+import '../../actions/menu/menu.js';
 import type { NLDDValidationItem, NLDDValidationList } from './validation-list.js';
 
 function item(root: ParentNode, id: string): NLDDValidationItem {
@@ -752,5 +758,47 @@ describe('nldd-form ruimt op wat het platform niet opruimt', () => {
 		const list = el.querySelector('nldd-validation-list') as NLDDValidationList;
 		expect(list.judging).toBe(true);
 		expect(item(el, 'email-required').unmet).toBe(true);
+	});
+});
+
+describe('nldd-validation-list – a choice instead of typing', () => {
+	const MENU = '<nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu>';
+	const pickItem = (field: HTMLElement): void => {
+		field.querySelector('nldd-menu-item')!.dispatchEvent(new CustomEvent('select', { bubbles: true, composed: true }));
+	};
+	const press = (selector: string) => (field: HTMLElement): void => {
+		const item = field.querySelector<HTMLElement>(selector)!;
+		(item.shadowRoot!.querySelector<HTMLElement>('input') ?? item).click();
+	};
+
+	it.each<[string, string, (field: HTMLElement) => void]>([
+		['nldd-combo-box', `<nldd-combo-box>${MENU}</nldd-combo-box>`, pickItem],
+		['nldd-token-field', `<nldd-token-field>${MENU}</nldd-token-field>`, pickItem],
+		['nldd-segmented-control', '<nldd-segmented-control><nldd-segmented-control-item value="a" text="A"></nldd-segmented-control-item></nldd-segmented-control>', press('nldd-segmented-control-item')],
+		['nldd-segmented-control', '<nldd-segmented-control type="checkbox"><nldd-segmented-control-item value="a" text="A"></nldd-segmented-control-item></nldd-segmented-control>', press('nldd-segmented-control-item')],
+		['nldd-swatch-picker', '<nldd-swatch-picker><nldd-swatch-picker-item value="a" text="A" color="red"></nldd-swatch-picker-item></nldd-swatch-picker>', press('nldd-swatch-picker-item')],
+		['nldd-file-field', '<nldd-file-field></nldd-file-field>', (field) => {
+			const input = field.shadowRoot!.querySelector<HTMLInputElement>('.file-field__input')!;
+			const transfer = new DataTransfer();
+			transfer.items.add(new File(['x'], 'brief.pdf'));
+			input.files = transfer.files;
+			input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+			input.dispatchEvent(new Event('change', { bubbles: true }));
+		}],
+	])('lets the form go once %s has a value', async (tag, markup, choose) => {
+		const form = await fixture<HTMLFormElement>(`<form><nldd-form-field label="Keuze">
+			${markup}
+			<nldd-validation-list><nldd-validation-item id="choice-required" required>Maak een keuze</nldd-validation-item></nldd-validation-list>
+		</nldd-form-field></form>`);
+		onTestFinished(() => cleanup(form));
+		await waitForUpdate(form);
+		const field = form.querySelector<HTMLElement>(tag)!;
+		await waitForUpdate(field);
+		field.setAttribute('invalid', '');
+		await waitForUpdate(field);
+		expect(form.checkValidity()).toBe(false);
+		choose(field);
+		await waitForUpdate(field);
+		expect(form.checkValidity()).toBe(true);
 	});
 });

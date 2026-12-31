@@ -28,6 +28,9 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **`mdMin` and `mdMax` in `queryBreakpoints` are now `40.01rem` and `62.99rem`**, shorter to write than `40.0625rem` and `62.9375rem`. At the default font size they switch at the same whole pixels, 641 and 1007, and a width between two whole pixels falls between two breakpoints less often.
+- **`nldd-segmented-control`, `nldd-stepper`, `nldd-swatch-picker` and `nldd-file-field` fire `input` right before `change`**, with the same detail, as a native control does. An app that listens to both gets two events for one choice.
+- **The highlight of an `nldd-message` you point at is softer.** It is one step in the color scale from the surface the message stands on.
 - **`nldd-combo-box` opens its options in a sheet on a small screen.** A tap on the field opens it, with the name of the field, a search field and the options, so the on-screen keyboard no longer covers them. With `allow-custom` the typed text is the first choice. Markup, value and events stay the same. A browser test that types in the field on a narrow viewport now types in the sheet, where the focus is.
 - **`nldd-token-field` opens its options in a sheet on a small screen**, as `nldd-combo-box` does. The chosen options are in it with a check mark: a tap adds an option or takes it away at once, and the sheet stays open until "Klaar". With `allow-custom` the typed text is the first choice, and a comma adds it too. Text that was not added goes when the sheet closes. A field without a menu stays as it was. `input` says what is typed in the sheet, and comes with an empty value after a choice that ended a search.
 - **`nldd-combo-box` and `nldd-token-field` highlight no option after opening with a tap, by finger or pen.** The highlight looked like a choice already made. In `nldd-combo-box` the current choice has a check mark, and a tap picks an option. In the sheet, Enter only puts the on-screen keyboard away. With a mouse, or from the first arrow key, an option is highlighted and Enter picks it, as before.
@@ -37,6 +40,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **`nldd-validation-list` checks again after a choice, not only while someone types** ([#637](https://github.com/NederlandseDigitaleDienst/design-system/issues/637)). A `required` item under an `nldd-combo-box` kept the form from being submitted after an option was chosen. The same item under an `nldd-token-field`, an `nldd-file-field` or an `nldd-segmented-control type="checkbox"` now sees their values too.
 - **`nldd-token-field` puts the button for its options under the validation icon when it has more than one row.** It stood loose in the row, with an empty strip beside it. On one row it stays beside the icon.
 - **`nldd-avatar` is round in forced colors.** The border it gets there came on top of its height, which made it an oval.
 - **The label of `nldd-split-button` wraps when the button does not fit**, as on `nldd-button`. It stayed on one line, so on a narrow screen with larger text the page scrolled sideways.

@@ -406,6 +406,7 @@ export function fileFieldTemplate(component: NLDDFileField): TemplateResult {
 				?disabled=${component.disabled}
 				?required=${component.required}
 				aria-label=${component.accessibleLabel || nothing}
+				@input=${component._stopNativeInput}
 				@change=${component._handleInputChange}
 			>
 			${component.directory ? html`
@@ -414,6 +415,7 @@ export function fileFieldTemplate(component: NLDDFileField): TemplateResult {
 					webkitdirectory
 					multiple
 					?disabled=${component.disabled}
+					@input=${component._stopNativeInput}
 					@change=${component._handleInputChange}
 				>
 				<span class="file-field__menu-anchor"></span>

@@ -1303,7 +1303,7 @@ A layout wrapper for the action buttons at the bottom of a form (typically a sub
 
 ### `<nldd-form-field>`
 
-A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-rich-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input, and the list adds its items on screen to the accessible description of that input itself. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a radio group with an "Anders" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. Short fields side by side, such as a postcode and a house number, each with a label of their own, are fields in an nldd-form-field-row. More than one question are more fields. The accessible name is the label, followed by "optioneel" when the field is `optional`. The accessible description follows the order on screen: the supporting label, then what is wrong, then the help text, from the slot or `help-text`. The supporting label and `help-text` are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.
+A field around one input: its label, supporting label, optional badge, validation and help text. It finds the input among its children, hands it the label as its accessible name and gives it an id, so you write no `for` or `id` yourself. An input that is defined later, as the autoloader does, or that appears later inside a wrapper, is found when it arrives. The input is the first one it finds, leaving out what sits in an nldd-toolbar inside the field: a toolbar works on the field, such as the formatting bar above an nldd-rich-text-editor, and is never the field itself. A native `for` cannot cross a shadow boundary, so a click on the label focuses the input from script. Mark the optional fields with `optional`, not the required ones; the design guidelines say why. Put the requirements on a value in an nldd-validation-list inside the same field. What only your server knows, such as a password found in a breach, the app names in `unmet` on the input itself: see nldd-validation-list. The field hands the list its input, and the list adds its items on screen to the accessible description of that input itself. A list with a `for` of its own describes the control it names instead. The list is a direct child of the field, also when the input sits in a wrapper: a list deeper down is not the field's, and the field does not touch it. Plain help text goes in `help-text`. Help text with more in it, such as a link, goes in an nldd-text in the `help-text` slot. That nldd-text takes the look of help text, as the attribute does, so every help text looks the same: a size, color or weight of its own does nothing there. A field is about one control. A question that takes more than one, such as a radio group with an "Anders" text field, is a `group`: the field is then the group, named by its label, and describes itself rather than its first control. Short fields side by side, such as a postcode and a house number, each with a label of their own, are fields in an nldd-form-field-row. More than one question are more fields. An answer that is already known and cannot change is text in a field without a `label`, with what to say about it in `help-text`. The accessible name is the label, followed by "optioneel" when the field is `optional`. The accessible description follows the order on screen: the supporting label, then what is wrong, then the help text, from the slot or `help-text`. The supporting label and `help-text` are text in the field itself. A control that carries its own role, such as a radio group or a native input, and a field that is a `group`, can only take text as `aria-description`, which a browser reads only while no element describes it: not while an error shows, and not beside help text in the slot. Put the supporting label in that help text then.
 
 **Keywords:** veld, label.
 
@@ -1828,6 +1828,7 @@ A file picker that reads as one control. Empty, the whole tinted surface is one 
 
 | Event | Description |
 | --- | --- |
+| `input` | Right before `change`, with the same detail |
 | `change` | When the chosen files change, including a clear; detail: { files: File[], paths: string[] } |
 
 ### `<nldd-multi-line-text-field>`
@@ -2311,6 +2312,7 @@ A horizontal group of mutually exclusive (radio) or multi-select (checkbox) opti
 
 | Event | Description |
 | --- | --- |
+| `input` | Right before `change`, with the same detail |
 | `change` | When selection changes; detail: { value: string } for radio, detail: { values: string[] } for checkbox |
 
 ### `<nldd-segmented-control-item>`
@@ -2418,6 +2420,7 @@ A numeric control with increment and decrement buttons.
 
 | Event | Description |
 | --- | --- |
+| `input` | Right before `change`, with the same detail |
 | `change` | When the value changes; detail: { value: number } |
 
 ### `<nldd-swatch-picker>`
@@ -2456,6 +2459,7 @@ A row of swatches to choose one from: a color, or an image of a pattern or a mat
 
 | Event | Description |
 | --- | --- |
+| `input` | Right before `change`, with the same detail |
 | `change` | When the choice changes; detail: { value: string } |
 
 ### `<nldd-swatch-picker-item>`

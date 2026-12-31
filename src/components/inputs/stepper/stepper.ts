@@ -16,6 +16,7 @@
  * @attr {boolean} disabled - Disabled state
  * @attr {object} translations - Translations; unspecified keys fall back to Dutch
  *
+ * @fires input - Right before `change`, with the same detail
  * @fires change - When the value changes; detail: { value: number }
  */
 import { LitElement } from 'lit';
@@ -149,6 +150,7 @@ export class NLDDStepper extends DescribedBy(FormAssociated(withTranslations(Lit
 	}
 
 	private _dispatchChange(): void {
+		this.emitFormEvent('input', { value: this.value });
 		this.emitFormEvent('change', { value: this.value });
 	}
 
