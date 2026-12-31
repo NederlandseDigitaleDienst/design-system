@@ -27,7 +27,8 @@
  *
  * The API is narrower than nldd-button on purpose: a split button is an action
  * with variants, so it has no supporting text, no end icon and no link target.
- * Its label always stays on one line, without an ellipsis: keep it short.
+ * Its label wraps when the button does not fit, as on nldd-button, and the
+ * chevron keeps its size beside it. Keep it short, so it stays on one line.
  *
  * @element nldd-split-button
  * @keywords dropdown button, knop

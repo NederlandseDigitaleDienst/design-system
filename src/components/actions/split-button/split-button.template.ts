@@ -19,7 +19,6 @@ export function splitButtonTemplate(component: NLDDSplitButton): TemplateResult 
 				horizontal-alignment="left"
 				width="full"
 				.noHighlightBorder=${true}
-				single-line
 				?loading=${component.loading}
 				?disabled=${component.disabled}
 				@click=${component._handleActionClick}

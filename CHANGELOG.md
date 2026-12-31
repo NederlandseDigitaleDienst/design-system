@@ -33,6 +33,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
+- **The label of `nldd-split-button` wraps when the button does not fit**, as on `nldd-button`. It stayed on one line, so on a narrow screen with larger text the page scrolled sideways.
 - **`nldd-sheet` with `height="fit-content"` is as high as the `nldd-page` or `nldd-container` in it.** It was 0px high.
 - **`nldd-tab-bar` measures again when the text gets larger**, so tabs that no longer fit go to "Meer tabs" instead of being cut off.
 - **A long title in `nldd-top-title-bar` starts after the back button**, instead of sliding over it.
