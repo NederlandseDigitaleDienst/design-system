@@ -103,12 +103,14 @@ export function readState(written, more = '') {
 	}
 }
 
-/** The places of a run, counted per rule, file and element: a line moves, these do not. */
+/** The places of a run, counted per rule, file and element: a line moves, these do not. A lockfile that stayed behind is one too: with it no install of the project works. */
 export function placesOf(result) {
 	const counts = {};
 	const add = (key) => (counts[key] = (counts[key] ?? 0) + 1);
 	for (const { rule, places } of [...result.work, ...result.undecided]) for (const { file, tag } of places) add(`${rule}|${file}|${tag ?? ''}`);
 	for (const file of result.unread) add(`file-not-read|${file}|`);
+	// One whose install failed holds the version all the same.
+	for (const { file, ok, notInstalled } of result.lockfiles ?? []) if (!ok && !notInstalled) add(`lockfile-behind|${file}|`);
 	return counts;
 }
 

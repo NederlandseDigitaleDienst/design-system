@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { createLinter } from './linter.js';
 import { loadData, resolveSeverities } from './rule-data.js';
 import { lintProject } from './session.js';
-import { causeIn, lockedFor, lockfileCommand } from './lockfiles.js';
+import { causeIn, lockedFor, lockfileCommand, packageOf, runQuietly } from './lockfiles.js';
 import { compareVersions, raisePins, rangeAllows } from './pins.js';
 import { breakingFor, reportedNames, withRead } from './breaking.js';
 import { upgradeProject, withRendered } from './upgrade.js';
@@ -240,6 +240,40 @@ describe('the version, wherever a project names it', () => {
 		assert.equal(lock.directory, root);
 		assert.deepEqual(lock.command, ['npm', ['install', '--package-lock-only', '--ignore-scripts', '--no-audit', '--no-fund']]);
 		assert.equal(lockfileCommand(join(project({ 'package.json': '{}' })), '/'), undefined);
+	});
+
+	it('takes the package manager at the version the project names, or at the one that wrote its lockfile', () => {
+		const wanted = (name, files) => packageOf(name, project(files));
+		const manifest = (fields) => ({ 'package.json': JSON.stringify(fields) });
+		assert.equal(wanted('pnpm', manifest({ packageManager: 'pnpm@9.15.0+sha512.abc' })), 'pnpm@9.15.0');
+		assert.equal(wanted('pnpm', manifest({ devEngines: { packageManager: { name: 'pnpm', version: '^10.2.0' } } })), 'pnpm@^10.2.0');
+		assert.equal(wanted('pnpm', manifest({ devEngines: { packageManager: { name: 'pnpm', version: 'file:../elders' } } })), 'pnpm@latest');
+		assert.equal(wanted('pnpm', { ...manifest({ packageManager: 'yarn@4.9.1' }), 'pnpm-lock.yaml': "lockfileVersion: '6.0'\n" }), 'pnpm@8');
+		assert.equal(wanted('pnpm', { 'pnpm-lock.yaml': "lockfileVersion: '9.0'\n" }), 'pnpm@latest');
+		assert.equal(wanted('yarn', { 'yarn.lock': '# yarn lockfile v1\n' }), 'yarn@1');
+		assert.equal(wanted('yarn', { 'yarn.lock': '__metadata:\n  version: 6\n' }), '@yarnpkg/cli-dist@3');
+		assert.equal(wanted('yarn', { 'yarn.lock': '__metadata:\n  version: 8\n' }), '@yarnpkg/cli-dist@4');
+		assert.equal(wanted('yarn', { ...manifest({ packageManager: 'yarn@4.9.1' }), '.yarnrc.yml': '' }), '@yarnpkg/cli-dist@4.9.1');
+		assert.equal(wanted('bun', { 'bun.lock': '{}' }), 'bun@latest');
+	});
+
+	it('gets a package manager from npm that is not there, and Yarn 2 and up where only Yarn 1 is', { skip: process.platform === 'win32' && 'the stand-ins are shell scripts' }, () => {
+		const bin = project({});
+		const script = (name, text) => writeFileSync(join(bin, name), `#!/bin/sh\n${text}\n`, { mode: 0o755 });
+		// npm install --prefix <home> … <package>: puts a program there that says which package it is of.
+		script('npm', 'for last; do :; done; mkdir -p "$3/node_modules/.bin"; for name in pnpm yarn; do printf \'#!/bin/sh\\necho "%s $*"\\n\' "$last" > "$3/node_modules/.bin/$name"; chmod +x "$3/node_modules/.bin/$name"; done');
+		script('yarn', 'if [ "$1" = --version ]; then echo 1.22.22; else echo "the yarn that was there $*"; fi');
+		for (const name of ['mkdir', 'chmod']) script(name, `PATH=/usr/bin:/bin exec ${name} "$@"`);
+		const path = process.env.PATH;
+		process.env.PATH = bin;
+		try {
+			const output = (command, files) => runQuietly(command, ['install'], project(files)).output?.trim();
+			assert.equal(output('pnpm', { 'package.json': '{"packageManager":"pnpm@9.15.0"}' }), 'pnpm@9.15.0 install');
+			assert.equal(output('yarn', { 'yarn.lock': '# yarn lockfile v1\n' }), 'the yarn that was there install');
+			assert.equal(output('yarn', { 'yarn.lock': '__metadata:\n  version: 8\n' }), '@yarnpkg/cli-dist@4 install');
+		} finally {
+			process.env.PATH = path;
+		}
 	});
 
 	it('finds a shrinkwrap, and the lockfile of the workspace above the project', () => {
