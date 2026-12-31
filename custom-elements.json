@@ -68855,7 +68855,7 @@
                   "text": "void"
                 }
               },
-              "description": "What was typed can differ from the query that is left of it, which is no\nchange to Lit."
+              "description": "What was typed can differ from the query that is left of it."
             },
             {
               "kind": "method",
@@ -71976,7 +71976,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The life of a modal overlay (nldd-sheet, nldd-window, nldd-modal-dialog):\nopening once rendered, the first focus, closing with or without an\nanimation, one `close` per open cycle, focus back to where it came from,\nand the dismiss routes (Escape, the backdrop, a title bar).\n\nThe host keeps `open`, show() and hide() as its API and calls show() and\nhide() here, unless the overlay is a `part` of it. The template binds the dialog's `pointerdown`, `pointerup`,\n`click`, `cancel` and `close` to the handlers of the same name.",
+          "description": "The life of a modal overlay (nldd-sheet, nldd-window, nldd-modal-dialog):\nopening once rendered, the first focus, closing with or without an\nanimation, one `close` per open cycle, focus back to where it came from,\nand the dismiss routes (Escape, the backdrop, a title bar).\n\nThe host keeps `open`, show() and hide() as its API and calls show() and\nhide() here, unless the overlay is a `part` of it. The template binds the\ndialog's `pointerdown`, `pointerup`, `click`, `cancel` and `close` to the\nhandlers of the same name.",
           "name": "ModalOverlay",
           "members": [
             {
@@ -73903,7 +73903,7 @@
       "declarations": [
         {
           "kind": "function",
-          "name": "emptySearchField",
+          "name": "writeSearchField",
           "return": {
             "type": {
               "text": "void"
@@ -73915,9 +73915,15 @@
               "type": {
                 "text": "NLDDSearchField"
               }
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
             }
           ],
-          "description": "At once, also what is on screen: a `value` that went from '' to '' for Lit\nleaves the typed text, and a type=\"search\" with text keeps the next Escape\nfor itself."
+          "description": "Also what is on screen, at once: a `value` that is back where the last render\nwas is no change to Lit, which would leave the typed text. A type=\"search\"\nwith text also keeps the next Escape for itself."
         },
         {
           "kind": "class",
@@ -74013,9 +74019,9 @@
       "exports": [
         {
           "kind": "js",
-          "name": "emptySearchField",
+          "name": "writeSearchField",
           "declaration": {
-            "name": "emptySearchField",
+            "name": "writeSearchField",
             "module": "src/utilities/search-overlay.ts"
           }
         },

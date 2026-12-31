@@ -73,7 +73,7 @@ import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { ModalOverlay } from '../../../utilities/overlay-modal.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
-import { SearchOverlayController, emptySearchField } from '../../../utilities/search-overlay.js';
+import { SearchOverlayController, writeSearchField } from '../../../utilities/search-overlay.js';
 import { ActiveOption } from '../../../utilities/active-option.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
 import { isKeyboardMode, isTapMode } from '../../../utilities/input-modality.js';
@@ -373,7 +373,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		const field = this._trigger;
 		if (!(field instanceof NLDDSearchField) || !field.value) return;
 		const typed = field.value;
-		emptySearchField(field);
+		writeSearchField(field, '');
 		if (typed.trim()) this.value = typed;
 		this._openedByTyping = Boolean(typed.trim());
 		this.show();

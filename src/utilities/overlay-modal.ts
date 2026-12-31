@@ -58,8 +58,9 @@ type ModalOverlayPartHost = ReactiveControllerHost & HTMLElement;
  * and the dismiss routes (Escape, the backdrop, a title bar).
  *
  * The host keeps `open`, show() and hide() as its API and calls show() and
- * hide() here, unless the overlay is a `part` of it. The template binds the dialog's `pointerdown`, `pointerup`,
- * `click`, `cancel` and `close` to the handlers of the same name.
+ * hide() here, unless the overlay is a `part` of it. The template binds the
+ * dialog's `pointerdown`, `pointerup`, `click`, `cancel` and `close` to the
+ * handlers of the same name.
  */
 export class ModalOverlay implements ReactiveController {
 	private _closing = false;

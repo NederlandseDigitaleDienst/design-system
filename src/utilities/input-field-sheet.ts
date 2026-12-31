@@ -8,7 +8,7 @@ import { queryBreakpoints } from './breakpoints.js';
 import { isTapMode } from './input-modality.js';
 import { ModalOverlay } from './overlay-modal.js';
 import { scrollFadeGradient } from './scroll-fade-gradient.js';
-import { SearchOverlayController } from './search-overlay.js';
+import { SearchOverlayController, writeSearchField } from './search-overlay.js';
 
 const OPTION_KEYS: readonly string[] = ['ArrowDown', 'ArrowUp', 'Enter'];
 
@@ -502,12 +502,9 @@ export class InputFieldSheetController implements ReactiveController {
 		this._host.requestUpdate();
 	}
 
-
-	/** What was typed can differ from the query that is left of it, which is no
-	 *  change to Lit. */
+	/** What was typed can differ from the query that is left of it. */
 	private _writeField(): void {
-		const { _field: field } = this;
-		if (field && field.value !== this.query) field.value = this.query;
+		if (this._field) writeSearchField(this._field, this.query);
 	}
 
 

@@ -20,12 +20,13 @@ export interface SearchOverlayOptions {
 	hide: () => void;
 }
 
-/** At once, also what is on screen: a `value` that went from '' to '' for Lit
- *  leaves the typed text, and a type="search" with text keeps the next Escape
- *  for itself. */
-export function emptySearchField(field: NLDDSearchField): void {
-	field.value = '';
-	field._input.value = '';
+/** Also what is on screen, at once: a `value` that is back where the last render
+ *  was is no change to Lit, which would leave the typed text. A type="search"
+ *  with text also keeps the next Escape for itself. */
+export function writeSearchField(field: NLDDSearchField, value: string): void {
+	field.value = value;
+	const input = field._input as HTMLInputElement | null;
+	if (input && input.value !== value) input.value = value;
 }
 
 /**
@@ -101,7 +102,7 @@ export class SearchOverlayController {
 			options.hide();
 			return false;
 		}
-		emptySearchField(options.field()!);
+		writeSearchField(options.field()!, '');
 		options.clear();
 		return false;
 	}

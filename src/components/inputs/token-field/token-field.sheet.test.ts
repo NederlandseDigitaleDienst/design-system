@@ -159,6 +159,27 @@ describe('nldd-token-field on a small screen', () => {
 		expect(el.values).toEqual(['Mars', 'Venus', 'be']);
 	});
 
+	it.each([
+		['Nederland,Mars,', '', ['nl', 'Mars']],
+		[',', '', []],
+		['Mars,z', 'z', ['Mars']],
+	])('leaves only what is not a value yet in the search field after pasting "%s"', async (text, left, values) => {
+		await render('allow-custom');
+		await open(true);
+		if (left) await userEvent.keyboard(left);
+		await settle(50);
+		const search = sheet().input!;
+		search.value = text;
+		search.dispatchEvent(new InputEvent('input', { inputType: 'insertFromPaste', bubbles: true, composed: true }));
+		await settle(50);
+		expect(el.values).toEqual(values);
+		expect(search.value).toBe(left);
+		await userEvent.keyboard('x');
+		await settle(50);
+		expect(search.value).toBe(`${left}x`);
+		expect(el.values).toEqual(values);
+	});
+
 	it('takes over what is typed in the field', async () => {
 		await render();
 		input().focus();
