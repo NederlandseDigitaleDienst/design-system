@@ -61,17 +61,22 @@ describe('nldd-search', () => {
 		expect(dialog().open).toBe(false);
 	});
 
-	it('opens with the focus in the field and the first option active', async () => {
+	it('opens with the focus in the field, and marks the first option once someone types', async () => {
 		await mount();
 		await open();
 		expect(dialog().open).toBe(true);
 		expect(input().matches(':focus')).toBe(true);
+		expect(active()).toBeNull();
+		await type('aan');
 		expect(active()).toBe('a');
+		await type('');
+		expect(active()).toBeNull();
 	});
 
 	it('walks the options of all lists, around the ends', async () => {
 		await mount();
 		await open();
+		await type('a');
 		await press('ArrowDown');
 		await press('ArrowDown');
 		expect(active()).toBe('c');
@@ -84,6 +89,7 @@ describe('nldd-search', () => {
 	it('skips hidden options, also in a hidden list', async () => {
 		await mount();
 		await open();
+		await type('a');
 		el.querySelector('#a')!.setAttribute('hidden', '');
 		el.querySelectorAll('nldd-list')[1].setAttribute('hidden', '');
 		await settle();
@@ -119,6 +125,7 @@ describe('nldd-search', () => {
 		el.querySelector('#b')!.addEventListener('click', clicked);
 		el.addEventListener('search', searched);
 		await open();
+		await type('a');
 		await press('ArrowDown');
 		await press('Enter');
 		expect(clicked).toHaveBeenCalledTimes(1);
@@ -131,6 +138,7 @@ describe('nldd-search', () => {
 		await mount();
 		el.addEventListener('choose', (event) => event.preventDefault());
 		await open();
+		await type('a');
 		await press('Enter');
 		expect(el.open).toBe(true);
 	});
@@ -232,6 +240,7 @@ describe('nldd-search', () => {
 	it('keeps the focus in the field, and the active option marked, on a press', async () => {
 		await mount();
 		await open();
+		await type('a');
 		const row = el.querySelector('#a')!.shadowRoot!;
 		row.querySelector('.list-item__action')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true, cancelable: true }));
 		await waitForUpdate(el);
@@ -286,6 +295,8 @@ describe('nldd-search', () => {
 			el.value = 'Aanvraag';
 		});
 		await open();
+		expect(active()).toBeNull();
+		await press('ArrowDown');
 		expect(active()).toBe('a');
 		await press('Enter');
 		expect(el.open).toBe(true);

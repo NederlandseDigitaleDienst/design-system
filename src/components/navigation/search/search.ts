@@ -24,11 +24,12 @@
  * `choose` and set `value`. The app keeps them, so think of who else uses the
  * device, and give a way to clear them.
  *
- * Focus stays in the field. ArrowUp and ArrowDown move the active option, which
- * is the first one until then, and Enter follows it. Escape empties the field,
- * and closes the search when it is empty. Opened with a tap, no option is active
- * until an arrow key: Enter then puts the on-screen keyboard away to show the
- * results, and a tap opens one.
+ * Focus stays in the field. Once someone types, the first option is the active
+ * one, ArrowUp and ArrowDown move it, and Enter follows it. With an empty field
+ * there is no best match, so none is active until an arrow key. Escape empties
+ * the field, and closes the search when it is empty. Opened with a tap, no option
+ * is active until an arrow key: Enter then puts the on-screen keyboard away to
+ * show the results, and a tap opens one.
  *
  * For a field that filters a list or table on the page itself, use
  * nldd-search-field.
@@ -163,7 +164,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		() => this._options,
 		() => this._field?._input,
 		() => this._field?.matches(':focus-within') ?? false,
-		() => !this._byTap,
+		() => !this._byTap && this.value.trim() !== '',
 	);
 
 	private _liveRegion = new LiveRegionController(
@@ -176,13 +177,13 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		this.style.setProperty('--_search-keyboard-height', `${height}px`);
 	});
 
-	/** In a bar that gives way at another width, the search goes with it, and an
-	 *  open dialog nobody sees would keep the page inert. */
 	/** Both follow the content, which can come to fit while the overlay keeps its size. */
 	private _fades = ['.search__start-fade', '.search__end-fade'].map(
 		(selector) => new ScrollFadeController(this, () => this.shadowRoot!.querySelector<HTMLElement>(selector)),
 	);
 
+	/** In a bar that gives way at another width, the search goes with it, and an
+	 *  open dialog nobody sees would keep the page inert. */
 	private _shownObserver = new ResizeObserver(() => {
 		const dialog = this._modalOverlay.dialog;
 		if (this.open && dialog?.open && !dialog.checkVisibility()) this.hide();
@@ -222,6 +223,8 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 			if (this.width && CSS.supports('width', this.width)) this.style.setProperty('--_search-width', this.width);
 			else this.style.removeProperty('--_search-width');
 		}
+		// Set by the app, such as for a recent search.
+		if (changed.has('value') && !this._hasMoved) this._active.reset();
 		if (changed.has('loading') || changed.has('_hasOptions')) this._announceResults();
 	}
 
