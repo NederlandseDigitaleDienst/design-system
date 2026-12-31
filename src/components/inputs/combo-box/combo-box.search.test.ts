@@ -1,5 +1,6 @@
 import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
 import { page } from 'vitest/browser';
+import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
 import { loadTokens } from '../../../test-tokens.js';
 import { fixture, cleanup, waitForUpdate, nextFrames } from '../../../test-utils.js';
 import type { NLDDComboBox } from './combo-box.js';
@@ -242,5 +243,59 @@ describe('text that comes in without an input event, as from speech input', () =
 		inputOf(el).value = 'Iets anders';
 		await leave();
 		expect((el as unknown as { values: string[] }).values).toEqual(['Iets anders']);
+	});
+});
+
+describe('nldd-combo-box opened with a tap, with the menu under the field', () => {
+	let el: NLDDComboBox;
+
+	beforeEach(_resetInputModalityForTesting);
+	afterEach(() => {
+		cleanup(el);
+		_resetInputModalityForTesting();
+	});
+
+	const render = async (attributes = '') => {
+		el = await fixture<NLDDComboBox>(`<nldd-combo-box accessible-label="Land" ${attributes}><nldd-menu>${item('Niger', 'value="ne"')}${item('Nigeria', 'value="ng"')}</nldd-menu></nldd-combo-box>`);
+		await waitForUpdate(el);
+		inputOf(el).dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, composed: true }));
+	};
+	const highlighted = () => el.querySelector('[highlighted]');
+
+	it('highlights nothing, and checks the current choice while it is open', async () => {
+		await render('value="ng"');
+		el._openMenu();
+		await nextFrames();
+		await waitForUpdate(el);
+		const [, nigeria] = el.querySelectorAll<NLDDMenuItem>('nldd-menu-item');
+		expect(highlighted()).toBeNull();
+		expect(active(el)).toBeNull();
+		expect(nigeria.selected).toBe(true);
+		expect(nigeria.shadowRoot!.querySelector('.menu__item-check-mark-icon nldd-icon')).not.toBeNull();
+		el._closeMenu();
+		await expect.poll(() => nigeria.selected).toBe(false);
+	});
+
+	it('takes an option typed in full on Enter, and drops any other text', async () => {
+		await render();
+		await type(el, 'niger');
+		expect(highlighted()).toBeNull();
+		press(el, 'Enter');
+		await waitForUpdate(el);
+		expect(el.value).toBe('ne');
+		await type(el, 'nig');
+		expect(highlighted()).toBeNull();
+		press(el, 'Enter');
+		await waitForUpdate(el);
+		expect(el.value).toBe('ne');
+		expect(inputOf(el).value).toBe('Niger');
+	});
+
+	it('highlights again from an arrow key on', async () => {
+		await render();
+		await type(el, 'nig');
+		press(el, 'ArrowDown');
+		await waitForUpdate(el);
+		expect(active(el)?.text).toBe('Niger');
 	});
 });

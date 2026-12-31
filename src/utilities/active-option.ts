@@ -12,6 +12,7 @@ export interface ActivatableOption extends HTMLElement {
  *
  * `options()` gives the options on screen, in the order they appear, and may
  * span more than one list. Call `sync()` when they change or the focus does.
+ * While `startsOnFirst()` is false there is no active option until an arrow key.
  */
 export class ActiveOption<T extends ActivatableOption> {
 	private static _count = 0;
@@ -22,6 +23,7 @@ export class ActiveOption<T extends ActivatableOption> {
 		private readonly _options: () => T[],
 		private readonly _input: () => Element | null | undefined,
 		private readonly _isFocused: () => boolean,
+		private readonly _startsOnFirst: () => boolean = () => true,
 	) {}
 
 	/** The active option, also while the field does not have the focus. */
@@ -29,10 +31,14 @@ export class ActiveOption<T extends ActivatableOption> {
 		return this._option;
 	}
 
-	/** Keeps the active option while it is on screen, and else takes the first. */
+	private get _start(): T | null {
+		return (this._startsOnFirst() && this._options()[0]) || null;
+	}
+
+	/** Keeps the active option while it is on screen, and else starts over. */
 	sync(): void {
 		const options = this._options();
-		if (!this._option || !options.includes(this._option)) this._option = options[0] ?? null;
+		if (!this._option || !options.includes(this._option)) this._option = this._start;
 		this._show();
 	}
 
@@ -42,9 +48,9 @@ export class ActiveOption<T extends ActivatableOption> {
 		this._show();
 	}
 
-	/** Back to the first option, for a new query. */
+	/** Back to the start, for a new query. */
 	reset(): void {
-		this.set(this._options()[0] ?? null);
+		this.set(this._start);
 	}
 
 	/** Moves the active option for an arrow key, around the ends.

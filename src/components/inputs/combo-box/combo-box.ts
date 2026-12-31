@@ -6,9 +6,12 @@
  *
  * Typing searches in the text, the `value` and the `aliases` of the options,
  * whatever the case or accents: "belgie" finds "België". The best match comes
- * first and is the one Enter picks: the text itself, then what starts with it,
- * then the rest. Groups keep their place, and with `no-filter` so does every
- * option.
+ * first: the text itself, then what starts with it, then the rest. Groups keep
+ * their place, and with `no-filter` so does every option.
+ *
+ * With a mouse or a keyboard an option is highlighted, at first the best match,
+ * and Enter picks it. Opened with a tap, nothing is highlighted until an arrow
+ * key: you tap the option, and the current one has a check mark.
  *
  * After typing, a screen reader hears how many options are shown ("2 resultaten"),
  * or the empty text when none are, also for options that a server sends in
@@ -23,7 +26,8 @@
  * focus alone does not. The sheet has the accessible name of the field as its
  * title, a search field of its own and the options with a check mark on the
  * current one, and closes on a choice. With `allow-custom` the typed text stands
- * above the options as a choice of its own. Closing it otherwise leaves the value
+ * above the options as a choice of its own. After a tap, Enter only puts the
+ * on-screen keyboard away, to show the options, and chooses nothing. Closing it otherwise leaves the value
  * as it was. The markup, the value and the events are the same: `input` says what
  * is typed in the sheet, while `text` stays what the field shows.
  *
@@ -102,6 +106,7 @@ import { submitOnEnter } from '../../../utilities/form-implicit-submission.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
+import { isTapMode } from '../../../utilities/input-modality.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { FieldMenu } from '../../../utilities/field-menu.js';
@@ -224,6 +229,11 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	/** The highlighted option, which the input points at as its active descendant. */
 	@state()
 	_activeOption: NLDDMenuItem | null = null;
+
+	/** Opened with a tap: an option is chosen with one too, so none is
+	 *  highlighted until an arrow key says someone has a keyboard. */
+	@state()
+	_byTap = false;
 
 	@state()
 	private _isSmallScreen = false;
@@ -394,6 +404,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._isOpen = open;
 		if (!open) {
 			this._activeOption = null;
+			this._unmarkChosen();
 		} else {
 			// However it opened, there is nothing left to open later.
 			this._openPending = false;
@@ -401,6 +412,11 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			// else on the first, so it's the active descendant and Enter picks it,
 			// unless something is already highlighted.
 			requestAnimationFrame(() => {
+				if (this._byTap) {
+					const chosen = this._typedText === null ? this._chosenOption : undefined;
+					if (chosen) this._menu?._scrollToItem(chosen);
+					return;
+				}
 				this._highlightChosen();
 				if (this._menu && !this._menu.getHighlighted()) this._menu.moveHighlight('next');
 				this._activeOption = this._menu?.getHighlighted() ?? null;
@@ -411,8 +427,52 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	/** What was typed goes before the value: then the best match is next. */
 	private _highlightChosen(): void {
 		if (!this._menu || !this.value || this._typedText !== null || this._menu.getHighlighted()) return;
-		const chosen = this._list.items.find((item) => !item.hidden && !item.disabled && (item.value || item.text) === this.value);
-		if (chosen) this._menu._startAt(chosen);
+		const chosen = this._chosenOption;
+		if (chosen && !chosen.hidden && !chosen.disabled) this._menu._startAt(chosen);
+	}
+
+	private get _chosenOption(): NLDDMenuItem | undefined {
+		return this.value ? this._list.items.find((item) => (item.value || item.text) === this.value) : undefined;
+	}
+
+	/** The option this field marked as chosen, to take the mark off again. */
+	private _markedOption: NLDDMenuItem | null = null;
+
+	private _markChosen(): void {
+		const chosen = this._chosenOption;
+		if (!chosen || chosen.selected) return;
+		chosen.selected = true;
+		this._markedOption = chosen;
+	}
+
+	private _unmarkChosen(): void {
+		if (this._markedOption) this._markedOption.selected = false;
+		this._markedOption = null;
+	}
+
+	/** Notes how the options open, for as long as they are open. */
+	private _noteOpening(): void {
+		this._byTap = isTapMode();
+		if (!this._menu) return;
+		this._menu._byTap = this._byTap;
+		if (this._byTap || this._usesSheet) this._markChosen();
+		if (!this._byTap) return;
+		this._list.clearHighlight();
+		this._activeOption = null;
+	}
+
+	/** An arrow key after a tap: from here on there is a highlight, which starts
+	 *  at the current choice. */
+	private _startHighlight(): void {
+		if (!this._byTap) return;
+		this._byTap = false;
+		if (!this._isSheetOpen || !this._sheetQuery) this._highlightChosen();
+	}
+
+	private _filterMenu(query: string): void {
+		this._menu?.filter(query, { hide: !this.noFilter });
+		// The menu highlights the best match itself.
+		if (this._byTap) this._list.clearHighlight();
 	}
 
 	private _handleMenuSelect(item: NLDDMenuItem): void {
@@ -440,6 +500,11 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	 */
 	private _seatHighlight(replaced: boolean): void {
 		if (!this._menu) return;
+		if (this._byTap) {
+			this._list.clearHighlight();
+			this._activeOption = null;
+			return;
+		}
 		const current = this._menu.getHighlighted();
 		if (replaced || !current || current.hidden) {
 			this._list.clearHighlight();
@@ -473,6 +538,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			setState(this, 'no-popover', true);
 			return;
 		}
+		this._noteOpening();
 		this._list.open();
 	}
 
@@ -573,9 +639,6 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		if (wasOpen) void this.updateComplete.then(() => this._input?.focus());
 	};
 
-	/** The option this field marked as chosen, to take the mark off again. */
-	private _markedOption: NLDDMenuItem | null = null;
-
 	private _openSheet(query = ''): void {
 		if (!this._menu || !this._sheet || this._isSheetOpen || this.disabled) return;
 		// A list from a server still belongs to what was typed last.
@@ -583,12 +646,8 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._isSheetOpen = true;
 		this._sheetQuery = text;
 		this._sheet.value = text;
-		this._menu.filter(text, { hide: !this.noFilter });
-		const chosen = this.value ? this._list.items.find((item) => (item.value || item.text) === this.value) : undefined;
-		if (chosen && !chosen.selected) {
-			chosen.selected = true;
-			this._markedOption = chosen;
-		}
+		this._noteOpening();
+		this._filterMenu(text);
 		this._syncSheetOptions();
 		this._sheet.show();
 		if (query) this.emitFormEvent('input', { value: query });
@@ -598,9 +657,9 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	_handleSheetReady = (): void => {
 		if (!this._sheetQuery) {
 			this._list.clearHighlight();
-			this._highlightChosen();
-			const chosen = this._menu?.getHighlighted();
-			if (chosen) this._sheet?.reveal(chosen);
+			if (!this._byTap) this._highlightChosen();
+			const chosen = this._chosenOption;
+			if (chosen && !chosen.hidden) this._sheet?.reveal(chosen);
 		}
 		this._syncSheetOptions();
 		this.requestUpdate();
@@ -608,8 +667,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	_handleSheetClosed = (): void => {
 		this._isSheetOpen = false;
-		if (this._markedOption) this._markedOption.selected = false;
-		this._markedOption = null;
+		this._unmarkChosen();
 		this._activeOption = null;
 		this._list.clearHighlight();
 		if (this.noFilter) return;
@@ -641,11 +699,17 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		if (this._usesSheet) this._openSheet();
 	};
 
-	/** Keeps the highlight on an option on screen, so Enter picks something. */
+	/** Keeps the highlight on an option on screen, so Enter picks something.
+	 *  After a tap there is none, and Enter only puts the keyboard away. */
 	private _syncSheetOptions(): void {
 		if (!this._menu) return;
 		const items = this._menu._getVisibleItems();
 		this._hasSheetOptions = this._list.hasVisibleItems;
+		if (this._byTap) {
+			this._list.clearHighlight();
+			this._activeOption = null;
+			return;
+		}
 		const current = this._menu.getHighlighted();
 		if (!current || !items.includes(current)) {
 			this._list.clearHighlight();
@@ -672,7 +736,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._list.clearHighlight();
 		this._customOption?.removeAttribute('highlighted');
 		this._activeOption = null;
-		this._menu?.filter(this._sheetQuery, { hide: !this.noFilter });
+		this._filterMenu(this._sheetQuery);
 		this._syncSheetOptions();
 		this._menu?._announceResults();
 		this.emitFormEvent('input', { value: this._sheetQuery });
@@ -680,13 +744,15 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	_handleSheetKey = (event: CustomEvent<{ key: FieldSheetKey }>): void => {
 		const { key } = event.detail;
-		if (key === 'Enter') this._activeOption?.select();
-		else this._moveInSheet(key === 'ArrowDown' ? 'next' : 'prev');
+		if (key !== 'Enter') this._moveInSheet(key === 'ArrowDown' ? 'next' : 'prev');
+		else if (this._activeOption) this._activeOption.select();
+		else if (this._byTap) this._sheet?.input?.blur();
 	};
 
 	/** The typed value stands above the options, and the arrows go through both. */
 	private _moveInSheet(direction: 'next' | 'prev'): void {
 		if (!this._menu) return;
+		this._startHighlight();
 		const items = this._menu._getVisibleItems();
 		const custom = this._customOption;
 		const current = this._activeOption;
@@ -774,7 +840,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this.text = text;
 		this._typedText = text;
 		this._knownInput = text;
-		this._menu?.filter(this.text, { hide: !this.noFilter });
+		this._filterMenu(this.text);
 		this._updateActiveDescendant();
 		// The reverse of the allow-custom guard in _openMenu: typing until
 		// nothing matches closes an already-open menu instead of leaving the
@@ -923,11 +989,13 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		switch (e.key) {
 			case 'ArrowDown':
 				e.preventDefault();
+				this._startHighlight();
 				this._menu?.moveHighlight('next');
 				this._updateActiveDescendant();
 				break;
 			case 'ArrowUp':
 				e.preventDefault();
+				this._startHighlight();
 				this._menu?.moveHighlight('prev');
 				this._updateActiveDescendant();
 				break;
@@ -942,6 +1010,11 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 				} else if (this.allowCustom) {
 					this._closeMenu();
 					if (this._hasTypedCustomText()) this._commitTypedText();
+				} else if (this._typedOption()) {
+					// As on leaving the field: an option in full is that option.
+					this._closeMenu();
+					this._commitTypedText();
+					this._menu?.filter('');
 				} else {
 					// No option highlighted and free text not allowed: discard it.
 					this._closeMenu();

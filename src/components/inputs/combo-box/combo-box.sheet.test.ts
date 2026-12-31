@@ -1,6 +1,7 @@
 import { page, userEvent } from 'vitest/browser';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fixture, waitForUpdate } from '../../../test-utils.js';
+import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
 import type { NLDDComboBox } from './combo-box.js';
 import type { NLDDFieldSheet } from '../field-sheet/field-sheet.js';
 import type { NLDDMenu, NLDDMenuItem } from '../../actions/menu/menu.js';
@@ -235,5 +236,76 @@ describe('nldd-combo-box on a small screen', () => {
 		await settle(50);
 		expect(el.shadowRoot!.querySelector('nldd-field-sheet')).toBeNull();
 		expect(menu().matches(':popover-open')).toBe(false);
+	});
+
+	describe('opened with a tap', () => {
+		beforeEach(_resetInputModalityForTesting);
+		afterEach(_resetInputModalityForTesting);
+
+		const tap = async (pointerType = 'touch'): Promise<void> => {
+			input().dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true, composed: true }));
+			input().focus();
+			input().click();
+			await expect.poll(() => sheet().shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
+			await settle(50);
+		};
+		const highlighted = (): Element[] => [...el.querySelectorAll('[highlighted]'), ...el.shadowRoot!.querySelectorAll('[highlighted]')];
+
+		it.each(['touch', 'pen'])('highlights nothing and checks the current choice (%s)', async (pointerType) => {
+			await render('value="de"');
+			await tap(pointerType);
+			expect(highlighted()).toEqual([]);
+			expect(active() ?? null).toBeNull();
+			expect(items()[2].selected).toBe(true);
+			await userEvent.keyboard('n');
+			await settle(50);
+			expect(highlighted()).toEqual([]);
+		});
+
+		it('chooses nothing with Enter, also for an option in full', async () => {
+			await render('', '<nldd-menu><nldd-menu-item text="Niger"></nldd-menu-item><nldd-menu-item text="Nigeria"></nldd-menu-item></nldd-menu>');
+			await tap();
+			await userEvent.keyboard('Niger');
+			const seen = events();
+			await userEvent.keyboard('{Enter}');
+			await settle(50);
+			expect(dialog().open).toBe(true);
+			expect(sheet().shadowRoot!.activeElement).toBeNull();
+			expect(items().every((item) => !item.hidden)).toBe(true);
+			expect(el.value).toBe('');
+			expect(seen).toEqual([]);
+			items()[1].shadowRoot!.querySelector<HTMLElement>('.menu__item')!.click();
+			await closed();
+			expect(el.value).toBe('Nigeria');
+		});
+
+		it('leaves a typed value to a tap as well', async () => {
+			await render('allow-custom');
+			await tap();
+			await userEvent.keyboard('Mars{Enter}');
+			await settle(50);
+			expect(highlighted()).toEqual([]);
+			expect(dialog().open).toBe(true);
+			expect(el.value).toBe('');
+		});
+
+		it('keeps a pressed option from turning into the highlighted one', async () => {
+			await render();
+			await tap();
+			items()[1].shadowRoot!.querySelector('.menu__item')!.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, composed: true }));
+			items()[1].dispatchEvent(new MouseEvent('mouseenter'));
+			expect(highlighted()).toEqual([]);
+		});
+
+		it('highlights from the current choice on with the arrow keys', async () => {
+			await render('value="nl"');
+			await tap();
+			await userEvent.keyboard('{ArrowDown}');
+			expect(highlighted()).toEqual([items()[1]]);
+			await userEvent.keyboard('{Enter}');
+			await closed();
+			expect(el.value).toBe('be');
+			expect(items().some((item) => item.selected)).toBe(false);
+		});
 	});
 });

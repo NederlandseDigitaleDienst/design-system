@@ -55,7 +55,10 @@ export class FieldMenu {
 		this._itemsObserver = null;
 		this.menu?.removeEventListener('toggle', this._handleToggle);
 		this.menu?.removeEventListener('select', this._handleSelect);
-		if (this.menu) this.menu._inline = false;
+		if (this.menu) {
+			this.menu._inline = false;
+			this.menu._byTap = false;
+		}
 		this.menu = null;
 	}
 

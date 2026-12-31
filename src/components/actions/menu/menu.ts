@@ -8,7 +8,7 @@ import { nlddMenuTranslations } from './menu.i18n.js';
 import '../../content/icon/icon.js';
 import '../../content/keyboard-shortcut/keyboard-shortcut.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
-import { isKeyboardMode, isTouchMode } from '../../../utilities/input-modality.js';
+import { isKeyboardMode, isTapMode, isTouchMode } from '../../../utilities/input-modality.js';
 import { FocusReturn } from '../../../utilities/focus-return.js';
 import { ancestorsAcross } from '../../../utilities/ancestor-walk.js';
 import { OverlayInvoker, TriggerAria, watchTrigger, type InvokableOverlay } from '../../../utilities/overlay-invoker.js';
@@ -170,6 +170,25 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			this.setAttribute('popover', '');
 			this._claimItems();
 		}
+	}
+
+	/**
+	 * @internal The field was opened with a tap, and its options are chosen with
+	 * one. The current choice then has a check mark, and a tap highlights nothing.
+	 */
+	get _byTap(): boolean {
+		return this.hasAttribute('data-by-tap');
+	}
+
+	set _byTap(byTap: boolean) {
+		if (byTap === this._byTap) return;
+		this.toggleAttribute('data-by-tap', byTap);
+		this._claimItems();
+	}
+
+	/** The enter and move events a tap brings along are not a pointer moving. */
+	private get _ignoresHover(): boolean {
+		return isTouchMode() || (this._byTap && isTapMode());
 	}
 
 	/** What an open does for a popover, without the placing. */
@@ -657,7 +676,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		if (this._pointerAtRest) return;
 		// Touch suppress: synthesised mouseenter from touch (e.g. lifting
 		// after a scroll gesture on a long menu) shouldn't paint a highlight.
-		if (isTouchMode()) return;
+		if (this._ignoresHover) return;
 		const item = (event.target as Element).closest('nldd-menu-item') as NLDDMenuItem | null;
 		if (!item) return;
 		this._activateItem(item);
@@ -777,7 +796,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			this._pointerAtRest = false;
 			// Its mouseenter was passed over, so the item takes over now.
 			const entered = (event.target as Element).closest('nldd-menu-item') as NLDDMenuItem | null;
-			if (entered && !isTouchMode()) this._activateItem(entered);
+			if (entered && !this._ignoresHover) this._activateItem(entered);
 		}
 		const item = this._hoverOpenItem;
 		if (!item || !event.composedPath().includes(item)) return;
@@ -989,7 +1008,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	private _pressedByTouch = false;
 	private _notePress = (event: Event): void => {
 		this._pressedByTouch = event.type === 'pointerdown' && (event as PointerEvent).pointerType === 'touch';
-		if (!this._pressedByTouch) return;
+		if (!this._pressedByTouch || this._byTap) return;
 		// The press highlight of a tap is :active, which ends when the finger
 		// lifts, before the click selects: the item went dark between press and
 		// hold. Highlighted from the press, it stays lit until the menu closes.
@@ -2003,7 +2022,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const checkColumn = this.variant === 'menu' && own.some(item => item.type === 'checkbox' || item.type === 'radio');
 		own.forEach(item => {
 			item.checkColumn = checkColumn;
-			item.marksSelected = this._inline;
+			item.marksSelected = this._inline || this._byTap;
 		});
 	};
 
@@ -2110,8 +2129,10 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	 * anchor's side: close to the button, with the choices before it still in
 	 * view. Only the menu's own scroller moves: `scrollIntoView` would scroll
 	 * the page behind it as well.
+	 *
+	 * @internal Also called by nldd-combo-box.
 	 */
-	private _scrollToItem(selected: NLDDMenuItem | undefined): void {
+	_scrollToItem(selected: NLDDMenuItem | undefined): void {
 		const scroller = this.shadowRoot?.querySelector<HTMLElement>('.menu__scroller');
 		if (!scroller || !selected || scroller.scrollHeight <= scroller.clientHeight) return;
 		const item = selected.getBoundingClientRect();

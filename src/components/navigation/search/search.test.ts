@@ -1,6 +1,7 @@
-import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, onTestFinished, vi } from 'vitest';
 import { page } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
 import { loadTokens } from '../../../test-tokens.js';
 import './search.js';
 import '../../actions/button/button.js';
@@ -346,6 +347,52 @@ describe('nldd-search', () => {
 			el.hide();
 			await vi.waitFor(() => expect(dialog().open).toBe(false));
 			expect(field()._input.matches(':focus')).toBe(true);
+		});
+	});
+
+	describe('opened with a tap', () => {
+		beforeEach(_resetInputModalityForTesting);
+		afterEach(_resetInputModalityForTesting);
+
+		const tap = async (target: Element = document.body) => {
+			target.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, composed: true }));
+			await settle();
+		};
+
+		it('has no active option until an arrow key', async () => {
+			await mount();
+			await tap();
+			await open();
+			expect(active()).toBeNull();
+			await type('a');
+			expect(active()).toBeNull();
+			await press('ArrowDown');
+			expect(active()).toBe('a');
+		});
+
+		it('puts the keyboard away on Enter and follows nothing', async () => {
+			await mount();
+			await tap();
+			await open();
+			await type('aanvraag');
+			const seen: string[] = [];
+			for (const name of ['choose', 'search']) el.addEventListener(name, () => seen.push(name));
+			await press('Enter');
+			expect(seen).toEqual(['search']);
+			expect(dialog().open).toBe(true);
+			expect(input().matches(':focus')).toBe(false);
+		});
+
+		it('leaves a tapped result as it is when the search stays open', async () => {
+			await mount();
+			await tap();
+			await open();
+			el.addEventListener('choose', (event) => event.preventDefault());
+			const row = el.querySelector<HTMLElement>('#b')!;
+			await tap(row);
+			row.shadowRoot!.querySelector<HTMLElement>('.list-item__action')!.click();
+			await settle();
+			expect(active()).toBeNull();
 		});
 	});
 });

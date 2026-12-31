@@ -26,7 +26,9 @@
  *
  * Focus stays in the field. ArrowUp and ArrowDown move the active option, which
  * is the first one until then, and Enter follows it. Escape empties the field,
- * and closes the search when it is empty.
+ * and closes the search when it is empty. Opened with a tap, no option is active
+ * until an arrow key: Enter then puts the on-screen keyboard away to show the
+ * results, and a tap opens one.
  *
  * For a field that filters a list or table on the page itself, use
  * nldd-search-field.
@@ -52,7 +54,7 @@
  * @slot notifications - Where the notifications area lands while this overlay is open, so a notification is not left inert behind it. Filled by the package; leave it alone.
  *
  * @fires input - When the text in the field changes (detail: { value }). Show what matches it.
- * @fires search - On Enter when there is no option to follow (detail: { value }), such as to go to a page with all results
+ * @fires search - On Enter when no option is active (detail: { value }), such as to go to a page with all results. After opening with a tap that is every Enter, also with results on screen.
  * @fires choose - When a result is chosen, by a click or Enter (detail: { item }). The search then closes; preventDefault() keeps it open. A click that opens a link in a new tab does not count.
  * @fires open - When the search opens
  * @fires close - When the search has fully closed. Does not bubble.
@@ -73,7 +75,7 @@ import { LiveRegionController } from '../../../utilities/live-region.js';
 import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
 import { ActiveOption } from '../../../utilities/active-option.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
-import { isKeyboardMode } from '../../../utilities/input-modality.js';
+import { isKeyboardMode, isTapMode } from '../../../utilities/input-modality.js';
 import { searchStyles } from './search.styles.js';
 import { searchTemplate } from './search.template.js';
 import { nlddSearchTranslations } from './search.i18n.js';
@@ -147,8 +149,12 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	private _announceTimer = 0;
 
 	/** Whether the arrow keys moved the active option since the last query.
-	 *  Until then it is the first one, also when results come in later. */
+	 *  Until then it starts over, also when results come in later. */
 	private _hasMoved = false;
+
+	/** Opened with a tap: a result is chosen with one too, so none is active until
+	 *  an arrow key says someone has a keyboard. */
+	private _byTap = false;
 
 	/** Whether what is in the field was just typed, so it is not selected. */
 	private _openedByTyping = false;
@@ -157,6 +163,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		() => this._options,
 		() => this._field?._input,
 		() => this._field?.matches(':focus-within') ?? false,
+		() => !this._byTap,
 	);
 
 	private _liveRegion = new LiveRegionController(
@@ -338,6 +345,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	private _handleOpen = (event: Event): void => {
 		if (event.target !== this) return;
 		this._hasMoved = false;
+		this._byTap = isTapMode();
 		this._keyboardHeight.start();
 		if (this._modalOverlay.dialog) this._shownObserver.observe(this._modalOverlay.dialog);
 		this._syncTrigger();
@@ -440,7 +448,11 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		}
 		if (event.key === 'Enter') {
 			const option = this._active.option;
-			if (!option || !this._options.includes(option)) return;
+			if (!option || !this._options.includes(option)) {
+				// The field sends `search`, and the on-screen keyboard makes way.
+				if (this._byTap) input.blur();
+				return;
+			}
 			// Not the field's `search` as well: Enter follows the option.
 			event.preventDefault();
 			event.stopPropagation();
@@ -449,6 +461,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		}
 		if (this._active.handleKey(event.key)) {
 			this._hasMoved = true;
+			this._byTap = false;
 			event.preventDefault();
 			// The first option brings what stands above it along.
 			if (this._active.option === this._options[0]) this._modalOverlay.dialog?.scrollTo({ top: 0 });
@@ -464,8 +477,10 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		const item = this._options.find((option) => path.includes(option));
 		const action = item?.shadowRoot?.querySelector('.list-item__action');
 		if (!item || !action || !path.includes(action)) return;
-		this._active.set(item);
-		this._hasMoved = true;
+		if (!isTapMode()) {
+			this._active.set(item);
+			this._hasMoved = true;
+		}
 		const goesOn = this.dispatchEvent(new CustomEvent('choose', {
 			detail: { item },
 			bubbles: true,

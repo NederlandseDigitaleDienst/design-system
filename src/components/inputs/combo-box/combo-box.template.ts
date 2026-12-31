@@ -51,6 +51,7 @@ function renderOptions(component: NLDDComboBox): TemplateResult {
 					variant="listbox"
 					accessible-label=${component._t('components.combo-box.use-custom-value-action', { text: custom })}
 					._inline=${true}
+					._byTap=${component._byTap}
 					@select=${component._handleCustomSelect}
 				>
 					<nldd-menu-item text=${component._t('components.combo-box.use-custom-value-action', { text: custom })}></nldd-menu-item>
