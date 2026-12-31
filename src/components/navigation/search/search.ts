@@ -72,9 +72,8 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { ModalOverlay } from '../../../utilities/overlay-modal.js';
-import { KeyboardHeightController } from '../../../utilities/keyboard-height.js';
 import { LiveRegionController } from '../../../utilities/live-region.js';
-import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
+import { SearchOverlayController, emptySearchField } from '../../../utilities/search-overlay.js';
 import { ActiveOption } from '../../../utilities/active-option.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
 import { isKeyboardMode, isTapMode } from '../../../utilities/input-modality.js';
@@ -139,6 +138,9 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	@query('nldd-search-field')
 	private _field!: NLDDSearchField | null;
 
+	@query('.search__body')
+	private _body!: HTMLElement | null;
+
 	@query('.search__results')
 	private _results!: HTMLElement | null;
 
@@ -176,14 +178,19 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		{ transient: true },
 	);
 
-	private _keyboardHeight = new KeyboardHeightController(this, (height) => {
-		this.style.setProperty('--_search-keyboard-height', `${height}px`);
+	private _searchOverlay = new SearchOverlayController(this, {
+		block: 'search',
+		field: () => this._field,
+		content: () => this._body,
+		options: () => this._results,
+		isOpen: () => this.open,
+		keyboardHeightChange: (height) => this.style.setProperty('--_search-keyboard-height', `${height}px`),
+		clear: () => {
+			this._newQuery('');
+			this._emitInput();
+		},
+		hide: () => this.hide(),
 	});
-
-	/** Both follow the content, which can come to fit while the overlay keeps its size. */
-	private _fades = ['.search__start-fade', '.search__end-fade'].map(
-		(selector) => new ScrollFadeController(this, () => this.shadowRoot!.querySelector<HTMLElement>(selector)),
-	);
 
 	/** In a bar that gives way at another width, the search goes with it, and an
 	 *  open dialog nobody sees would keep the page inert. */
@@ -219,17 +226,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	}
 
 	override firstUpdated(): void {
-		// The results are in the page, where no id reaches the field's shadow root:
-		// the field names the element around them by reference.
-		void this._field?.updateComplete.then(() => {
-			const input = this._field?._input;
-			if (!input) return;
-			input.setAttribute('role', 'combobox');
-			input.setAttribute('aria-expanded', String(this._hasOptions));
-			input.setAttribute('aria-autocomplete', 'list');
-			input.setAttribute('autocomplete', 'off');
-			if (this._results) input.ariaControlsElements = [this._results];
-		});
+		void this._field?.updateComplete.then(() => this._searchOverlay.linkOptions(this._hasOptions));
 	}
 
 	override willUpdate(): void {
@@ -376,7 +373,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		const field = this._trigger;
 		if (!(field instanceof NLDDSearchField) || !field.value) return;
 		const typed = field.value;
-		this._empty(field);
+		emptySearchField(field);
 		if (typed.trim()) this.value = typed;
 		this._openedByTyping = Boolean(typed.trim());
 		this.show();
@@ -398,9 +395,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		if (event.target !== this) return;
 		this._hasMoved = false;
 		this._byTap = isTapMode();
-		this._keyboardHeight.start();
-		const body = this.shadowRoot!.querySelector('.search__body');
-		if (body) for (const fade of this._fades) fade.observeContent([body]);
+		this._searchOverlay.start();
 		this._watchShown();
 		this._syncTrigger();
 		this._active.reset();
@@ -417,8 +412,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 	private _handleClose = (event: Event): void => {
 		if (event.target !== this) return;
-		this._keyboardHeight.stop();
-		for (const fade of this._fades) fade.observeContent([]);
+		this._searchOverlay.stop();
 		this._shownObserver.disconnect();
 		this._syncTrigger();
 		this._isScrolled = false;
@@ -460,14 +454,6 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		this.dispatchEvent(new CustomEvent('input', { detail: { value: this.value }, bubbles: true, composed: true }));
 	}
 
-	/** At once, also what is on screen: `value` went from '' to '' for Lit, which
-	 *  leaves the typed text, and a type="search" with text keeps the next Escape
-	 *  for itself. */
-	private _empty(field: NLDDSearchField): void {
-		field.value = '';
-		field._input.value = '';
-	}
-
 	private _newQuery(value: string): void {
 		this.value = value;
 		this._hasMoved = false;
@@ -487,32 +473,12 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	};
 
 	_handleKeydown = (event: KeyboardEvent): void => {
-		const input = this._field?._input;
-		if (!input || event.composedPath()[0] !== input || event.isComposing || event.keyCode === 229) return;
-		if (!this.open) {
-			// On its way out: a second Enter would choose again.
-			event.preventDefault();
-			event.stopPropagation();
-			return;
-		}
-		if (event.key === 'Escape') {
-			// Not left to the dialog: a browser can keep the key for its own field.
-			event.preventDefault();
-			event.stopPropagation();
-			if (!this.value) {
-				this.hide();
-				return;
-			}
-			this._empty(this._field!);
-			this._newQuery('');
-			this._emitInput();
-			return;
-		}
+		if (!this._searchOverlay.handleKeydown(event)) return;
 		if (event.key === 'Enter') {
 			const option = this._active.option;
 			if (!option || !this._options.includes(option)) {
 				// The field sends `search`, and the on-screen keyboard makes way.
-				if (this._byTap) input.blur();
+				if (this._byTap) this._searchOverlay.input?.blur();
 				return;
 			}
 			// Not the field's `search` as well: Enter follows the option.
