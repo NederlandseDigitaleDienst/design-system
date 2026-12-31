@@ -161,6 +161,8 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	/** Whether what is in the field was just typed, so it is not selected. */
 	private _openedByTyping = false;
 
+	private _isTriggerComposing = false;
+
 	private _active = new ActiveOption(
 		() => this._options,
 		() => this._field?._input,
@@ -222,7 +224,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 			const input = this._field?._input;
 			if (!input) return;
 			input.setAttribute('role', 'combobox');
-			input.setAttribute('aria-expanded', 'true');
+			input.setAttribute('aria-expanded', String(this._hasOptions));
 			input.setAttribute('aria-autocomplete', 'list');
 			input.setAttribute('autocomplete', 'off');
 			if (this._results) input.ariaControlsElements = [this._results];
@@ -242,6 +244,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		}
 		// Set by the app, such as for a recent search.
 		if (changed.has('value') && !this._hasMoved) this._active.reset();
+		if (changed.has('_hasOptions')) this._field?._input?.setAttribute('aria-expanded', String(this._hasOptions));
 		if (changed.has('loading') || changed.has('_hasOptions')) this._announceResults();
 	}
 
@@ -304,9 +307,16 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		this._announceTimer = window.setTimeout(() => {
 			if (!this.open || this.loading) return;
 			const count = this._options.length;
-			const key = count === 0 ? 'empty-text' : count === 1 ? 'one-result-text' : 'results-text';
-			this._liveRegion.say(this._t(`components.search.${key}`, { count }));
+			if (count === 0) this._liveRegion.say(this._emptyText || this._t('components.search.empty-text'));
+			else this._liveRegion.say(this._t(`components.search.${count === 1 ? 'one-result-text' : 'results-text'}`, { count }));
 		}, ANNOUNCE_AFTER_MS);
+	}
+
+	/** What the app says itself when nothing matches. */
+	private get _emptyText(): string {
+		const empty = this.querySelector<HTMLElement & { text?: string; supportingText?: string }>(':scope > [slot="empty"]:not([hidden])');
+		if (!empty) return '';
+		return [empty.text, empty.supportingText].filter(Boolean).join('. ') || (empty.textContent ?? '').trim();
 	}
 
 
@@ -346,6 +356,22 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	_handleTriggerInput = (event: Event): void => {
 		// The app hears one `input`, of the search and not of its trigger.
 		event.stopPropagation();
+		// Text on the move would end the composition: an accent before its letter.
+		if (!this._isTriggerComposing) this._takeOverTrigger();
+	};
+
+	_handleTriggerCompositionStart = (): void => {
+		this._isTriggerComposing = true;
+	};
+
+	_handleTriggerCompositionEnd = (): void => {
+		this._isTriggerComposing = false;
+		// Firefox sends the last `input` after this.
+		if (this._trigger instanceof NLDDSearchField) this._trigger.value = this._trigger._input.value;
+		this._takeOverTrigger();
+	};
+
+	private _takeOverTrigger(): void {
 		const field = this._trigger;
 		if (!(field instanceof NLDDSearchField) || !field.value) return;
 		const typed = field.value;
@@ -354,7 +380,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		this._openedByTyping = Boolean(typed.trim());
 		this.show();
 		if (typed.trim()) this._emitInput();
-	};
+	}
 
 	_stopEvent = (event: Event): void => {
 		event.stopPropagation();
@@ -375,7 +401,8 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 			const input = this._field?._input;
 			if (!input || !this.open) return;
 			if (this._openedByTyping) input.setSelectionRange(input.value.length, input.value.length);
-			else input.select();
+			// Not select(): it takes the focus too, before the sheet is in place.
+			else input.setSelectionRange(0, input.value.length);
 			this._openedByTyping = false;
 			this._announceResults();
 		});
@@ -453,7 +480,11 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 	_handleKeydown = (event: KeyboardEvent): void => {
 		const input = this._field?._input;
-		if (!input || event.composedPath()[0] !== input || event.isComposing) return;
+		if (!input || event.composedPath()[0] !== input || event.isComposing || event.keyCode === 229) return;
+		if (!this.open) {
+			this._stopWhileClosing(event);
+			return;
+		}
 		if (event.key === 'Escape') {
 			// Not left to the dialog: a browser can keep the key for its own field.
 			event.preventDefault();
@@ -477,6 +508,8 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 			// Not the field's `search` as well: Enter follows the option.
 			event.preventDefault();
 			event.stopPropagation();
+			// Held a moment longer it would press the trigger, which gets the focus.
+			ignoreHeldKey();
 			option.shadowRoot?.querySelector<HTMLElement>('.list-item__action')?.click();
 			return;
 		}
@@ -491,6 +524,13 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 
 
 	// — Choosing ————————————————————————————————————————————————————————————
+
+	/** A second tap or Enter while the sheet slides out would choose again. */
+	_stopWhileClosing = (event: Event): void => {
+		if (this.open) return;
+		event.preventDefault();
+		event.stopPropagation();
+	};
 
 	_handleResultsClick = (event: MouseEvent): void => {
 		if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

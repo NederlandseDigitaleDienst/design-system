@@ -18,6 +18,8 @@ export function searchTemplate(component: NLDDSearch): TemplateResult {
 			@click=${component._handleTriggerClick}
 			@keydown=${component._handleTriggerKeydown}
 			@input=${component._handleTriggerInput}
+			@compositionstart=${component._handleTriggerCompositionStart}
+			@compositionend=${component._handleTriggerCompositionEnd}
 			@change=${component._stopEvent}
 			@search=${component._stopEvent}
 		></slot>
@@ -53,7 +55,9 @@ export function searchTemplate(component: NLDDSearch): TemplateResult {
 				></nldd-button>
 				<div class="search__start-fade"></div>
 			</div>
-			<div class="search__body ${classMap({ 'is-bare': showsDefaultSuggestions && !component._hasFilters })}">
+			<div class="search__body ${classMap({ 'is-bare': showsDefaultSuggestions && !component._hasFilters })}"
+				@click=${{ handleEvent: component._stopWhileClosing, capture: true }}
+			>
 				<div class="search__filters"
 					?hidden=${!component._hasFilters}
 				>

@@ -351,6 +351,8 @@ export class NLDDSearchField extends DescribedBy(FormAssociated(withTranslations
 	}
 
 	public _handleKeydown(e: KeyboardEvent): void {
+		// Safari ends a composition with an Enter that only says 229.
+		if (e.isComposing || e.keyCode === 229) return;
 		if (this._handleSuggestionKey(e.key)) {
 			// Meant for the menu: not a submit, nor a cue for the sheet around it.
 			e.preventDefault();

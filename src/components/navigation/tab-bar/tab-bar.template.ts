@@ -4,9 +4,6 @@ import '../../content/tooltip/tooltip.js';
 import '../../content/icon/icon.js';
 import { sanitizeUrl } from '../../../utilities/url-sanitizer.js';
 
-/** Not in the bar itself: `nav` and `div` swap, and this one has to stay. */
-const textProbe = html`<span class="tab-bar__text-probe" aria-hidden="true"></span>`;
-
 export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 	const ariaLabel = component.accessibleLabel || 'Tabs';
 	const isNavigation = component.navigation;
@@ -58,22 +55,26 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 		</div>
 	`;
 
-	if (isNavigation) {
-		return html`
+	const bar = isNavigation
+		? html`
 			<nav class="tab-bar"
 				aria-label=${ariaLabel}
 			>
 				${itemsContainer}
 			</nav>
-			${textProbe}
+		`
+		: html`
+			<div class="tab-bar">
+				${itemsContainer}
+			</div>
 		`;
-	}
 
+	// The probe is observed, so it has to stay when `nav` and `div` swap.
 	return html`
-		<div class="tab-bar">
-			${itemsContainer}
-		</div>
-		${textProbe}
+		${bar}
+		<span class="tab-bar__text-probe"
+			aria-hidden="true"
+		></span>
 	`;
 }
 

@@ -432,4 +432,104 @@ describe('nldd-search', () => {
 			expect(active()).toBeNull();
 		});
 	});
+
+	const onlyKeydown = (init: KeyboardEventInit) => {
+		const event = new KeyboardEvent('keydown', { bubbles: true, composed: true, cancelable: true, ...init });
+		input().dispatchEvent(event);
+		return event;
+	};
+
+	it('leaves the focus with the stand-in while the sheet slides in, with the last query selected', async () => {
+		vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ matches: media.includes('coarse'), media, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
+		onTestFinished(() => { vi.restoreAllMocks(); });
+		await mount(RESULTS, 'value="aan"');
+		dialog().style.animation = 'test-slide 10s';
+		await open();
+		expect(el.shadowRoot!.activeElement?.localName).toBe('input');
+		expect([input().selectionStart, input().selectionEnd]).toEqual([0, 3]);
+		dialog().dispatchEvent(new AnimationEvent('animationend'));
+		expect(input().matches(':focus')).toBe(true);
+	});
+
+	it('drops the repeats of the Enter that chose', async () => {
+		await mount();
+		await open();
+		await type('aan');
+		onlyKeydown({ key: 'Enter' });
+		const repeat = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
+		document.body.dispatchEvent(repeat);
+		expect(repeat.defaultPrevented).toBe(true);
+		document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+	});
+
+	it('chooses once, also for a second press while it closes', async () => {
+		await mount();
+		dialog().style.animationDuration = '10s';
+		await open();
+		await type('aan');
+		const onChoose = vi.fn();
+		const onClick = vi.fn();
+		el.addEventListener('choose', onChoose);
+		el.querySelector('#a')!.addEventListener('click', onClick);
+		const action = el.querySelector('#a')!.shadowRoot!.querySelector<HTMLElement>('.list-item__action')!;
+		action.click();
+		action.click();
+		onlyKeydown({ key: 'Enter' });
+		expect(onChoose).toHaveBeenCalledTimes(1);
+		expect(onClick).toHaveBeenCalledTimes(1);
+	});
+
+	it('leaves the keys of a composition alone', async () => {
+		await mount();
+		await open();
+		await type('aan');
+		const onChoose = vi.fn();
+		const onSearch = vi.fn();
+		el.addEventListener('choose', onChoose);
+		el.addEventListener('search', onSearch);
+		onlyKeydown({ key: 'Enter', isComposing: true });
+		onlyKeydown({ key: 'Escape', isComposing: true });
+		onlyKeydown({ key: 'Enter', keyCode: 229 } as KeyboardEventInit);
+		expect(onChoose).not.toHaveBeenCalled();
+		expect(onSearch).not.toHaveBeenCalled();
+		expect(el.value).toBe('aan');
+	});
+
+	it('takes over an accent only once it has its letter', async () => {
+		await mount(`<nldd-search-field slot="trigger"></nldd-search-field>${RESULTS}`);
+		const onInput = vi.fn();
+		el.addEventListener('input', (event) => onInput((event as CustomEvent).detail.value));
+		const field = el.querySelector<NLDDSearchField>('nldd-search-field')!;
+		const compose = (type: string) => field._input.dispatchEvent(new CompositionEvent(type, { bubbles: true, composed: true }));
+		const write = (value: string) => {
+			field._input.value = value;
+			field._input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+		};
+		compose('compositionstart');
+		write('´');
+		expect(el.open).toBe(false);
+		write('é');
+		compose('compositionend');
+		await settle();
+		expect(el.open).toBe(true);
+		expect(el.value).toBe('é');
+		expect(onInput.mock.calls).toEqual([['é']]);
+	});
+
+	it('says there is a list only while there is one', async () => {
+		await mount();
+		await open();
+		expect(input().getAttribute('aria-expanded')).toBe('true');
+		el.querySelectorAll('nldd-list').forEach((list) => { list.hidden = true; });
+		await settle();
+		expect(input().getAttribute('aria-expanded')).toBe('false');
+	});
+
+	it('says the text the app shows when nothing matches', async () => {
+		await mount('<nldd-inline-dialog slot="empty" text="Zoeken lukt nu niet" supporting-text="Probeer het opnieuw."></nldd-inline-dialog>');
+		await open();
+		await type('aan');
+		const region = el.shadowRoot!.querySelector('.search__announcer')!;
+		await vi.waitFor(() => expect(region.textContent).toContain('Zoeken lukt nu niet. Probeer het opnieuw.'), { timeout: 2000 });
+	});
 });

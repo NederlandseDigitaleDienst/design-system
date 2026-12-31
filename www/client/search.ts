@@ -7,6 +7,7 @@
 
 import type { NLDDSearch } from '../../src/components/navigation/search/search.js';
 import type { NLDDListItem } from '../../src/components/lists-and-tables/list-item/list-item.js';
+import { focusTitle } from './navigate.js';
 import { findPages, type SearchPage } from './search-match.js';
 import { forgetPages, recentPages, refreshPages, rememberPage, type RecentPage } from './search-recent.js';
 
@@ -66,6 +67,19 @@ function fill(search: NLDDSearch, selector: string, pages: RecentPage[]): void {
 
 const show = (search: NLDDSearch, found: SearchPage[]) => fill(search, '[data-site-results]', found.slice(0, MAX_RESULTS));
 
+/** Without the pages there is nothing to say about what matches. */
+function showFailure(search: NLDDSearch, failed: boolean): void {
+	search.querySelector('[data-site-search-failed]')?.remove();
+	if (!failed) return;
+	const message = document.createElement('nldd-inline-dialog');
+	message.slot = 'empty';
+	message.dataset.siteSearchFailed = '';
+	message.setAttribute('variant', 'alert');
+	message.setAttribute('text', 'Zoeken lukt nu niet');
+	message.setAttribute('supporting-text', 'Controleer je verbinding en probeer het opnieuw.');
+	search.append(message);
+}
+
 /** The search shows these only while the field is empty. */
 const showRecent = (search: NLDDSearch, pages: RecentPage[]) => fill(search, '[data-site-recent]', pages);
 
@@ -120,13 +134,27 @@ export function wireSearch(): void {
 				return;
 			}
 			search.loading = true;
-			const found = await loadPages().then((all) => findPages(all, query), () => []);
+			let failed = false;
+			const found = await loadPages().then((all) => findPages(all, query), () => {
+				failed = true;
+				return [];
+			});
 			// Something else was typed in the meantime.
 			if (query !== search.value) return;
+			showFailure(search, failed);
 			show(search, found);
 			search.loading = false;
 		};
 		let hasChosen = false;
+		let arrived: Element | null = null;
+		const choose = (page: RecentPage) => {
+			rememberPage(page);
+			hasChosen = true;
+			arrived = null;
+		};
+		document.addEventListener('site-navigate', (event) => {
+			arrived = (event as CustomEvent<{ main: Element }>).detail.main;
+		});
 		search.addEventListener('open', (event) => {
 			if (event.target === search) void update();
 		});
@@ -135,21 +163,23 @@ export function wireSearch(): void {
 		});
 		search.addEventListener('choose', (event) => {
 			const page = pageOf.get((event as CustomEvent<{ item: NLDDListItem }>).detail.item);
-			if (page) rememberPage(page);
-			hasChosen = true;
+			if (page) choose(page);
 		});
 		// The next search starts with the pages last chosen, not with what was found.
 		search.addEventListener('close', (event) => {
 			if (event.target !== search || !hasChosen) return;
 			hasChosen = false;
 			search.value = '';
+			// The sheet of a phone slides out for longer than a page takes to
+			// arrive, and until then the title could not get the focus.
+			if (arrived) focusTitle(arrived);
 		});
 		// These are links in a plain list, so the search does not hear of a choice.
 		search.querySelector('[data-site-recent] nldd-list')?.addEventListener('click', (event) => {
 			const { metaKey, ctrlKey, shiftKey, altKey } = event as MouseEvent;
 			const page = pageOf.get((event.target as Element).closest('nldd-list-item')!);
 			if (!page || metaKey || ctrlKey || shiftKey || altKey) return;
-			rememberPage(page);
+			choose(page);
 			search.hide();
 		});
 		search.querySelector('[data-site-forget]')?.addEventListener('click', () => {

@@ -1479,3 +1479,15 @@ describe('nldd-tab-bar – while the page loads', () => {
 		await until(() => shown() === before);
 	});
 });
+
+describe('nldd-tab-bar – text probe', () => {
+	it('stays the same element when `navigation` changes, as its size is observed', async () => {
+		const bar = await fixture<NLDDTabBar>('<nldd-tab-bar><nldd-tab-bar-item text="Een"></nldd-tab-bar-item></nldd-tab-bar>');
+		const probe = bar.shadowRoot!.querySelector('.tab-bar__text-probe');
+		bar.navigation = true;
+		await bar.updateComplete;
+		expect(bar.shadowRoot!.querySelector('nav')).not.toBeNull();
+		expect(bar.shadowRoot!.querySelector('.tab-bar__text-probe')).toBe(probe);
+		cleanup(bar);
+	});
+});

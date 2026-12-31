@@ -159,7 +159,7 @@ async function settle(
 	document.dispatchEvent(new CustomEvent('site-navigate', { detail: { main } }));
 }
 
-function focusTitle(main: Element): void {
+export function focusTitle(main: Element): void {
 	const heading = main.querySelector<HTMLElement>('#pagina-titel :is(h1, h2)') ?? main.querySelector<HTMLElement>('nldd-page');
 	if (!heading) return;
 	heading.tabIndex = -1;
