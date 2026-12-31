@@ -24,6 +24,7 @@ Welk script welk gecommit bestand maakt, staat in `scripts/generated-files.js`. 
 | Nieuwe branch starten | `/worktree <branch>` | Maakt worktree + kopieert .env en .claude/ |
 | Component maken/updaten | `/component <naam>` | Alle regels, formatting, BEM, CSS, templates |
 | Lintregel toevoegen | `/rule <wat er mis is>` | Schrijft de regel, test hem op patronen en echte apps |
+| Code reviewen | `/review` | Waar we op letten, hoe we testen en meten, en wanneer het klaar is |
 
 Ze staan in `.claude/skills/<naam>/SKILL.md`. Laadt je assistent ze niet zelf, lees dan dat bestand.
 
