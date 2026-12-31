@@ -2,6 +2,7 @@ import { css, unsafeCSS } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { surfaceContent } from '../../../utilities/surface-content.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
+import { overlayScrollFade } from '../../../utilities/overlay-scroll-fade.js';
 import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
@@ -64,11 +65,6 @@ export const searchStyles = css`
 	@keyframes search-slide-in {
 		from { transform: translateY(100%); }
 		to { transform: translateY(0); }
-	}
-
-	@keyframes search-fade-in {
-		from { opacity: 0; }
-		to { opacity: 1; }
 	}
 
 	@keyframes search-slide-out {
@@ -167,56 +163,7 @@ export const searchStyles = css`
 		align-items: center;
 	}
 
-	/* Behind what is in the header, so the focus ring of the field, which reaches
-	   past the header, stays on top. */
-	.search__start-fade {
-		position: absolute;
-		top: 100%;
-		right: 0;
-		left: 0;
-		z-index: -1;
-		opacity: 0;
-		background: linear-gradient(to bottom, var(--_search-background-color), transparent);
-		pointer-events: none;
-		height: var(--_search-fade-size);
-	}
-
-	/* No height of its own, so it does not make the content longer. */
-	.search__end-fade {
-		position: sticky;
-		bottom: var(--_search-covered-height);
-		z-index: var(--_search-end-fade-z-index);
-		opacity: 0;
-		pointer-events: none;
-		height: 0;
-		flex-shrink: 0;
-	}
-
-	.search__end-fade::before {
-		content: '';
-		position: absolute;
-		right: 0;
-		bottom: 0;
-		left: 0;
-		background: linear-gradient(to top, var(--_search-background-color), transparent);
-		height: var(--_search-fade-size);
-	}
-
-	/* As the mask in scroll-fade.ts, but in the color of the surface: the overlay
-	   scrolls and paints itself, and a mask would take its surface along. */
-	@supports (animation-timeline: scroll()) {
-		.search__start-fade {
-			animation: search-fade-in linear both;
-			animation-timeline: scroll(nearest block);
-			animation-range: 0 var(--_search-fade-size);
-		}
-
-		.search__end-fade {
-			animation: search-fade-in linear both reverse;
-			animation-timeline: scroll(nearest block);
-			animation-range: calc(100% - var(--_search-fade-size)) 100%;
-		}
-	}
+	${overlayScrollFade('search')}
 
 	.search__field {
 		min-width: 0;

@@ -68,6 +68,7 @@ export default {
 		'**/custom-element.ts',
 		// CSS that components take into their own styles, and the breakpoints.
 		'src/utilities/breakpoints.ts',
+		'src/utilities/overlay-scroll-fade.ts',
 		'src/utilities/scroll-fade.ts',
 		'src/utilities/shadow-resets.ts',
 		'src/utilities/surface-content.ts',
