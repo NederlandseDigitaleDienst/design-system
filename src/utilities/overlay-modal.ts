@@ -38,7 +38,18 @@ export interface ModalOverlayOptions {
 	/** Gets the focus back when nothing had it on opening, as after a click on
 	 *  a button in Safari. */
 	returnFocusTo?: () => HTMLElement | null | undefined;
+	/** For a dialog that is a part of the host, as the sheet of a field is: the
+	 *  host gets no `open` and sends no events, but these are called. */
+	part?: ModalOverlayPart;
 }
+
+export interface ModalOverlayPart {
+	onOpen: () => void;
+	/** Once it has closed, before the focus goes back. Not after `drop()`. */
+	onClose: () => void;
+}
+
+type ModalOverlayPartHost = ReactiveControllerHost & HTMLElement;
 
 /**
  * The life of a modal overlay (nldd-sheet, nldd-window, nldd-modal-dialog):
@@ -47,7 +58,7 @@ export interface ModalOverlayOptions {
  * and the dismiss routes (Escape, the backdrop, a title bar).
  *
  * The host keeps `open`, show() and hide() as its API and calls show() and
- * hide() here. The template binds the dialog's `pointerdown`, `pointerup`,
+ * hide() here, unless the overlay is a `part` of it. The template binds the dialog's `pointerdown`, `pointerup`,
  * `click`, `cancel` and `close` to the handlers of the same name.
  */
 export class ModalOverlay implements ReactiveController {
@@ -66,11 +77,32 @@ export class ModalOverlay implements ReactiveController {
 	/** The close in progress, for whichever of its three routes ends it first. */
 	private _finishClose: (() => void) | null = null;
 
+	/** The host as the overlay itself; null when the overlay is a part of it. */
+	private readonly _api: ModalOverlayHost | null;
+
+	constructor(host: ModalOverlayHost, options?: ModalOverlayOptions);
+	constructor(host: ModalOverlayPartHost, options: ModalOverlayOptions & { part: ModalOverlayPart });
 	constructor(
-		private readonly host: ModalOverlayHost & { updateComplete: Promise<boolean> },
+		private readonly host: ModalOverlayPartHost,
 		private readonly options: ModalOverlayOptions = {},
 	) {
+		this._api = options.part ? null : host as ModalOverlayHost;
 		host.addController(this);
+	}
+
+	/** Not on its way out. */
+	get isOpen(): boolean {
+		return this._known;
+	}
+
+	private _setOpen(open: boolean): void {
+		this._known = open;
+		if (this._api) this._api.open = open;
+	}
+
+	/** Every dismiss route: through the host's own hide(), if it has one. */
+	private _dismiss(): void {
+		(this._api ?? this).hide();
 	}
 
 	get dialog(): HTMLDialogElement | null {
@@ -78,7 +110,7 @@ export class ModalOverlay implements ReactiveController {
 	}
 
 	hostConnected(): void {
-		if (this.options.titleBarDismiss) this.host.addEventListener('dismiss', this._handleDismiss);
+		if (this.options.titleBarDismiss) this.host.addEventListener('dismiss', this.handleDismiss);
 		// Moved in the DOM while open: the dialog keeps `open` but is modal no more.
 		const { dialog } = this;
 		if (!dialog?.open || !this._known) return;
@@ -88,12 +120,13 @@ export class ModalOverlay implements ReactiveController {
 	}
 
 	hostDisconnected(): void {
-		this.host.removeEventListener('dismiss', this._handleDismiss);
+		this.host.removeEventListener('dismiss', this.handleDismiss);
 	}
 
 	/** Follows `open` set from outside, as a binding does: only a change. */
 	hostUpdated(): void {
-		const open = this.host.open;
+		if (!this._api) return;
+		const { open } = this._api;
 		if (open === this._known) return;
 		if (open) this.show();
 		else this.hide();
@@ -115,8 +148,7 @@ export class ModalOverlay implements ReactiveController {
 		}
 
 		if (dialog.open && !this._closing) {
-			this._known = true;
-			this.host.open = true;
+			this._setOpen(true);
 			return;
 		}
 		// Also when it reopens during the close: what it reads may have changed since.
@@ -138,9 +170,9 @@ export class ModalOverlay implements ReactiveController {
 		}
 		// New open cycle: the next close may emit again.
 		this._closeEmitted = false;
-		this._known = true;
-		this.host.open = true;
-		this.host.dispatchEvent(new CustomEvent('open', { bubbles: true, composed: true }));
+		this._setOpen(true);
+		if (this.options.part) this.options.part.onOpen();
+		else this.host.dispatchEvent(new CustomEvent('open', { bubbles: true, composed: true }));
 	}
 
 	hide(): void {
@@ -149,8 +181,7 @@ export class ModalOverlay implements ReactiveController {
 		this._cancelPendingOpen = null;
 
 		// Also before the first render: an `open` set earlier must not open it then.
-		this._known = false;
-		this.host.open = false;
+		this._setOpen(false);
 		const dialog = this.dialog;
 		if (!dialog || !dialog.open || this._closing) return;
 
@@ -188,11 +219,10 @@ export class ModalOverlay implements ReactiveController {
 	}
 
 	/** Closes at once, without an event or a focus return: for a host that leaves
-	 *  the page with what opened it. */
-	drop(): void {
-		const { dialog } = this;
-		this._known = false;
-		this.host.open = false;
+	 *  the page with what opened it.
+	 *  @param dialog - the open one, when the host no longer renders it */
+	drop(dialog = this.dialog): void {
+		this._setOpen(false);
 		this._closeEmitted = true;
 		if (!dialog?.open) return;
 		this._settle(dialog);
@@ -223,13 +253,14 @@ export class ModalOverlay implements ReactiveController {
 
 	/** Once per open cycle, from whichever route closed the dialog. */
 	private _emitClose(): void {
-		this._known = false;
-		this.host.open = false;
+		this._setOpen(false);
 		if (this._closeEmitted) return;
 		this._closeEmitted = true;
-		this.host.dispatchEvent(new CustomEvent('close', { bubbles: false, composed: true }));
+		const { part } = this.options;
+		if (part) part.onClose();
+		else this.host.dispatchEvent(new CustomEvent('close', { bubbles: false, composed: true }));
 		// After the event, so focus a close handler moves elsewhere stays there.
-		this._focusReturn.restore(this.host);
+		this._focusReturn.restore((part && this.dialog) || this.host);
 	}
 
 	/** On the backdrop: the event targets the dialog itself, outside its box. The
@@ -268,13 +299,13 @@ export class ModalOverlay implements ReactiveController {
 		// from assistive technology would otherwise read the last one's.
 		this._downOnBackdrop = false;
 		this._upOnBackdrop = false;
-		if (onBackdrop && (this.options.lightDismiss?.() ?? true)) this.host.hide();
+		if (onBackdrop && (this.options.lightDismiss?.() ?? true)) this._dismiss();
 	};
 
 	/** Escape: close through hide(), with its animation, not the browser's close. */
 	handleCancel = (e: Event): void => {
 		e.preventDefault();
-		this.host.hide();
+		this._dismiss();
 	};
 
 	/** A close that skips hide(), such as a `<form method="dialog">`. */
@@ -289,11 +320,13 @@ export class ModalOverlay implements ReactiveController {
 		this._emitClose();
 	};
 
-	private _handleDismiss = (e: Event): void => {
+	/** `titleBarDismiss` listens on the host. For a `part`, bind it to the dialog
+	 *  instead: the host's own `dismiss` listeners would hear it too. */
+	handleDismiss = (e: Event): void => {
 		// Only a title bar's dismiss: nldd-token, nldd-banner and others fire their
 		// own for their own element. Stopped here, so an outer overlay stays open.
 		if (!isDismissFromTopTitleBar(e)) return;
 		e.stopPropagation();
-		this.host.hide();
+		this._dismiss();
 	};
 }
