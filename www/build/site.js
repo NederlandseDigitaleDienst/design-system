@@ -131,7 +131,7 @@ const NAVIGATION = [
 		'Bibliotheek',
 		'Bibliotheek',
 		[
-			['Componenten', '/componenten/', 'blocks-9'],
+			['Componenten', '/componenten/', 'component'],
 			['Patronen', '/patronen/', 'tree-structure'],
 			['Iconen', '/iconen/', 'triangle-square-circle'],
 			['Lintregels', '/lintregels/', 'checkbox-list'],

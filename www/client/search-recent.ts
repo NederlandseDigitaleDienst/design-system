@@ -38,12 +38,18 @@ export function forgetPages(): void {
 	keep([]);
 }
 
-/** Drops the pages the site no longer has. Says whether there were any. */
-export function dropMissingPages(all: Pick<SearchPage, 'href'>[]): boolean {
-	const known = new Set(all.map((page) => page.href));
+/**
+ * Brings the kept pages up to date with the site: one it no longer has goes,
+ * and another name or icon shows. Says whether anything changed.
+ */
+export function refreshPages(all: RecentPage[]): boolean {
+	const known = new Map(all.map((page) => [page.href, page]));
 	const recent = recentPages();
-	const left = recent.filter((page) => known.has(page.href));
-	if (left.length === recent.length) return false;
-	keep(left);
+	const fresh = recent.flatMap(({ href }) => {
+		const page = known.get(href);
+		return page ? [{ section: page.section, name: page.name, href, icon: page.icon }] : [];
+	});
+	if (JSON.stringify(fresh) === JSON.stringify(recent)) return false;
+	keep(fresh);
 	return true;
 }

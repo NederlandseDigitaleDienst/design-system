@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { dropMissingPages, forgetPages, recentPages, rememberPage } from './search-recent.js';
+import { forgetPages, recentPages, refreshPages, rememberPage } from './search-recent.js';
 
 const page = (name: string) => ({ section: 'Componenten', name, href: `/componenten/${name}/` });
 const names = () => recentPages().map((recent) => recent.name);
@@ -22,9 +22,15 @@ describe('the pages last chosen', () => {
 	it('drops a page the site no longer has', () => {
 		rememberPage(page('a'));
 		rememberPage(page('b'));
-		expect(dropMissingPages([page('a')])).toBe(true);
+		expect(refreshPages([page('a')])).toBe(true);
 		expect(names()).toEqual(['a']);
-		expect(dropMissingPages([page('a')])).toBe(false);
+		expect(refreshPages([page('a')])).toBe(false);
+	});
+
+	it('takes over the icon and the name a page has now', () => {
+		rememberPage(page('a'));
+		expect(refreshPages([{ ...page('a'), name: 'b', icon: 'component' }])).toBe(true);
+		expect(recentPages()).toEqual([{ ...page('a'), name: 'b', icon: 'component' }]);
 	});
 
 	it('has none when the storage holds something else', () => {

@@ -8,7 +8,7 @@
 import type { NLDDSearch } from '../../src/components/navigation/search/search.js';
 import type { NLDDListItem } from '../../src/components/lists-and-tables/list-item/list-item.js';
 import { findPages, type SearchPage } from './search-match.js';
-import { dropMissingPages, forgetPages, recentPages, rememberPage, type RecentPage } from './search-recent.js';
+import { forgetPages, recentPages, refreshPages, rememberPage, type RecentPage } from './search-recent.js';
 
 /** The best come first, so past this another word finds it sooner. */
 const MAX_RESULTS = 40;
@@ -114,7 +114,7 @@ export function wireSearch(): void {
 				showRecent(search, recentPages());
 				// Fetches ahead, without a loading state that comes and goes.
 				loadPages().then((all) => {
-					if (dropMissingPages(all) && !search.value.trim()) showRecent(search, recentPages());
+					if (refreshPages(all) && !search.value.trim()) showRecent(search, recentPages());
 				}, () => {});
 				search.loading = false;
 				return;
