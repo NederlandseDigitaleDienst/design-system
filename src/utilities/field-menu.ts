@@ -19,6 +19,7 @@ export interface FieldMenuHandlers {
  */
 export class FieldMenu {
 	menu: NLDDMenu | null = null;
+	private _inline = false;
 	private _resizeObserver: ResizeObserver | null = null;
 	private _itemsObserver: MutationObserver | null = null;
 
@@ -40,6 +41,7 @@ export class FieldMenu {
 		menu.anchorElement = this._field;
 		menu.placement = 'bottom-start';
 		menu.variant = 'listbox';
+		menu._inline = this._inline;
 		menu.addEventListener('toggle', this._handleToggle);
 		menu.addEventListener('select', this._handleSelect);
 		this._itemsObserver = new MutationObserver((records) => this._on.itemsChange(records));
@@ -53,7 +55,18 @@ export class FieldMenu {
 		this._itemsObserver = null;
 		this.menu?.removeEventListener('toggle', this._handleToggle);
 		this.menu?.removeEventListener('select', this._handleSelect);
+		if (this.menu) this.menu._inline = false;
 		this.menu = null;
+	}
+
+	/** The items stand in place, in a sheet of the field, and not in a popover.
+	 *  Then `open()` and `close()` are the sheet's. */
+	set inline(inline: boolean) {
+		this._inline = inline;
+		if (!this.menu) return;
+		// The width of the popover, set when it last opened.
+		if (inline) this.menu.width = '';
+		this.menu._inline = inline;
 	}
 
 	/** The state of the popover itself: `toggle` comes a moment later. */
@@ -74,7 +87,7 @@ export class FieldMenu {
 	}
 
 	open(): void {
-		if (!this.menu || this.isOpen) return;
+		if (!this.menu || this._inline || this.isOpen) return;
 		this._fit();
 		(this.menu as HTMLElement).showPopover();
 	}

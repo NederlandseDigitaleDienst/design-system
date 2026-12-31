@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach } from 'vitest';
+import { page } from 'vitest/browser';
 import { loadTokens } from '../../../test-tokens.js';
 import { fixture, cleanup, waitForUpdate, nextFrames } from '../../../test-utils.js';
 import type { NLDDComboBox } from './combo-box.js';
@@ -34,6 +35,12 @@ const onScreen = (field: HTMLElement) => Array.from(field.querySelectorAll<NLDDM
 	.map((option) => option.text);
 
 const active = (field: HTMLElement) => inputOf(field).ariaActiveDescendantElement as NLDDMenuItem | null;
+
+// The menu under the field: on a small screen the options are in a sheet, which
+// combo-box.sheet.test.ts covers.
+const ownViewport = { width: window.innerWidth, height: window.innerHeight };
+beforeAll(() => page.viewport(1280, 800));
+afterAll(() => page.viewport(ownViewport.width, ownViewport.height));
 
 describe('searching in a field with a list', () => {
 	let unloadTokens: () => void;

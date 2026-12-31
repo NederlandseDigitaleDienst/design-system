@@ -26,6 +26,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Changed
 
+- **`nldd-combo-box` opens its options in a sheet on a small screen.** A tap on the field opens it, with the name of the field, a search field and the options, so the on-screen keyboard no longer covers them. With `allow-custom` the typed text is the first choice. Markup, value and events stay the same. A browser test that types in the field on a narrow viewport now types in the sheet, where the focus is.
 - **`nldd-sheet` and `nldd-modal-dialog` hold the focus until they have come in, on a touch device.** An `autofocus` field in a sheet that slides in pushed the page out of view on iOS.
 - **A code that the browser or the phone fills in shows in the autofill color in `nldd-one-time-code-field`**, as in the other fields, until it changes.
 - **The arrow to the latest message in `nldd-message-list` has no tooltip.** It keeps its name for a screen reader.

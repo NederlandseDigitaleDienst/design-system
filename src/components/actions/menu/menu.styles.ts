@@ -54,6 +54,18 @@ export const menuStyles = css`
 		display: none;
 	}
 
+	/* In the sheet of a field: the sheet is the surface, and it scrolls. */
+	:host([data-inline]) {
+		--_menu-width: 100%;
+		--_menu-min-width: 0;
+		--_menu-max-width: none;
+		--_menu-padding: 0px;
+
+		display: flex;
+		position: static;
+		flex-direction: column;
+	}
+
 	:host([hidden]) {
 		display: none;
 	}
@@ -85,6 +97,13 @@ export const menuStyles = css`
 		outline: none;
 	}
 
+	:host([data-inline]) .menu {
+		border-radius: 0;
+		box-shadow: none;
+		max-height: none;
+		flex-grow: 1;
+	}
+
 	.menu:focus-visible:not(.is-pointer-focus) {
 		box-shadow: var(--semantics-focus-ring-box-shadow), var(--semantics-overlays-box-shadow);
 		outline: var(--semantics-focus-ring-outline);
@@ -102,6 +121,19 @@ export const menuStyles = css`
 		overflow-x: hidden;
 		overflow-y: auto;
 		scroll-padding-block: var(--_menu-padding);
+	}
+
+	:host([data-inline]) .menu__scroller {
+		overflow: visible;
+		flex-grow: 1;
+	}
+
+	:host([data-inline]) .menu__main {
+		flex-grow: 1;
+	}
+
+	:host([data-inline]) .menu__empty {
+		margin-block: auto;
 	}
 
 	.menu__main {
@@ -215,6 +247,11 @@ export const menuStyles = css`
 	}
 
 	${scrollFade('.menu__scroller')}
+
+	:host([data-inline]) .menu__scroller {
+		mask-image: none;
+		animation: none;
+	}
 
 
 	/* # Bold */

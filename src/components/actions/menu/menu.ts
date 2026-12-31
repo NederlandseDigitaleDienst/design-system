@@ -148,6 +148,41 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 	anchorElement: Element | null = null;
 
 	/**
+	 * @internal Shows the items in place instead of in a popover, for a field
+	 * that puts its options in a sheet of its own. What opens, positions and
+	 * closes the popover then does nothing; filtering, the highlight, the empty
+	 * text and what a screen reader hears work as they do in the popover.
+	 */
+	get _inline(): boolean {
+		return this.hasAttribute('data-inline');
+	}
+
+	set _inline(inline: boolean) {
+		if (inline === this._inline) return;
+		if (inline && this.matches(':popover-open')) this.hidePopover();
+		this.toggleAttribute('data-inline', inline);
+		if (inline) {
+			this.removeAttribute('popover');
+			this._startInline();
+		} else {
+			this._itemsObserver.disconnect();
+			this._clearHighlight();
+			this.setAttribute('popover', '');
+			this._claimItems();
+		}
+	}
+
+	/** What an open does for a popover, without the placing. */
+	private _startInline(): void {
+		this._pointerAtRest = true;
+		this._updateGroupVisibility();
+		this._updateDividerVisibility();
+		this._updateEmptyState();
+		this._claimItems();
+		this._itemsObserver.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+	}
+
+	/**
 	 * Maximum number of visible items before the menu scrolls.
 	 * Sets --_menu-max-items internally. Default: 0 (no limit).
 	 */
@@ -1104,7 +1139,9 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 			// Auto-id so submenu openers can reference us via aria-controls.
 			this.id = `nldd-menu-${NLDDMenu._menuIdCounter++}`;
 		}
-		if (!this.hasAttribute('popover')) {
+		if (this._inline) {
+			this._startInline();
+		} else if (!this.hasAttribute('popover')) {
 			this.setAttribute('popover', '');
 		}
 		this.addEventListener('beforetoggle', this._handleBeforeToggle);
@@ -1215,7 +1252,8 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 
 	// — Internal helpers ——————————————————————————————————————————————————————
 
-	private _getVisibleItems(): NLDDMenuItem[] {
+	/** @internal Also for a field that adds an option of its own around these. */
+	_getVisibleItems(): NLDDMenuItem[] {
 		// Light-DOM querySelectorAll returns ALL menu-item descendants — items
 		// inside nested submenus included. Filter to items that belong directly
 		// to this menu (closest enclosing nldd-menu === this), so navigation
@@ -1442,7 +1480,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		clearTimeout(this._announceResultsTimer);
 		this._announceResultsTimer = window.setTimeout(() => {
 			this._announceResultsTimer = 0;
-			if (!this.isConnected || !this.matches(':popover-open')) return;
+			if (!this.isConnected || !(this._inline || this.matches(':popover-open'))) return;
 			const count = Array.from(this.querySelectorAll('nldd-menu-item:not([hidden])'))
 				.filter((item) => item.closest('nldd-menu') === this).length;
 			let text: string;
@@ -1965,6 +2003,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const checkColumn = this.variant === 'menu' && own.some(item => item.type === 'checkbox' || item.type === 'radio');
 		own.forEach(item => {
 			item.checkColumn = checkColumn;
+			item.marksSelected = this._inline;
 		});
 	};
 

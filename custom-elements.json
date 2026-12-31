@@ -2318,6 +2318,15 @@
               "description": "Whether this item keeps the check-mark column free without being\ncheckable, because another item in its menu is. Set by that nldd-menu.\nNot part of the public API."
             },
             {
+              "kind": "field",
+              "name": "marksSelected",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether an option shows a check mark while it is selected, as in the\nsheet of a field, where the field itself is out of sight. Set by that\nnldd-menu. Not part of the public API."
+            },
+            {
               "kind": "method",
               "name": "focus",
               "return": {
@@ -15137,7 +15146,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A text input with autocomplete dropdown via nldd-menu. Add a slotted nldd-menu with nldd-menu-item children to provide options. Typing searches in the text, the `value` and the `aliases` of the options, whatever the case or accents: \"belgie\" finds \"België\". The best match comes first and is the one Enter picks: the text itself, then what starts with it, then the rest. Groups keep their place, and with `no-filter` so does every option. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle. The slotted nldd-menu keeps its default focus behavior (menu container receives focus) so that typing keeps focus on the input. The picker button moves focus to the menu explicitly on activation. Note: Only nldd-menu-item type=\"button\" is supported. Radio and checkbox types are not supported in this context.",
+          "description": "A text input with autocomplete dropdown via nldd-menu. Add a slotted nldd-menu with nldd-menu-item children to provide options. Typing searches in the text, the `value` and the `aliases` of the options, whatever the case or accents: \"belgie\" finds \"België\". The best match comes first and is the one Enter picks: the text itself, then what starts with it, then the rest. Groups keep their place, and with `no-filter` so does every option. After typing, a screen reader hears how many options are shown (\"2 resultaten\"), or the empty text when none are, also for options that a server sends in later. Only the number it lands on: it waits until the options settle. The slotted nldd-menu keeps its default focus behavior (menu container receives focus) so that typing keeps focus on the input. The picker button moves focus to the menu explicitly on activation. On sm the options open in a sheet instead of under the field, where the on-screen keyboard would cover them. A tap on the field opens it, or typing; focus alone does not. The sheet has the accessible name of the field as its title, a search field of its own and the options with a check mark on the current one, and closes on a choice. With `allow-custom` the typed text stands above the options as a choice of its own. Closing it otherwise leaves the value as it was. The markup, the value and the events are the same: `input` says what is typed in the sheet, while `text` stays what the field shows. Note: Only nldd-menu-item type=\"button\" is supported. Radio and checkbox types are not supported in this context.",
           "name": "NLDDComboBox",
           "members": [
             {
@@ -18487,6 +18496,29 @@
           "declaration": {
             "name": "NLDDDropdown",
             "module": "src/components/inputs/dropdown/dropdown.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/components/inputs/field-sheet/field-sheet.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "NLDDFieldSheet",
+          "declaration": {
+            "name": "NLDDFieldSheet",
+            "module": "src/components/inputs/field-sheet/field-sheet.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "nldd-field-sheet",
+          "declaration": {
+            "name": "NLDDFieldSheet",
+            "module": "src/components/inputs/field-sheet/field-sheet.ts"
           }
         }
       ]
@@ -66446,6 +66478,15 @@
             },
             {
               "kind": "field",
+              "name": "_inline",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
               "name": "_resizeObserver",
               "type": {
                 "text": "ResizeObserver | null"
@@ -66488,6 +66529,11 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "field",
+              "name": "inline",
+              "description": "The items stand in place, in a sheet of the field, and not in a popover.\nThen `open()` and `close()` are the sheet's."
             },
             {
               "kind": "field",

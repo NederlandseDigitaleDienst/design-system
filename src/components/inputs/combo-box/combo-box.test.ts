@@ -1,4 +1,5 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { loadTokens } from '../../../test-tokens.js';
 import { fixture, cleanup, waitForUpdate, deepActiveElement, nextFrames } from '../../../test-utils.js';
 import type { NLDDComboBox } from './combo-box.js';
@@ -13,6 +14,12 @@ async function totHighlight(combo: NLDDComboBox): Promise<void> {
 		await nextFrames();
 	}
 }
+
+// The menu under the field: on a small screen the options are in a sheet, which
+// combo-box.sheet.test.ts covers.
+const ownViewport = { width: window.innerWidth, height: window.innerHeight };
+beforeAll(() => page.viewport(1280, 800));
+afterAll(() => page.viewport(ownViewport.width, ownViewport.height));
 
 describe('nldd-combo-box', () => {
 	let el: HTMLElement;
