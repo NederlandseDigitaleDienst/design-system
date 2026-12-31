@@ -66,7 +66,7 @@ function fill(search: NLDDSearch, selector: string, pages: RecentPage[]): void {
 
 const show = (search: NLDDSearch, found: SearchPage[]) => fill(search, '[data-site-results]', found.slice(0, MAX_RESULTS));
 
-/** Only while the field is empty. */
+/** The search shows these only while the field is empty. */
 const showRecent = (search: NLDDSearch, pages: RecentPage[]) => fill(search, '[data-site-recent]', pages);
 
 /**
@@ -114,7 +114,7 @@ export function wireSearch(): void {
 				showRecent(search, recentPages());
 				// Fetches ahead, without a loading state that comes and goes.
 				loadPages().then((all) => {
-					if (refreshPages(all) && !search.value.trim()) showRecent(search, recentPages());
+					if (refreshPages(all)) showRecent(search, recentPages());
 				}, () => {});
 				search.loading = false;
 				return;
@@ -123,7 +123,6 @@ export function wireSearch(): void {
 			const found = await loadPages().then((all) => findPages(all, query), () => []);
 			// Something else was typed in the meantime.
 			if (query !== search.value) return;
-			showRecent(search, []);
 			show(search, found);
 			search.loading = false;
 		};
@@ -144,6 +143,14 @@ export function wireSearch(): void {
 			if (event.target !== search || !hasChosen) return;
 			hasChosen = false;
 			search.value = '';
+		});
+		// These are links in a plain list, so the search does not hear of a choice.
+		search.querySelector('[data-site-recent] nldd-list')?.addEventListener('click', (event) => {
+			const { metaKey, ctrlKey, shiftKey, altKey } = event as MouseEvent;
+			const page = pageOf.get((event.target as Element).closest('nldd-list-item')!);
+			if (!page || metaKey || ctrlKey || shiftKey || altKey) return;
+			rememberPage(page);
+			search.hide();
 		});
 		search.querySelector('[data-site-forget]')?.addEventListener('click', () => {
 			forgetPages();

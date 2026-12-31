@@ -75,8 +75,6 @@ const GROUPS = [
 /** The app's part: hide what does not match, and a group without matches. */
 function filter(search: NLDDSearch): void {
 	const query = search.value.trim().toLowerCase();
-	const recent = search.querySelector<HTMLElement>('[data-recent]');
-	if (recent) recent.hidden = Boolean(query) || recent.dataset.recent === 'cleared';
 	const kind = search.dataset.kind || 'Alles';
 	for (const group of search.querySelectorAll<HTMLElement>('[data-group]')) {
 		let shown = 0;
@@ -256,18 +254,9 @@ export const MetRecentGezocht = {
 			placeholder="Zoek een aanvraag of dossier"
 			accessible-label="Zoek een aanvraag of dossier"
 			@input=${onInput}
-			@choose=${(event: CustomEvent<{ item: HTMLElement }>) => {
-				const { term } = event.detail.item.dataset;
-				if (!term) return;
-				// The search stays open, with the results of this term.
-				event.preventDefault();
-				const search = event.currentTarget as NLDDSearch;
-				search.value = term;
-				filter(search);
-			}}
 		>
 			${button}
-			<nldd-container data-recent>
+			<nldd-container slot="suggestions">
 				<nldd-title size="display-5">
 					<h2>Recent gezocht</h2>
 					<nldd-button
@@ -278,22 +267,26 @@ export const MetRecentGezocht = {
 						accessible-label="Wis recent gezocht"
 						@click=${(event: Event) => {
 							const search = (event.currentTarget as HTMLElement).closest('nldd-search')!;
-							search.querySelector<HTMLElement>('[data-recent]')!.dataset.recent = 'cleared';
-							filter(search);
+							search.querySelector<HTMLElement>('[slot="suggestions"]')!.hidden = true;
 							search.focus();
 						}}
 					></nldd-button>
 				</nldd-title>
 				<nldd-spacer size="8"></nldd-spacer>
 				<nldd-list
-					type="listbox"
+					appearance="simple"
 					dividers="never"
 					accessible-label="Recent gezocht"
 				>
 					${['Aanvraag', 'Dossier D-318'].map((term) => html`
 						<nldd-list-item
 							button
-							data-term=${term}
+							@click=${(event: Event) => {
+								const search = (event.currentTarget as HTMLElement).closest('nldd-search')!;
+								search.value = term;
+								filter(search);
+								search.focus();
+							}}
 						>
 							<nldd-text-cell text=${term}></nldd-text-cell>
 						</nldd-list-item>
@@ -306,7 +299,7 @@ export const MetRecentGezocht = {
 	parameters: {
 		docs: {
 			description: {
-				story: 'Eerdere zoekopdrachten zijn rijen in een eigen lijst, die de app toont zolang het veld leeg is. De app bewaart ze zelf. Een zoekterm kan een naam of dossiernummer zijn, en op een gedeelde computer ziet de volgende gebruiker die ook: zet het dus niet standaard aan en geef een knop om de lijst te wissen.',
+				story: 'Eerdere zoekopdrachten staan als gewone lijst in het slot `suggestions`, dat zichtbaar is zolang het veld leeg is. De app bewaart ze zelf. Een zoekterm kan een naam of dossiernummer zijn, en op een gedeelde computer ziet de volgende gebruiker die ook: zet het dus niet standaard aan en geef een knop om de lijst te wissen.',
 			},
 		},
 	},

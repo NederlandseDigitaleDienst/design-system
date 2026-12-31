@@ -19,10 +19,11 @@
  * the arrow keys go through all of them. Hide a row that does not match with
  * `hidden`, or render the rows anew. Set `loading` while results are fetched.
  *
- * Recent searches or pages are rows too: show them while the field is empty, and
- * replace them once someone types. For a recent search, call preventDefault() on
- * `choose` and set `value`. The app keeps them, so think of who else uses the
- * device, and give a way to clear them.
+ * Recent searches or pages go in the `suggestions` slot, as rows of a plain
+ * nldd-list: nothing is searched yet, so Tab goes through them like any list. For
+ * a recent search, set `value` and call focus(); for a page that opens without a
+ * reload, call hide(). The app keeps them, so think of who else uses the device,
+ * and give a way to clear them.
  *
  * Focus stays in the field. Once someone types, the first option is the active
  * one, ArrowUp and ArrowDown move it, and Enter follows it. With an empty field
@@ -50,7 +51,7 @@
  * @slot trigger - The nldd-button, nldd-icon-button or nldd-search-field that opens the search. It stays in its place on the page.
  * @slot filters - Controls that narrow the results, under the field. They scroll along with the results.
  * @slot - The results: one or more `<nldd-list type="listbox">`, with an nldd-title above each when there are groups.
- * @slot suggestions - Shown while the field is empty and there are no results: searches to start from, such as an nldd-link-group. Without them the window is only the field, and the sheet, which has the room, asks for a search term.
+ * @slot suggestions - Shown while the field is empty and there are no results: what to start from, such as recent pages in an nldd-list or an nldd-link-group. Hide it with `hidden` while there is nothing in it. Without them the window is only the field, and the sheet, which has the room, asks for a search term.
  * @slot empty - Shown when there is a query and nothing matches. By default it says there are no results.
  * @slot notifications - Where the notifications area lands while this overlay is open, so a notification is not left inert behind it. Filled by the package; leave it alone.
  *
@@ -215,7 +216,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 	override willUpdate(): void {
 		if (this.hasUpdated) return;
 		this._hasFilters = this.querySelector(':scope > [slot="filters"]') !== null;
-		this._hasSuggestions = this.querySelector(':scope > [slot="suggestions"]') !== null;
+		this._syncSuggestions();
 	}
 
 	override updated(changed: PropertyValues): void {
@@ -274,6 +275,7 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		queueMicrotask(() => {
 			this._refreshScheduled = false;
 			this._hasOptions = this._options.length > 0;
+			this._syncSuggestions();
 			if (this._hasMoved) this._active.sync();
 			else this._active.reset();
 			this._announceResults();
@@ -377,10 +379,10 @@ export class NLDDSearch extends withTranslations(LitElement, nlddSearchTranslati
 		queueMicrotask(() => { this._hasFilters = slot.assignedElements().length > 0; });
 	};
 
-	_handleSuggestionsSlotChange = (event: Event): void => {
-		const slot = event.target as HTMLSlotElement;
-		queueMicrotask(() => { this._hasSuggestions = slot.assignedElements().length > 0; });
-	};
+	/** The app hides them while there are none, such as before the first search. */
+	private _syncSuggestions(): void {
+		this._hasSuggestions = this.querySelector(':scope > [slot="suggestions"]:not([hidden])') !== null;
+	}
 
 	_handleScroll = (event: Event): void => {
 		const dialog = this._modalOverlay.dialog;

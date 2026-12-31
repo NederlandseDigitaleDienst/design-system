@@ -78,12 +78,8 @@ export function searchTemplate(component: NLDDSearch): TemplateResult {
 				<div class="search__suggestions ${classMap({ 'is-default': showsDefaultSuggestions })}"
 					?hidden=${!showSuggestions}
 				>
-					<slot
-						name="suggestions"
-						@slotchange=${component._handleSuggestionsSlotChange}
-					>
-						<nldd-inline-dialog text=${component._t('components.search.suggestions-text')}></nldd-inline-dialog>
-					</slot>
+					<slot name="suggestions"></slot>
+					${component._hasSuggestions ? nothing : html`<nldd-inline-dialog text=${component._t('components.search.suggestions-text')}></nldd-inline-dialog>`}
 				</div>
 				<div class="search__empty"
 					?hidden=${!showEmpty}

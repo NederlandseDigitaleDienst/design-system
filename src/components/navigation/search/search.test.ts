@@ -288,19 +288,23 @@ describe('nldd-search', () => {
 		await vi.waitFor(() => expect([opacity('start'), opacity('end')]).toEqual([0, 0]));
 	});
 
-	it('goes through recent searches with an empty field, and stays open for the one chosen', async () => {
-		await mount();
-		el.addEventListener('choose', (event) => {
-			event.preventDefault();
-			el.value = 'Aanvraag';
-		});
+	it('shows recent pages as a plain list while the field is empty, and the sheet asks for a term once they are hidden', async () => {
+		await mount(`<nldd-container slot="suggestions"><nldd-list accessible-label="Recent"><nldd-list-item id="r" button><nldd-text-cell text="Aanvraag"></nldd-text-cell></nldd-list-item></nldd-list></nldd-container>${RESULTS.replaceAll('<nldd-list ', '<nldd-list hidden ')}`);
 		await open();
-		expect(active()).toBeNull();
+		const recent = el.querySelector<HTMLElement>('[slot="suggestions"]')!;
+		const asksForTerm = () => el.shadowRoot!.querySelector('.search__suggestions nldd-inline-dialog') !== null;
+		expect(recent.checkVisibility()).toBe(true);
+		expect(asksForTerm()).toBe(false);
+		// A plain row is a tab stop, which an option is not.
+		expect(el.querySelector('#r')!.shadowRoot!.querySelector('.list-item__action')!.getAttribute('tabindex')).not.toBe('-1');
 		await press('ArrowDown');
-		expect(active()).toBe('a');
-		await press('Enter');
-		expect(el.open).toBe(true);
-		expect(input().value).toBe('Aanvraag');
+		expect(active()).toBeNull();
+		await type('aan');
+		expect(recent.checkVisibility()).toBe(false);
+		await type('');
+		recent.hidden = true;
+		await settle();
+		expect(asksForTerm()).toBe(true);
 	});
 
 	it('focuses the field while open, and else what opens it', async () => {

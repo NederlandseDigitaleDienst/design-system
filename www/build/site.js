@@ -427,6 +427,7 @@ function siteSearch({ trigger }) {
 							}[trigger] ?? ''
 						}
 						<nldd-container
+							slot="suggestions"
 							data-site-recent
 							hidden
 						>
@@ -443,7 +444,6 @@ function siteSearch({ trigger }) {
 							</nldd-title>
 							<nldd-spacer size="8"></nldd-spacer>
 							<nldd-list
-								type="listbox"
 								appearance="simple"
 								dividers="never"
 								accessible-label="Laatst gekozen"
