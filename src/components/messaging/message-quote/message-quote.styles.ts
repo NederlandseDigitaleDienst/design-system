@@ -20,7 +20,7 @@ export const messageQuoteStyles = css`
 		--_message-quote-edge-color: var(--semantics-blockquotes-border-color);
 		--_message-quote-padding-block: var(--primitives-space-6);
 		--_message-quote-padding-inline: var(--primitives-space-12);
-		--_message-quote-author-font: var(--primitives-font-body-sm-medium-tight);
+		--_message-quote-author-font: var(--primitives-font-body-sm-semi-bold-tight);
 		--_message-quote-author-color: var(--semantics-content-color);
 		--_message-quote-text-font: var(--primitives-font-body-sm-regular-tight);
 		--_message-quote-text-color: var(--semantics-content-secondary-color);

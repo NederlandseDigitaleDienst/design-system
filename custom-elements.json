@@ -735,7 +735,7 @@
               "expandedType": {
                 "text": "'inherit' | 'lg' | 'md' | 'sm' | 'xs'"
               },
-              "description": "Button size: 'inherit' | 'xs' | 'sm' | 'md' | 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons. 'inherit' takes the font and line height of the text around it, but keeps the weight of a button, for a button in a sentence or a name that opens something. It is as high as the line, so the lines stay where they are. A transparent appearance then stands in the text as text does and shows a surface on hover, on press and while `expanded`. It is too low for a button on its own."
+              "description": "Button size: 'inherit' | 'xs' | 'sm' | 'md' | 'lg' (default: 'md'). 'lg' uses larger text and 24px start/end icons. 'inherit' takes the font and line height of the text around it, for a button in a sentence or a name that opens something. It is as high as the line, so the lines stay where they are. A transparent appearance then stands in the text as text does, in its weight, and shows a surface on hover, on press and while `expanded`. The others keep the weight of a button. It is too low for a button on its own."
             },
             {
               "name": "width",

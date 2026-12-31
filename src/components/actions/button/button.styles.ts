@@ -483,8 +483,11 @@ export const buttonStyles = css`
 
 	:host([size="inherit"]) .button {
 		font: inherit;
-		font-weight: var(--_button-font-weight);
 		text-align: start;
+	}
+
+	:host([size="inherit"]:not([appearance$="-transparent"])) .button {
+		font-weight: var(--_button-font-weight);
 	}
 
 	/* The surface sticks out, so the text itself lines up with the text around it. */
@@ -632,6 +635,9 @@ export const buttonStyles = css`
 
 	:host([size="inherit"]) .button__supporting-text {
 		font: inherit;
+	}
+
+	:host([size="inherit"]:not([appearance$="-transparent"])) .button__supporting-text {
 		font-weight: var(--_button-supporting-text-font-weight);
 	}
 
