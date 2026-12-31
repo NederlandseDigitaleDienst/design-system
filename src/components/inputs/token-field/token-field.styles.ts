@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { inputFieldSheetStyles } from '../../../utilities/input-field-sheet.js';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 
@@ -236,4 +237,9 @@ export const tokenFieldStyles = css`
 	.token-field__announcer {
 		${visuallyHidden}
 	}
+
+
+	/* # Sheet */
+
+	${inputFieldSheetStyles}
 `;

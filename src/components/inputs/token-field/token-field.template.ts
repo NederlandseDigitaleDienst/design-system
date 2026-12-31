@@ -8,7 +8,10 @@ import '../../content/token/token.js';
 import '../../content/icon/icon.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../actions/menu/menu.js';
-import { renderFieldSheet } from '../field-sheet/field-sheet.host-template.js';
+import '../../navigation/top-title-bar/top-title-bar.js';
+import '../../status-and-feedback/inline-dialog/inline-dialog.js';
+import '../search-field/search-field.js';
+import { renderInputFieldSheet } from '../../../utilities/input-field-sheet.js';
 
 function renderValidationIcon(component: NLDDTokenField): TemplateResult | typeof nothing {
 	const name = component.invalid ? 'invalid' : component.valid ? 'valid' : null;
@@ -124,7 +127,7 @@ function renderToken(component: NLDDTokenField, value: string, index: number): T
 }
 
 function renderOptions(component: NLDDTokenField): TemplateResult {
-	return renderFieldSheet(component._sheet, {
+	return renderInputFieldSheet(component._sheet, {
 		texts: {
 			title: component.accessibleLabel || component.placeholder || component._t('components.token-field.sheet-title'),
 			dismiss: component._t('components.token-field.sheet-dismiss-action'),
@@ -132,8 +135,6 @@ function renderOptions(component: NLDDTokenField): TemplateResult {
 			prompt: component._t('components.token-field.sheet-prompt-text'),
 			custom: (text) => component._t('components.token-field.add-custom-value-action', { text }),
 		},
-		byTap: component._byTap,
-		returnFocusTo: component._input,
 		handleSlotChange: () => component._onSlotChange(),
 		handleCustomSelect: component._handleCustomSelect,
 	});

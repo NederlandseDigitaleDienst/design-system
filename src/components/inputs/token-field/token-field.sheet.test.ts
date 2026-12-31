@@ -2,8 +2,8 @@ import { page, userEvent } from 'vitest/browser';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fixture, waitForUpdate } from '../../../test-utils.js';
 import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
+import type { InputFieldSheetController } from '../../../utilities/input-field-sheet.js';
 import type { NLDDTokenField } from './token-field.js';
-import type { NLDDFieldSheet } from '../field-sheet/field-sheet.js';
 import type { NLDDMenu, NLDDMenuItem } from '../../actions/menu/menu.js';
 import '../../../assets/styles/theme-base.css';
 import './token-field.js';
@@ -34,8 +34,8 @@ describe('nldd-token-field on a small screen', () => {
 		await waitForUpdate(el);
 	};
 	const input = (): HTMLInputElement => el.shadowRoot!.querySelector('.token-field__input')!;
-	const sheet = (): NLDDFieldSheet => el.shadowRoot!.querySelector('nldd-field-sheet')!;
-	const dialog = (): HTMLDialogElement => sheet().shadowRoot!.querySelector('dialog')!;
+	const sheet = (): InputFieldSheetController => el._sheet;
+	const dialog = (): HTMLDialogElement => el.shadowRoot!.querySelector('dialog')!;
 	const items = (): NLDDMenuItem[] => [...el.querySelectorAll<NLDDMenuItem>('nldd-menu-item')];
 	const checked = (): string[] => items().filter((item) => item.selected).map((item) => item.value);
 	const custom = (): NLDDMenuItem | null => el.shadowRoot!.querySelector('nldd-menu[data-custom] nldd-menu-item');
@@ -44,7 +44,7 @@ describe('nldd-token-field on a small screen', () => {
 	const open = async (tap = false): Promise<void> => {
 		if (tap) input().dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, composed: true }));
 		input().click();
-		await expect.poll(() => sheet().shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
+		await expect.poll(() => el.shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
 		await settle(50);
 	};
 	const closed = (): Promise<void> => expect.poll(() => dialog().open).toBe(false) as unknown as Promise<void>;
@@ -69,7 +69,7 @@ describe('nldd-token-field on a small screen', () => {
 		await open();
 		expect(items().every((item) => item.getBoundingClientRect().height > 0)).toBe(true);
 		expect(checked()).toEqual(['be']);
-		const bar = sheet().shadowRoot!.querySelector('nldd-top-title-bar')!;
+		const bar = el.shadowRoot!.querySelector('nldd-top-title-bar')!;
 		expect([bar.text, bar.dismissText]).toEqual(['Landen', 'Klaar']);
 		expect(el.querySelector('nldd-menu')!.shadowRoot!.querySelector('[role="listbox"]')!.getAttribute('aria-multiselectable')).toBe('true');
 	});
@@ -123,7 +123,7 @@ describe('nldd-token-field on a small screen', () => {
 		await settle(50);
 		expect(el.values).toEqual([]);
 		expect(dialog().open).toBe(true);
-		expect(sheet().shadowRoot!.activeElement).toBeNull();
+		expect(el.shadowRoot!.activeElement).toBeNull();
 	});
 
 	it('goes on from the chosen option with a keyboard', async () => {
@@ -164,7 +164,7 @@ describe('nldd-token-field on a small screen', () => {
 		input().focus();
 		await userEvent.keyboard('n');
 		await expect.poll(() => dialog().open).toBe(true);
-		expect(sheet().value).toBe('n');
+		expect(sheet().query).toBe('n');
 		expect(input().value).toBe('');
 	});
 
@@ -188,7 +188,7 @@ describe('nldd-token-field on a small screen', () => {
 
 	it('has no sheet without a menu', async () => {
 		await render('allow-custom', '');
-		expect(sheet()).toBeNull();
+		expect(dialog()).toBeNull();
 		expect(input().inputMode).toBe('');
 	});
 
@@ -196,7 +196,7 @@ describe('nldd-token-field on a small screen', () => {
 		await render('values="be"');
 		await open();
 		await page.viewport(1280, 800);
-		await expect.poll(() => sheet()).toBeNull();
+		await expect.poll(() => dialog()).toBeNull();
 		await settle(50);
 		expect(items().map((item) => item.hidden)).toEqual([false, true, false]);
 		expect(checked()).toEqual([]);
@@ -245,12 +245,12 @@ describe('nldd-token-field on a small screen', () => {
 		el.append(menu);
 		await settle(60);
 		await userEvent.keyboard('yz');
-		expect(sheet().shadowRoot!.querySelector('dialog')!.open).toBe(true);
+		expect(el.shadowRoot!.querySelector('dialog')!.open).toBe(true);
 		expect(sheet().input!.value).toBe('xyz');
 		expect(items()[0].getBoundingClientRect().height).toBeGreaterThan(0);
 		// The first one empties the search.
 		await userEvent.keyboard('{Escape}{Escape}');
-		await expect.poll(() => sheet().shadowRoot!.querySelector('dialog')!.open).toBe(false);
+		await expect.poll(() => el.shadowRoot!.querySelector('dialog')!.open).toBe(false);
 		await userEvent.keyboard('n');
 		await expect.poll(() => sheet().input!.value).toContain('n');
 	});
@@ -261,7 +261,7 @@ describe('nldd-token-field on a small screen', () => {
 		el.querySelector('nldd-menu')!.remove();
 		await settle(60);
 		await userEvent.keyboard('{Escape}');
-		await expect.poll(() => sheet().shadowRoot!.querySelector('dialog')!.open).toBe(false);
+		await expect.poll(() => el.shadowRoot!.querySelector('dialog')!.open).toBe(false);
 		await userEvent.keyboard('z');
 		await expect.poll(() => sheet().input!.value).toBe('z');
 	});

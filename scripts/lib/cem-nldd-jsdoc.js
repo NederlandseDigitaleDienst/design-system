@@ -18,7 +18,7 @@ import { extractComponentBlocks, parseComponent } from './component-jsdoc.js';
 import { createLiteralTypeResolver } from './cem-literal-types.js';
 
 /** Ships a custom element but is not consumer-facing; the reference skips it too. */
-const INTERNAL_TAGS = new Set(['nldd-field-sheet', 'nldd-lqip-encoder']);
+const INTERNAL_TAGS = new Set(['nldd-lqip-encoder']);
 
 function deprecationOf(description) {
 	return description.replace(/^@deprecated\s*/, '') || true;

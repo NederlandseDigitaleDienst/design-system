@@ -110,7 +110,7 @@ import { setActiveDescendant } from '../../../utilities/aria-active-descendant.j
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { InputFieldMenu } from '../../../utilities/input-field-menu.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
-import { FieldSheetController } from '../../../utilities/field-sheet-controller.js';
+import { InputFieldSheetController } from '../../../utilities/input-field-sheet.js';
 
 export type ComboBoxSize = 'sm' | 'md';
 
@@ -287,7 +287,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		if (changedProperties.has('text')) this._knownInput = this._input.value;
 		if (changedProperties.has('value') && (this._sheet.isOpen || (this._isOpen && this._byTap))) this._markChosen();
 		setActiveDescendant(this._input, this._sheet.isOpen ? null : this._activeOption);
-		if (this._sheet.isOpen) setActiveDescendant(this._sheet.element?.input, this._activeOption);
+		if (this._sheet.isOpen) setActiveDescendant(this._sheet.input, this._activeOption);
 	}
 
 	override formValue(): FormValue {
@@ -440,7 +440,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this.text = item.text;
 		this.value = item.value || item.text;
 		if (this._sheet.isUsed) {
-			this._sheet.element?.hide();
+			this._sheet.hide();
 			this.emitFormEvent('change', { value: this.value });
 			return;
 		}
@@ -570,13 +570,15 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	// its own. The menu then stands in that sheet, and the field on the page keeps
 	// the value as it is until something is chosen.
 
-	readonly _sheet: FieldSheetController = new FieldSheetController(this, {
+	readonly _sheet: InputFieldSheetController = new InputFieldSheetController(this, {
 		list: this._list,
 		allowsCustom: (text) => this.allowCustom && !this._menu?._itemNamed(text),
 		markChosen: () => this._markChosen(),
 		unmarkChosen: () => this._unmarkChosen(),
 		startHighlight: () => this._startHighlight(),
 		restoreInput: () => this._writeInput(this.text),
+		returnFocusTo: () => this._input,
+		renderNow: () => this.performUpdate(),
 		emitInput: (value) => this.emitFormEvent('input', { value }),
 		ready: () => this._showChosen(),
 	});
@@ -588,7 +590,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._list.clearHighlight();
 		if (!this._byTap) this._highlightChosen();
 		const chosen = this._chosenOption;
-		if (chosen && !chosen.hidden) this._sheet.element?.reveal(chosen);
+		if (chosen && !chosen.hidden) this._sheet.reveal(chosen);
 	}
 
 	/** A tap opens the sheet; focus alone, as with Tab, does not. */
@@ -601,7 +603,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		const value = this._sheet.customText;
 		this._typedText = null;
 		this._writeInput(value);
-		this._sheet.element?.hide();
+		this._sheet.hide();
 		if (value === this.value) return;
 		this.value = value;
 		this.emitFormEvent('change', { value });

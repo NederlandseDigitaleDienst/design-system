@@ -72,7 +72,7 @@ import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { InputFieldMenu } from '../../../utilities/input-field-menu.js';
-import { FieldSheetController } from '../../../utilities/field-sheet-controller.js';
+import { InputFieldSheetController } from '../../../utilities/input-field-sheet.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
 
 /** Trailing control rendered on each token. */
@@ -303,7 +303,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 
 	override updated(): void {
 		setActiveDescendant(this._input, this._sheet.isOpen ? null : this._activeOption);
-		if (this._sheet.isOpen) setActiveDescendant(this._sheet.element?.input, this._activeOption);
+		if (this._sheet.isOpen) setActiveDescendant(this._sheet.input, this._activeOption);
 		// The input narrows/widens as tokens come and go; keep the open menu's
 		// pinned width in step with it. This reads layout (getBoundingClientRect),
 		// so it must run after render, not in willUpdate().
@@ -1024,7 +1024,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 	// its own. The menu then stands in that sheet, with the chosen options in it,
 	// and every tap changes the value at once.
 
-	readonly _sheet: FieldSheetController = new FieldSheetController(this, {
+	readonly _sheet: InputFieldSheetController = new InputFieldSheetController(this, {
 		list: this._list,
 		multiple: true,
 		allowsCustom: (text) => this.allowCustom && !this.values.includes(text) && !this._menu?._itemNamed(text),
@@ -1032,6 +1032,8 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		unmarkChosen: () => this._unmarkChosen(),
 		startHighlight: () => { this._byTap = false; },
 		restoreInput: () => this._setInputText(''),
+		returnFocusTo: () => this._input,
+		renderNow: () => this.performUpdate(),
 		emitInput: (value) => this._emitInput(value),
 		readQuery: (value) => this.allowCustom && value.includes(',') ? this._addCommaSeparated(value) : value,
 		screenChanged: () => this._syncMenuItems(),
@@ -1065,7 +1067,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		// option stays in view, with its check mark.
 		this._sheet.setQuery('', item);
 		void this.updateComplete.then(() => {
-			if (this._sheet.isOpen && item.isConnected && !item.hidden) this._sheet.element?.reveal(item);
+			if (this._sheet.isOpen && item.isConnected && !item.hidden) this._sheet.reveal(item);
 		});
 		this._emitInput('');
 	}
@@ -1074,7 +1076,7 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 		event.stopPropagation();
 		this._addValue(this._sheet.customText);
 		this._sheet.setQuery('');
-		this._sheet.element?.scrollToTop();
+		this._sheet.scrollToTop();
 		this._emitInput('');
 	};
 

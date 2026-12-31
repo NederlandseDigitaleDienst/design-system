@@ -22,7 +22,7 @@ import { parseTypedTag } from './component-jsdoc.js';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 /** Ships a custom element but is not part of the consumer-facing API. */
-export const INTERNAL_TAGS = new Set(['nldd-field-sheet', 'nldd-lqip-encoder']);
+export const INTERNAL_TAGS = new Set(['nldd-lqip-encoder']);
 
 export function readManifest(root = repoRoot) {
 	return JSON.parse(readFileSync(resolve(root, 'custom-elements.json'), 'utf8'));

@@ -2,7 +2,11 @@ import { html, nothing, TemplateResult } from 'lit';
 import type { NLDDComboBox } from './combo-box.js';
 import '../../actions/icon-button/icon-button.js';
 import '../../content/icon/icon.js';
-import { renderFieldSheet } from '../field-sheet/field-sheet.host-template.js';
+import { renderInputFieldSheet } from '../../../utilities/input-field-sheet.js';
+import '../../actions/menu/menu.js';
+import '../../navigation/top-title-bar/top-title-bar.js';
+import '../../status-and-feedback/inline-dialog/inline-dialog.js';
+import '../search-field/search-field.js';
 
 function renderValidationIcon(component: NLDDComboBox): TemplateResult | typeof nothing {
 	if (component.invalid) {
@@ -29,7 +33,7 @@ function renderValidationIcon(component: NLDDComboBox): TemplateResult | typeof 
 }
 
 function renderOptions(component: NLDDComboBox): TemplateResult {
-	return renderFieldSheet(component._sheet, {
+	return renderInputFieldSheet(component._sheet, {
 		texts: {
 			title: component.accessibleLabel || component.placeholder || component._t('components.combo-box.sheet-title'),
 			dismiss: component._t('components.combo-box.sheet-dismiss-action'),
@@ -37,8 +41,6 @@ function renderOptions(component: NLDDComboBox): TemplateResult {
 			prompt: component._t('components.combo-box.sheet-prompt-text'),
 			custom: (text) => component._t('components.combo-box.use-custom-value-action', { text }),
 		},
-		byTap: component._byTap,
-		returnFocusTo: component._input,
 		maxlength: component.allowCustom ? component.maxlength : undefined,
 		handleSlotChange: () => component._onSlotChange(),
 		handleCustomSelect: component._handleCustomSelect,

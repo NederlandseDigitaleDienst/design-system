@@ -18510,69 +18510,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/components/inputs/field-sheet/field-sheet.host-template.ts",
-      "declarations": [
-        {
-          "kind": "function",
-          "name": "renderFieldSheet",
-          "return": {
-            "type": {
-              "text": "TemplateResult"
-            }
-          },
-          "parameters": [
-            {
-              "name": "sheet",
-              "type": {
-                "text": "FieldSheetController"
-              }
-            },
-            {
-              "name": "options",
-              "type": {
-                "text": "FieldSheetTemplateOptions"
-              }
-            }
-          ],
-          "description": "The options of a field: in a sheet on a small screen, and else the slot with\nthe menu itself. In the shadow root of the field `sheet` belongs to."
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "renderFieldSheet",
-          "declaration": {
-            "name": "renderFieldSheet",
-            "module": "src/components/inputs/field-sheet/field-sheet.host-template.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
-      "path": "src/components/inputs/field-sheet/field-sheet.ts",
-      "declarations": [],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "NLDDFieldSheet",
-          "declaration": {
-            "name": "NLDDFieldSheet",
-            "module": "src/components/inputs/field-sheet/field-sheet.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "nldd-field-sheet",
-          "declaration": {
-            "name": "NLDDFieldSheet",
-            "module": "src/components/inputs/field-sheet/field-sheet.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/components/inputs/file-field/file-field.ts",
       "declarations": [
         {
@@ -66589,332 +66526,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/utilities/field-sheet-controller.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "The options of a field in a sheet on a small screen, where a tap opens them\nwith a search field of their own: when it opens, what is typed in it, and\nwhich option is the active one, with the arrow keys, Enter and the pointer.\nWhat choosing an option means stays with the field. For nldd-combo-box and\nnldd-token-field; `renderFieldSheet` is its template.",
-          "name": "FieldSheetController",
-          "members": [
-            {
-              "kind": "field",
-              "name": "isOpen",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "query",
-              "type": {
-                "text": "string"
-              },
-              "default": "''",
-              "description": "What is typed in the sheet. The field on the page keeps its own text."
-            },
-            {
-              "kind": "field",
-              "name": "_hasOptions",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false",
-              "description": "Whether an option is on screen in the sheet."
-            },
-            {
-              "kind": "field",
-              "name": "_isSmallScreen",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "isUsed",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Without a menu there is nothing to put in it, and the field stays a field.",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "element",
-              "type": {
-                "text": "NLDDFieldSheet | null"
-              },
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "customText",
-              "type": {
-                "text": "string"
-              },
-              "description": "The typed text to offer as a value of its own.",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "_customOption",
-              "type": {
-                "text": "NLDDMenuItem | null"
-              },
-              "privacy": "private",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "prompts",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Nothing typed and nothing to show, as before a server has answered.",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "hidesOptions",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "\"No results\" under the typed value would say that value is not allowed.",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "hostConnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "hostDisconnected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "hostUpdate",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "_handleScreenChange",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "_leave",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "The sheet goes while it is open, and the focus was in it."
-            },
-            {
-              "kind": "method",
-              "name": "noteOpening",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Notes how the options open, for as long as they are open."
-            },
-            {
-              "kind": "method",
-              "name": "open",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "query",
-                  "default": "''"
-                }
-              ]
-            },
-            {
-              "kind": "field",
-              "name": "handleReady",
-              "description": "The search field is there: it can say which option is active."
-            },
-            {
-              "kind": "field",
-              "name": "handleClosed"
-            },
-            {
-              "kind": "method",
-              "name": "filter",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "query",
-                  "type": {
-                    "text": "string"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "typeIn",
-              "return": {
-                "type": {
-                  "text": ""
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "InputEvent"
-                  }
-                }
-              ],
-              "description": "Takes over what is typed in the field on the page."
-            },
-            {
-              "kind": "field",
-              "name": "handleCompositionEnd"
-            },
-            {
-              "kind": "field",
-              "name": "handleQuery"
-            },
-            {
-              "kind": "method",
-              "name": "setQuery",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "query",
-                  "type": {
-                    "text": "string"
-                  }
-                },
-                {
-                  "name": "active",
-                  "optional": true,
-                  "type": {
-                    "text": "NLDDMenuItem"
-                  },
-                  "description": "the option that stays the active one, with a keyboard"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "handleMenuChange",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Another menu took the place of the one in the sheet."
-            },
-            {
-              "kind": "method",
-              "name": "handleItemsChange",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Options came, went or changed, as a server sends them."
-            },
-            {
-              "kind": "method",
-              "name": "_sync",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Keeps the highlight on an option on screen, so Enter picks something.\nAfter a tap there is none, and Enter only puts the keyboard away."
-            },
-            {
-              "kind": "method",
-              "name": "_clear",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "field",
-              "name": "handleKey"
-            },
-            {
-              "kind": "method",
-              "name": "_move",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "direction",
-                  "type": {
-                    "text": "'next' | 'prev'"
-                  }
-                }
-              ],
-              "description": "The typed value stands above the options, and the arrows go through both."
-            },
-            {
-              "kind": "field",
-              "name": "handleHover",
-              "description": "Two lists, and only one option is the active one: the one under the pointer."
-            }
-          ]
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "FieldSheetController",
-          "declaration": {
-            "name": "FieldSheetController",
-            "module": "src/utilities/field-sheet-controller.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/utilities/file-drop.ts",
       "declarations": [
         {
@@ -68842,6 +68453,532 @@
           "declaration": {
             "name": "InputFieldMenu",
             "module": "src/utilities/input-field-menu.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/input-field-sheet.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "inputFieldSheetStyles",
+          "default": "css` ${bottomSheet('input-field-sheet')} /* The dialog itself scrolls, so the scrollbar is at the edge of the sheet. */ .input-field-sheet { --_input-field-sheet-background-color: var(--semantics-surfaces-base-background-color); --_input-field-sheet-header-height: 0px; --_input-field-sheet-fade-size: var(--primitives-space-24); --_input-field-sheet-covered-height: 0px; --_input-field-sheet-header-z-index: 2; --_input-field-sheet-padding: var(--primitives-space-16); --_input-field-sheet-end-fade-z-index: 1; height: calc(100dvh - var(--semantics-sheets-bottom-top-inset)); max-height: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: calc(var(--_input-field-sheet-header-height) + var(--_input-field-sheet-fade-size)) calc(var(--_input-field-sheet-covered-height) + var(--_input-field-sheet-fade-size)); } .input-field-sheet__header { position: sticky; top: 0; z-index: var(--_input-field-sheet-header-z-index); background-color: var(--_input-field-sheet-background-color); flex-shrink: 0; } .input-field-sheet__search-field { padding-inline: var(--_input-field-sheet-padding); } ${overlayScrollFade('input-field-sheet')} .input-field-sheet__options { display: flex; padding: var(--_input-field-sheet-padding) var(--_input-field-sheet-padding) calc(var(--_input-field-sheet-padding) + var(--_input-field-sheet-covered-height)); flex-grow: 1; flex-shrink: 0; flex-direction: column; } .input-field-sheet__options slot[hidden] { display: none; } /* In the middle of what the sheet has left above the keyboard. */ .input-field-sheet__prompt { display: flex; flex-grow: 1; flex-direction: column; justify-content: center; } @media (forced-colors: active) { .input-field-sheet { border: 1px solid CanvasText; } } `",
+          "description": "For in the styles of the field."
+        },
+        {
+          "kind": "function",
+          "name": "renderInputFieldSheet",
+          "return": {
+            "type": {
+              "text": "TemplateResult"
+            }
+          },
+          "parameters": [
+            {
+              "name": "sheet",
+              "type": {
+                "text": "InputFieldSheetController"
+              }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "InputFieldSheetTemplateOptions"
+              }
+            }
+          ],
+          "description": "The options of a field: in a sheet on a small screen, with the name of the\nfield and a search field above them, and else the slot with the menu itself.\n\nFor the shadow root of the field, which imports what is in it:\nnldd-top-title-bar, nldd-search-field, nldd-inline-dialog and nldd-menu."
+        },
+        {
+          "kind": "class",
+          "description": "The options of a field in a sheet on a small screen, where a tap opens them\nwith a search field of their own: when it opens, what is typed in it, and\nwhich option is the active one, with the arrow keys, Enter and the pointer.\nWhat choosing an option means stays with the field. For nldd-combo-box and\nnldd-token-field, which render it with `renderInputFieldSheet`.",
+          "name": "InputFieldSheetController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "query",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What is typed in the sheet. The field on the page keeps its own text."
+            },
+            {
+              "kind": "field",
+              "name": "_hasOptions",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether an option is on screen in the sheet."
+            },
+            {
+              "kind": "field",
+              "name": "_isSmallScreen",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "hasOpened",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The header renders on the first open: a page can have many of these fields."
+            },
+            {
+              "kind": "field",
+              "name": "overlay",
+              "type": {
+                "text": "ModalOverlay"
+              },
+              "readonly": true,
+              "default": "new ModalOverlay(_host, { animatedClose: true, ignoresStrayPresses: true, initialFocus: () => this._field, returnFocusTo: _parts.returnFocusTo, part: { onOpen: this._handleOpen, onClose: this._handleClosed }, })"
+            },
+            {
+              "kind": "field",
+              "name": "_search",
+              "type": {
+                "text": "SearchOverlayController"
+              },
+              "privacy": "private",
+              "readonly": true,
+              "default": "new SearchOverlayController(_host, { block: 'input-field-sheet', field: () => this._field, content: () => this._find('__options'), options: () => this._find('__options'), isOpen: () => this.overlay.isOpen, keyboardHeightChange: (height) => this._setLocal('covered-height', height), clear: () => this._handleTyped(''), hide: () => this.hide(), })"
+            },
+            {
+              "kind": "field",
+              "name": "isUsed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Without a menu there is nothing to put in it, and the field stays a field.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "byTap",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "input",
+              "type": {
+                "text": "HTMLInputElement | null"
+              },
+              "description": "The search field's input, which the active option belongs to.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "_field",
+              "type": {
+                "text": "NLDDSearchField | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "_find",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "element",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_setLocal",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "px",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "customText",
+              "type": {
+                "text": "string"
+              },
+              "description": "The typed text to offer as a value of its own.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "_customOption",
+              "type": {
+                "text": "NLDDMenuItem | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "prompts",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Nothing typed and nothing to show, as before a server has answered.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "hidesOptions",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "\"No results\" under the typed value would say that value is not allowed.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdate",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "_handleScreenChange",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "_leave",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The sheet goes while it is open, and the focus was in it."
+            },
+            {
+              "kind": "method",
+              "name": "noteOpening",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Notes how the options open, for as long as they are open."
+            },
+            {
+              "kind": "method",
+              "name": "open",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "query",
+                  "default": "''"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "hide",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "_handleOpen",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "_handleClosed",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "filter",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "query",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "typeIn",
+              "return": {
+                "type": {
+                  "text": ""
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "InputEvent"
+                  }
+                }
+              ],
+              "description": "Takes over what is typed in the field on the page."
+            },
+            {
+              "kind": "field",
+              "name": "handleCompositionEnd"
+            },
+            {
+              "kind": "field",
+              "name": "handleInput"
+            },
+            {
+              "kind": "method",
+              "name": "_handleTyped",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "setQuery",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "query",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "active",
+                  "optional": true,
+                  "type": {
+                    "text": "NLDDMenuItem"
+                  },
+                  "description": "the option that stays the active one, with a keyboard"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_writeField",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "What was typed can differ from the query that is left of it, which is no\nchange to Lit."
+            },
+            {
+              "kind": "method",
+              "name": "handleMenuChange",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Another menu took the place of the one in the sheet."
+            },
+            {
+              "kind": "method",
+              "name": "handleItemsChange",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Options came, went or changed, as a server sends them."
+            },
+            {
+              "kind": "method",
+              "name": "_sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Keeps the highlight on an option on screen, so Enter picks something.\nAfter a tap there is none, and Enter only puts the keyboard away."
+            },
+            {
+              "kind": "method",
+              "name": "_clear",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleKeydown"
+            },
+            {
+              "kind": "method",
+              "name": "_move",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "direction",
+                  "type": {
+                    "text": "'next' | 'prev'"
+                  }
+                }
+              ],
+              "description": "The typed value stands above the options, and the arrows go through both."
+            },
+            {
+              "kind": "method",
+              "name": "reveal",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "option",
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ],
+              "description": "Puts `option` in the middle of what is in view, for the current choice."
+            },
+            {
+              "kind": "method",
+              "name": "scrollToTop",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleHover",
+              "description": "Two lists, and only one option is the active one: the one under the pointer."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "inputFieldSheetStyles",
+          "declaration": {
+            "name": "inputFieldSheetStyles",
+            "module": "src/utilities/input-field-sheet.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "renderInputFieldSheet",
+          "declaration": {
+            "name": "renderInputFieldSheet",
+            "module": "src/utilities/input-field-sheet.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "InputFieldSheetController",
+          "declaration": {
+            "name": "InputFieldSheetController",
+            "module": "src/utilities/input-field-sheet.ts"
           }
         }
       ]
@@ -71839,7 +71976,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The life of a modal overlay (nldd-sheet, nldd-window, nldd-modal-dialog):\nopening once rendered, the first focus, closing with or without an\nanimation, one `close` per open cycle, focus back to where it came from,\nand the dismiss routes (Escape, the backdrop, a title bar).\n\nThe host keeps `open`, show() and hide() as its API and calls show() and\nhide() here. The template binds the dialog's `pointerdown`, `pointerup`,\n`click`, `cancel` and `close` to the handlers of the same name.",
+          "description": "The life of a modal overlay (nldd-sheet, nldd-window, nldd-modal-dialog):\nopening once rendered, the first focus, closing with or without an\nanimation, one `close` per open cycle, focus back to where it came from,\nand the dismiss routes (Escape, the backdrop, a title bar).\n\nThe host keeps `open`, show() and hide() as its API and calls show() and\nhide() here, unless the overlay is a `part` of it. The template binds the dialog's `pointerdown`, `pointerup`,\n`click`, `cancel` and `close` to the handlers of the same name.",
           "name": "ModalOverlay",
           "members": [
             {
@@ -71933,6 +72070,54 @@
             },
             {
               "kind": "field",
+              "name": "_api",
+              "type": {
+                "text": "ModalOverlayHost | null"
+              },
+              "privacy": "private",
+              "readonly": true,
+              "description": "The host as the overlay itself; null when the overlay is a part of it."
+            },
+            {
+              "kind": "field",
+              "name": "isOpen",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Not on its way out.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "_setOpen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "open",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "_dismiss",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Every dismiss route: through the host's own hide(), if it has one."
+            },
+            {
+              "kind": "field",
               "name": "dialog",
               "type": {
                 "text": "HTMLDialogElement | null"
@@ -71993,6 +72178,13 @@
                   "text": "void"
                 }
               },
+              "parameters": [
+                {
+                  "name": "dialog",
+                  "default": "this.dialog",
+                  "description": "the open one, when the host no longer renders it"
+                }
+              ],
               "description": "Closes at once, without an event or a focus return: for a host that leaves\nthe page with what opened it."
             },
             {
@@ -72092,8 +72284,8 @@
             },
             {
               "kind": "field",
-              "name": "_handleDismiss",
-              "privacy": "private"
+              "name": "handleDismiss",
+              "description": "`titleBarDismiss` listens on the host. For a `part`, bind it to the dialog\ninstead: the host's own `dismiss` listeners would hear it too."
             }
           ]
         }
@@ -73605,6 +73797,138 @@
           "declaration": {
             "name": "overflowsBlock",
             "module": "src/utilities/scroll-overflow.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/utilities/search-overlay.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "emptySearchField",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "field",
+              "type": {
+                "text": "NLDDSearchField"
+              }
+            }
+          ],
+          "description": "At once, also what is on screen: a `value` that went from '' to '' for Lit\nleaves the typed text, and a type=\"search\" with text keeps the next Escape\nfor itself."
+        },
+        {
+          "kind": "class",
+          "description": "An overlay with a search field above its options, which scrolls as a whole:\nthe room the on-screen keyboard takes, the fades, the field as the combobox of\nthe options, and Escape. For nldd-search and `InputFieldSheetController`.\nWhat the options are and what choosing one means stays with them.\n\nCall `start()` when the overlay opens and `stop()` when it has closed: a\nclosed one watches nothing.",
+          "name": "SearchOverlayController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "_keyboardHeight",
+              "type": {
+                "text": "KeyboardHeightController"
+              },
+              "privacy": "private",
+              "readonly": true,
+              "default": "new KeyboardHeightController(host, _options.keyboardHeightChange)"
+            },
+            {
+              "kind": "field",
+              "name": "_fades",
+              "type": {
+                "text": "ScrollFadeController[]"
+              },
+              "privacy": "private",
+              "readonly": true,
+              "description": "Both follow the content, which can come to fit while the overlay keeps its size."
+            },
+            {
+              "kind": "field",
+              "name": "input",
+              "type": {
+                "text": "HTMLInputElement | null"
+              },
+              "description": "The input the active option belongs to.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "start",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "stop",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "linkOptions",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "expanded",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "description": "Makes the field, once it has rendered, the combobox of the options. They\ncan be in the page, where no id reaches its shadow root: it names the\nelement around them by reference."
+            },
+            {
+              "kind": "method",
+              "name": "handleKeydown",
+              "return": {
+                "type": {
+                  "text": ""
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ],
+              "description": "Takes Escape, and every key while the overlay is on its way out."
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "emptySearchField",
+          "declaration": {
+            "name": "emptySearchField",
+            "module": "src/utilities/search-overlay.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SearchOverlayController",
+          "declaration": {
+            "name": "SearchOverlayController",
+            "module": "src/utilities/search-overlay.ts"
           }
         }
       ]

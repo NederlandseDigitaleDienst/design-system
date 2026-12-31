@@ -2,8 +2,8 @@ import { page, userEvent } from 'vitest/browser';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fixture, waitForUpdate } from '../../../test-utils.js';
 import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
+import type { InputFieldSheetController } from '../../../utilities/input-field-sheet.js';
 import type { NLDDComboBox } from './combo-box.js';
-import type { NLDDFieldSheet } from '../field-sheet/field-sheet.js';
 import type { NLDDMenu, NLDDMenuItem } from '../../actions/menu/menu.js';
 import '../../../assets/styles/theme-base.css';
 import './combo-box.js';
@@ -30,8 +30,8 @@ describe('nldd-combo-box on a small screen', () => {
 		await waitForUpdate(el);
 	};
 	const input = (): HTMLInputElement => el.shadowRoot!.querySelector('.combo-box__input')!;
-	const sheet = (): NLDDFieldSheet => el.shadowRoot!.querySelector('nldd-field-sheet')!;
-	const dialog = (): HTMLDialogElement => sheet().shadowRoot!.querySelector('dialog')!;
+	const sheet = (): InputFieldSheetController => el._sheet;
+	const dialog = (): HTMLDialogElement => el.shadowRoot!.querySelector('dialog')!;
 	const menu = (): NLDDMenu => el.querySelector('nldd-menu')!;
 	const items = (): NLDDMenuItem[] => [...el.querySelectorAll<NLDDMenuItem>('nldd-menu-item')];
 	const active = (): Element | null | undefined => sheet().input?.ariaActiveDescendantElement;
@@ -39,7 +39,7 @@ describe('nldd-combo-box on a small screen', () => {
 		input().focus();
 		input().click();
 		await expect.poll(() => active() ?? null).not.toBeNull();
-		await expect.poll(() => sheet().input!.getRootNode() instanceof ShadowRoot && sheet().shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
+		await expect.poll(() => sheet().input!.getRootNode() instanceof ShadowRoot && el.shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
 	};
 	const type = (text: string): void => {
 		sheet().input!.value = text;
@@ -77,7 +77,7 @@ describe('nldd-combo-box on a small screen', () => {
 		expect(input().getAttribute('aria-haspopup')).toBe('dialog');
 		await open();
 		expect(input().getAttribute('aria-expanded')).toBe('true');
-		expect(sheet().shadowRoot!.querySelector('nldd-top-title-bar')!.text).toBe('Land');
+		expect(el.shadowRoot!.querySelector('nldd-top-title-bar')!.text).toBe('Land');
 		expect(menu().matches(':popover-open')).toBe(false);
 		expect(items()[0].getBoundingClientRect().height).toBeGreaterThan(0);
 	});
@@ -189,8 +189,8 @@ describe('nldd-combo-box on a small screen', () => {
 	it('asks for a search term while a server has sent nothing, and shows what comes in', async () => {
 		await render('no-filter', '<nldd-menu></nldd-menu>');
 		await userEvent.click(input());
-		await expect.poll(() => sheet().shadowRoot!.querySelector('.field-sheet__prompt nldd-inline-dialog')?.getAttribute('text')).toBe('Vul een zoekterm in');
-		await expect.poll(() => sheet().shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
+		await expect.poll(() => el.shadowRoot!.querySelector('.input-field-sheet__prompt nldd-inline-dialog')?.getAttribute('text')).toBe('Vul een zoekterm in');
+		await expect.poll(() => el.shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
 		await userEvent.keyboard('u');
 		menu().innerHTML = '<nldd-menu-item text="Utrecht" value="u"></nldd-menu-item>';
 		await expect.poll(() => active()).toBe(items()[0]);
@@ -209,7 +209,7 @@ describe('nldd-combo-box on a small screen', () => {
 		const seen: string[] = [];
 		outer.addEventListener('close', () => seen.push('close'));
 		await open();
-		sheet().shadowRoot!.querySelector('nldd-top-title-bar')!.shadowRoot!.querySelector<HTMLElement>('.top-title-bar__dismiss-button nldd-button')!.click();
+		el.shadowRoot!.querySelector('nldd-top-title-bar')!.shadowRoot!.querySelector<HTMLElement>('.top-title-bar__dismiss-button nldd-button')!.click();
 		await closed();
 		expect(outer.open).toBe(true);
 		expect(seen).toEqual([]);
@@ -234,21 +234,21 @@ describe('nldd-combo-box on a small screen', () => {
 		await render();
 		await open();
 		await page.viewport(1000, 800);
-		await expect.poll(() => el.shadowRoot!.querySelector('nldd-field-sheet')).toBeNull();
+		await expect.poll(() => el.shadowRoot!.querySelector('dialog')).toBeNull();
 		expect(menu().hasAttribute('popover')).toBe(true);
 		el.focus();
 		await userEvent.keyboard('{ArrowDown}');
 		await expect.poll(() => menu().matches(':popover-open')).toBe(true);
 		expect(input().inputMode).toBe('');
 		await page.viewport(390, 800);
-		await expect.poll(() => el.shadowRoot!.querySelector('nldd-field-sheet')).not.toBeNull();
+		await expect.poll(() => el.shadowRoot!.querySelector('dialog')).not.toBeNull();
 	});
 
 	it('stays a plain field while readonly', async () => {
 		await render('value="nl" readonly');
 		await userEvent.click(input());
 		await settle(50);
-		expect(el.shadowRoot!.querySelector('nldd-field-sheet')).toBeNull();
+		expect(el.shadowRoot!.querySelector('dialog')).toBeNull();
 		expect(menu().matches(':popover-open')).toBe(false);
 	});
 
@@ -260,7 +260,7 @@ describe('nldd-combo-box on a small screen', () => {
 			input().dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true, composed: true }));
 			input().focus();
 			input().click();
-			await expect.poll(() => sheet().shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
+			await expect.poll(() => el.shadowRoot!.activeElement?.localName).toBe('nldd-search-field');
 			await settle(50);
 		};
 		const highlighted = (): Element[] => [...el.querySelectorAll('[highlighted]'), ...el.shadowRoot!.querySelectorAll('[highlighted]')];
@@ -284,7 +284,7 @@ describe('nldd-combo-box on a small screen', () => {
 			await userEvent.keyboard('{Enter}');
 			await settle(50);
 			expect(dialog().open).toBe(true);
-			expect(sheet().shadowRoot!.activeElement).toBeNull();
+			expect(el.shadowRoot!.activeElement).toBeNull();
 			expect(items().every((item) => !item.hidden)).toBe(true);
 			expect(el.value).toBe('');
 			expect(seen).toEqual([]);
@@ -340,7 +340,7 @@ describe('nldd-combo-box on a small screen', () => {
 			await open();
 			el.readonly = true;
 			await waitForUpdate(el);
-			expect(sheet()).toBeNull();
+			expect(dialog()).toBeNull();
 			expect(el.shadowRoot!.activeElement).toBe(input());
 			el.readonly = false;
 			await waitForUpdate(el);
@@ -462,12 +462,12 @@ describe('nldd-combo-box on a small screen', () => {
 		el.append(menu);
 		await settle(60);
 		await userEvent.keyboard('yz');
-		expect(sheet().shadowRoot!.querySelector('dialog')!.open).toBe(true);
+		expect(el.shadowRoot!.querySelector('dialog')!.open).toBe(true);
 		expect(sheet().input!.value).toBe('xyz');
 		expect(items()[0].getBoundingClientRect().height).toBeGreaterThan(0);
 		// The first one empties the search.
 		await userEvent.keyboard('{Escape}{Escape}');
-		await expect.poll(() => sheet().shadowRoot!.querySelector('dialog')!.open).toBe(false);
+		await expect.poll(() => el.shadowRoot!.querySelector('dialog')!.open).toBe(false);
 		await userEvent.keyboard('n');
 		await expect.poll(() => sheet().input!.value).toContain('n');
 	});
@@ -478,7 +478,7 @@ describe('nldd-combo-box on a small screen', () => {
 		el.querySelector('nldd-menu')!.remove();
 		await settle(60);
 		await userEvent.keyboard('{Escape}');
-		await expect.poll(() => sheet().shadowRoot!.querySelector('dialog')!.open).toBe(false);
+		await expect.poll(() => el.shadowRoot!.querySelector('dialog')!.open).toBe(false);
 		await userEvent.keyboard('z');
 		await expect.poll(() => sheet().input!.value).toBe('z');
 	});
