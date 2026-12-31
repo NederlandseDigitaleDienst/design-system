@@ -6,8 +6,7 @@ import '../../actions/menu/menu.js';
  * `nldd-token-field` is een multi-select invoerveld: gekozen waarden verschijnen als
  * verwijderbare tokens in een wrappende rij, gevolgd door een invoer die
  * meegroeit. Voeg een `nldd-menu` met `nldd-menu-item` elementen toe als opties
- * (net als bij de combo-box). Dit is de eerste bouwfase (frame + tokens + waarde);
- * de menu-/filterbedrading volgt.
+ * (net als bij de combo-box). Op een klein scherm staan die opties in een sheet.
  */
 export default {
 	title: 'Components/Inputs/Token Field',

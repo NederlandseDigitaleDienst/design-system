@@ -6,6 +6,8 @@ export interface FieldMenuHandlers {
 	select: (item: NLDDMenuItem) => void;
 	/** Items came or went, or were shown or hidden. */
 	itemsChange: (records: MutationRecord[]) => void;
+	/** What the menu stands under, and is as wide as. The field itself without it. */
+	anchor?: () => Element;
 }
 
 /**
@@ -58,6 +60,8 @@ export class FieldMenu {
 		if (this.menu) {
 			this.menu._inline = false;
 			this.menu._byTap = false;
+			this.menu._marksChoice = false;
+			this.menu._multiple = false;
 		}
 		this.menu = null;
 	}
@@ -91,7 +95,8 @@ export class FieldMenu {
 
 	open(): void {
 		if (!this.menu || this._inline || this.isOpen) return;
-		this._fit();
+		this.menu.anchorElement = this._anchor;
+		this.fit();
 		(this.menu as HTMLElement).showPopover();
 	}
 
@@ -112,12 +117,17 @@ export class FieldMenu {
 
 	private _handleSelect = (event: Event): void => this._on.select(event.target as NLDDMenuItem);
 
-	private _fit = (): void => {
-		if (this.menu) this.menu.width = `${this._field.getBoundingClientRect().width}px`;
+	private get _anchor(): Element {
+		return this._on.anchor?.() ?? this._field;
+	}
+
+	/** Makes the menu as wide as what it stands under. */
+	fit = (): void => {
+		if (this.menu && !this._inline) this.menu.width = `${this._anchor.getBoundingClientRect().width}px`;
 	};
 
 	private _handleScrollOrResize = (): void => {
-		this._fit();
+		this.fit();
 		void this.menu?.reposition();
 	};
 
@@ -129,7 +139,7 @@ export class FieldMenu {
 	 */
 	private _follow(): void {
 		if (this._resizeObserver) return;
-		this._resizeObserver = new ResizeObserver(this._fit);
+		this._resizeObserver = new ResizeObserver(this.fit);
 		this._resizeObserver.observe(this._field);
 		window.addEventListener('scroll', this._handleScrollOrResize, true);
 		window.addEventListener('resize', this._handleScrollOrResize);

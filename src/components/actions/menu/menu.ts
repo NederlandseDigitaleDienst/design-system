@@ -174,17 +174,32 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 
 	/**
 	 * @internal The field was opened with a tap, and its options are chosen with
-	 * one. The current choice then has a check mark, and a tap highlights nothing.
+	 * one: a tap then highlights nothing.
 	 */
 	get _byTap(): boolean {
 		return this.hasAttribute('data-by-tap');
 	}
 
 	set _byTap(byTap: boolean) {
-		if (byTap === this._byTap) return;
 		this.toggleAttribute('data-by-tap', byTap);
+	}
+
+	/** @internal Puts a check mark on the chosen option, as it always does inline. */
+	get _marksChoice(): boolean {
+		return this._withCheckMark;
+	}
+
+	set _marksChoice(marks: boolean) {
+		if (marks === this._withCheckMark) return;
+		this._withCheckMark = marks;
 		this._claimItems();
 	}
+
+	private _withCheckMark = false;
+
+	/** @internal More than one option can be chosen, as in nldd-token-field. */
+	@property({ attribute: false })
+	_multiple = false;
 
 	/** The enter and move events a tap brings along are not a pointer moving. */
 	private get _ignoresHover(): boolean {
@@ -2022,7 +2037,7 @@ export class NLDDMenu extends withTranslations(LitElement, nlddMenuTranslations)
 		const checkColumn = this.variant === 'menu' && own.some(item => item.type === 'checkbox' || item.type === 'radio');
 		own.forEach(item => {
 			item.checkColumn = checkColumn;
-			item.marksSelected = this._inline || this._byTap;
+			item.marksSelected = this._inline || this._withCheckMark;
 		});
 	};
 

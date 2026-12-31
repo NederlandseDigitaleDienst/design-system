@@ -1,6 +1,8 @@
-import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { page } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './token-field.js';
+import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
 import { loadTokens } from '../../../test-tokens.js';
 
 type TokenFieldEl = HTMLElement & {
@@ -13,6 +15,12 @@ type TokenFieldEl = HTMLElement & {
 	setCustomValidity(message: string): void;
 	internals: ElementInternals;
 };
+
+// The menu under the field: on a small screen the options are in a sheet, which
+// token-field.sheet.test.ts covers.
+const ownViewport = { width: window.innerWidth, height: window.innerHeight };
+beforeAll(() => page.viewport(1280, 800));
+afterAll(() => page.viewport(ownViewport.width, ownViewport.height));
 
 describe('nldd-token-field', () => {
 	let el: TokenFieldEl;
@@ -992,5 +1000,36 @@ describe('nldd-token-field: active descendant on a choice', () => {
 		expect(el.values).toEqual(['nl']);
 		expect(atHide).toBeNull();
 		cleanup(el);
+	});
+});
+
+describe('nldd-token-field opened with a tap, with the menu under the field', () => {
+	let el: TokenFieldEl;
+
+	beforeEach(_resetInputModalityForTesting);
+	afterEach(() => {
+		cleanup(el);
+		_resetInputModalityForTesting();
+	});
+
+	it('highlights nothing, and Enter takes only an option typed in full', async () => {
+		el = await fixture('<nldd-token-field accessible-label="Landen"><nldd-menu><nldd-menu-item value="ne" text="Niger"></nldd-menu-item><nldd-menu-item value="ng" text="Nigeria"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('input')!;
+		input.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true, composed: true }));
+		const type = async (value: string) => {
+			input.focus();
+			input.value = value;
+			input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+			await vi.waitFor(() => expect(el._isOpen).toBe(true));
+			await waitForUpdate(el);
+			expect(el.querySelector('[highlighted]')).toBeNull();
+			input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true, cancelable: true }));
+			await vi.waitFor(() => expect(el._isOpen).toBe(false));
+		};
+		await type('nig');
+		expect(el.values).toEqual([]);
+		await type('niger');
+		expect(el.values).toEqual(['ne']);
 	});
 });

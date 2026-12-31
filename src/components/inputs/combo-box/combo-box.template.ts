@@ -42,9 +42,9 @@ function renderOptions(component: NLDDComboBox): TemplateResult {
 			.prompts=${component._sheetPrompts}
 			@ready=${component._handleSheetReady}
 			@query=${component._handleSheetQuery}
-			@option-key=${component._handleSheetKey}
+			@option-key=${component._sheetOptions.handleKey}
 			@closed=${component._handleSheetClosed}
-			@mousemove=${component._handleSheetHover}
+			@mousemove=${component._sheetOptions.handleHover}
 		>
 			${custom ? html`
 				<nldd-menu class="combo-box__custom-menu"

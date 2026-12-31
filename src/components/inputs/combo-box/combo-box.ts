@@ -111,14 +111,10 @@ import { setActiveDescendant } from '../../../utilities/aria-active-descendant.j
 import { deferFocus } from '../../../utilities/focus-defer.js';
 import { FieldMenu } from '../../../utilities/field-menu.js';
 import { ignoreHeldKey } from '../../../utilities/focus-return.js';
-import { queryBreakpoints } from '../../../utilities/breakpoints.js';
-import type { FieldSheetKey, NLDDFieldSheet } from '../field-sheet/field-sheet.js';
+import { FieldSheetOptions, smallScreenQuery, typedText } from '../../../utilities/field-sheet-options.js';
+import type { NLDDFieldSheet } from '../field-sheet/field-sheet.js';
 
 export type ComboBoxSize = 'sm' | 'md';
-
-/** On sm the options open in a sheet: under the field, the keyboard covers them. */
-let smallScreen: MediaQueryList | null = null;
-const smallScreenQuery = (): MediaQueryList => smallScreen ??= matchMedia(`(max-width: ${queryBreakpoints.smMax})`);
 
 @customElement('nldd-combo-box')
 export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(LitElement, nlddComboBoxTranslations))) {
@@ -247,7 +243,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	/** Whether an option is on screen in the sheet. */
 	@state()
-	private _hasSheetOptions = false;
+	_hasSheetOptions = false;
 
 	private static _idCounter = 0;
 	readonly _menuId = `nldd-combo-box-menu-${NLDDComboBox._idCounter++}`;
@@ -455,6 +451,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._byTap = isTapMode();
 		if (!this._menu) return;
 		this._menu._byTap = this._byTap;
+		this._menu._marksChoice = this._byTap;
 		if (this._byTap || this._usesSheet) this._markChosen();
 		if (!this._byTap) return;
 		this._list.clearHighlight();
@@ -550,7 +547,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	 */
 	private _handleMenuItemsChange(records: MutationRecord[]): void {
 		if (this._isSheetOpen) {
-			this._syncSheetOptions();
+			this._sheetOptions.sync();
 			this._menu?._announceResults();
 			return;
 		}
@@ -648,7 +645,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		this._sheet.value = text;
 		this._noteOpening();
 		this._filterMenu(text);
-		this._syncSheetOptions();
+		this._sheetOptions.sync();
 		this._sheet.show();
 		if (query) this.emitFormEvent('input', { value: query });
 	}
@@ -661,7 +658,7 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 			const chosen = this._chosenOption;
 			if (chosen && !chosen.hidden) this._sheet?.reveal(chosen);
 		}
-		this._syncSheetOptions();
+		this._sheetOptions.sync();
 		this.requestUpdate();
 	};
 
@@ -680,11 +677,10 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 	private _typeInSheet(event: InputEvent): boolean {
 		// An accent waits for its letter: the end of the composition opens the sheet.
 		if (event.isComposing) return true;
-		const type = event.inputType ?? '';
-		const isTyped = type.startsWith('delete') || (type.startsWith('insert') && type !== 'insertReplacementText' && Boolean(event.data));
-		if (!isTyped || !this._menu) return false;
+		const text = typedText(event);
+		if (text === null || !this._menu) return false;
 		this._writeInput(this.text);
-		this._openSheet(type.startsWith('delete') ? '' : event.data!);
+		this._openSheet(text);
 		return true;
 	}
 
@@ -699,33 +695,12 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 		if (this._usesSheet) this._openSheet();
 	};
 
-	/** Keeps the highlight on an option on screen, so Enter picks something.
-	 *  After a tap there is none, and Enter only puts the keyboard away. */
-	private _syncSheetOptions(): void {
-		if (!this._menu) return;
-		const items = this._menu._getVisibleItems();
-		this._hasSheetOptions = this._list.hasVisibleItems;
-		if (this._byTap) {
-			this._list.clearHighlight();
-			this._activeOption = null;
-			return;
-		}
-		const current = this._menu.getHighlighted();
-		if (!current || !items.includes(current)) {
-			this._list.clearHighlight();
-			if (items.length > 0) this._menu.moveHighlight('next');
-		}
-		const highlighted = this._menu.getHighlighted();
-		// Let go of an option that went first, as in nldd-token-field: Safari.
-		if (!highlighted) this._activeOption = null;
-		// The typed value renders in the same update as the options it stands above.
-		void this.updateComplete.then(() => {
-			if (!this._isSheetOpen) return;
-			const custom = this._customOption;
-			custom?.toggleAttribute('highlighted', !highlighted);
-			this._activeOption = highlighted ?? custom;
-		});
-	}
+	readonly _sheetOptions: FieldSheetOptions = new FieldSheetOptions(this, {
+		list: this._list,
+		sheet: () => this._sheet,
+		customOption: () => this._customOption,
+		startHighlight: () => this._startHighlight(),
+	});
 
 	private get _customOption(): NLDDMenuItem | null {
 		return this._customMenu?.querySelector('nldd-menu-item') ?? null;
@@ -733,50 +708,11 @@ export class NLDDComboBox extends DescribedBy(FormAssociated(withTranslations(Li
 
 	_handleSheetQuery = (event: CustomEvent<{ value: string }>): void => {
 		this._sheetQuery = event.detail.value;
-		this._list.clearHighlight();
-		this._customOption?.removeAttribute('highlighted');
-		this._activeOption = null;
+		this._sheetOptions.clear();
 		this._filterMenu(this._sheetQuery);
-		this._syncSheetOptions();
+		this._sheetOptions.sync();
 		this._menu?._announceResults();
 		this.emitFormEvent('input', { value: this._sheetQuery });
-	};
-
-	_handleSheetKey = (event: CustomEvent<{ key: FieldSheetKey }>): void => {
-		const { key } = event.detail;
-		if (key !== 'Enter') this._moveInSheet(key === 'ArrowDown' ? 'next' : 'prev');
-		else if (this._activeOption) this._activeOption.select();
-		else if (this._byTap) this._sheet?.input?.blur();
-	};
-
-	/** The typed value stands above the options, and the arrows go through both. */
-	private _moveInSheet(direction: 'next' | 'prev'): void {
-		if (!this._menu) return;
-		this._startHighlight();
-		const items = this._menu._getVisibleItems();
-		const custom = this._customOption;
-		const current = this._activeOption;
-		const edge = direction === 'next' ? items.at(-1) : items[0];
-		if (custom && (items.length === 0 || (current === edge && current !== custom))) {
-			this._list.clearHighlight();
-			custom.setAttribute('highlighted', '');
-			this._sheet?.scrollToTop();
-			this._activeOption = custom;
-			return;
-		}
-		custom?.removeAttribute('highlighted');
-		this._menu.moveHighlight(direction);
-		this._updateActiveDescendant();
-		if (this._activeOption === items[0]) this._sheet?.scrollToTop();
-	}
-
-	/** Two lists, and only one option is the active one: the one under the pointer. */
-	_handleSheetHover = (event: MouseEvent): void => {
-		const item = event.composedPath().find((node): node is NLDDMenuItem => (node as Element).localName === 'nldd-menu-item');
-		if (!item || item === this._activeOption || !item.hasAttribute('highlighted')) return;
-		if (item === this._customOption) this._list.clearHighlight();
-		else this._customOption?.removeAttribute('highlighted');
-		this._activeOption = item;
 	};
 
 	_handleCustomSelect = (event: Event): void => {
