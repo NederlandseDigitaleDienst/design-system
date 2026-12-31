@@ -39,7 +39,14 @@ export class FieldMenu {
 	connect(slot: HTMLSlotElement | null | undefined): boolean {
 		const menu = slot?.assignedElements({ flatten: true })
 			.find((el) => el.tagName.toLowerCase() === 'nldd-menu') as NLDDMenu | undefined;
-		if (!menu || menu === this.menu) return false;
+		if (!menu || menu === this.menu) {
+			// A popover that is open when it leaves the page tells nobody it closed.
+			if (this._resizeObserver && !this.isOpen) {
+				this._unfollow();
+				this._on.toggle(false);
+			}
+			return false;
+		}
 		this.disconnect();
 		this.menu = menu;
 		menu.id = this._id;

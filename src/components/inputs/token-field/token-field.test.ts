@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
 import './token-field.js';
 import { _resetInputModalityForTesting } from '../../../utilities/input-modality.js';
@@ -897,6 +897,21 @@ describe('nldd-token-field no-filter', () => {
 		expect(second.hasAttribute('highlighted')).toBe(true);
 	});
 
+	it('takes the highlight off an option that becomes a chosen value', async () => {
+		el = await fixture<TokenFieldEl>('<nldd-token-field no-filter values="it" accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item><nldd-menu-item text="Duitsland" value="de"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const [first, second] = el.querySelectorAll('nldd-menu-item');
+		input.focus();
+		input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		await expect.poll(() => input.ariaActiveDescendantElement ?? null).toBe(first);
+		Object.assign(first, { text: 'Italië', value: 'it' });
+		await expect.poll(() => first.hidden).toBe(true);
+		expect(first.hasAttribute('highlighted')).toBe(false);
+		await expect.poll(() => input.ariaActiveDescendantElement ?? null).toBe(second);
+	});
+
 	it('leaves the option visible with no-filter', async () => {
 		const item = await typeServerQuery('no-filter');
 		expect(item.hasAttribute('hidden')).toBe(false);
@@ -1115,6 +1130,24 @@ describe('nldd-token-field: a composition', () => {
 });
 
 describe('nldd-token-field: another menu while the first is open', () => {
+	it('opens the same one again after it was away for a moment', async () => {
+		const el = await fixture<HTMLElement>('<nldd-token-field no-filter accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!;
+		const menu = el.querySelector('nldd-menu')!;
+		input.focus();
+		await userEvent.keyboard('n');
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		menu.remove();
+		await expect.poll(() => el.shadowRoot!.querySelector('input')?.getAttribute('aria-expanded') ?? 'false').toBe('false');
+		el.append(menu);
+		await waitForUpdate(el);
+		el.shadowRoot!.querySelector<HTMLInputElement>('.token-field__input')!.focus();
+		await userEvent.keyboard('e');
+		await expect.poll(() => menu.matches(':popover-open')).toBe(true);
+		cleanup(el);
+	});
+
 	it('opens the new one on typing', async () => {
 		const el = await fixture<HTMLElement>('<nldd-token-field accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-token-field>');
 		await waitForUpdate(el);

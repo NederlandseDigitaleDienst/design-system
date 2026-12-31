@@ -1,5 +1,5 @@
 import { describe, it, expect, afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { loadTokens } from '../../../test-tokens.js';
 import { fixture, cleanup, waitForUpdate, deepActiveElement, nextFrames } from '../../../test-utils.js';
 import type { NLDDComboBox } from './combo-box.js';
@@ -1401,6 +1401,24 @@ describe('nldd-combo-box: a composition', () => {
 });
 
 describe('nldd-combo-box: another menu while the first is open', () => {
+	it('opens the same one again after it was away for a moment', async () => {
+		const el = await fixture<HTMLElement>('<nldd-combo-box no-filter accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-combo-box>');
+		await waitForUpdate(el);
+		const input = el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!;
+		const menu = el.querySelector('nldd-menu')!;
+		input.focus();
+		await userEvent.keyboard('n');
+		await expect.poll(() => input.getAttribute('aria-expanded')).toBe('true');
+		menu.remove();
+		await expect.poll(() => el.shadowRoot!.querySelector('input')?.getAttribute('aria-expanded') ?? 'false').toBe('false');
+		el.append(menu);
+		await waitForUpdate(el);
+		el.shadowRoot!.querySelector<HTMLInputElement>('.combo-box__input')!.focus();
+		await userEvent.keyboard('e');
+		await expect.poll(() => menu.matches(':popover-open')).toBe(true);
+		cleanup(el);
+	});
+
 	it('opens the new one on typing', async () => {
 		const el = await fixture<HTMLElement>('<nldd-combo-box accessible-label="Land"><nldd-menu><nldd-menu-item text="Nederland" value="nl"></nldd-menu-item></nldd-menu></nldd-combo-box>');
 		await waitForUpdate(el);

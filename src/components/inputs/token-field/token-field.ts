@@ -1007,13 +1007,16 @@ export class NLDDTokenField extends DescribedBy(FormAssociated(withTranslations(
 			const item = el as NLDDMenuItem;
 			if (selected.has(item.value || item.text)) {
 				if (item.hasAttribute('highlighted')) reseat = true;
+				item.removeAttribute('highlighted');
 				// Let go of the option first: Safari 27.3 crashes on a hidden active
 				// descendant while something reads its accessibility tree.
 				if (this._input?.ariaActiveDescendantElement === item) setActiveDescendant(this._input, null);
 				item.setAttribute('hidden', '');
 			}
 		}
-		if (reseat && !this._byTap) this._menu.moveHighlight('next');
+		if (!reseat) return;
+		if (!this._byTap) this._menu.moveHighlight('next');
+		this._updateActiveDescendant();
 	}
 
 	// — Sheet ———————————————————————————————————————————————————————————————
