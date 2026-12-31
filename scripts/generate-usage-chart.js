@@ -4,7 +4,7 @@
  *
  * Reads docs/usage/projects.json. `first` is the date of the first commit that
  * uses the package; `null` means unknown, and the chart says how many of those
- * there are. How to find the dates is in CLAUDE.md, "Lijst van projecten".
+ * there are. How to find the dates is in AGENTS.md, "Lijst van projecten".
  *
  * Usage: node scripts/generate-usage-chart.js
  */
