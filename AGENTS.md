@@ -2,6 +2,8 @@
 
 Web Components voor de Nederlandse Digitale Dienst (Rijksoverheid).
 
+Deze instructies zijn voor elke AI-assistent. Zet er geen `CLAUDE.md` of `CLAUDE.local.md` naast: dan leest Claude Code dit bestand niet meer.
+
 ## Snelreferentie
 
 ```bash
@@ -22,6 +24,8 @@ Welk script welk gecommit bestand maakt, staat in `scripts/generated-files.js`. 
 | Nieuwe branch starten | `/worktree <branch>` | Maakt worktree + kopieert .env en .claude/ |
 | Component maken/updaten | `/component <naam>` | Alle regels, formatting, BEM, CSS, templates |
 | Lintregel toevoegen | `/rule <wat er mis is>` | Schrijft de regel, test hem op patronen en echte apps |
+
+Ze staan in `.claude/skills/<naam>/SKILL.md`. Laadt je assistent ze niet zelf, lees dan dat bestand.
 
 **Typische flow voor nieuwe feature:**
 ```
@@ -202,6 +206,24 @@ Een voorbeeld staat altijd op een podium (`site-stage`, `www/client/stage.ts`). 
 
 `npm run test:a11y` haalt axe over elke pagina en elk voorbeeld. Een bevinding op de site zelf faalt altijd. Bevindingen in voorbeelden staan in `www/a11y-baseline.json`: een nieuwe faalt, en een opgeloste moet eruit (`npm run test:a11y -- --update`). `www/client/stories.test.ts` rendert elke story, en `www/build/site.test.mjs` controleert dat elke interne link naar een bestaande pagina gaat.
 
+## Lijst van projecten
+
+De README heeft onder "Waar het designsysteem draait" een grafiek en een lijst van projecten. De grafiek (`docs/usage/chart.svg`) komt uit `docs/usage/projects.json`, met per project de datum van de eerste commit die het pakket gebruikt. Komt er een project bij of gaat er een weg:
+
+1. **Zoek wat er mist.** De codezoeker van GitHub mist repositories. Lees dus per organisatie de `package.json` van elke publieke repository, ook in submappen, en zoek in HTML naar `@nldd/design-system` op een CDN. Kijk ook op code.overheid.nl.
+2. **Zoek de datum van de eerste commit**, in een kloon met de hele historie. Tot 30 april 2026 heette het pakket `@minbzk/storybook`:
+
+   ```bash
+   git log --reverse --format='%h %cs %s' -G'@nldd/design-system|@minbzk/storybook' -- <pad>/package.json | head -1
+   ```
+
+   Laadt het project het pakket anders, zoek dan in dat bestand (`index.html`, een script, een template). Staan er meer frontends in één repository, dan heeft elk zijn eigen regel en datum. Heeft de eerste commit van de repository het pakket al, zet dat dan in `note`. Schat nooit: is de datum niet te vinden, dan is `first` `null` en zegt de grafiek dat.
+3. **Werk de README en `projects.json` samen bij**, en zet `asOf` op de dag waarop je telde. Verschilt het aantal, dan faalt het script. Een project dat stopt, gaat uit allebei.
+4. **Draai `npm run generate:usage-chart`** en commit de grafiek mee.
+5. **Pas het aantal "in gebruik" in `www/index.html` aan.** Dat is met de hand geschreven en lager dan de lijst: tel alleen de websites en applicaties erbij, geen bibliotheek of thema.
+
+Uit een private repository komt niets in deze bestanden, ook geen naam of datum. Is alleen de site openbaar, neem dan de dag waarop hij in de README kwam, en zeg dat in `note`. Dit is `chore:`, want een consument merkt er niets van.
+
 ## Patronen
 
 Een patroon beschrijft hoe je bestaande componenten samenstelt tot iets dat een taak afhandelt; een component beschrijft één ding. Ze staan op de website onder `/patronen/` en reizen als `skills/nldd-design-build/patterns/*.md` met de plugin mee naar consumenten.
@@ -229,91 +251,12 @@ Wat compositie is hoort in een patroon; wat een ontwerpkeuze is hoort in `src/do
 
 ## Linter
 
-`nldd lint` (`lint/`, de `bin` van het pakket) controleert consumentencode: onbekende tags, attributen, slots, waarden en iconen, en fouten in het samenspel van componenten. Gebruik `/rule` om een regel toe te voegen.
+`nldd lint` controleert consumentencode, `nldd upgrade` brengt een project naar een nieuwe versie. Hoe ze werken en welke regels ervoor gelden, staat in [`lint/AGENTS.md`](lint/AGENTS.md). Een agent krijgt dat bestand niet vanzelf als hij buiten `lint/` werkt. Lees het daarom eerst als je iets verandert in:
 
-Dezelfde regels draaien op vier plekken:
-
-| Waar | Wat het ziet |
-|------|--------------|
-| Bron (`.vue`, `.tsx`, `.jsx`, `.js`, `.astro`, `.html`, `.j2`, ook Angular, Django en htmx; markup in strings van `.py` en `.js`; `.mdx` en `.md` als je ze noemt) | Vóór de commit, per bestand, alleen wat zeker fout is |
-| Gebouwde HTML (`nldd lint dist`) | Hele pagina's, voor elk framework dat naar HTML bouwt. Scripts in een buildmap (`IGNORED_DIRECTORIES`) slaat hij over: in die chunks staat de CSS van de componenten zelf. Dat gaat op het pad vanaf de projectroot, dus `cd dist && nldd lint` leest ze wel. Er zijn twee vragen, elk met één antwoord: is een script uitvoer van een build (`isBuiltScript` in `lint/project.js`: het staat in een buildmap of is geminificeerd, en een scan slaat het over), en is het de code van het designsysteem zelf (`isComponentCode` in `lint/linter.js`: het leest een eigen variabele van een component, zoals `var(--_button-gap)`, en wat het zet is dan geen override, waar het ook staat) |
-| Een draaiende pagina (`nldd lint --url http://localhost:5173`) | Wat een expressie of een variabele invult, en markup die een ander bestand of een andere taal samenstelt. De linter opent de pagina in een browser, schrijft het document op dat hij daar vindt en leest dat als gebouwde HTML. Met de linter van een nieuwere versie is dit de werklijst van een upgrade voor alles wat de bron onbeslist liet. Vraagt Playwright in het project |
-| Browser, in DEV (`src/utilities/dev-checks.ts`) | Echte waarden en wat componenten samen renderen. Alleen met een bundler die `import.meta.env.DEV` zet, zoals Vite; Angular en server-rendered apps hebben de eerste twee rijen |
-
-Een draaiende pagina is voor de linter HTML die de browser heeft gebouwd. `lint/rendered.js` schrijft het document op met één tag per regel, zodat een bevinding een regel heeft om naar te wijzen, en geeft het aan dezelfde `lintProject` als een bestand. Er is dus één set regels en één soort bevinding. Wat een component zelf op de pagina schrijft, is niet van de app, en daarom wijkt de draaiende pagina op vier punten af. Een hint draait er niet, want componenten schrijven zelf `style` en `id`. Stylesheets en scripts blijven buiten het document, want een dev-server zet de stijlen van het designsysteem zelf in de pagina. De `--_*`-variabelen in een `style`-attribuut vallen weg, want daarin houdt een component zijn eigen toestand bij. `unknown-attribute` en `unknown-slot` meldt hij niet, want een component noteert zijn toestand ook in attributen buiten zijn API, zoals `loaded` op een afbeelding en `slot="help"` op een helptekst. Een property telt alleen waar een regel naar een attribuut vraagt en alleen als ze afwijkt van wat een vers element heeft, zoals in de dev-checks. In een dev-build van React of Vue staat bij een bevinding welk onderdeel van de app het element tekende.
-
-`nldd upgrade` brengt een project naar de versie van de opdracht zelf, in twee lagen. De opdracht doet wat zeker is: de versie, de lockfile en elke fix. De rest schrijft hij op als werklijst, en daar gaan de skill `nldd-design-upgrade` en een agent mee verder, want wat overblijft vraagt een keuze. De skill is de werkwijze, voor mens en agent (`SKILL.md`, met de details in `naslag.md`); `upgrade/prompt.md` zegt alleen wat voor de agent in de action geldt: wat klaar is, wat hij opschrijft en waar hij bij kan. Vier dingen houden dat klein en eerlijk:
-
-- **Een pin is herkenbaar aan wat hij is, niet aan waar hij staat** (`lint/pins.js`). De naam van het pakket als sleutel in JSON, `@versie` achter de naam, het adres van de tarball, en een object dat zegt over het pakket te gaan en een `version` heeft. Een versie naast een hash gaat alleen omhoog als die hash die van het register is voor de oude versie. Een adres in een tag met `integrity` blijft staan. Een nieuwe plek is een functie erbij.
-- **Per regel staat sinds wanneer hij bestaat** (`src/rules/introduced.json`, bijgehouden door `generate:lint-data`, zoals de verdwenen tokens). `after` is de laatste release zonder de regel. Daarmee weet het verslag wat de upgrade brengt: alles uit `api`, elke fout, en elke regel die na de oude versie kwam. Een waarschuwing van een regel die het project al had, staat apart onder "Stond er al".
-- **Een expressie in JSX leest hij met de typen van het project** (`lint/types.js`). `{rij.label}` is tekst als het type een string of een getal is, en dan beslist een regel over tekst wat de syntax open liet. De TypeScript komt uit de `node_modules` van het project, dus dit pakket krijgt er geen afhankelijkheid bij. Een type dat niet oplost is `any`, en `any` is onbekend: zonder afhankelijkheden zijn er minder antwoorden, nooit een verkeerd. `nldd lint` doet dit alleen met `--types`, want meer zekerheid is ook meer fouten, en die mogen niet ongevraagd in de CI van een project komen.
-- **Wat open blijft, staat er ook** ("Niet te beslissen in de bron"). Dat zijn de plekken waar de inhoud van een element uit een variabele of een onderdeel van de app komt en een regel die een build kan breken daarvan afhangt. Een gebonden attribuut hoort daar niet bij: dat is overal open.
-
-Markdown leest de opdracht voor wat het rendert: markup in de lopende tekst. Een codeblok of een genoemde tag is documentatie over markup, en telt alleen als je het bestand noemt. Het verslag (`lint/upgrade-report.js`) is in het Nederlands, want het is de tekst van een pull request, en een nieuw soort bevinding hoeft er niets voor: het leest wat de linter geeft. Het zegt alleen wat aandacht vraagt: een sectie zonder inhoud staat er niet, en wat niemand hoeft te doen (de brekende wijzigingen, wat al gedaan is, wat er al stond) staat ingeklapt onder "Achtergrond". De action zet zijn eigen secties daarboven. De brekende wijzigingen komen uit `lint/breaking.generated.json`, dat de release uit de changelog schrijft (`generate:lint-breaking`). Zolang er een brekende wijziging tussen staat die geen regel vindt en die niemand naliep, noemt het verslag het project niet klaar (`lint/breaking.js`).
-
-De action in `upgrade/` draait de opdracht in een repository en opent de pull request, zo nodig met een agent ertussen. [De vloot](https://github.com/NederlandseDigitaleDienst/design-system-fleet) is een eigen repository die de action na een release draait voor elke app die zich daar aanmeldt. Hoe de action werkt, wat zij van de opdracht leest en wat de vloot van haar leest, staat in [`upgrade/README.md`](upgrade/README.md). Lees dat voor je iets verandert aan de opdracht `nldd upgrade`, het verslag of de action: een team pint de action en krijgt altijd de nieuwste opdracht, dus die twee zijn vaak van verschillende versies.
-
-Verander je iets aan de opdracht of aan een lezer, draai hem dan op echte apps voor je het vertrouwt: `npm run upgrade:corpus`, met de paden in `NLDD_UPGRADE_CORPUS`. Het script werkt op een kopie en schrijft nooit in de apps zelf. Met `--strings` noemt het elke plek in een bestand dat als strings gelezen is, en die loop je na: daar wordt een patroon of een voorbeeld het makkelijkst voor markup aangezien. Twee apps lieten drie fouten niet zien die elf wel lieten zien.
-
-Een workaround die op het designsysteem wacht, zegt dat in een commentaar ernaast, met het issue: `NLDD #447`, `design-system#288` of het adres van het issue. `nldd upgrade` zoekt die in elk bestand van het project (`lint/workarounds.js`), vraagt GitHub naar de stand van het issue en zet wat als opgelost gesloten is vóór de doelversie op de lijst onder "Workarounds": die kan weg. Of de oplossing dekt wat de workaround deed, kijkt een mens of de agent na.
-
-De opdracht zelf is klein gehouden: `lint/upgrade.js` stuurt aan, `lint/pins.js` weet waar een versie staat, `lint/lockfiles.js` wat een package manager draait, en `lint/upgrade-report.js` schrijft het verslag.
-
-`nldd compare` fotografeert twee versies van een site en omlijnt wat veranderde. Wat als verandering telt staat in `lint/compare-core.js`, zonder browser: pixels en kaders erin, markeringen eruit. Dat bestand draait op twee plekken, in Node voor de tests en als tekst in de pagina waar een canvas de pixels heeft, dus het importeert niets. De tests van beide opdrachten die een browser openen staan in `lint/e2e/` en draaien met `npm run test:lint-browser`, in de job die Chromium heeft.
-
-Elke lezer geeft `parseSource` hetzelfde terug: de bomen, hoe het bestand gelezen is (`kind`) en wat een fix er mag schrijven (`writes`). Een lezer die meer te zeggen heeft, zoals JSX over een syntaxfout of de stringlezer over wat hij niet kon lezen, zet dat in dat ene resultaat. JSX staat in `lint/jsx.js`, strings in `lint/literals.js`, de rest in `lint/frontends.js`. Een nieuwe uitzondering voor een fix is een veld in `WRITES`, geen vlag op een bevinding.
-
-Wat een template in een tag schrijft (`{% if %}`, `{{ attrs }}`, `*ngIf`) maakt het element onzeker, nooit fout. Wijzig je de parser, draai dan `npm run lint:corpus` op elk soort consument uit de README: Vue, TSX, Astro, Angular, Jinja en gewone HTML.
-
-Markup in een string komt uit `lint/literals.js`, voor Python en voor een script zonder `html`-template of JSX. Een taal levert alleen waar haar literals staan en waar de gaten zitten (`pythonStrings`, `scriptLiterals`); wat een literal bevat, leest `markupIn` voor elke taal hetzelfde, en `readLiterals` in `lint/frontends.js` maakt er bomen van. Een bevinding in een string is hooguit een waarschuwing, tenzij het project zelf een niveau voor de regel zette. Strings werden eerder niet gelezen, en een release die niet brekend is mag de build van een project niet rood maken. Bij een brekende release kan die grens weg. Elke literal met een component is een eigen boom, een gat (`{naam}`, `${naam}`, `%s`) is een gebonden waarde, en van een element dat de literal niet sluit zijn de kinderen onbekend. Een docstring, een commentaar en een patroon dat naar markup zoekt blijven buiten beeld. Een patroon herken je aan de grammatica: na de naam van een tag komt witruimte, `/` of `>`, en `.*`, `[^` of `\s` schrijft alleen een reguliere expressie. Een escape leest hij als wat hij betekent, op dezelfde plek in het bestand: `\"` is een quote en `\n` is witruimte. In zo'n literal schrijft `--fix` niets, want een bewerking zou de backslashes terug moeten schrijven. Elke twijfel eindigt hier in onbekend en nooit in een bevinding. Een nieuwe taal is dus een scanner van haar literals, en geen nieuwe lezer. Een lezer die weet wat hij oversloeg, zet dat op `roots.unread`, en dan komt `file-not-read` daar vandaan: nu alleen nog een raw string met een quote achter een backslash die geen patroon is. Een fix die zelf een quote schrijft (een vertaalkey) doet in een string niets, want die quote kan de literal sluiten.
-
-Een sjabloontaal zonder parser (`UNREAD_EXTENSIONS` in `lint/project.js`, zoals `.svelte` en `.php`) opent een mapscan toch: staat er `nldd-*`-markup in, dan meldt hij `file-not-read`. Zo leest een project in zo'n taal niet als gecontroleerd. Krijgt een taal een parser, haal hem dan uit die lijst.
-
-Een component geeft wat niet in de markup staat door met `setState`, alleen in dev. De browser krijgt de regels als gewone CSS in `src/utilities/dev-rules.generated.ts` en evalueert ze met `el.matches()`. Elke regel is een selector. Wat niet in de markup staat, stelt een component beschikbaar als feit met `setState(this, 'feit', conditie)`, een CSS custom state; de regel leest die met `:state(feit)` en krijgt `runtime: true`. Het feit beschrijft wat er is, nooit de fout: `no-width`, `invalid-max-height`. Een component bevat geen meldingstekst en weet niets van regels: `lint:rules` faalt op `console.warn` en op een state die niets zet. Een attribuut in een `assert` geldt in de browser ook als de property is gezet, want een selector ziet die niet. Een `[x]` in een selector betekent "heeft een waarde", behalve bij booleans. Wat een eigen pseudo-class (`:named-by-field`, `:accepted`, een klasse als `:form-input`) betekent in de bron en wat de browser ervan krijgt, staat op één plek: `lint/rule-compiler.js`. Een nieuwe pseudo komt daar bij, en een selector die de browser niet kan draaien, weigert hij.
-
-De linter hoort bij zijn eigen versie: hij zit in het pakket, dus een project draait de API die het heeft. Met `npx @nldd/design-system@<doelversie> lint` zie je wat een upgrade naar die versie breekt.
-
-| Feit | Enige bron | Daaruit gegenereerd |
-|------|------------|---------------------|
-| API | JSDoc en TS-types | `custom-elements.json`, `reference.md`, de ingebouwde regels |
-| Regel | `src/rules/<groep>/<id>.yaml` | Linter, `reference.md`, sectie `Regels` op een patroon |
-| Patroon: hoe en waarom | `<slug>.md` | Website, skill-pagina |
-| Voorbeeld | `<slug>.html` | Story, website, skill |
-
-Er zijn drie niveaus: `error` en `warn` kunnen CI laten falen; een `hint` nooit. Een hint zegt hoe iets bedoeld is en wijst met `see` naar het patroon of de richtlijn. Hints draaien op broncode en gebouwde pagina's, niet in de browser: daar schrijven componenten zelf `style` en `id`, en dat zou een hint voor de markup van de app aanzien.
-
-Eén regel, één bestand in `src/rules/<groep>/`, ook als hij over meer componenten gaat. De bestandsnaam is het regel-ID, en dat ID is API: consumers hebben het in baselines en onderdrukkingen staan. Hernoem via `aliases`. Blijft de betekenis gelijk voor elke waarde, dan krijgt een regel een `fix` in zijn YAML: `rename` (attribuut), `value` (waarde of slot), `remove` (iets dat niets meer doet) of `tag`. `nldd lint --fix` past dat toe tot er niets meer verandert, en `lint:rules` bewijst elke fix op de `failed`-voorbeelden. `lint/fix.js` weet hoe een bewerking er per framework uitziet, dus een nieuwe fix is YAML en alleen een nieuw soort bewerking is code. Een hernoemde tag neemt zijn imports, klassen en selectors mee, ook in `.ts` en `.css`, en noemt de regels die hij niet zeker weet. Een bewerking die niet zeker is, maakt geen edit: `fix.js` kiest bij twijfel altijd voor een melding. Wat niet zeker is, blijft een melding. De groep is de map en zit niet in het ID, dus een regel verhuizen breekt niets. Loop de groepen van boven naar beneden af; de eerste die past, is het:
-
-| Groep | Vraag |
-|---|---|
-| `api` | Bestaat dit, en heeft het effect? |
-| `a11y` | Mist hulptechnologie iets? |
-| `copy` | Klopt de tekst? |
-| `structure` | Klopt de samenstelling? |
-| `pattern` | Is er een bedoelde manier? |
-| `pure` | Komt alles uit het designsysteem? |
-
-`pure` is de enige groep die een project zelf aanzet, met `--pure` of met een niveau in `.nldd-lint.json` (`"rules": { "pure": "error" }`). Zijn regels gaan over de eigen opmaak van een app (een `class`, `style`, kale HTML, een stylesheet), niet over het gebruik van een component, en zonder die keuze vuren ze nooit. Ze draaien daarom ook niet in de browser. Een stylesheet leest de linter als een `<style>`-element, zodat één regel een CSS-bestand, een `<style>`-blok in Vue en een `<style>` in HTML vangt. `:written(class)` matcht een attribuut dat er staat, ook met een gebonden waarde; `[class]` vraagt een waarde die we kunnen lezen. De regels waarmee `pure` begon zijn `error`, want niemand had de groep toen aan; een regel die er later bij komt, komt als `warn`, zoals elke nieuwe regel.
-
-Een naam begint met waar hij over gaat: de tag zonder `nldd-`, of een begrip uit `CONCEPTS` in `scripts/check-lint-rules.js`. Daarna één van vier vormen: `-needs-` (iets ontbreekt), `-no-` (mag niet), `-max-` (te veel), `-goes-` (verkeerde plek). In `api` eindigt hij op `-renamed`, `-invalid`, `-no-effect` of `-not-found`. `lint:rules` bewaakt dit. Een regel hoort bij een patroon door er met `see: patronen/<slug>` naar te wijzen; hij verschijnt dan vanzelf op die pagina. Een patroon is daarmee recept plus regels, en de `.md` hoeft niet mee te veranderen.
-
-Bewaakt een regel een succescriterium van WCAG 2.2 (niveau A of AA), dan noemt hij het met `wcag: ['2.4.4']`, in welke groep hij ook staat. Alleen waar het verband direct is: een regel uit `a11y` die goede praktijk is en geen criterium, krijgt er geen. De toegankelijkheidspagina zet de regels daarmee per criterium onder elkaar, en `nldd explain` noemt het. De namen van de criteria staan in `lint/wcag.js` (Engels, voor de CLI) en `www/build/wcag.js` (de koppen van de geautoriseerde Nederlandse vertaling, letterlijk).
-
-`message` zegt wat hier fout is, in het Engels, zoals een compilerfout. Het waarom staat op de pagina waar `see` naar wijst en wordt niet overgeschreven.
-
-Een regel komt erbij met een echte vondst. Hij heeft een `passed`- en `failed`-voorbeeld, en `npm run lint:rules` faalt als een voorbeeld niet doet wat het claimt, als een selector iets noemt dat niet bestaat, of als een patroon-`.html` de regel breekt. Zo faalt een hernoeming in dezelfde PR. Controleer met `npm run lint:corpus` wat een regel in echte apps doet; de paden komen uit `NLDD_LINT_CORPUS`, zodat er geen lokale paden in de repo belanden. Nieuwe regels komen als `warn`, want `feat:` is een patch en `^0.13.0` neemt die mee: een nieuwe `error` zou CI van consumers ongevraagd rood maken. `error` alleen via een `!`-commit. De regels uit de eerste release zijn hierop de uitzondering, omdat er toen nog geen CI van consumers op draaide. Hetzelfde geldt voor de eerste regels van een opt-in-groep zoals `pure`: die draaien pas als een project de groep aanzet. Een regel die er later bij komt, komt wel als `warn`, want een project met `"pure": "error"` krijgt hem anders meteen als fout.
-
-Elke regel draait in twee werelden: in W+ valt alles wat onbekend is gunstig uit, in W- ongunstig. Geschonden in beide is `failed`, en alleen dat wordt gemeld. Een gebonden waarde of een kindcomponent uit een ander bestand is dus `cantTell` en nooit vals alarm. Hele pagina's zie je alleen op gebouwde HTML of in de browser.
-
-Een attribuut dat een ouder van zijn kinderen leest (`sm-order` op een pane) documenteer je met `@childattr` bij de ouder. Het is dan alleen op een kind van die ouder geldig. Leest hij het op alles wat erin staat, op elke diepte (`sidebar-section-only`), dan is het `@descendantattr`, en draagt het de naam van de ouder als voorvoegsel, want het komt op elementen van andere componenten te staan. Leest een component het op elk element van de pagina, ook buiten zichzelf (`rich-text-editor-for` en `rich-text-editor-command` van `nldd-rich-text-editor`), dan is het `@globalattr`, met hetzelfde voorvoegsel. De linter accepteert het dan overal; of het ergens werkt, zegt een eigen regel (`rich-text-editor-command-needs-editor`).
-
-Kale HTML die een component zelf opmaakt (de `<select>` in `nldd-dropdown`, inline tekst in `nldd-text`, de tekst-elementen in `nldd-rich-text`) documenteer je met `@accepts` bij dat component. Wat telt is of het component het opmaakt (een `::slotted(a)`, een slot dat zijn eigen kop meebrengt), niet of het er alleen in mag staan. Het komt in het manifest en in `reference.md`, en de regels van `pure` lezen het als `:accepted`: zo'n element in het dichtstbijzijnde component dat het accepteert is geen opmaak van de app, mits elk element ertussen ook geaccepteerd is (een `<a>` in een `<h2>` in `nldd-title` wel, een `<h2>` in een slotdrager-`<span>` niet, want `::slotted` bereikt alleen directe kinderen). `lint:rules` faalt op een `::slotted(x)` zonder `@accepts x` bij het element dat die stijl gebruikt, en op een plain element dat de stylesheet van een component zonder shadow DOM bereikt (`nldd-rich-text p`). Een `class` mag alleen op een geaccepteerde `code` of `pre` (de `language-js` uit een markdown-renderer); wat in een `<svg>` staat (`:within(svg)`) is de tekening zelf.
-
-De regels van `pure` wijken op één punt bewust af van de twee werelden: wat een bestand zelf rendert, beoordelen ze in dat bestand. Dat een ouder elders dit component in een `nldd-rich-text` zet, maakt de kale HTML die hier staat niet die van het designsysteem. Wat een bestand rendert, is in JSX wat een geëxporteerd component teruggeeft, ook door een wrapper (`memo`, `export default withRouter(Page)`) of een cast heen. Een boom onder een naam (een hulpcomponent `<Row />`, een variabele `{items}`) beoordelen ze op de plekken waar het bestand die naam gebruikt; zijn kale HTML wordt alleen gemeld als geen van die plekken hem opmaakt. Wordt de naam hier nergens als element of waarde in de markup gebruikt, is hij in het bestand meer dan eens gebonden (een parameter die hem overschaduwt), staat er een component van de app omheen, of wordt de JSX later toegewezen of in een array gezet, dan is het onzeker. Een element zonder kinderen en zonder tekst (`:blank`, een mount point) en een kale drager van een slot (`[slot]`) maken niets op. Een stylesheet geeft een melding per blok, zodat een onderdrukking of een baseline-telling één blok dekt. `:accepted`, `:written`, `:blank` en `:within` kent alleen de linter op broncode; `lint:rules` houdt ze buiten de andere groepen.
-
-Naast de markup leest de linter CSS, in een stylesheet, een `<style>`-blok en een `style`-attribuut, met vier ingebouwde regels die geen selector kunnen zijn: `token-not-found` (een `var(--semantics-…)` die niet bestaat, of niet meer), `local-variable-no-override` (een app die een `--_*` van een component zet), `internal-context-no-use` (een app die een `--context-*` leest of zet die bedrading is) en `file-not-read` (`nldd-*`-markup in een bestand dat hij niet kan lezen). Twee ingebouwde regels gaan over kleur die niet meer aankomt: `style-color-needs-context` (een eigen element zet `color` om een icoon of tekst die de context leest, zonder `--context-content-color`) en `link-color-no-effect` (een linktoken gezet op een element, terwijl een link `--context-link-color` leest). Beide melden alleen wat zeker is. Een `style` leest de linter als string en, in JSX, als object waarvan elke sleutel vaststaat; een class kan een thema op de root zijn en blijft buiten beeld. `package-path-not-found` leest elk bestand van het project als tekst en meldt een pad of import van het pakket die er in deze versie niet is (`lint/package-paths.js`). Een import in een script toetst hij aan de exports, een pad aan de bestanden. Daarnaast zoekt `event-renamed` listeners op een event dat een andere naam kreeg: een event dat uit de `@fires` van een component verdwijnt, zet `generate:lint-data` in `src/components/removed-events.json`, en met een `"use"` erbij noemt de linter de nieuwe naam en hernoemt `--fix` hem. Een scan leest daarvoor ook `.ts`-bestanden, maar alleen op die listeners. Een listener in een eigen functie van de app (`useNlddEvent(ref, 'tabchange', …)`) krijgt alleen een fix als het project die functie zelf definieert en de naam daar alleen aan `add`/`removeEventListener` geeft (`lint/listeners.js`): een functie die de naam ook verstuurt of logt, breekt als één kant verandert. De CSS van het designsysteem zelf herkent hij aan zijn regels: per selector, met zijn voorwaarden, de eigenschappen die hij zet. Dat overleeft bundelen en minificeren, zodat `pure` op `dist` alleen de CSS van de app meldt (`:design-system` in een selector). De lijst komt uit de stylesheets die `build:styles` meelevert.
-
-`lint/data.generated.json` en `src/utilities/dev-rules.generated.ts` komen uit `npm run generate:lint-data` en worden gecommit, zodat een pre-commit run geen manifest van 2 MB hoeft te lezen. `generate:cem` draait het mee.
+- `lint/`, `upgrade/` of `src/rules/`
+- `src/utilities/dev-checks.ts`, of een `setState` in een component
+- de JSDoc-tags `@childattr`, `@descendantattr`, `@globalattr` en `@accepts`
+- een event dat een andere naam krijgt of verdwijnt
 
 ## Plugin-versie
 

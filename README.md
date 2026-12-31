@@ -218,9 +218,11 @@ Verder horen bij dit project een [gedragscode](./docs/CODE_OF_CONDUCT.md), een [
 
 Publieke repositories van overheidsorganisaties die `@nldd/design-system` gebruiken, met de plek waar je het resultaat kunt bekijken. Een project staat hier als het de componenten of de tokens gebruikt en de broncode of de site voor iedereen te openen is. Ontbreekt jouw project? [Maak een issue aan](https://github.com/NederlandseDigitaleDienst/design-system/issues) of stuur een pull request op deze lijst.
 
+![Lijngrafiek van het aantal projecten dat het NLDD Designsysteem gebruikt, per maand opgeteld. De cijfers staan in docs/usage/projects.json.](./docs/usage/chart.svg)
+
 ### Nederlandse Digitale Dienst
 
-De [Nederlandse Digitale Dienst](https://digitaledienst.overheid.nl) is gestart met RegelRecht, Fundament en MijnOverheid Zakelijk. Hun broncode staat in andere GitHub-organisaties dan die van de dienst.
+De [Nederlandse Digitale Dienst](https://digitaledienst.overheid.nl) is gestart met RegelRecht, Fundament en MijnOverheid Zakelijk. De broncode van Fundament en MijnOverheid Zakelijk staat in andere GitHub-organisaties dan die van de dienst.
 
 #### RegelRecht
 
@@ -264,6 +266,7 @@ De soevereine overheidscloud. Alle frontends staan in [fundament-oss/fundament](
 | --- | ---- | -------- |
 | NeRDS, de Nederlandse Richtlijn Digitale Systemen | [nerds.digitaledienst.overheid.nl](https://nerds.digitaledienst.overheid.nl/) | [NederlandseDigitaleDienst/NeRDS](https://github.com/NederlandseDigitaleDienst/NeRDS) |
 | Ruimte, een werkinstrument voor het samenstellen van een formatie | [nederlandsedigitaledienst.github.io/ruimte](https://nederlandsedigitaledienst.github.io/ruimte/) | [NederlandseDigitaleDienst/ruimte](https://github.com/NederlandseDigitaleDienst/ruimte) |
+| loep, een experiment dat websites onderzoekt op toegankelijkheid | [toon.rijks.app/nldd/loep](https://toon.rijks.app/nldd/loep/) | [NederlandseDigitaleDienst/loep](https://github.com/NederlandseDigitaleDienst/loep) |
 
 ### Andere overheidsorganisaties
 
@@ -274,6 +277,11 @@ De soevereine overheidscloud. Alle frontends staan in [fundament-oss/fundament](
 | Wies, een overzicht van wie waar aan werkt | [wies.rijksorganisatieodi.nl](https://wies.rijksorganisatieodi.nl) (achter een login) | [RijksICTGilde/wies](https://github.com/RijksICTGilde/wies) |
 | Lord of the Components, dat Jinja2-templates omzet naar NLDD-componenten | een bibliotheek, geen site | [RijksICTGilde/lord-of-the-components](https://github.com/RijksICTGilde/lord-of-the-components) |
 | Invulhulpen, voor het invullen van een pre-scan, DPIA en IAMA | [invulhulpen.rijksapp.nl](https://invulhulpen.rijksapp.nl) | [MinBZK/par-dpia-form](https://github.com/MinBZK/par-dpia-form) |
+| Digi Handboek, het handboek van het Digi Gilde | [digihandboek.rijks.app](https://digihandboek.rijks.app/) | [DigiGilde/handboek](https://github.com/DigiGilde/handboek) |
+| Toon, waarmee overheidsorganisaties statische sites publiceren en delen (bèta) | [toon.rijks.app](https://toon.rijks.app/) | [DigiGilde/toon](https://github.com/DigiGilde/toon) |
+| NDS Cloud, de architectuur van de soevereine overheidscloud | [architectuur.ndscloud.nl](https://architectuur.ndscloud.nl/) | [NDSCloud/nds-cloud-architectuur](https://code.overheid.nl/NDSCloud/nds-cloud-architectuur) |
+| Begane Grond, een klikbare demo van een platform voor ontwikkelaars (proof of concept) | [bg.rijks.app](https://bg.rijks.app) | [MinBZK/begane-grond](https://github.com/MinBZK/begane-grond) |
+| Hugo-theme voor websites in de stijl van de Rijksoverheid | een theme, met een [voorbeeldsite](https://toon.rijks.app/hugo-theme/rijksoverheid/) | [RijksICTGilde/hugo-theme-rijksoverheid](https://github.com/RijksICTGilde/hugo-theme-rijksoverheid) |
 | Invulhulp voor AI-compliance-formulieren (proof of concept) | geen publieke URL | [MinFin-NL/invulhulp](https://github.com/MinFin-NL/invulhulp) |
 | Dashboard van het Innovatieteam van Financiën, met de tools van het team | geen publieke URL | [MinFin-NL/innovatieteam](https://github.com/MinFin-NL/innovatieteam) |
 | TekstOntleder, dat laat zien welke tekst in een document van een mens, van AI of uit een ander document komt | geen publieke URL | [MinFin-NL/TekstOntleder](https://github.com/MinFin-NL/TekstOntleder) |
@@ -284,7 +292,7 @@ De soevereine overheidscloud. Alle frontends staan in [fundament-oss/fundament](
 
 | Wat | Live | Broncode |
 | --- | ---- | -------- |
-| Waggle, een persoonlijk overzicht van je bewaarde Mattermost-berichten | [waggle.rijksapp.nl](https://waggle.rijksapp.nl) | [robbertbos/waggle](https://code.overheid.nl/robbertbos/waggle) |
+| Waggle, een persoonlijk overzicht van je bewaarde Mattermost-berichten | [waggle.rijksapp.nl](https://waggle.rijksapp.nl) | [DigiGilde/waggle](https://github.com/DigiGilde/waggle) |
 
 ## Elke release een pull request
 
