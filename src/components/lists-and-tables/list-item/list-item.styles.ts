@@ -356,6 +356,24 @@ export const listItemStyles = css`
 		${linksFollowContent}
 	}
 
+	/* One step from the highlight, not the gray of a row that has none. */
+	@media (hover: hover) {
+		:host(:not([disabled])) .list-item.is-highlighted .list-item__action:hover {
+			--_list-item-background-color: var(--semantics-list-items-is-highlighted-is-hovered-background-color);
+			--context-background-color: var(--semantics-list-items-is-highlighted-is-hovered-background-color);
+			--context-content-color: var(--semantics-list-items-is-highlighted-content-color);
+			--context-content-secondary-color: var(--semantics-list-items-is-highlighted-content-color);
+			${linksFollowContent}
+		}
+	}
+
+	:host(:not([disabled])) .list-item.is-highlighted .list-item__action.is-pressed {
+		--_list-item-background-color: var(--semantics-list-items-is-highlighted-is-active-background-color);
+		--context-background-color: var(--semantics-list-items-is-highlighted-is-active-background-color);
+		--context-content-color: var(--semantics-list-items-is-highlighted-content-color);
+		--context-content-secondary-color: var(--semantics-list-items-is-highlighted-content-color);
+		${linksFollowContent}
+	}
 
 
 	/* The ring follows the real (widened) box: inset 0 against the row block,

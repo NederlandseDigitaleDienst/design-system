@@ -1079,6 +1079,9 @@ export class NLDDListItem extends withTranslations(LitElement, nlddListItemTrans
 		// the focus in it would stay unlit there while the other browsers light
 		// up. Focusing on the press makes the three agree; the ring stays hidden
 		// because is-pointer-focus already marks a pointer focus.
+		// An option leaves the focus in the field its listbox belongs to, which
+		// is what keeps the active option marked.
+		if (this._isListboxOption) return;
 		this._action?.focus({ preventScroll: true });
 	};
 

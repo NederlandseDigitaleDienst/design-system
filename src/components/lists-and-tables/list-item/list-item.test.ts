@@ -1655,6 +1655,30 @@ describe('nldd-list-item – context background', () => {
 		expect(ring(el, 'p-still')).toBe(paint(row('still'), '.list-item'));
 	});
 
+	it.each(['', 'selected', 'current'])('keeps a highlighted row in its own color on hover and press: %s', async (state) => {
+		el = await fixture(`<nldd-list><nldd-list-item button ${state}>${probe('p-row')}</nldd-list-item></nldd-list>`);
+		const row = el.querySelector('nldd-list-item')!;
+		await waitForUpdate(row as HTMLElement);
+		const token = (name: string) => {
+			const swatch = document.createElement('div');
+			swatch.style.backgroundColor = `var(--semantics-list-items-is-highlighted-${name}background-color)`;
+			el.append(swatch);
+			const color = getComputedStyle(swatch).backgroundColor;
+			swatch.remove();
+			return color;
+		};
+		const action = row.shadowRoot!.querySelector('.list-item__action')!;
+		row.shadowRoot!.querySelector('.list-item')!.classList.add('is-highlighted');
+
+		await userEvent.hover(action);
+		expect(paint(row)).toBe(token('is-hovered-'));
+		expect(ring(el, 'p-row')).toBe(paint(row));
+
+		action.classList.add('is-pressed');
+		expect(paint(row)).toBe(token('is-active-'));
+		expect(ring(el, 'p-row')).toBe(paint(row));
+	});
+
 	it('leaves the child rows of a selected row on the surface', async () => {
 		el = await fixture(`<nldd-list>
 			<nldd-list-item id="parent" button selected expanded>
