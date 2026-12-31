@@ -1,5 +1,5 @@
 import { css, unsafeCSS } from 'lit';
-import { surfaceContent } from '../../../utilities/surface-content.js';
+import { bottomSheet } from '../../../utilities/bottom-sheet.js';
 import { queryBreakpoints } from '../../../utilities/breakpoints.js';
 
 const smMax = unsafeCSS(queryBreakpoints.smMax);
@@ -60,56 +60,17 @@ export const sheetStyles = css`
 		to { transform: translateX(-100%); }
 	}
 
-	@keyframes sheet-slide-in-bottom {
-		from { transform: translateY(100%); }
-		to { transform: translateY(0); }
-	}
-
-	@keyframes sheet-slide-out-bottom {
-		from { transform: translateY(0); }
-		to { transform: translateY(100%); }
-	}
-
 
 	/* # Block */
 
-	.sheet {
-		/* Where the app's layout context ends. The sheet scrolls itself and starts
-		   at its own top edge, so a page inside it keeps its own scroller and its
-		   sticky header sticks to that edge instead of to a bar that stands
-		   outside. See findScrollModeProvider for the other half. */
-		--context-scroll-mode: nested;
-		--context-inset-top: 0px;
-		--context-inset-bottom: 0px;
-		--context-background-color: var(--_sheet-background-color);
-		${surfaceContent}
+	${bottomSheet('sheet')}
 
-		display: flex;
-		position: fixed;
-		margin: 0;
-		outline: none;
-		border: none;
-		box-shadow: var(--semantics-overlays-box-shadow);
-		background: var(--_sheet-background-color);
+	.sheet {
 		overflow: hidden;
-		padding: 0;
-		flex-direction: column;
 
 		@media (max-width: ${smMax}) {
-			inset: auto 0 0 0;
-			border-radius: var(--semantics-overlays-corner-radius) var(--semantics-overlays-corner-radius) 0 0;
-			width: 100%;
-			max-width: 100%;
 			max-height: calc(100dvh - var(--semantics-sheets-bottom-top-inset));
 			height: var(--_sheet-height, calc(100dvh - var(--semantics-sheets-bottom-top-inset)));
-
-			&[open] {
-				animation: sheet-slide-in-bottom var(--semantics-sheets-bottom-animation-duration) var(--primitives-transition-easing-default) backwards;
-			}
-
-			&.is-closing {
-				animation: sheet-slide-out-bottom var(--semantics-sheets-bottom-animation-duration) var(--primitives-transition-easing-default) both;
-			}
 		}
 
 		@media (min-width: ${mdMin}) {
@@ -136,14 +97,6 @@ export const sheetStyles = css`
 		outline: var(--semantics-focus-ring-outline);
 		outline-offset: var(--semantics-focus-ring-outline-offset);
 		box-shadow: var(--semantics-focus-ring-box-shadow), var(--semantics-overlays-box-shadow);
-	}
-
-	.sheet:not([open]) {
-		display: none;
-	}
-
-	.sheet::backdrop {
-		background: var(--semantics-overlays-backdrop-color);
 	}
 
 	:host([placement="left"]) .sheet {
@@ -178,23 +131,16 @@ export const sheetStyles = css`
 			height: var(--_sheet-height, calc(100dvh - var(--semantics-sheets-bottom-top-inset)));
 
 			&[open] {
-				animation: sheet-slide-in-bottom var(--semantics-sheets-bottom-animation-duration) var(--primitives-transition-easing-default) backwards;
+				animation: bottom-sheet-slide-in var(--semantics-sheets-bottom-animation-duration) var(--primitives-transition-easing-default) backwards;
 			}
 
 			&.is-closing {
-				animation: sheet-slide-out-bottom var(--semantics-sheets-bottom-animation-duration) var(--primitives-transition-easing-default) both;
+				animation: bottom-sheet-slide-out var(--semantics-sheets-bottom-animation-duration) var(--primitives-transition-easing-default) both;
 			}
 		}
 
 		@media (min-width: ${lgMin}) {
 			width: calc(100% - var(--semantics-sheets-bottom-lg-inline-inset));
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.sheet[open],
-		.sheet.is-closing {
-			animation: none;
 		}
 	}
 

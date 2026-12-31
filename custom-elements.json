@@ -63458,6 +63458,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/utilities/bottom-sheet.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "bottomSheet",
+          "return": {
+            "type": {
+              "text": "CSSResult"
+            }
+          },
+          "parameters": [
+            {
+              "name": "block",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "The dialog of an overlay that slides up from the bottom of a small screen: its\nsurface, the backdrop, and on sm the place at the bottom with the animation.\nWhat it is on a wider screen, its height and what scrolls stay with the\ncomponent.\n\n`block` is the class of the `<dialog>`, which needs the local variable\n`-background-color`. Put it before the component's own rules for that class."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "bottomSheet",
+          "declaration": {
+            "name": "bottomSheet",
+            "module": "src/utilities/bottom-sheet.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/utilities/character-count.ts",
       "declarations": [
         {

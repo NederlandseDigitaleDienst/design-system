@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
-import { surfaceContent } from '../../../utilities/surface-content.js';
+import { bottomSheet } from '../../../utilities/bottom-sheet.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
 import { overlayScrollFade } from '../../../utilities/overlay-scroll-fade.js';
 import { queryBreakpoints } from '../../../utilities/breakpoints.js';
@@ -60,58 +60,20 @@ export const searchStyles = css`
 	}
 
 
-	/* # Keyframes */
-
-	@keyframes search-slide-in {
-		from { transform: translateY(100%); }
-		to { transform: translateY(0); }
-	}
-
-	@keyframes search-slide-out {
-		from { transform: translateY(0); }
-		to { transform: translateY(100%); }
-	}
-
-
 	/* # Block */
+
+	${bottomSheet('search')}
 
 	/* The dialog itself scrolls, so the scrollbar is at the edge of the overlay. */
 	.search {
-		--context-scroll-mode: nested;
-		--context-inset-top: 0px;
-		--context-inset-bottom: 0px;
-		--context-background-color: var(--_search-background-color);
-		${surfaceContent}
-		box-sizing: border-box;
-		display: flex;
-		position: fixed;
-		margin: 0;
-		outline: none;
-		border: none;
-		box-shadow: var(--semantics-overlays-box-shadow);
-		background-color: var(--_search-background-color);
 		overflow-x: hidden;
 		overflow-y: auto;
 		overscroll-behavior: contain;
 		scroll-padding-block: calc(var(--_search-header-height) + var(--_search-fade-size)) calc(var(--_search-covered-height) + var(--_search-fade-size));
-		padding: 0;
-		flex-direction: column;
 
 		@media (max-width: ${smMax}) {
-			inset: auto 0 0 0;
-			border-radius: var(--semantics-overlays-corner-radius) var(--semantics-overlays-corner-radius) 0 0;
-			width: 100%;
-			max-width: 100%;
 			height: calc(100dvh - var(--semantics-sheets-bottom-top-inset));
 			max-height: none;
-
-			&[open] {
-				animation: search-slide-in var(--semantics-sheets-bottom-animation-duration) var(--primitives-transition-easing-default) backwards;
-			}
-
-			&.is-closing {
-				animation: search-slide-out var(--semantics-sheets-bottom-animation-duration) var(--primitives-transition-easing-default) both;
-			}
 		}
 
 		@media (min-width: ${mdMin}) {
@@ -129,21 +91,6 @@ export const searchStyles = css`
 		@media (min-width: ${mdMin}) {
 			border-radius: 0 0 var(--semantics-overlays-corner-radius) var(--semantics-overlays-corner-radius);
 		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.search[open],
-		.search.is-closing {
-			animation: none;
-		}
-	}
-
-	.search:not([open]) {
-		display: none;
-	}
-
-	.search::backdrop {
-		background-color: var(--semantics-overlays-backdrop-color);
 	}
 
 
