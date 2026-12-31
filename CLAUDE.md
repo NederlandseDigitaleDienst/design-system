@@ -218,7 +218,7 @@ De README heeft onder "Waar het designsysteem draait" een grafiek en een lijst v
 4. **Draai `npm run generate:usage-chart`** en commit de grafiek mee.
 5. **Pas het aantal "in gebruik" in `www/index.html` aan.** Dat is met de hand geschreven en lager dan de lijst: tel alleen de websites en applicaties erbij, geen bibliotheek of thema.
 
-De naam van een private repository komt niet in deze bestanden. Dit is `chore:`, want een consument merkt er niets van.
+Uit een private repository komt niets in deze bestanden, ook geen naam of datum. Is alleen de site openbaar, neem dan de dag waarop hij in de README kwam, en zeg dat in `note`. Dit is `chore:`, want een consument merkt er niets van.
 
 ## Patronen
 

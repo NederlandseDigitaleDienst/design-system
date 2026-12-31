@@ -27,8 +27,8 @@
 	<text x="573.7" y="312" text-anchor="middle">okt</text>
 	<text x="629" y="312" text-anchor="middle">nov</text>
 	<text x="684.3" y="312" text-anchor="middle">dec</text>
-	<path d="M75.7 287L131 287L186.3 277L241.7 277L297 252L352.3 252L407.7 242L463 222L518.3 172L573.7 157L629 142L684.3 137L684.3 292L75.7 292Z" fill="#39669a" fill-opacity="0.1"/>
-	<path d="M75.7 287L131 287L186.3 277L241.7 277L297 252L352.3 252L407.7 242L463 222L518.3 172L573.7 157L629 142L684.3 137" fill="none" stroke="#39669a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+	<path d="M75.7 287L131 287L186.3 277L241.7 277L297 252L352.3 252L407.7 247L463 227L518.3 177L573.7 157L629 142L684.3 137L684.3 292L75.7 292Z" fill="#39669a" fill-opacity="0.1"/>
+	<path d="M75.7 287L131 287L186.3 277L241.7 277L297 252L352.3 252L407.7 247L463 227L518.3 177L573.7 157L629 142L684.3 137" fill="none" stroke="#39669a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
 	<circle cx="684.3" cy="137" r="5" fill="#39669a" stroke="#ffffff" stroke-width="2"/>
 	<text x="684.3" y="125" text-anchor="middle" font-size="14" font-weight="600" fill="#1b2430">31</text>
 </svg>
