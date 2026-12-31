@@ -95,7 +95,8 @@ export function focusIsNowhere(): boolean {
 	return !active || active === document.body;
 }
 
-function isTextEntry(el: HTMLElement): boolean {
+/** Whether you type in `el`: a text field, a component that says so, or an editor. */
+export function isTextEntry(el: HTMLElement): boolean {
 	// A component says so itself: its input sits in its shadow root.
 	if ((el.constructor as { isTextEntry?: boolean }).isTextEntry === true) return true;
 	if (el.isContentEditable || el instanceof HTMLTextAreaElement) return true;

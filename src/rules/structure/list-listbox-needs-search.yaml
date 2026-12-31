@@ -1,0 +1,9 @@
+severity: error
+context: 'nldd-list[type="listbox"]'
+assert: 'nldd-search *'
+message: 'A `type="listbox"` list has no search field or keyboard of its own. Put it in an nldd-search, which finds and follows its options.'
+see: componenten/search
+examples:
+  passed: ['<nldd-search accessible-label="Zoek een dossier"><nldd-list type="listbox"></nldd-list></nldd-search>']
+  failed: ['<html><body><nldd-shell><nldd-list type="listbox"></nldd-list></nldd-shell></body></html>']
+  cantTell: ['<nldd-list type="listbox"></nldd-list>']

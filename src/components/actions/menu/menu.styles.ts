@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { wrapUiText } from '../../../utilities/text-wrap.js';
-import { scrollFade } from '../../../utilities/scroll-fade.js';
+import { scrollFadeMask } from '../../../utilities/scroll-fade-mask.js';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { surfaceContent } from '../../../utilities/surface-content.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
@@ -26,6 +26,8 @@ export const menuStyles = css`
 		--_menu-item-background-color: transparent;
 		--_menu-item-is-highlighted-background-color: var(--semantics-list-items-is-highlighted-background-color);
 		--_menu-item-is-highlighted-content-color: var(--semantics-list-items-is-highlighted-content-color);
+		--_menu-item-is-active-background-color: var(--_menu-item-is-highlighted-background-color);
+		--_menu-item-is-active-content-color: var(--_menu-item-is-highlighted-content-color);
 
 		@media (pointer: fine) {
 			--_menu-padding: var(--primitives-space-6);
@@ -52,6 +54,24 @@ export const menuStyles = css`
 
 	:host(:not(:popover-open)) {
 		display: none;
+	}
+
+	/* A tap chooses at once, so it only shows the press. */
+	:host([data-by-tap]) {
+		--_menu-item-is-active-background-color: var(--semantics-list-items-is-active-background-color);
+		--_menu-item-is-active-content-color: var(--semantics-list-items-is-active-content-color);
+	}
+
+	/* In the sheet of a field: the sheet is the surface, and it scrolls. */
+	:host([data-inline]) {
+		--_menu-width: 100%;
+		--_menu-min-width: 0;
+		--_menu-max-width: none;
+		--_menu-padding: 0px;
+
+		display: flex;
+		position: static;
+		flex-direction: column;
 	}
 
 	:host([hidden]) {
@@ -85,6 +105,13 @@ export const menuStyles = css`
 		outline: none;
 	}
 
+	:host([data-inline]) .menu {
+		border-radius: 0;
+		box-shadow: none;
+		max-height: none;
+		flex-grow: 1;
+	}
+
 	.menu:focus-visible:not(.is-pointer-focus) {
 		box-shadow: var(--semantics-focus-ring-box-shadow), var(--semantics-overlays-box-shadow);
 		outline: var(--semantics-focus-ring-outline);
@@ -102,6 +129,19 @@ export const menuStyles = css`
 		overflow-x: hidden;
 		overflow-y: auto;
 		scroll-padding-block: var(--_menu-padding);
+	}
+
+	:host([data-inline]) .menu__scroller {
+		overflow: visible;
+		flex-grow: 1;
+	}
+
+	:host([data-inline]) .menu__main {
+		flex-grow: 1;
+	}
+
+	:host([data-inline]) .menu__empty {
+		margin-block: auto;
 	}
 
 	.menu__main {
@@ -214,7 +254,12 @@ export const menuStyles = css`
 		${visuallyHidden}
 	}
 
-	${scrollFade('.menu__scroller')}
+	${scrollFadeMask('.menu__scroller')}
+
+	:host([data-inline]) .menu__scroller {
+		mask-image: none;
+		animation: none;
+	}
 
 
 	/* # Bold */
@@ -267,11 +312,16 @@ export const menuItemStyles = css`
 	 * scroll, see Scrolling below). */
 
 	:host([highlighted]) .menu__item,
-	.menu__item[aria-expanded="true"]:hover,
-	.menu__item:active:hover {
+	.menu__item[aria-expanded="true"]:hover {
 		--_menu-item-background-color: var(--_menu-item-is-highlighted-background-color);
 		--context-content-color: var(--_menu-item-is-highlighted-content-color);
 		--context-content-secondary-color: var(--_menu-item-is-highlighted-content-color);
+	}
+
+	.menu__item:active:hover {
+		--_menu-item-background-color: var(--_menu-item-is-active-background-color);
+		--context-content-color: var(--_menu-item-is-active-content-color);
+		--context-content-secondary-color: var(--_menu-item-is-active-content-color);
 	}
 
 	/* ## Destructive */
@@ -279,6 +329,8 @@ export const menuItemStyles = css`
 	:host([destructive]) {
 		--_menu-item-is-highlighted-background-color: light-dark(var(--primitives-color-critical-550), var(--primitives-color-critical-650));
 		--_menu-item-is-highlighted-content-color: var(--primitives-color-neutral-0);
+		--_menu-item-is-active-background-color: var(--_menu-item-is-highlighted-background-color);
+		--_menu-item-is-active-content-color: var(--_menu-item-is-highlighted-content-color);
 		--context-content-color: var(--_menu-item-is-destructive-content-color);
 		--context-content-secondary-color: var(--_menu-item-is-destructive-content-color);
 	}
@@ -291,6 +343,8 @@ export const menuItemStyles = css`
 	:host([scroll-active]) {
 		--_menu-item-is-highlighted-background-color: transparent;
 		--_menu-item-is-highlighted-content-color: var(--_menu-item-content-color);
+		--_menu-item-is-active-background-color: transparent;
+		--_menu-item-is-active-content-color: var(--_menu-item-content-color);
 	}
 
 

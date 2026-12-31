@@ -67,6 +67,12 @@ export const topTitleBarStyles = css`
 		align-items: center;
 	}
 
+	/* Only the icon is left, so there is nothing to shrink: it would slide under
+	   the title. */
+	:host(.is-compact) .top-title-bar__back-button {
+		flex-shrink: 0;
+	}
+
 	:host([back-in-pane]) .top-title-bar__back-button {
 		display: flex;
 	}

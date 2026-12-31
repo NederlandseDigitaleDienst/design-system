@@ -3,7 +3,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import type { NLDDBadge } from './badge.js';
 
 export function template(component: NLDDBadge) {
-	const modifiers = { 'badge--dot': component._isDot, 'badge--icon-only': component._isIconOnly };
+	const modifiers = { 'badge--dot': component._isDot, 'badge--outline': component._isDot && component.outline, 'badge--icon-only': component._isIconOnly };
 	// A badge without text or an icon-only badge has nothing to read, so it carries
 	// its own label, and an accessible-label replaces what the badge shows. Unless
 	// it is decorative: then the words beside it already say what the color says,

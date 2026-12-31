@@ -16,7 +16,8 @@ export const messageStyles = css`
 		--_message-plain-indicator-block-inset: var(--primitives-space-6);
 		--_message-plain-indicator-inline-inset: var(--semantics-list-items-indicator-inline-inset);
 		--_message-plain-indicator-corner-radius: var(--primitives-corner-radius-md);
-		--_message-plain-indicator-background-color: var(--semantics-list-items-is-hovered-background-color);
+		--_message-plain-indicator-background-color: var(--semantics-surfaces-tinted-background-color);
+		--_message-plain-indicator-on-tinted-background-color: var(--semantics-surfaces-tinted-is-hovered-background-color);
 		--_message-plain-indicator-continued-block-inset: var(--primitives-space-4);
 		--_message-focus-ring-spacing: calc(var(--semantics-focus-ring-outline-offset) + var(--primitives-border-width-regular));
 		--_message-focus-ring-z-index: 2;
@@ -141,6 +142,10 @@ export const messageStyles = css`
 		z-index: -1;
 		border-radius: var(--_message-plain-indicator-corner-radius);
 		background-color: var(--_message-plain-indicator-background-color);
+	}
+
+	.message--plain.is-on-tinted {
+		--_message-plain-indicator-background-color: var(--_message-plain-indicator-on-tinted-background-color);
 	}
 
 	.message--plain.has-actions.is-continued:not(.is-busy)::before {

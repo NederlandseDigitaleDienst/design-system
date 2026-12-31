@@ -1,6 +1,6 @@
 {
   "name": "@nldd/design-system",
-  "version": "0.37.0",
+  "version": "0.38.0",
   "description": "Designsysteem voor de Nederlandse Digitale Dienst",
   "type": "module",
   "main": "dist/components/index.js",
@@ -458,6 +458,10 @@
     "./link-group": {
       "types": "./dist/components/navigation/link-group/link-group.d.ts",
       "default": "./dist/components/navigation/link-group/link-group.js"
+    },
+    "./search": {
+      "types": "./dist/components/navigation/search/search.d.ts",
+      "default": "./dist/components/navigation/search/search.js"
     },
     "./skip-link": {
       "types": "./dist/components/navigation/skip-link/skip-link.d.ts",

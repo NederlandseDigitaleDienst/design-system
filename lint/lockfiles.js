@@ -118,7 +118,8 @@ function namedVersion(name, directory) {
 
 /**
  * The package on npm that holds the package manager of a project, at the version the project names. Without one, at
- * the newest that writes the lockfile in the format it has: another major would write all of it again.
+ * the newest that writes the lockfile in the format it has: another major would write all of it again. For pnpm 9 and up
+ * that is a guess, because the format is the same.
  */
 export function packageOf(name, directory) {
 	const named = namedVersion(name, directory);

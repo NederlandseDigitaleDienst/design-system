@@ -83,11 +83,13 @@ export const toolbarStyles = css`
 		justify-content: center;
 	}
 
+	/* They give way before a title does. A title that shrank along would be
+	   measured at that width, and the basis below would keep it there. */
 	.toolbar__left-spacer {
 		margin-right: calc(-1 * var(--_toolbar-gap));
 		min-width: 0;
 		flex-grow: 0;
-		flex-shrink: 1;
+		flex-shrink: 10000;
 		flex-basis: calc(
 			var(--_toolbar-width) / 2
 			- var(--_toolbar-start-width)
@@ -100,7 +102,7 @@ export const toolbarStyles = css`
 		margin-left: calc(-1 * var(--_toolbar-gap));
 		min-width: 0;
 		flex-grow: 0;
-		flex-shrink: 1;
+		flex-shrink: 10000;
 		flex-basis: calc(
 			var(--_toolbar-width) / 2
 			- var(--_toolbar-end-width)

@@ -624,9 +624,16 @@ export const devRules: DevRule[] = [
 		"report": ":is([href]:not([href=\"\"]), [button], [checkbox])"
 	},
 	{
+		"id": "list-listbox-needs-search",
+		"message": "A `type=\"listbox\"` list has no search field or keyboard of its own. Put it in an nldd-search, which finds and follows its options.",
+		"context": "nldd-list[type=\"listbox\"]",
+		"assert": "nldd-search *",
+		"properties": []
+	},
+	{
 		"id": "list-needs-empty-slot",
 		"message": "No items and nothing in [slot=\"empty\"], so the list renders a blank area. Put an nldd-inline-dialog in that slot saying what is not there and what the next move is.",
-		"context": "nldd-list:state(empty):not(:has(> [slot=\"empty\"]))"
+		"context": "nldd-list:not([type=\"listbox\"]):state(empty):not(:has(> [slot=\"empty\"]))"
 	},
 	{
 		"id": "list-needs-no-results-slot",
@@ -2601,6 +2608,11 @@ export const devRules: DevRule[] = [
 		"id": "invalid-value-rich-text-editor-syntax",
 		"message": "`syntax` on nldd-rich-text-editor takes: hidden, visible.",
 		"context": "nldd-rich-text-editor[syntax]:not([syntax=\"hidden\"], [syntax=\"visible\"])"
+	},
+	{
+		"id": "invalid-value-search-placement",
+		"message": "`placement` on nldd-search takes: floating, top.",
+		"context": "nldd-search[placement]:not([placement=\"floating\"], [placement=\"top\"])"
 	},
 	{
 		"id": "invalid-value-search-field-size",

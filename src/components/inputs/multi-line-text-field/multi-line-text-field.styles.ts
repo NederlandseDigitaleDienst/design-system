@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import { inheritedTextReset } from '../../../utilities/shadow-resets.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
-import { scrollFade } from '../../../utilities/scroll-fade.js';
+import { scrollFadeMask } from '../../../utilities/scroll-fade-mask.js';
 
 export const multiLineTextFieldStyles = css`
 	:host {
@@ -139,7 +139,7 @@ export const multiLineTextFieldStyles = css`
 		max-height: calc(var(--_multi-line-text-field-min-height) - var(--semantics-input-fields-border-width) * 2 + (var(--_multi-line-text-field-max-rows) - 1) * 1lh);
 	}
 
-	${scrollFade('.multi-line-text-field__input', { grip: ':host([resize="vertical"]) .multi-line-text-field__input' })}
+	${scrollFadeMask('.multi-line-text-field__input', { grip: ':host([resize="vertical"]) .multi-line-text-field__input' })}
 
 	:host([valid]) .multi-line-text-field__input,
 	:host([invalid]) .multi-line-text-field__input {

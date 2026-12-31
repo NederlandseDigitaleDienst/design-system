@@ -109,7 +109,7 @@ export function placesOf(result) {
 	const add = (key) => (counts[key] = (counts[key] ?? 0) + 1);
 	for (const { rule, places } of [...result.work, ...result.undecided]) for (const { file, tag } of places) add(`${rule}|${file}|${tag ?? ''}`);
 	for (const file of result.unread) add(`file-not-read|${file}|`);
-	// One whose install failed holds the version all the same.
+	// One whose install failed holds the version all the same. One the command skipped counts: it fell behind after an earlier run.
 	for (const { file, ok, notInstalled } of result.lockfiles ?? []) if (!ok && !notInstalled) add(`lockfile-behind|${file}|`);
 	return counts;
 }

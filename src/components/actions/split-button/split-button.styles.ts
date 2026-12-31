@@ -21,6 +21,7 @@ export const splitButtonStyles = css`
 		${inheritedTextReset}
 		display: inline-flex;
 		width: var(--_split-button-host-width);
+		max-width: 100%;
 		isolation: isolate;
 		-webkit-tap-highlight-color: transparent;
 	}
@@ -104,7 +105,8 @@ export const splitButtonStyles = css`
 		display: inline-flex;
 		position: relative;
 		width: var(--_split-button-width);
-		min-width: fit-content;
+		min-width: 0;
+		max-width: 100%;
 		border-radius: var(--_split-button-corner-radius);
 		background-color: var(--_split-button-background-color);
 		flex-direction: row;

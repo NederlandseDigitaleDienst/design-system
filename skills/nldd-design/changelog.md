@@ -15,6 +15,62 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.38.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.37.0...v0.38.0) (2026-12-31)
+
+### Highlights
+
+- **New: `nldd-search`, search in an overlay.** A window on a wide screen, and on a phone a bottom sheet that is built to open together with the on-screen keyboard. The app does the searching and puts the results in as list rows. See Added.
+- **`nldd-list type="listbox"` no longer has a search field of its own.** It holds the results in an `nldd-search`. See Breaking.
+- **6 accessibility improvements.** The label of `nldd-split-button` and the tabs of `nldd-tab-bar` stay in reach with larger text, `focus()` works on an `nldd-card`, `nldd-sheet` never slides in with reduced motion, an `nldd-avatar` is round in forced colors, and an `nldd-badge` dot can differ in more than color. See Added, Changed and Fixed.
+- **9 issues closed:** [#627](https://github.com/NederlandseDigitaleDienst/design-system/issues/627), [#628](https://github.com/NederlandseDigitaleDienst/design-system/issues/628), [#629](https://github.com/NederlandseDigitaleDienst/design-system/issues/629), [#630](https://github.com/NederlandseDigitaleDienst/design-system/issues/630), [#631](https://github.com/NederlandseDigitaleDienst/design-system/issues/631), [#632](https://github.com/NederlandseDigitaleDienst/design-system/issues/632), [#633](https://github.com/NederlandseDigitaleDienst/design-system/issues/633), [#637](https://github.com/NederlandseDigitaleDienst/design-system/issues/637) and [#638](https://github.com/NederlandseDigitaleDienst/design-system/issues/638).
+
+### Breaking
+
+- **`nldd-list type="listbox"` has no search field and no keyboard of its own.** Put it in an `nldd-search`, which has the field, the arrow keys and Enter. The attribute `height`, the slot `search-bar-end` and the `input` event of the list are gone: the overlay scrolls, filters go in its `filters` slot, and `input` comes from `nldd-search`. The translation keys `components.list.search-placeholder-label` and `components.list.clear-search-action` are gone too. `nldd lint` reports each list outside an `nldd-search` as `list-listbox-needs-search`.
+
+### Added
+
+- **`nldd-avatar` has a `badge` slot**, for the state of a person, such as online ([#633](https://github.com/NederlandseDigitaleDienst/design-system/issues/633)). The badge stands at the bottom right, never outside the width and height of the shape, and is part of the name: a screen reader and the tooltip say "Noor Bakker, Online". On a `decorative` avatar only the badge is heard. In `nldd-avatar-group` the list behind the "+N" button says it too.
+- **`nldd-badge outline` shows a dot as an open ring**, for the counterpart of a filled one. Offline beside online then differs in more than color.
+- **`nldd-search`** searches in an overlay. Put the button or `nldd-search-field` that opens it in the `trigger` slot. A field there opens it on a click or as soon as someone types, and what was typed goes along. Put the results in one or more `<nldd-list type="listbox">`: the arrow keys go through all of them, and Enter follows the active one. That is the first one once someone types, and none while the field is empty. Opened with a tap, no result is active: Enter puts the on-screen keyboard away, and a tap opens a result. `filters` holds controls under the field, `suggestions` what shows before someone types, and `empty` what shows when nothing matches. Recent searches or pages go in `suggestions` as a plain `nldd-list`, which Tab reaches; the app keeps them itself. `placement="top"` puts the window over the bar the field is in.
+- **`nldd-search-field` can show suggestions while someone types.** Put an `nldd-menu` with the items that fit in the `suggestions` slot. The field opens it, handles the arrow keys, Enter and Escape, and tells a screen reader about them. Enter searches for the typed text until an arrow key picks a suggestion. A choice fires `select` on the item and leaves the value alone, so it can add a filter.
+- **`no-light-dismiss` on `nldd-sheet`** keeps the sheet open on a click beside it, as on `nldd-window` ([#629](https://github.com/NederlandseDigitaleDienst/design-system/issues/629)). Use it for a form with filled-in fields. Escape and the dismiss button still close it.
+
+### Changed
+
+- **An `nldd-badge` dot is filled in forced colors**, where it was always open. An open ring is now what `outline` shows.
+- **`mdMin` and `mdMax` in `queryBreakpoints` are now `40.01rem` and `62.99rem`**, shorter to write than `40.0625rem` and `62.9375rem`. At the default font size they switch at the same whole pixels, 641 and 1007, and a width between two whole pixels falls between two breakpoints less often.
+- **`nldd-segmented-control`, `nldd-stepper`, `nldd-swatch-picker` and `nldd-file-field` fire `input` right before `change`**, with the same detail, as a native control does. Code that listens to one of them keeps working. An app that handles both the same way now does its work twice for one choice, so keep one of them.
+- **`nldd-button size="inherit"` with a surface keeps the weight of a button**, instead of taking that of the text around it. In regular text it looked thinner than every other button. With a transparent `appearance` it still reads as the text it stands in, weight included.
+- **The highlight of an `nldd-message` you point at is softer.** It is one step in the color scale from the surface the message stands on.
+- **`nldd-combo-box` opens its options in a sheet on a small screen.** A tap on the field opens it, with the name of the field, a search field and the options, so the on-screen keyboard no longer covers them. With `allow-custom` the typed text is the first choice. Markup, value and events stay the same. A browser test that types in the field on a narrow viewport now types in the sheet, where the focus is.
+- **`nldd-token-field` opens its options in a sheet on a small screen**, as `nldd-combo-box` does. The chosen options are in it with a check mark: a tap adds an option or takes it away at once, and the sheet stays open until "Klaar". With `allow-custom` the typed text is the first choice, and a comma adds it too. Text that was not added goes when the sheet closes. A field without a menu stays as it was. `input` says what is typed in the sheet, and comes with an empty value after a choice that ended a search.
+- **`nldd-combo-box` and `nldd-token-field` highlight no option after opening with a tap, by finger or pen.** The highlight looked like a choice already made. In `nldd-combo-box` the current choice has a check mark, and a tap picks an option. In the sheet, Enter only puts the on-screen keyboard away. With a mouse, or from the first arrow key, an option is highlighted and Enter picks it, as before.
+- **`nldd-sheet` and `nldd-modal-dialog` hold the focus until they have come in, on a touch device.** An `autofocus` field in a sheet that slides in pushed the page out of view on iOS.
+- **A code that the browser or the phone fills in shows in the autofill color in `nldd-one-time-code-field`**, as in the other fields, until it changes.
+- **The arrow to the latest message in `nldd-message-list` has no tooltip.** It keeps its name for a screen reader.
+
+### Fixed
+
+- **`nldd-search-field`, `nldd-combo-box` and `nldd-token-field` leave the keys of an unfinished composition alone.** With an input method, as for Chinese, the Enter that accepts a word no longer searches or picks an option.
+- **`nldd-token-field no-filter` keeps its input when a search brings no options.** The input went away with the last option, so nobody could search for something else. An option that stands for another value after a search shows again too.
+- **`nldd-combo-box` and `nldd-token-field` open again after their `nldd-menu` was replaced, or taken out for a moment, while it was open.** An app that leaves the menu out while it has no options does that.
+- **`nldd-validation-list` checks again after a choice, not only while someone types** ([#637](https://github.com/NederlandseDigitaleDienst/design-system/issues/637)). A `required` item under an `nldd-combo-box` kept the form from being submitted after an option was chosen. The same item under an `nldd-token-field`, an `nldd-file-field` or an `nldd-segmented-control type="checkbox"` now sees their values too.
+- **`nldd-token-field` puts the button for its options under the validation icon when it has more than one row.** It stood loose in the row, with an empty strip beside it. On one row it stays beside the icon.
+- **`nldd-avatar` is round in forced colors.** The border it gets there came on top of its height, which made it an oval.
+- **The label of `nldd-split-button` wraps when the button does not fit**, as on `nldd-button` ([#638](https://github.com/NederlandseDigitaleDienst/design-system/issues/638)). It stayed on one line, so on a narrow screen with larger text the page scrolled sideways.
+- **An open `nldd-sheet`, `nldd-window` or `nldd-modal-dialog` stays modal when an app moves it in the DOM.** It stayed in view, but the page behind it could be used again.
+- **`nldd-sheet` does not slide in with reduced motion, also with `placement="left"` or `"bottom"`.** On a wide screen those two still did.
+- **`nldd-sheet` with `height="fit-content"` is as high as the `nldd-page` or `nldd-container` in it** ([#628](https://github.com/NederlandseDigitaleDienst/design-system/issues/628)). It was 0px high.
+- **`nldd-tab-bar` measures again when the text gets larger**, so tabs that no longer fit go to "Meer tabs" instead of being cut off ([#630](https://github.com/NederlandseDigitaleDienst/design-system/issues/630)).
+- **A long title in `nldd-top-title-bar` starts after the back button**, instead of sliding over it ([#627](https://github.com/NederlandseDigitaleDienst/design-system/issues/627)).
+- **`focus()` on an `nldd-card` with `button` or `href` works** ([#631](https://github.com/NederlandseDigitaleDienst/design-system/issues/631)).
+- **An `nldd-list-item-segment` keeps the width of what is in it**, so a tag next to a long text stays inside the row ([#632](https://github.com/NederlandseDigitaleDienst/design-system/issues/632)). A long text goes in the segment with `width="full"`, which still shrinks.
+- **A heading in `nldd-title` that an app focuses to announce a new page shows no ring.** With `tabindex="-1"` it could get the ring of the browser, which no style of the app could remove.
+- **A highlighted row in `nldd-list type="listbox"` stays in the highlight color on hover and press**, one step further each time. It turned gray.
+- **A whole code from the phone replaces what was already in `nldd-one-time-code-field`**, instead of filling the boxes from the caret on.
+- **The title in `nldd-toolbar` no longer ends in an ellipsis while there is room.** When an item came in beside it, such as a back button on a wider screen, the title could stay a fraction of a pixel too narrow.
+
 ## [0.37.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.36.4...v0.37.0) (2026-12-30)
 
 ### Highlights

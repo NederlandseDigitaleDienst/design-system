@@ -173,7 +173,7 @@ import { customElement } from '../../../utilities/custom-element.js';
 import { FormAssociated, type FormValue, type OwnValidity } from '../../../utilities/form-associated-mixin.js';
 import { carriesFiles, looseFiles, unwatchDrags, watchDrags, type DragState } from '../../../utilities/file-drop.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
-import { FieldButtonController } from '../../../utilities/input-field-button-controller.js';
+import { InputFieldButtonController } from '../../../utilities/input-field-button-controller.js';
 import { markListItems } from '../../../utilities/list-items.js';
 import { LayoutPass, sharedResizeObserver } from '../../../utilities/layout-pass.js';
 import { releaseScrollFade } from '../../../utilities/scroll-fade.js';
@@ -369,7 +369,7 @@ export class NLDDMessageComposer extends FormAssociated(withTranslations(LitElem
 	static isTextEntry = true;
 
 	/** @internal The controls in `attachment-action`, `start` and `end`: their size and their disabled state. */
-	_buttons = new FieldButtonController(this, ['attachment-action', 'start', 'end']);
+	_buttons = new InputFieldButtonController(this, ['attachment-action', 'start', 'end']);
 
 	@property({ type: String })
 	placeholder = '';

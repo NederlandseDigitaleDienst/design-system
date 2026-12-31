@@ -13,6 +13,9 @@
  * as text; otherwise give every avatar a name, because the group itself
  * describes nobody.
  *
+ * An avatar keeps its badge in the group, and in the list behind the button the
+ * name has what the badge says after it.
+ *
  * The size applies to the whole group: it is imposed on the avatars, a slotted
  * `img` included. That keeps the row on one line whatever a consumer hands over.
  * Avatars that are links or buttons need size 32 or larger: they overlap, so
@@ -175,10 +178,10 @@ export class NLDDAvatarGroup extends withTranslations(LitElement, nlddAvatarGrou
 		return minSize !== undefined && Number(this.size) >= minSize;
 	}
 
-	/** Not guaranteed: a decorative avatar beside a name in the text carries
+	/** With what its badge says. Not guaranteed: a decorative avatar beside a name in the text carries
 	 *  none, and then the row simply has no name to show. */
 	_nameOf(el: Element): string {
-		return (el as NLDDAvatar).name?.trim() ?? '';
+		return (el as NLDDAvatar)._fullName ?? '';
 	}
 
 	/** The copies in the list, with the markup each was made from. */
@@ -201,6 +204,8 @@ export class NLDDAvatarGroup extends withTranslations(LitElement, nlddAvatarGrou
 		// keep the row a row.
 		avatar.setAttribute('decorative', '');
 		avatar.setAttribute('tooltip-timing', 'never');
+		// The row says what the badge says.
+		avatar.querySelector('[slot="badge"]')?.setAttribute('decorative', '');
 		avatar.setAttribute('size', '32');
 		avatar.removeAttribute('slot');
 		this._copies.set(node, { source, copy: avatar });

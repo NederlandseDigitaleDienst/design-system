@@ -9,6 +9,9 @@
  * It shows text, a number and/or an icon; with no content it becomes a dot. Put
  * it in a corner of another element (an icon, for instance) or on its own.
  *
+ * An open dot (`outline`) beside a filled one gives two states that also differ
+ * without color, such as offline and online.
+ *
  * For a property someone assigns to something, such as a category, a role or a
  * certification, use `nldd-tag`. For standalone data the user works with, such
  * as a chosen person or an active filter, use `nldd-token`.
@@ -20,6 +23,7 @@
  * @attr {string} custom-color - A color of its own, as any CSS color value ('#a90061', 'oklch(0.6 0.2 20)', 'var(--brand-cable-blue)'). For a color the design system cannot know: the jacket of a cable, a color someone picked. It wins over `color`. Whatever it paints, the text and icon on top become white or black, whichever contrasts. The text on it is black or white, picked on the relative luminance of the fill, so it clears 4.5:1 whatever color you hand it.
  * @attr {'sm'|'md'} size - Size: 'sm' | 'md' (default: 'md')
  * @attr {boolean} pulse - Grows a ring out of the badge and fades it, for something happening right now (a live connection, an outage). Respects `prefers-reduced-motion`.
+ * @attr {boolean} outline - Shows a dot as an open ring in its color, filled with the surface color. For the counterpart of a filled dot, such as offline beside online: the two then differ in more than color. Only for a dot; with text, a number or an icon it does nothing.
  * @attr {string} text - Text (takes precedence over number)
  * @attr {number} number - Numeric value. Shortened when it is over max
  * @attr {number} max - Value above which number is shown as "{max}+" (default: 99)
@@ -61,6 +65,9 @@ export class NLDDBadge extends withTranslations(LitElement, nlddBadgeTranslation
 	@property({ type: Boolean, reflect: true })
 	pulse = false;
 
+	@property({ type: Boolean, reflect: true })
+	outline = false;
+
 	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	text = '';
 
@@ -70,10 +77,12 @@ export class NLDDBadge extends withTranslations(LitElement, nlddBadgeTranslation
 	@property({ reflect: true, converter: reflectNonDefault<number>(99) })
 	max = 99;
 
-	@property({ type: String })
+	// Reflected with the label, so an nldd-avatar can place the badge and take
+	// it into its name when a framework sets properties.
+	@property({ reflect: true, converter: reflectNonDefault<string>('') })
 	icon = '';
 
-	@property({ type: String, attribute: 'accessible-label' })
+	@property({ reflect: true, attribute: 'accessible-label', converter: reflectNonDefault<string>('') })
 	accessibleLabel = '';
 
 	@property({ type: Boolean, reflect: true })

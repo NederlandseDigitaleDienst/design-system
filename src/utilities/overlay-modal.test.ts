@@ -66,6 +66,21 @@ describe('ModalOverlay', () => {
 		expect(onOpen).toHaveBeenCalledOnce();
 	});
 
+	it.each([{}, { animatedClose: true }])('stays modal without a close when it moves in the DOM while open, with %o', async (opts) => {
+		const el = await mount(opts, '<button>Verder</button>');
+		el.show();
+		const onClose = vi.fn();
+		el.addEventListener('close', onClose);
+		const target = document.createElement('div');
+		document.body.append(target);
+		target.append(el);
+		// The close event of the dialog is queued, so it comes after the move.
+		await new Promise((resolve) => setTimeout(resolve, 50));
+		expect(dialogOf(el).matches(':modal')).toBe(true);
+		expect(el.open).toBe(true);
+		expect(onClose).not.toHaveBeenCalled();
+	});
+
 	it('says it is open when its dialog was opened without it', async () => {
 		const el = await mount();
 		dialogOf(el).showModal();
@@ -330,5 +345,68 @@ describe('ModalOverlay', () => {
 		await cancelled.updateComplete;
 		await Promise.resolve();
 		expect(dialogOf(cancelled).open).toBe(false);
+	});
+});
+
+describe('ModalOverlay as a part of its host', () => {
+	const seen: string[] = [];
+
+	class TestOverlayPart extends LitElement {
+		_modalOverlay = new ModalOverlay(this, {
+			part: {
+				onOpen: () => seen.push('open'),
+				onClose: () => seen.push('close'),
+			},
+			returnFocusTo: () => this.shadowRoot!.querySelector('input'),
+		});
+		override render() {
+			return html`<input><dialog
+				@click=${this._modalOverlay.handleClick}
+				@cancel=${this._modalOverlay.handleCancel}
+				@close=${this._modalOverlay.handleClose}
+				@dismiss=${this._modalOverlay.handleDismiss}
+			><nldd-top-title-bar text="Land" dismiss-text="Sluit"></nldd-top-title-bar></dialog>`;
+		}
+	}
+	customElements.define('test-overlay-part', TestOverlayPart);
+
+	const mountPart = async (): Promise<TestOverlayPart> => {
+		seen.length = 0;
+		const el = document.createElement('test-overlay-part') as TestOverlayPart;
+		document.body.append(el);
+		await el.updateComplete;
+		return el;
+	};
+
+	it('tells the host with calls, and the page with nothing', async () => {
+		const el = await mountPart();
+		const heard: string[] = [];
+		for (const type of ['open', 'close', 'dismiss']) el.addEventListener(type, () => heard.push(type));
+		el.shadowRoot!.querySelector('input')!.focus();
+		el._modalOverlay.show();
+		expect(el._modalOverlay.isOpen).toBe(true);
+		el.requestUpdate();
+		await el.updateComplete;
+		expect(el._modalOverlay.dialog!.open).toBe(true);
+		el.shadowRoot!.querySelector('nldd-top-title-bar')!.dispatchEvent(new CustomEvent('dismiss', { bubbles: true, composed: true }));
+		expect(el._modalOverlay.dialog!.open).toBe(false);
+		expect(el._modalOverlay.isOpen).toBe(false);
+		expect(seen).toEqual(['open', 'close']);
+		expect(heard).toEqual([]);
+		expect('open' in el).toBe(false);
+		expect(el.shadowRoot!.activeElement?.localName).toBe('input');
+		el.remove();
+	});
+
+	it('closes on Escape and drops without a word', async () => {
+		const el = await mountPart();
+		el._modalOverlay.show();
+		el._modalOverlay.dialog!.dispatchEvent(new Event('cancel', { cancelable: true }));
+		expect(seen).toEqual(['open', 'close']);
+		el._modalOverlay.show();
+		el._modalOverlay.drop();
+		expect(el._modalOverlay.dialog!.open).toBe(false);
+		expect(seen).toEqual(['open', 'close', 'open']);
+		el.remove();
 	});
 });

@@ -38,7 +38,7 @@ function renderSeparator(part: string): TemplateResult {
 
 export function oneTimeCodeFieldTemplate(component: NLDDOneTimeCodeField): TemplateResult {
 	return html`
-		<div class="one-time-code-field">
+		<div class="one-time-code-field ${classMap({ 'is-autofilled': component._autofilled })}">
 			<input class="one-time-code-field__input"
 				id=${component.inputId || nothing}
 				type="text"

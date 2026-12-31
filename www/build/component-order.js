@@ -44,6 +44,7 @@ export const COMPONENT_ORDER = {
 	Navigation: [
 		['top-navigation-bar', 'top-title-bar', 'menu-bar', 'menu-bar-item'],
 		['tab-bar', 'document-tab-bar'],
+		['search'],
 		['link', 'link-group'],
 		['breadcrumbs', 'pagination', 'skip-link'],
 	],

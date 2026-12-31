@@ -77,7 +77,7 @@ describe('nldd-rich-text-editor – max-rows', () => {
 		await el.updateComplete;
 		await waitForUpdate(el);
 		const scroller = el.shadowRoot!.querySelector<HTMLElement>('.cm-scroller')!;
-		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-start');
+		const fade = () => getComputedStyle(scroller).getPropertyValue('--_scroll-fade-mask-start');
 		scroller.scrollTop = scroller.scrollHeight;
 		await vi.waitFor(() => expect(fade()).not.toBe('0px'));
 		el.value = 'Kort';

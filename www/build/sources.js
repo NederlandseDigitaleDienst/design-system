@@ -261,3 +261,8 @@ export function collectPatterns() {
 export function countIcons() {
 	return readdirSync(resolve(srcDir, 'components/content/icon/icons')).filter((file) => file.endsWith('.svg')).length;
 }
+
+/** How many elements the components have together, for the landing page. */
+export function countElements() {
+	return readManifest().length;
+}

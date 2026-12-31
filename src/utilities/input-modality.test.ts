@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { getInputModality, isKeyboardMode, isMouseMode, isPointerMode, isTouchMode, _resetInputModalityForTesting } from './input-modality.js';
+import { getInputModality, isKeyboardMode, isMouseMode, isPointerMode, isTapMode, isTouchMode, _resetInputModalityForTesting } from './input-modality.js';
 
 function dispatchPointerDown(pointerType: 'mouse' | 'pen' | 'touch'): void {
 	document.dispatchEvent(new PointerEvent('pointerdown', { pointerType }));
@@ -81,5 +81,19 @@ describe('input-modality', () => {
 	it('does not switch to keyboard for unrelated keys', () => {
 		document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
 		expect(isPointerMode()).toBe(true);
+	});
+
+	it('stays in tap mode for the keys of an on-screen keyboard', () => {
+		expect(isTapMode()).toBe(false);
+		for (const pointerType of ['touch', 'pen'] as const) {
+			dispatchPointerDown(pointerType);
+			for (const key of ['a', ' ', 'Enter']) document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+			expect(isTapMode()).toBe(true);
+			document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+			expect(isTapMode()).toBe(false);
+		}
+		dispatchPointerDown('touch');
+		dispatchPointerDown('mouse');
+		expect(isTapMode()).toBe(false);
 	});
 });

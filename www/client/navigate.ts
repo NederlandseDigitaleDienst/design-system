@@ -11,6 +11,7 @@
  * request) is left to the browser, as an ordinary navigation.
  */
 
+import { focusTitle } from './focus-title.js';
 import loaders from 'virtual:site-components';
 import { fragmentId } from './fragment.js';
 
@@ -61,23 +62,11 @@ function syncCurrent(onScreen: Element, next: Element): void {
 	}
 }
 
-/** The pages a sidebar lists, leaving out the copies the search puts under its matches. */
+/** The pages a sidebar lists. */
 const hrefsOf = (pane: Element | null) =>
-	[...(pane?.querySelectorAll('nldd-list-item[href]:not([data-site-filter-related] *)') ?? [])]
+	[...(pane?.querySelectorAll('nldd-list-item[href]') ?? [])]
 		.map((item) => item.getAttribute('href'))
 		.join(' ');
-
-/**
- * A search in the second sidebar stays while you move through its results,
- * until its own button clears it, the page reloads or its section is opened
- * again from the first sidebar.
- */
-function clearSearch(view: Element | null): void {
-	const field = view?.querySelector<HTMLElement & { value: string }>(`${PANE('secondary-sidebar')} [data-site-filter]`);
-	if (!field?.value) return;
-	field.value = '';
-	field.dispatchEvent(new CustomEvent('input', { detail: { value: '' }, bubbles: true, composed: true }));
-}
 
 /**
  * Where each sidebar on screen is scrolled to, to put back after the swap: a
@@ -171,16 +160,6 @@ async function settle(
 	document.dispatchEvent(new CustomEvent('site-navigate', { detail: { main } }));
 }
 
-function focusTitle(main: Element): void {
-	const heading = main.querySelector<HTMLElement>('#pagina-titel :is(h1, h2)') ?? main.querySelector<HTMLElement>('nldd-page');
-	if (!heading) return;
-	heading.tabIndex = -1;
-	// Focus is there to announce the page, not to show where you are: no ring,
-	// also in Safari, where the reset of nldd-title brings back its own.
-	const noRing: FocusOptions = { preventScroll: true, focusVisible: false };
-	heading.focus(noRing);
-}
-
 let pending: AbortController | null = null;
 
 /** A back button took a pane away, so the page on screen is less than its own. */
@@ -258,12 +237,9 @@ document.addEventListener('click', (event) => {
 	if (!url) return;
 	event.preventDefault();
 	const fromSidebar = markChosen(event);
-	const section = event
-		.composedPath()
-		.some((node) => node instanceof Element && node.matches('nldd-navigation-split-view > [slot="primary-sidebar"]'));
-	if (section) clearSearch(document.querySelector('nldd-navigation-split-view'));
 	// The page on screen: nothing to load, unless a back button took a pane away.
-	if (url.pathname + url.search === shown) {
+	// The address rather than `shown`: the icon gallery writes the open icon in it.
+	if (url.pathname + url.search === location.pathname + location.search) {
 		if (trimmed) void go(url, { push: false, fromSidebar });
 		return;
 	}

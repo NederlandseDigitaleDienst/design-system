@@ -46,7 +46,7 @@ export const template = (
 		><slot name="children"></slot></div>`
 		: html`<slot name="children" hidden></slot>`;
 	// `is-highlighted` paints the listbox active-option highlight (separate from
-	// selected). Only the list sets `_highlighted`, and only in listbox mode.
+	// selected). Only an nldd-search sets `_highlighted`, on its results.
 	const states = {
 		'is-highlighted': isHighlighted,
 		'is-action-checked': hasCheckedSegment,

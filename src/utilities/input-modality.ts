@@ -1,6 +1,10 @@
 export type InputModality = 'keyboard' | 'mouse' | 'touch';
 
+/** Keys an on-screen keyboard does not have, unlike Enter and the space bar. */
+const HARDWARE_KEYS = ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Escape'];
+
 let modality: InputModality = 'mouse';
+let tapped = false;
 let initialized = false;
 let controller: AbortController | null = null;
 
@@ -16,6 +20,7 @@ function init(): void {
 		if (['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter', ' ', 'Escape'].includes(e.key)) {
 			modality = 'keyboard';
 		}
+		if (HARDWARE_KEYS.includes(e.key)) tapped = false;
 	}, { signal, capture: true });
 
 	// pointerdown carries `pointerType` ('mouse' | 'pen' | 'touch'). Use it so
@@ -23,6 +28,7 @@ function init(): void {
 	// mouse: stylus users generally expect the same hover/focus semantics.
 	document.addEventListener('pointerdown', (e: PointerEvent) => {
 		modality = e.pointerType === 'touch' ? 'touch' : 'mouse';
+		tapped = e.pointerType === 'touch' || e.pointerType === 'pen';
 	}, { signal, capture: true });
 }
 
@@ -56,6 +62,16 @@ export function isTouchMode(): boolean {
 	return getInputModality() === 'touch';
 }
 
+/**
+ * True when someone works by tapping, with a finger or a pen. Unlike
+ * isTouchMode() it stays true while they type on the on-screen keyboard, also
+ * for Enter and a space, until a mouse or a key such as an arrow takes over.
+ */
+export function isTapMode(): boolean {
+	init();
+	return tapped;
+}
+
 /** @internal Reset state for testing only. Re-registers straight away, the way
  *  importing the module does, so a test sees the same starting position as a
  *  freshly loaded page. */
@@ -63,6 +79,7 @@ export function _resetInputModalityForTesting(): void {
 	controller?.abort();
 	controller = null;
 	modality = 'mouse';
+	tapped = false;
 	initialized = false;
 	if (typeof document !== 'undefined') init();
 }

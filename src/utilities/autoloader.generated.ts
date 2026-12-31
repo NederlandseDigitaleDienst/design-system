@@ -97,6 +97,7 @@ export const loaders: Record<string, () => Promise<unknown>> = {
 	'nldd-reorder-handle-cell': () => import('../components/lists-and-tables/cells/reorder-handle-cell/reorder-handle-cell.js'),
 	'nldd-rich-text': () => import('../components/content/rich-text/rich-text.js'),
 	'nldd-rich-text-editor': () => import('../components/inputs/rich-text-editor/rich-text-editor.js'),
+	'nldd-search': () => import('../components/navigation/search/search.js'),
 	'nldd-search-field': () => import('../components/inputs/search-field/search-field.js'),
 	'nldd-segmented-control': () => import('../components/inputs/segmented-control/segmented-control.js'),
 	'nldd-segmented-control-item': () => import('../components/inputs/segmented-control/segmented-control.js'),

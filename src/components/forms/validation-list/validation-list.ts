@@ -92,6 +92,8 @@ interface ValidatableControl extends Element {
 	validity?: ValidityState;
 	setCustomValidity?: (message: string) => void;
 	value?: unknown;
+	values?: unknown;
+	files?: unknown;
 	type?: string;
 }
 
@@ -167,8 +169,8 @@ export class NLDDValidationItem extends LitElement {
 
 	/**
 	 * A rule that changes after the fact changes the verdict, and `required`
-	 * changes it for every item in the list. The list only re-checks on input
-	 * and on its control's attributes, so the item tells it.
+	 * changes it for every item in the list. The list only re-checks on input,
+	 * on change and on its control's attributes, so the item tells it.
 	 */
 	override updated(changed: PropertyValues) {
 		const list = this.parentElement instanceof NLDDValidationList ? this.parentElement : null;
@@ -347,7 +349,9 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 		this._resolved = next;
 		if (!next) return;
 
+		// A choice in an nldd-combo-box is a `change` without an `input`.
 		next.addEventListener('input', this._onInput);
+		next.addEventListener('change', this._onInput);
 		this._observer = new MutationObserver(() => {
 			this._latchJudging();
 			this._evaluate();
@@ -363,6 +367,7 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 
 	private _detach(): void {
 		this._resolved?.removeEventListener('input', this._onInput);
+		this._resolved?.removeEventListener('change', this._onInput);
 		this._observer?.disconnect();
 		this._observer = null;
 		this._observing = [];
@@ -388,6 +393,9 @@ export class NLDDValidationList extends withTranslations(LitElement, nlddValidat
 	private _currentValue(): string {
 		if (this.value !== undefined) return this.value;
 		const control = this._resolved as ValidatableControl | null;
+		// A control with more than one value, or with files, has those instead.
+		const many = control?.values ?? control?.files;
+		if (!control?.value && many) return Array.from(many as ArrayLike<unknown>, (one) => one instanceof File ? one.name : String(one)).join(',');
 		return control?.value === undefined || control.value === null ? '' : String(control.value);
 	}
 

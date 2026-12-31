@@ -47,7 +47,7 @@ import { multiLineTextFieldStyles } from './multi-line-text-field.styles.js';
 import { multiLineTextFieldTemplate } from './multi-line-text-field.template.js';
 import type { Keyboard, EnterKey } from '../text-field/text-field.js';
 import { DescribedBy } from '../../../utilities/described-by-mixin.js';
-import { FieldButtonController } from '../../../utilities/input-field-button-controller.js';
+import { InputFieldButtonController } from '../../../utilities/input-field-button-controller.js';
 import { ScrollFadeController } from '../../../utilities/scroll-fade.js';
 import { styleState } from '../../../utilities/element-state.js';
 import { CharacterCountController } from '../../../utilities/character-count.js';
@@ -78,7 +78,7 @@ export class NLDDMultiLineTextField extends DescribedBy(FormAssociated(withTrans
 
 
 	/** @internal The `button` slot: its size, its disabled state, and whether it is filled. */
-	_button = new FieldButtonController(this);
+	_button = new InputFieldButtonController(this);
 
 
 	@property({ reflect: true, converter: reflectNonDefault<'sm' | 'md'>('md') })

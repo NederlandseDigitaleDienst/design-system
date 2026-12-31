@@ -27,6 +27,7 @@ describe('what a pull request of the action remembers', () => {
 		assert.equal(behind['lockfile-behind|pnpm-lock.yaml|'], 1);
 		assert.equal(hasNew(behind, placesOf(result)), true);
 		assert.equal(hasNew(behind, behind), false, 'an agent left it');
+		assert.deepEqual(placesOf({ ...result, lockfiles: [{ ...lockfile, skipped: true }] }), behind, 'it fell behind after an earlier run');
 		assert.deepEqual(placesOf({ ...result, lockfiles: [{ ...lockfile, notInstalled: true }] }), placesOf(result));
 	});
 

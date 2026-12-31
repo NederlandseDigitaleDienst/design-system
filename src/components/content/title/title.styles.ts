@@ -328,6 +328,12 @@ export const titleStyles = css`
 		${wrapBodyText}
 	}
 
+	/* An app moves the focus here to announce a new page. The reset above would
+	   bring back the ring of the browser, which no page style can undo. */
+	::slotted([tabindex="-1"]:focus) {
+		outline: none !important;
+	}
+
 	::slotted([slot="supporting-text"]) {
 		${slottedReset}
 		${inheritedTextReset}

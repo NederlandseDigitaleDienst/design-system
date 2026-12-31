@@ -10,6 +10,7 @@ import { chooseScheme, chooseTheme, chosenScheme, chosenTheme, showTheme } from 
 import './stage.js';
 import './navigate.js';
 import { fragmentId } from './fragment.js';
+import { wireSearch } from './search.js';
 
 /**
  * A title bar with a back button and no link goes back to the sections, which
@@ -75,105 +76,6 @@ function wireSheets(): void {
 		const sheet = row && document.getElementById(row.getAttribute('data-site-sheet')!);
 		(sheet as (HTMLElement & { show(): void }) | null)?.show();
 	});
-}
-
-/**
- * A typed word and its singular, so a plural finds what is named in the
- * singular: "toggles" finds the toggle button, "velden" a field, "knoppen" a
- * button. Only for words long enough to keep their meaning.
- */
-function stems(word: string): string[] {
-	if (word.length < 5) return [word];
-	return [word, word.replace(/s$/, ''), word.replace(/([^aeiou])\1en$/, '$1').replace(/en$/, '')];
-}
-
-/**
- * The field above the components or the patterns shortens the list as you
- * type: a row stays when every word typed is in its name, its tag, its group
- * or its keywords, and a group goes when none of its rows is left. Listened for on the document, so
- * it works in a sidebar that came in with a page change.
- */
-function wireFilter(): void {
-	document.addEventListener('input', (event: Event) => {
-		const field = event
-			.composedPath()
-			.find((node): node is Element => node instanceof Element && node.hasAttribute('data-site-filter'));
-		const pane = field?.closest('nldd-navigation-split-view > [slot]');
-		if (!field || !pane) return;
-		const words = String((event as CustomEvent<{ value?: string }>).detail?.value ?? '')
-			.toLowerCase()
-			.split(/[\s-]+/)
-			.filter(Boolean);
-		let shown = 0;
-		for (const group of pane.querySelectorAll<HTMLElement>('[data-site-filter-group]')) {
-			let inGroup = 0;
-			for (const row of group.querySelectorAll<HTMLElement>('[data-site-search]')) {
-				const text = row.dataset.siteSearch ?? '';
-				const match = words.every((word) => stems(word).some((stem) => text.includes(stem)));
-				row.hidden = !match;
-				if (match) inGroup += 1;
-			}
-			group.hidden = inGroup === 0;
-			shown += inGroup;
-		}
-		// A list that only shows while you search (the lint rules) stands in for
-		// another one until then (their groups).
-		const searching = words.length > 0;
-		for (const idle of pane.querySelectorAll<HTMLElement>('[data-site-filter-idle]')) idle.hidden = searching;
-		for (const results of pane.querySelectorAll<HTMLElement>('[data-site-filter-results]')) results.hidden = !searching;
-		const empty = pane.querySelector<HTMLElement>('[data-site-filter-empty]');
-		if (empty) empty.hidden = shown > 0;
-		showRelated(pane, words.length > 0);
-	});
-}
-
-/**
- * "/" or Cmd/Ctrl+K puts the cursor in the search field of the list, or of a
- * page that searches itself (the icons), as in GitHub and most documentation
- * sites. "/" only when you are not typing.
- */
-function wireSearchShortcut(): void {
-	document.addEventListener('keydown', (event) => {
-		const command = (event.metaKey || event.ctrlKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'k';
-		const slash = event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey;
-		if (event.defaultPrevented || (!command && !slash)) return;
-		if (slash) {
-			const target = event.composedPath()[0];
-			if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
-		}
-		const field = [...document.querySelectorAll<HTMLElement>('[data-site-filter], [data-site-shortcut]')].find((candidate) => candidate.checkVisibility());
-		if (!field) return;
-		event.preventDefault();
-		field.focus();
-	});
-}
-
-/**
- * Under the matches, the pages they name as related, once each and never one
- * that is a match itself. The rows are copies of the ones in the groups, so
- * they look and lead the same.
- */
-function showRelated(pane: Element, searching: boolean): void {
-	const group = pane.querySelector<HTMLElement>('[data-site-filter-related]');
-	const list = group?.querySelector('nldd-list');
-	if (!group || !list) return;
-	const rows = [...pane.querySelectorAll<HTMLElement>('[data-site-filter-group] [data-site-search]')];
-	const matches = rows.filter((row) => !row.hidden);
-	const matched = new Set(matches.map((row) => row.dataset.siteSlug));
-	const slugs = searching
-		? [...new Set(matches.flatMap((row) => (row.dataset.siteRelated ?? '').split(' ').filter(Boolean)))].filter((slug) => !matched.has(slug))
-		: [];
-	const copies = slugs
-		.map((slug) => rows.find((row) => row.dataset.siteSlug === slug))
-		.filter((row): row is HTMLElement => Boolean(row))
-		.map((row) => {
-			const copy = row.cloneNode(true) as HTMLElement;
-			copy.hidden = false;
-			delete copy.dataset.siteSearch;
-			return copy;
-		});
-	list.replaceChildren(...copies);
-	group.hidden = copies.length === 0;
 }
 
 let contentsWatcher: IntersectionObserver | null = null;
@@ -270,8 +172,7 @@ wireBack();
 wireHome();
 wireSidebar();
 wireContents();
-wireFilter();
-wireSearchShortcut();
+wireSearch();
 wireSheets();
 document.addEventListener('site-navigate', (event) => {
 	const { main } = (event as CustomEvent<{ main: Element }>).detail;

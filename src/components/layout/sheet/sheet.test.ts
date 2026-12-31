@@ -1,8 +1,11 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
-import { fixture, cleanup, waitForUpdate } from '../../../test-utils.js';
+import { describe, it, expect, afterEach, onTestFinished, vi } from 'vitest';
+import { fixture, cleanup, nextFrames, waitForUpdate } from '../../../test-utils.js';
 import type { NLDDSheet } from './sheet.js';
 import './sheet.js';
 import '../../inputs/text-field/text-field.js';
+import '../page/page.js';
+import '../container/container.js';
+import { loadTokens } from '../../../test-tokens.js';
 import '../../navigation/top-title-bar/top-title-bar.js';
 import { sheetStyles } from './sheet.styles.js';
 
@@ -959,5 +962,69 @@ describe('nldd-sheet – focus terug na sluiten', () => {
 		overlay.hide();
 		await closed;
 		expect(document.activeElement).toBe(field);
+	});
+});
+
+describe('nldd-sheet closing and height', () => {
+	let el: NLDDSheet;
+
+	afterEach(() => {
+		if (el) cleanup(el);
+	});
+
+	describe('no-light-dismiss', () => {
+		const clickBeside = (dialog: HTMLDialogElement): void => {
+			const { left, top } = dialog.getBoundingClientRect();
+			for (const type of ['pointerdown', 'pointerup', 'click']) {
+				dialog.dispatchEvent(new PointerEvent(type, { clientX: left - 10, clientY: top - 10, bubbles: true }));
+			}
+		};
+
+		it('keeps the sheet open on a click beside it, and Escape still closes it', async () => {
+			el = await fixture<NLDDSheet>('<nldd-sheet no-light-dismiss placement="bottom" height="200px"></nldd-sheet>');
+			await waitForUpdate(el);
+			el.show();
+			const dialog = el.shadowRoot!.querySelector('dialog')!;
+			clickBeside(dialog);
+			expect(dialog.classList.contains('is-closing')).toBe(false);
+			expect(dialog.open).toBe(true);
+			dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+			await vi.waitFor(() => expect(dialog.open).toBe(false));
+			// Without the attribute the same click does close it.
+			el.noLightDismiss = false;
+			el.show();
+			clickBeside(dialog);
+			await vi.waitFor(() => expect(dialog.open).toBe(false));
+		});
+	});
+
+	describe('height="fit-content"', () => {
+		const heightOf = async (inner: string): Promise<number> => {
+			el = await fixture<NLDDSheet>(`<nldd-sheet placement="bottom" height="fit-content">${inner}</nldd-sheet>`);
+			await waitForUpdate(el);
+			el.show();
+			await nextFrames();
+			return el.shadowRoot!.querySelector('dialog')!.offsetHeight;
+		};
+		const page = (height: number) => `<nldd-page sticky-header><nldd-top-title-bar slot="header" text="Team kiezen" dismiss-text="Sluit"></nldd-top-title-bar><div style="height: ${height}px"></div></nldd-page>`;
+
+		it('is as high as the page in it', async () => {
+			onTestFinished(loadTokens());
+			const height = await heightOf(page(80));
+			expect(height).toBeGreaterThan(80);
+			expect(height).toBeLessThan(250);
+		});
+
+		it('is as high as a container in it', async () => {
+			onTestFinished(loadTokens());
+			expect(await heightOf('<nldd-container><div style="height: 80px"></div></nldd-container>')).toBe(80);
+		});
+
+		it('stops at its highest and lets a long page scroll', async () => {
+			onTestFinished(loadTokens());
+			const height = await heightOf(page(5000));
+			expect(height).toBeLessThan(window.innerHeight);
+			expect(el.querySelector('nldd-page')!.getBoundingClientRect().height).toBeLessThanOrEqual(height + 1);
+		});
 	});
 });

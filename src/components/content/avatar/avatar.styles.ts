@@ -20,9 +20,16 @@ export const avatarStyles = css`
 		--_avatar-initials-fit: 1;
 		--_avatar-initials-optical-shift: 0.02em;
 		--_avatar-shape-scale: 1;
+		/* The side of the shape, and where the diagonal crosses the circle: half
+		   of 1 - cos(45deg) further in. An organization has the same place, so
+		   badges in a row line up. */
+		--_avatar-badge-min-inset: calc(100% * (1 - var(--_avatar-shape-scale)) / 2);
+		--_avatar-badge-edge-inset: calc(var(--_avatar-badge-min-inset) + 100% * var(--_avatar-shape-scale) * 0.1465);
+		--_avatar-badge-reach: var(--primitives-space-10);
 
 		${inheritedTextReset}
 		display: inline-flex;
+		position: relative;
 		width: var(--_avatar-size);
 		aspect-ratio: 1;
 		flex-shrink: 0;
@@ -86,6 +93,7 @@ export const avatarStyles = css`
 	   the height without the box collapsing in flex/grid. */
 	.avatar {
 		container-type: inline-size;
+		box-sizing: border-box;
 		display: flex;
 		width: calc(100% * var(--_avatar-shape-scale));
 		height: calc(100% * var(--_avatar-shape-scale));
@@ -157,6 +165,35 @@ export const avatarStyles = css`
 		width: calc(var(--_avatar-icon-scale) * 100cqi);
 		--context-content-color: var(--_avatar-content-color);
 		color: var(--_avatar-content-color);
+	}
+
+
+	/* # Badge */
+
+	.avatar__badge {
+		display: contents;
+	}
+
+	/* The middle of the rounded end stands on the edge of the circle, or further
+	   in where the badge would stick out to the right or below. A longer count
+	   grows to the left. The press and the hover are for the avatar. */
+	::slotted([slot="badge"]) {
+		position: absolute;
+		right: max(var(--_avatar-badge-min-inset), var(--_avatar-badge-edge-inset) - var(--_avatar-badge-reach));
+		bottom: max(var(--_avatar-badge-min-inset), var(--_avatar-badge-edge-inset) - var(--_avatar-badge-reach));
+		pointer-events: none;
+	}
+
+	::slotted([slot="badge"][size="sm"]) {
+		--_avatar-badge-reach: var(--primitives-space-8);
+	}
+
+	::slotted([slot="badge"]:not([number], [text], [icon])) {
+		--_avatar-badge-reach: var(--primitives-space-6);
+	}
+
+	::slotted([slot="badge"][size="sm"]:not([number], [text], [icon])) {
+		--_avatar-badge-reach: var(--primitives-space-4);
 	}
 
 	@media (forced-colors: active) {

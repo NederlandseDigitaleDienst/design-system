@@ -48,6 +48,8 @@ describe('patroon: adres', () => {
 		expect(help.querySelector('strong')!.textContent).toBe('Voorbeeldstraat 12, 1234 AB Voorbeeldstad');
 		const button = help.querySelector('nldd-button')!;
 		expect(button.getAttribute('text')).toBe('Wijzigen');
+		expect(button.getAttribute('size')).toBe('inherit');
+		expect(button.appearance).toBe('neutral-tinted');
 		expect(button.hasAttribute('href')).toBe(false);
 		expect(names()).toEqual(['postcode', 'huisnummer']);
 	});
@@ -61,8 +63,10 @@ describe('patroon: adres', () => {
 
 	it('bekend: het adres staat als tekst, zonder velden', async () => {
 		await mount(known);
-		expect(root.querySelector('nldd-text-field, nldd-form-field, nldd-form-field-row')).toBeNull();
-		expect(root.querySelector('nldd-text')!.getAttribute('text')).toBe('Voorbeeldstraat 12, 1234 AB Voorbeeldstad');
+		expect(root.querySelector('nldd-text-field, nldd-form-field-row, nldd-form-field[label]')).toBeNull();
+		const field = root.querySelector('nldd-form-field')!;
+		expect(field.querySelector('nldd-text')!.getAttribute('text')).toBe('Voorbeeldstraat 12, 1234 AB Voorbeeldstad');
+		expect(field.getAttribute('help-text')).toContain('gemeente');
 	});
 
 	it('buitenland: eerst het land, dan straat en huisnummer, postcode en plaats, zonder opzoeking en zonder eisen aan het formaat', async () => {

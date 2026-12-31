@@ -1,5 +1,5 @@
 import { LitElement } from 'lit';
-import { property, query, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { customElement } from '../../../utilities/custom-element.js';
 import { reflectNonDefault } from '../../../utilities/attribute-reflect.js';
 import { listStyles } from './list.styles.js';
@@ -9,13 +9,10 @@ import type { NLDDListItem } from '../list-item/list-item.js';
 import '../list-item/list-item.js';
 import { nlddListTranslations } from './list.i18n.js';
 import '../../status-and-feedback/inline-dialog/inline-dialog.js';
-import '../../content/icon/icon.js';
-import '../../actions/icon-button/icon-button.js';
 import { withTranslations } from '../../../utilities/translations-mixin.js';
 import { setState } from '../../../utilities/element-state.js';
 import { deepActiveElement } from '../../../utilities/focus-deep-active-element.js';
 import { ListRoving } from './list.roving.js';
-import { setActiveDescendant } from '../../../utilities/aria-active-descendant.js';
 import { afterParse } from '../../../utilities/after-parse.js';
 
 export type ListDividers = 'always' | 'on-touch' | 'never';
@@ -73,13 +70,9 @@ const SHADOW_TAB_STOP_SELECTOR = ':is(a[href], button, input, select, textarea, 
  *   actions (`href`, `button`, `checkbox`, or a segment) contradict that and
  *   warn in development. SwiftUI draws the same line between `List` and
  *   `Form`, for the same reason.
- * - `listbox`: an accessible, filterable listbox (combobox pattern). The
- *   list renders its OWN search input (`role="combobox"`) pinned
- *   above the options; `.list__items` becomes `role="listbox"`
- *   and items become `role="option"`. Focus stays in the input,
- *   the active option moves via `aria-activedescendant`, and
- *   filtering is consumer-managed via the `input` event (toggle
- *   `[hidden]` on items). See "Listbox" below.
+ * - `listbox`: the results of an nldd-search: `role="listbox"`, items
+ *   `role="option"`. The search moves the active option and follows it; the
+ *   list has no keyboard of its own, so it only works in an nldd-search.
  *
  * Selection state is consumer-managed: the list never mutates `selected` itself.
  *
@@ -113,29 +106,8 @@ const SHADOW_TAB_STOP_SELECTOR = ':is(a[href], button, input, select, textarea, 
  *
  * Arrows move focus only; selection stays consumer-managed. Three types answer
  * differently, and all three say so on screen before you touch a key: a listbox
- * runs its keyboard from its search field, a reorderable list moves rows with the
- * arrows, and a form has no rows to move between at all.
- *
- * ### Listbox
- *
- * In `type="listbox"` the list owns a native `<input role="combobox">` (mirroring
- * how `nldd-combo-box` wires an input to a slotted listbox). Keyboard, handled on
- * the input so focus never leaves it:
- * - ArrowDown / ArrowUp: move the active option among the VISIBLE (non-`[hidden]`)
- *   options (wrap around).
- * - Home / End: first / last visible option.
- * - Enter: activate the active option by triggering its inner action (a link
- *   navigates, a button fires the consumer's handler). Selection stays
- *   consumer-managed.
- * - Escape: clear the search value (and refire `input`).
- *
- * On every active change the input's `aria-activedescendant` is set to the active
- * option's id and the option is scrolled into view. The active option (`_highlighted`
- * on the item, a highlight) is distinct from `selected`. Filtering is the
- * consumer's job: listen to `input` (`{ detail: { value } }`) and toggle `[hidden]`
- * on items; after the visible set changes the list resets the active option to the
- * first visible one. `reorderable` and the roving arrow keys are ignored in
- * listbox mode (listbox has its own keyboard).
+ * is walked from the field of the nldd-search around it, a reorderable list
+ * moves rows with the arrows, and a form has no rows to move between at all.
  *
  * ### Tree
  *
@@ -183,20 +155,17 @@ const SHADOW_TAB_STOP_SELECTOR = ':is(a[href], button, input, select, textarea, 
  *
  * @attr {'simple'|'box-tinted'|'box-base'} appearance - Visual style (default 'simple'): `simple` is a plain vertical strip with no chrome, the two `box` values a framed card with rounded corners, fill and inset border ring. `box-tinted` for a list on a plain page, `box-base` for one on an already-tinted parent (the border ring gets +2 palette steps so it still reads against a card-on-card)
  * @attr {'always'|'on-touch'|'never'} dividers - When to draw the lines between the items (default 'always'). `on-touch` draws them only where the primary input is touch, under `(pointer: coarse)`: a pointer has the hover highlight to tell one row from the next and a finger has nothing, so the line earns its place in the one case and is clutter in the other. `never` hides them everywhere
- * @attr {string} height - Listbox only: caps the options' scroll region at this CSS length (e.g. '320px'). Unset means no cap.
  * @attr {boolean} reorderable - Enables drag-to-reorder and shows the items' reorder handles. Only valid with `type="list"`; there the arrow keys move rows instead of focus.
- * @attr {string} accessible-label - Accessible name: of the list in `type="list"`, of the search field in `type="listbox"`, and of the navigation landmark in `type="navigation"`, so several navigation lists on a page can be told apart. Falls back to the i18n default. An `aria-label` or `aria-labelledby` set on the element itself wins.
+ * @attr {string} accessible-label - Accessible name: of the list in `type="list"`, of the group of results in `type="listbox"`, and of the navigation landmark in `type="navigation"`, so several navigation lists on a page can be told apart. Falls back to the i18n default. An `aria-label` or `aria-labelledby` set on the element itself wins.
  * @attr {'list'|'navigation'|'listbox'|'tree'|'form'|'radiogroup'} type - A11y role and behavior (default 'list'). See the docblock above.
  * @attr {object} translations - Override translation keys; unset keys fall back to Dutch
  *
  * @slot        - List items (`nldd-list-item`)
- * @slot toolbar - Controls below the search field (filters, sort, counts, view toggles). Available for every type; collapses when empty.
- * @slot search-bar-end - Controls inline at the end of the search bar, beside the search field (e.g. a filter or options button). Listbox only; collapses when empty.
- * @slot empty - Shown when the list has no items at all. Empty by default: what an empty list should say is the app's to write, so put an `nldd-inline-dialog` here. There is nothing to search or filter in a list with no rows, so a `[slot="toolbar"]` is hidden along with them, and an unfilled slot takes the whole list off the page. A `type="listbox"` is the exception on both counts: its search field is where the rows come from, so the field, the toolbar and the list itself stay, and the message waits until there is a query, the same as `no-results` does. A list that fetches its rows is in this state until they arrive: put an `nldd-inline-dialog variant="loading"` here to hold the place rather than have the controls appear a moment later.
- * @slot no-results - Shown when the list has items but every one of them is `[hidden]`, which is what consumer-driven filtering leaves behind. A different state from `empty` and a different sentence: here the search field and the `[slot="toolbar"]` stay, because they are the way back to the rows. Falls back to `[slot="empty"]` when not given. In `type="listbox"` it is suppressed while the search field is empty (no query yet), so the consumer can show just the search field or its own hint outside the list.
+ * @slot toolbar - Controls above the items (filters, sort, counts, view toggles). Available for every type; collapses when empty.
+ * @slot empty - Shown when the list has no items at all. Empty by default: what an empty list should say is the app's to write, so put an `nldd-inline-dialog` here. There is nothing to search or filter in a list with no rows, so a `[slot="toolbar"]` is hidden along with them, and an unfilled slot takes the whole list off the page. A list that fetches its rows is in this state until they arrive: put an `nldd-inline-dialog variant="loading"` here to hold the place rather than have the controls appear a moment later.
+ * @slot no-results - Shown when the list has items but every one of them is `[hidden]`, which is what consumer-driven filtering leaves behind. A different state from `empty` and a different sentence: here the `[slot="toolbar"]` stays, because it is the way back to the rows. Falls back to `[slot="empty"]` when not given.
  *
  * @fires reorder - Reorderable `type="list"`: `{ fromIndex, toIndex }` on drop
- * @fires input - `type="listbox"`: search value changed; `{ value }`. Toggle `[hidden]` on items to filter.
  */
 @customElement('nldd-list')
 export class NLDDList extends withTranslations(LitElement, nlddListTranslations) {
@@ -214,22 +183,12 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 	@property({ reflect: true, converter: reflectNonDefault<ListDividers>('always') })
 	dividers: ListDividers = 'always';
 
-	/**
-	 * Only in `type="listbox"`: caps the options' scroll region at this CSS
-	 * length (any value `CSS.supports('max-height', …)` accepts, e.g. "320px").
-	 * The search input stays pinned above and the options scroll; the active
-	 * option is kept in view via `scrollIntoView`. Unset → no cap. No effect
-	 * outside listbox mode.
-	 */
-	@property({ reflect: true, converter: reflectNonDefault<string>('') })
-	height = '';
-
 	/** Enables drag-to-reorder. Only valid when `type="list"` (the default). */
 	@property({ type: Boolean, reflect: true })
 	reorderable = false;
 
 	/** Accessible name for the list, forwarded to the inner role: the list in
-	 *  `type=list`, the search field in `type=listbox`. For `type=navigation`,
+	 *  `type=list`, the results in `type=listbox`. For `type=navigation`,
 	 *  set `aria-label` / `aria-labelledby` on the element directly (it is a
 	 *  landmark). Falls back to the default i18n label when unset. */
 	@property({ type: String, attribute: 'accessible-label' })
@@ -240,12 +199,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 	type: ListType = 'list';
 
 	@state()
-
-	@state()
 	private _hasToolbar = false;
-
-	@state()
-	private _hasSearchBarEnd = false;
 
 	@state()
 	private _hasEmptyState = false;
@@ -258,34 +212,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 
 	@state()
 	private _isEmpty = false;
-
-	// — Listbox state ————————————————————————————————————————————————————————
-
-	/** Current search value (listbox mode). Mirrored to the input. */
-	@state()
-	private _searchValue = '';
-
-	/** ID of the active option (listbox mode), or '' when none. Fed to the
-	 *  input's aria-activedescendant. Distinct from selection. */
-	@state()
-	private _activeId = '';
-
-	/** Whether the search input has focus. aria-activedescendant is the input's
-	 *  virtual focus, so the active-option highlight only shows while it is
-	 *  focused; _activeId is remembered across blur so focus resumes there. */
-	@state()
-	private _searchFocused = false;
-
-	/** Stable id for `.list__items` (the listbox), referenced by the input's
-	 *  aria-controls. Per-instance, like nldd-combo-box's `_menuId`. */
-	private static _idCounter = 0;
-	readonly _listboxId = `nldd-list-listbox-${NLDDList._idCounter++}`;
-
-	/** Counter for auto-assigned option ids (listbox mode). */
-	private static _optionIdCounter = 0;
-
-	@query('.list__search-field-input')
-	private _searchInput?: HTMLInputElement;
 
 	// — Drag state ——————————————————————————————————————————————————————————
 
@@ -319,7 +245,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		if (this.hasUpdated) return;
 		this._updateEmpty();
 		this._hasToolbar = this.querySelector(':scope > [slot="toolbar"]') !== null;
-		this._hasSearchBarEnd = this.querySelector(':scope > [slot="search-bar-end"]') !== null;
 	}
 
 	override firstUpdated() {
@@ -398,7 +323,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		this.addEventListener('pointerdown', this._onPointerDown);
 		this.addEventListener('keydown', this._onKeyDownCapture, true);
 		this.addEventListener('keydown', this._onKeyDown);
-		this.addEventListener('click', this._onListClick);
 		if (this.hasUpdated) {
 			this._watchItems();
 			// Rows that came or went while the list was out of the document. The
@@ -412,7 +336,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		this.removeEventListener('pointerdown', this._onPointerDown);
 		this.removeEventListener('keydown', this._onKeyDownCapture, true);
 		this.removeEventListener('keydown', this._onKeyDown);
-		this.removeEventListener('click', this._onListClick);
 		this._itemsObserver?.disconnect();
 		this._itemsObserver = null;
 		this._cancelDrag();
@@ -432,23 +355,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		}
 		if (changed.has('type')) {
 			this._applyHostType();
-			// Leaving listbox mode: drop the active highlight and reset state so a
-			// stale `_highlighted`/aria-activedescendant doesn't survive the switch.
-			if (changed.get('type') === 'listbox' && this.type !== 'listbox') {
-				this._activeId = '';
-				this._getItems().forEach(item => { item._highlighted = false; });
-			}
-		}
-		setActiveDescendant(this._searchInput, this._searchFocused ? this._activeItem : null);
-		if (changed.has('height')) {
-			// Mirror the width/height inline-style pattern: validate, then feed a
-			// local var the CSS reads as max-height on the scroll region.
-			const h = this.height;
-			if (h && CSS.supports('max-height', h)) {
-				this.style.setProperty('--_list-max-height', h);
-			} else {
-				this.style.removeProperty('--_list-max-height');
-			}
 		}
 	}
 
@@ -516,12 +422,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		) as NLDDListItem[];
 	}
 
-	/** Visible (non-`[hidden]`) items, in DOM order. The active-option model and
-	 *  listbox keyboard operate over this set. */
-	private _getVisibleItems(): NLDDListItem[] {
-		return this._getItems().filter(item => !item.hasAttribute('hidden'));
-	}
-
 	/** Every row in the tree, top-level rows and nested ones alike, so a stale
 	 *  is-first / is-last never survives on a row deeper down. */
 	private _getAllRows(rows = this._getItems()): NLDDListItem[] {
@@ -552,7 +452,6 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		});
 		this._updateItemContext();
 		this._updateRoving();
-		if (this.type === 'listbox') this._updateListboxOptions();
 	}
 
 	private _refreshPending = false;
@@ -616,197 +515,13 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 		// No rows at all and nothing said about that: not a thing on the page, so
 		// a parent that spaces its children keeps no room for it either. Rows that
 		// are only filtered away are a different state: the list stays, because
-		// the search field and the toolbar in it are the way back. A listbox stays
-		// as well: its search field is the way to any rows at all.
-		this.classList.toggle(
-			'is-blank',
-			this._isEmpty && !this._hasItems && !this._hasEmptyState && this.type !== 'listbox',
-		);
-		// A listbox before you have typed is neither: an empty search is not an
-		// empty list. Rows that are all hidden are the no-results state.
-		const nothingShown = this._isEmpty && !(this.type === 'listbox' && !this._searchValue);
+		// the toolbar in it is the way back.
+		this.classList.toggle('is-blank', this._isEmpty && !this._hasItems && !this._hasEmptyState);
+		// A listbox says nothing itself: the nldd-search around it does.
+		const nothingShown = this._isEmpty && this.type !== 'listbox';
 		setState(this, 'empty', nothingShown && !this._hasItems);
 		setState(this, 'filtered', nothingShown && this._hasItems);
 	}
-
-	// — Listbox: active-option model ————————————————————————————————————————————
-
-	/** Every option needs a stable id for aria-activedescendant. Assign one to
-	 *  any item that lacks one (consumer-supplied ids win). */
-	private _ensureOptionId(item: NLDDListItem): string {
-		if (!item.id) {
-			item.id = `nldd-list-option-${NLDDList._optionIdCounter++}`;
-		}
-		return item.id;
-	}
-
-	/** Keep the active option valid after the visible set changes (initial
-	 *  render, slot change, or consumer-driven `[hidden]` filtering): ensure ids,
-	 *  reset the active option to the first visible one when the current active is
-	 *  gone (or none was set), push `_highlighted` onto the items, and refresh the
-	 *  input's aria-activedescendant. When nothing is visible the empty state
-	 *  shows and aria-activedescendant is cleared. Deferred to a microtask for the
-	 *  same reason as roving: it can run inside the update lifecycle and would
-	 *  otherwise trip Lit's change-in-update warning. */
-	private _listboxScheduled = false;
-	private _updateListboxOptions() {
-		if (this._listboxScheduled) return;
-		this._listboxScheduled = true;
-		queueMicrotask(() => {
-			this._listboxScheduled = false;
-			this._applyListboxOptions();
-		});
-	}
-
-	private _applyListboxOptions() {
-		if (this.type !== 'listbox') return;
-		const visible = this._getVisibleItems();
-		visible.forEach(item => this._ensureOptionId(item));
-		// Keep the active option if it's still visible, otherwise fall back to the
-		// first visible option (or none when the list is empty).
-		const current = visible.find(item => item.id === this._activeId);
-		const active = current ?? visible[0];
-		this._activeId = active?.id ?? '';
-		this._syncHighlight();
-	}
-
-	/** Move the active option to `item`: update state, reflect aria-activedescendant
-	 *  on the input, and scroll the option into view (it may be inside the capped
-	 *  scroll region). */
-	private _setActiveOption(item: NLDDListItem) {
-		this._activeId = this._ensureOptionId(item);
-		this._syncHighlight();
-		item.scrollIntoView({ block: 'nearest' });
-	}
-
-	/** Reflect the active descendant onto the items, but only while the search
-	 *  input is focused (aria-activedescendant is its virtual focus). _activeId is
-	 *  remembered across blur so focus resumes at the same option; updated()
-	 *  gates aria-activedescendant on _searchFocused the same way. */
-	private _syncHighlight() {
-		const active = this._searchFocused ? this._activeItem : null;
-		this._getItems().forEach(i => { i._highlighted = i === active; });
-	}
-
-	/** The currently active option element, or null. */
-	private get _activeItem(): NLDDListItem | null {
-		if (!this._activeId) return null;
-		return this._getVisibleItems().find(item => item.id === this._activeId) ?? null;
-	}
-
-	// — Listbox: search input ————————————————————————————————————————————————————
-
-	/** Dispatch the consumer-facing `input` event so it can filter (toggle
-	 *  `[hidden]` on items). Composed + bubbling, `{ detail: { value } }`. */
-	private _emitListboxInput(value: string) {
-		this.dispatchEvent(new CustomEvent('input', {
-			detail: { value },
-			bubbles: true,
-			composed: true,
-		}));
-	}
-
-	private _onSearchInput = (event: Event) => {
-		// The native input event is composed and would escape the shadow root
-		// alongside our own CustomEvent, reaching consumers as a second `input`
-		// without a `detail`. Stop it so the only `input` they see is ours,
-		// carrying { value }.
-		event.stopPropagation();
-		const input = event.target as HTMLInputElement;
-		this._searchValue = input.value;
-		this._emitListboxInput(this._searchValue);
-	};
-
-	/** Clear the search value (clear button / Escape) and refire `input` so the
-	 *  consumer refilters. Focus stays on the input. */
-	private _clearSearch() {
-		this._searchValue = '';
-		if (this._searchInput) this._searchInput.value = '';
-		this._emitListboxInput('');
-		this._searchInput?.focus();
-	}
-
-	private _onClearClick = () => {
-		this._clearSearch();
-	};
-
-	/** Track whether the search-bar-end slot has content, so its wrapper (and the
-	 *  bar gap) collapses when empty. Bound in the template so it follows the slot
-	 *  even though the search bar only renders in listbox mode. */
-	private _onSearchBarEndSlotChange = (event: Event) => {
-		const slot = event.target as HTMLSlotElement;
-		queueMicrotask(() => { this._hasSearchBarEnd = slot.assignedElements().length > 0; });
-	};
-
-	private _onSearchFocus = () => {
-		this._searchFocused = true;
-		// Resume at the remembered active option, or the first visible one if none
-		// is set or it was filtered away.
-		this._applyListboxOptions();
-	};
-
-	private _onSearchBlur = () => {
-		this._searchFocused = false;
-		this._syncHighlight();
-	};
-
-	/** Clicking an option moves the (remembered) active descendant to it, so the
-	 *  highlight resumes there when the search input regains focus. */
-	private _onListClick = (event: MouseEvent) => {
-		if (this.type !== 'listbox') return;
-		const item = (event.target as Element | null)?.closest?.('nldd-list-item') as NLDDListItem | null;
-		if (item && item.parentElement === this && !item.hasAttribute('hidden')) {
-			this._activeId = this._ensureOptionId(item);
-		}
-	};
-
-	/**
-	 * Listbox keyboard, handled on the search input, so focus never leaves it.
-	 * Arrows/Home/End move the active option among the visible set; Enter
-	 * activates it by triggering its inner action; Escape clears the value.
-	 */
-	private _onSearchKeyDown = (event: KeyboardEvent) => {
-		const { key } = event;
-		if (key === 'Escape') {
-			if (this._searchValue !== '') {
-				event.preventDefault();
-				this._clearSearch();
-			}
-			return;
-		}
-		if (key === 'Enter') {
-			const active = this._activeItem;
-			if (active) {
-				event.preventDefault();
-				// Trigger the option's inner action: a link navigates, a button
-				// fires the consumer's handler. Selection stays consumer-managed.
-				active.shadowRoot?.querySelector<HTMLElement>('.list-item__action')?.click();
-				// Enter is keyboard interaction, so keep focus on the search input
-				// (the combobox model: the active option is the virtual focus via
-				// aria-activedescendant). The option's click would otherwise pull DOM
-				// focus onto it; refocus so typing/arrowing continues and the
-				// highlight stays.
-				this._searchInput?.focus();
-			}
-			return;
-		}
-		if (key !== 'ArrowDown' && key !== 'ArrowUp' && key !== 'Home' && key !== 'End') return;
-		const visible = this._getVisibleItems();
-		if (visible.length === 0) return;
-		event.preventDefault();
-		const current = visible.findIndex(item => item.id === this._activeId);
-		let next: number;
-		if (key === 'Home') {
-			next = 0;
-		} else if (key === 'End') {
-			next = visible.length - 1;
-		} else {
-			const dir = key === 'ArrowDown' ? 1 : -1;
-			const base = current === -1 ? (dir === 1 ? -1 : 0) : current;
-			next = (base + dir + visible.length) % visible.length; // wrap around
-		}
-		this._setActiveOption(visible[next]);
-	};
 
 	// — Arrow navigation (roving tabindex) ————————————————————————————————————
 
@@ -817,7 +532,7 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 	 * unknowable from the outside.
 	 *
 	 * Two lists answer differently, and you can see which before you touch a key:
-	 * a listbox has a search field and runs its own keyboard from there, and a
+	 * a listbox is walked from the field of the nldd-search around it, and a
 	 * reorderable list uses the arrows to move rows. The guard checks
 	 * `type === 'list'` because reorderable is inert without it, so there is no
 	 * conflict to resolve.
@@ -1364,26 +1079,13 @@ export class NLDDList extends withTranslations(LitElement, nlddListTranslations)
 	override render() {
 		return template({
 			itemsLabel: this.accessibleLabel || this._t('components.list.items-accessible-label'),
+			hasOwnLabel: this.accessibleLabel !== '',
 			hasToolbar: this._hasToolbar,
 			type: this.type,
 			isEmpty: this._isEmpty,
 			hasItems: this._hasItems,
 			hasEmptyState: this._hasEmptyState,
 			hasNoResultsState: this._hasNoResultsState,
-			listbox: {
-				listboxId: this._listboxId,
-				searchValue: this._searchValue,
-				searchPlaceholder: this._t('components.list.search-placeholder-label'),
-				searchAccessibleLabel: this.accessibleLabel || this._t('components.list.search-placeholder-label'),
-				searchClearLabel: this._t('components.list.clear-search-action'),
-				hasSearchBarEnd: this._hasSearchBarEnd,
-				onSearchInput: this._onSearchInput,
-				onSearchKeyDown: this._onSearchKeyDown,
-				onSearchFocus: this._onSearchFocus,
-				onSearchBlur: this._onSearchBlur,
-				onClearClick: this._onClearClick,
-				onSearchBarEndSlotChange: this._onSearchBarEndSlotChange,
-			},
 		});
 	}
 }

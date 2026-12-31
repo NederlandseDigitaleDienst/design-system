@@ -65,6 +65,7 @@ export function segmentedControlItemTemplate(component: NLDDSegmentedControlItem
 					?disabled=${component.disabled}
 					?required=${component.required}
 					aria-label=${checkboxLabel}
+					@input=${component._stopNativeInput}
 					@change=${component._handleChange}
 				>
 				${content}

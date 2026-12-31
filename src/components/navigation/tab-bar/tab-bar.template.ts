@@ -55,20 +55,26 @@ export function tabBarTemplate(component: NLDDTabBar): TemplateResult {
 		</div>
 	`;
 
-	if (isNavigation) {
-		return html`
+	const bar = isNavigation
+		? html`
 			<nav class="tab-bar"
 				aria-label=${ariaLabel}
 			>
 				${itemsContainer}
 			</nav>
+		`
+		: html`
+			<div class="tab-bar">
+				${itemsContainer}
+			</div>
 		`;
-	}
 
+	// The measure is observed, so it has to stay when `nav` and `div` swap.
 	return html`
-		<div class="tab-bar">
-			${itemsContainer}
-		</div>
+		${bar}
+		<span class="tab-bar__text-measure"
+			aria-hidden="true"
+		></span>
 	`;
 }
 

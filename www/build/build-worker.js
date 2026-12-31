@@ -7,4 +7,4 @@
 import { parentPort, workerData } from 'node:worker_threads';
 import { buildPages } from './site.js';
 
-parentPort.postMessage(buildPages({ base: workerData.base }).pages);
+parentPort.postMessage(buildPages({ base: workerData.base }));

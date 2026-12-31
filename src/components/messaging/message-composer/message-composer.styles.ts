@@ -2,7 +2,7 @@ import { css, unsafeCSS } from 'lit';
 import { inheritedTextReset, slottedText } from '../../../utilities/shadow-resets.js';
 import { surfaceContent } from '../../../utilities/surface-content.js';
 import { visuallyHidden } from '../../../utilities/visually-hidden.js';
-import { scrollFade } from '../../../utilities/scroll-fade.js';
+import { scrollFadeMask } from '../../../utilities/scroll-fade-mask.js';
 import { MAX_ROWS } from '../../../utilities/embedded-editor.js';
 
 export const messageComposerStyles = css`
@@ -129,7 +129,7 @@ export const messageComposerStyles = css`
 		flex-shrink: 0 !important;
 	}
 
-	${scrollFade('.message-composer__attachments', { axis: 'inline' })}
+	${scrollFadeMask('.message-composer__attachments', { axis: 'inline' })}
 
 	.message-composer__main {
 		display: grid;
@@ -303,7 +303,7 @@ export const messageComposerStyles = css`
 		resize: none;
 	}
 
-	${scrollFade('.message-composer__input')}
+	${scrollFadeMask('.message-composer__input')}
 
 	/* An empty field is one line, however long the placeholder is. Not on the
 	   field itself: WebKit pastes text into a field that does not wrap with the
