@@ -14,7 +14,7 @@ De action staat in deze repository omdat ze code uit `lint/` deelt en bij dezelf
 | `upgrade.sh` | Draait `nldd upgrade --install full` en zet de uitzondering voor Dependabot en Renovate | nee |
 | `agent.sh` | Laat een agent de lijst afwerken, volgens `prompt.md` | alleen de sleutel van het model |
 | `report.sh` | Leest het project opnieuw met `nldd upgrade --since` | nee |
-| `weigh.sh` | Zoekt op hoe het met elke bevinding staat | ja, in de vloot een dat alleen de issues van het designsysteem leest |
+| `weigh.sh` | Zoekt op hoe het met elke bevinding staat | ja, in de vloot een token dat alleen de issues van het designsysteem leest |
 | `deliver.sh` | Commit, pusht en schrijft de pull request | ja |
 | `compare.sh` | Bouwt de site van voor en na, en maakt de beelden | nee |
 | `photograph.sh` | Start een app met een backend twee keer en fotografeert beide, ook voor de agent (`nldd-photograph`) | nee |
