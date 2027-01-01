@@ -30,7 +30,7 @@
 		{"name": "Digi Handboek", "first": "2026-10-07", "commit": "https://github.com/DigiGilde/handboek/commit/00ff41c"},
 		{"name": "Website van het designsysteem", "first": "2026-11-05", "commit": "https://github.com/NederlandseDigitaleDienst/design-system/commit/3657a73"},
 		{"name": "loep", "first": "2026-11-10", "commit": "https://github.com/NederlandseDigitaleDienst/loep/commit/08aa7f3"},
-		{"name": "Interoperabiliteits- en architectuurassessment", "first": "2026-11-11", "commit": "https://github.com/patrickknoester/NeRDS-IEA-assessment/commit/f74303d"},
+		{"name": "Interoperabiliteits- en architectuurassessment", "first": "2026-11-11", "commit": "https://github.com/patrickknoester/NeRDS-IEA-assessment/commit/f74303d", "note": "eerste commit van de repo, kan eerder zijn begonnen"},
 		{"name": "Digipoolkaart", "first": "2026-11-12", "commit": "https://github.com/michaela-tan/digipoolkaart/commit/6194d86", "note": "via CDN"},
 		{"name": "Hugo-theme Rijksoverheid", "first": "2026-11-26", "commit": "https://github.com/RijksICTGilde/hugo-theme-rijksoverheid/commit/2984216", "note": "thema, geen website"},
 		{"name": "Invulhulpen (pre-scan, DPIA, IAMA)", "first": "2026-12-18", "commit": "https://github.com/MinBZK/par-dpia-form/commit/d874193"}
