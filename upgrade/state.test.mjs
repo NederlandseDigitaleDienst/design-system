@@ -21,6 +21,16 @@ describe('what a pull request of the action remembers', () => {
 		assert.deepEqual(placesOf(result), { 'slot-needs-element|a.html|nldd-title': 2, 'text-needs-element|b.html|nldd-text': 1, 'file-not-read|c.php|': 1 });
 	});
 
+	it('calls the agent once for a lockfile that stayed behind, and not for an install that failed', () => {
+		const lockfile = { file: 'pnpm-lock.yaml', ok: false, skipped: false, error: 'spawnSync pnpm ENOENT' };
+		const behind = placesOf({ ...result, lockfiles: [lockfile, { file: 'docs/package-lock.json', ok: true }] });
+		assert.equal(behind['lockfile-behind|pnpm-lock.yaml|'], 1);
+		assert.equal(hasNew(behind, placesOf(result)), true);
+		assert.equal(hasNew(behind, behind), false, 'an agent left it');
+		assert.deepEqual(placesOf({ ...result, lockfiles: [{ ...lockfile, skipped: true }] }), behind, 'it fell behind after an earlier run');
+		assert.deepEqual(placesOf({ ...result, lockfiles: [{ ...lockfile, notInstalled: true }] }), placesOf(result));
+	});
+
 	it('says there is something new only where the list holds more of a place than before', () => {
 		const before = placesOf(result);
 		assert.equal(hasNew(before, before), false);

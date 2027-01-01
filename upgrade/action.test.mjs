@@ -434,6 +434,18 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.match(comments[1].body, new RegExp(`!\\[Start\\]\\(https://github\\.com/team/app/raw/${git('rev-parse', 'refs/nldd/pictures')}/start\\.png\\)`));
 	});
 
+	it('has both versions on one commit, so a site that shows its commit does not differ by that', () => {
+		const found = join(mkdtempSync(join(tmpdir(), 'nldd-commits-')), 'commits');
+		const note = `git rev-parse HEAD >> '${found}'`;
+		const built = world();
+		built.run({ site: true, siteBuild: note });
+		assert.match(built.state().prs[0].comments.at(-1).body, /size="2"\nsize="display-2"/, 'the files are those of each version');
+		const served = world();
+		served.run({ serve: `${note}; exit 1` });
+		const main = [built, served].map(({ git }) => git('rev-parse', 'main'));
+		assert.deepEqual(readFileSync(found, 'utf8').trim().split('\n'), [main[0], main[0], main[1], main[1]]);
+	});
+
 	it('makes the pictures in a later run when the site did not build before, and not again when they are there', () => {
 		const { run, state, commit } = world();
 		const pictures = () => state().prs[0].comments.map(({ body }) => body);
@@ -639,6 +651,18 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		commit(BRANCH, 'package.json', manifest((parsed) => (parsed.scripts.bouw = 'vite')), 'Toch vite');
 		run();
 		assert.doesNotMatch(state().prs[0].body, /scripts\.bouw/, 'until the team put it back');
+	});
+
+	it('calls the agent for a lockfile that a later version left behind, and once', () => {
+		const { run, commit } = world();
+		run({ drafts: {} });
+		assert.equal(run().upgrade['new-places'], 'false');
+		// The stand-in for npm brings no pnpm, and one that is on this machine stops on this file.
+		commit('main', '.pnpmfile.cjs', () => "throw new Error('stop');\n", 'Een pnpm die stopt');
+		commit('main', 'pnpm-lock.yaml', () => "lockfileVersion: '9.0'\n\nimporters:\n\n  .:\n    dependencies:\n      '@nldd/design-system':\n        specifier: 0.20.0\n        version: 0.20.0\n", 'Naar pnpm');
+		assert.equal(run().upgrade['new-places'], 'true');
+		assert.equal(run({ drafts: {} }).agent.ran, 'true');
+		assert.equal(run().upgrade['new-places'], 'false', 'the agent left it, and the pull request says so');
 	});
 
 	it('goes on where the default branch removed a lockfile that changed on the branch', () => {

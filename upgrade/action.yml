@@ -185,13 +185,28 @@ runs:
         permission-pull-requests: write
         permission-workflows: write
 
+    # The token above reaches the project alone, and with it a search in the issues of the design system
+    # finds nothing: every finding then looks new, also one whose issue is there or closed. The job of
+    # the fleet needs the app on the design system too. Without this token the findings are weighed as before.
+    - name: Token of the app to read the issues of the design system
+      id: design
+      if: inputs.app-client-id != '' && inputs.findings == 'fleet' && steps.report.outputs.written == 'true'
+      continue-on-error: true
+      uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+      with:
+        client-id: ${{ inputs.app-client-id }}
+        private-key: ${{ inputs.app-private-key }}
+        owner: NederlandseDigitaleDienst
+        repositories: design-system
+        permission-issues: read
+
     # What the agent found the design system cannot do. A finding that blocks makes this a draft.
     - name: Weigh the findings
       id: findings
       if: steps.report.outputs.written == 'true'
       shell: bash
       env:
-        GH_TOKEN: ${{ steps.fresh.outputs.token || inputs.token }}
+        GH_TOKEN: ${{ steps.design.outputs.token || steps.fresh.outputs.token || inputs.token }}
         FINDINGS: ${{ inputs.findings }}
       run: bash "$GITHUB_ACTION_PATH/weigh.sh"
 

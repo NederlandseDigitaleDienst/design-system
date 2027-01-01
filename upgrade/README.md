@@ -14,7 +14,7 @@ De action staat in deze repository omdat ze code uit `lint/` deelt en bij dezelf
 | `upgrade.sh` | Draait `nldd upgrade --install full` en zet de uitzondering voor Dependabot en Renovate | nee |
 | `agent.sh` | Laat een agent de lijst afwerken, volgens `prompt.md` | alleen de sleutel van het model |
 | `report.sh` | Leest het project opnieuw met `nldd upgrade --since` | nee |
-| `weigh.sh` | Zoekt op hoe het met elke bevinding staat | ja |
+| `weigh.sh` | Zoekt op hoe het met elke bevinding staat | ja, in de vloot een token dat alleen de issues van het designsysteem leest |
 | `deliver.sh` | Commit, pusht en schrijft de pull request | ja |
 | `compare.sh` | Bouwt de site van voor en na, en maakt de beelden | nee |
 | `photograph.sh` | Start een app met een backend twee keer en fotografeert beide, ook voor de agent (`nldd-photograph`) | nee |
@@ -37,7 +37,7 @@ Staat er zonder open pull request nog een branch van een eerdere, dan begint hij
 De tekst draagt een onzichtbaar blok met de stand (`state.mjs`):
 
 - `from`: de versie waar het project vandaan kwam
-- `places`: de plekken op de lijst die een agent naliep en liet staan. Is de lijst te lang voor de tekst van een pull request, dan alleen het aantal per regel
+- `places`: de plekken op de lijst die een agent naliep en liet staan, met de lockfiles die achterbleven. Is de lijst te lang voor de tekst van een pull request, dan alleen het aantal per regel
 - `to`: de versie waar de pull request heen gaat
 - `read`: tot welke versie een agent of het team de brekende wijzigingen naliep die geen regel vindt. Staan alle vakjes onder "Achtergrond" aan, dan is dat `to`. Loopt het verslag door in reacties, dan telt hij de vakjes daar mee
 - `site`: hoe de site bouwt, of hoe de app start en welke pagina's op het beeld moeten. Een nieuwe pull request neemt dit over van de vorige. Werkt het commando niet meer, dan komen er geen beelden en zegt een waarschuwing bij de run dat, tot de agent het vervangt
