@@ -102,14 +102,18 @@ export function causeIn(output) {
 	return cause.replace(/^error:?\s+/i, '').slice(0, 300);
 }
 
-/** The version of a package manager the project names for itself, as npm takes one: `packageManager` with its hash off, or `devEngines`. */
-function namedVersion(name, directory) {
-	let manifest;
+/** The manifest of a directory, or nothing for one that is not there or no JSON. */
+function manifestOf(directory) {
 	try {
-		manifest = JSON.parse(textOf(join(directory, 'package.json')));
+		return JSON.parse(textOf(join(directory, 'package.json')));
 	} catch {
 		return undefined;
 	}
+}
+
+/** The version of a package manager the project names for itself, as npm takes one: `packageManager` with its hash off, or `devEngines`. */
+function namedVersion(name, directory) {
+	const manifest = manifestOf(directory);
 	const [, named] = new RegExp(`^${name}@(\\d+\\.\\d+\\.\\d+(?:-[\\w.-]+)?)(?:\\+|$)`).exec(manifest?.packageManager ?? '') ?? [];
 	const engine = [manifest?.devEngines?.packageManager].flat().find((one) => one?.name === name)?.version;
 	// A range and nothing else: npm takes an address or a path in this place as well.
@@ -130,7 +134,8 @@ export function packageOf(name, directory) {
 	}
 	if (name === 'pnpm') {
 		const [, format] = /^lockfileVersion: '?(\d+)/m.exec(textOf(join(directory, 'pnpm-lock.yaml'))) ?? [];
-		return `pnpm@${named ?? { 5: 7, 6: 8 }[format] ?? 'latest'}`;
+		// From 11 on pnpm does not read the settings in package.json: its overrides would go from the lockfile, without an error.
+		return `pnpm@${named ?? { 5: 7, 6: 8 }[format] ?? (manifestOf(directory)?.pnpm ? 10 : 'latest')}`;
 	}
 	return `${name}@${named ?? 'latest'}`;
 }
