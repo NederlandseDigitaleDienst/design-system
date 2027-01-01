@@ -3,11 +3,16 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { PACKAGE } from './pins.js';
 
-const isBerry = (directory) => existsSync(join(directory, '.yarnrc.yml'));
+/** The text of a file, or none for one that is not there. */
+const textOf = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
+
+/** Yarn 2 and up. A project without settings has no .yarnrc.yml, and its lockfile says it too. */
+const isBerry = (directory) => existsSync(join(directory, '.yarnrc.yml')) || /^__metadata:/m.test(textOf(join(directory, 'yarn.lock')));
 
 /**
  * The lockfile a manifest's directory falls under, and what its package manager runs to
@@ -97,13 +102,83 @@ export function causeIn(output) {
 	return cause.replace(/^error:?\s+/i, '').slice(0, 300);
 }
 
+/** The manifest of a directory, or nothing for one that is not there or no JSON. */
+function manifestOf(directory) {
+	try {
+		return JSON.parse(textOf(join(directory, 'package.json')));
+	} catch {
+		return undefined;
+	}
+}
+
+/** The version of a package manager the project names for itself, as npm takes one: `packageManager` with its hash off, or `devEngines`. */
+function namedVersion(name, directory) {
+	const manifest = manifestOf(directory);
+	const [, named] = new RegExp(`^${name}@(\\d+\\.\\d+\\.\\d+(?:-[\\w.-]+)?)(?:\\+|$)`).exec(manifest?.packageManager ?? '') ?? [];
+	const engine = [manifest?.devEngines?.packageManager].flat().find((one) => one?.name === name)?.version;
+	// A range and nothing else: npm takes an address or a path in this place as well.
+	return named ?? (/^[\w.^~<>=|* -]+$/.test(engine ?? '') ? engine : undefined);
+}
+
+/**
+ * The package on npm that holds the package manager of a project, at the version the project names. Without one, at
+ * the newest that writes the lockfile in the format it has: another major would write all of it again. For pnpm 9 and up
+ * that is a guess, because the format is the same.
+ */
+export function packageOf(name, directory) {
+	const named = namedVersion(name, directory);
+	if (name === 'yarn') {
+		if (!isBerry(directory) && !/^[2-9]/.test(named ?? '')) return `yarn@${named ?? 1}`;
+		const [, format] = /^__metadata:\r?\n\s+version: (\d+)/m.exec(textOf(join(directory, 'yarn.lock'))) ?? [];
+		return `@yarnpkg/cli-dist@${named ?? (Number(format ?? 8) < 8 ? 3 : 4)}`;
+	}
+	if (name === 'pnpm') {
+		const [, format] = /^lockfileVersion: '?(\d+)/m.exec(textOf(join(directory, 'pnpm-lock.yaml'))) ?? [];
+		// From 11 on pnpm does not read the settings in package.json: its overrides would go from the lockfile, without an error.
+		return `pnpm@${named ?? { 5: 7, 6: 8 }[format] ?? (manifestOf(directory)?.pnpm ? 10 : 'latest')}`;
+	}
+	return `${name}@${named ?? 'latest'}`;
+}
+
+const fetched = new Map();
+
+/** The program of a package manager, from npm, in a directory of its own that is gone when this process ends. */
+function fetchProgram(name, directory) {
+	const wanted = packageOf(name, directory);
+	if (!fetched.has(wanted)) {
+		const home = mkdtempSync(join(tmpdir(), 'nldd-'));
+		process.once('exit', () => rmSync(home, { recursive: true, force: true }));
+		// Not from the project: npm stops in one whose `devEngines` names another package manager.
+		execFileSync('npm', ['install', '--prefix', home, '--no-audit', '--no-fund', wanted], { cwd: home, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+		fetched.set(wanted, join(home, 'node_modules', '.bin', name));
+	}
+	return fetched.get(wanted);
+}
+
+/**
+ * What to run for a package manager. A runner of GitHub has npm and Yarn 1, and no pnpm, bun or newer yarn: a workflow
+ * installs those itself. So one that is not there comes from npm. Yarn 1 does not do for a project on a newer one,
+ * unless that project brings its own, which Yarn 1 then starts.
+ */
+function programFor(command, directory) {
+	if (!['pnpm', 'yarn', 'bun'].includes(command)) return command;
+	try {
+		const version = execFileSync(command, ['--version'], { cwd: directory, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+		return command === 'yarn' && isBerry(directory) && version.startsWith('1.') ? fetchProgram(command, directory) : command;
+	} catch (error) {
+		// Any other error is for the command itself to give, with its reason.
+		if (error.code !== 'ENOENT') return command;
+		return fetchProgram(command, directory);
+	}
+}
+
 /**
  * Runs a command and says how it went, in one line: a failed install is something to report, not to stop on.
  * In CI yarn refuses to change its lockfile, and that is what it is asked to do here.
  */
 export function runQuietly(command, args, cwd) {
 	try {
-		return { ok: true, output: execFileSync(command, args, { cwd, env: { ...process.env, YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }) };
+		return { ok: true, output: execFileSync(programFor(command, cwd), args, { cwd, env: { ...process.env, YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }) };
 	} catch (error) {
 		return { ok: false, error: causeIn(`${error.stderr ?? ''}\n${error.stdout ?? ''}`) || causeIn(error.message) };
 	}

@@ -641,6 +641,18 @@ describe('the action, step by step', { skip: process.platform !== 'linux' && 'th
 		assert.doesNotMatch(state().prs[0].body, /scripts\.bouw/, 'until the team put it back');
 	});
 
+	it('calls the agent for a lockfile that a later version left behind, and once', () => {
+		const { run, commit } = world();
+		run({ drafts: {} });
+		assert.equal(run().upgrade['new-places'], 'false');
+		// The stand-in for npm brings no pnpm, and one that is on this machine stops on this file.
+		commit('main', '.pnpmfile.cjs', () => "throw new Error('stop');\n", 'Een pnpm die stopt');
+		commit('main', 'pnpm-lock.yaml', () => "lockfileVersion: '9.0'\n\nimporters:\n\n  .:\n    dependencies:\n      '@nldd/design-system':\n        specifier: 0.20.0\n        version: 0.20.0\n", 'Naar pnpm');
+		assert.equal(run().upgrade['new-places'], 'true');
+		assert.equal(run({ drafts: {} }).agent.ran, 'true');
+		assert.equal(run().upgrade['new-places'], 'false', 'the agent left it, and the pull request says so');
+	});
+
 	it('goes on where the default branch removed a lockfile that changed on the branch', () => {
 		const { run, state, commit, git } = world();
 		commit('main', 'package-lock.json', () => '{}\n', 'Een lockfile');
