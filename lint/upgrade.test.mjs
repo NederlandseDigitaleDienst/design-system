@@ -249,10 +249,10 @@ describe('the version, wherever a project names it', () => {
 		assert.equal(wanted('pnpm', manifest({ devEngines: { packageManager: { name: 'pnpm', version: '^10.2.0' } } })), 'pnpm@^10.2.0');
 		assert.equal(wanted('pnpm', manifest({ devEngines: { packageManager: { name: 'pnpm', version: 'file:../elders' } } })), 'pnpm@latest');
 		assert.equal(wanted('pnpm', { ...manifest({ packageManager: 'yarn@4.9.1' }), 'pnpm-lock.yaml': "lockfileVersion: '6.0'\n" }), 'pnpm@8');
-		assert.equal(wanted('pnpm', { 'pnpm-lock.yaml': "lockfileVersion: '9.0'\n" }), 'pnpm@latest');
-		const overrides = { pnpm: { overrides: { 'is-number': '7.0.0' } } };
-		assert.equal(wanted('pnpm', { ...manifest(overrides), 'pnpm-lock.yaml': "lockfileVersion: '9.0'\n" }), 'pnpm@10', 'the last that reads the settings in package.json');
-		assert.equal(wanted('pnpm', { ...manifest({ ...overrides, packageManager: 'pnpm@12.29.0' }), 'pnpm-lock.yaml': "lockfileVersion: '9.0'\n" }), 'pnpm@12.29.0');
+		const nine = "lockfileVersion: '9.0'\n";
+		assert.equal(wanted('pnpm', { '.npmrc': 'auto-install-peers=false\n', 'pnpm-lock.yaml': nine }), 'pnpm@10', 'the last that reads the settings in .npmrc and package.json');
+		assert.equal(wanted('pnpm', { 'pnpm-lock.yaml': `---\n${nine}\n---\n${nine}` }), 'pnpm@latest', 'pnpm 10 cannot read a second document');
+		assert.equal(wanted('pnpm', { ...manifest({ packageManager: 'pnpm@12.29.0' }), 'pnpm-lock.yaml': nine }), 'pnpm@12.29.0');
 		assert.equal(wanted('yarn', { 'yarn.lock': '# yarn lockfile v1\n' }), 'yarn@1');
 		assert.equal(wanted('yarn', { 'yarn.lock': '__metadata:\n  version: 6\n' }), '@yarnpkg/cli-dist@3');
 		assert.equal(wanted('yarn', { 'yarn.lock': '__metadata:\n  version: 8\n' }), '@yarnpkg/cli-dist@4');

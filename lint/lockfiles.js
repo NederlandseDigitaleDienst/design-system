@@ -122,8 +122,8 @@ function namedVersion(name, directory) {
 
 /**
  * The package on npm that holds the package manager of a project, at the version the project names. Without one, at
- * the newest that writes the lockfile in the format it has: another major would write all of it again. For pnpm 9 and up
- * that is a guess, because the format is the same.
+ * one that writes the lockfile in the format it has: another major would write all of it again. pnpm 9 and up share a
+ * format, and there 10 is the one that reads the settings of them all.
  */
 export function packageOf(name, directory) {
 	const named = namedVersion(name, directory);
@@ -133,9 +133,12 @@ export function packageOf(name, directory) {
 		return `@yarnpkg/cli-dist@${named ?? (Number(format ?? 8) < 8 ? 3 : 4)}`;
 	}
 	if (name === 'pnpm') {
-		const [, format] = /^lockfileVersion: '?(\d+)/m.exec(textOf(join(directory, 'pnpm-lock.yaml'))) ?? [];
-		// From 11 on pnpm does not read the settings in package.json: its overrides would go from the lockfile, without an error.
-		return `pnpm@${named ?? { 5: 7, 6: 8 }[format] ?? (manifestOf(directory)?.pnpm ? 10 : 'latest')}`;
+		const lockfile = textOf(join(directory, 'pnpm-lock.yaml'));
+		const [, format] = /^lockfileVersion: '?(\d+)/m.exec(lockfile) ?? [];
+		// From 11 on pnpm does not read its settings in package.json and .npmrc: overrides there would go from the
+		// lockfile, without an error. Only from 11 on a lockfile can have a second document, which 10 cannot read.
+		const fitting = /^---$/m.test(lockfile) ? 'latest' : { 5: 7, 6: 8, 9: 10 }[format];
+		return `pnpm@${named ?? fitting ?? 'latest'}`;
 	}
 	return `${name}@${named ?? 'latest'}`;
 }
