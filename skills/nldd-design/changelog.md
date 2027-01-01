@@ -15,6 +15,12 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+### Fixed
+
+- **`nldd upgrade` updates the lockfile of a project on pnpm, bun or Yarn 2 and up where that package manager is not installed.** A runner of GitHub has only npm and Yarn 1, so `pnpm-lock.yaml` stayed behind and every check of the pull request that installs the project failed. The command now gets the package manager from npm, at the version in `packageManager` or `devEngines`, and leaves nothing behind on the machine.
+- **The agent of the upgrade action works on a lockfile that stayed behind.** In a pull request that was already open it did not start for one.
+- **The upgrade action shows no difference that only comes from another commit.** A page with the output of `git describe`, or the date git has for a page, differed in every upgrade. Both versions now build on the commit from before the upgrade, the second one with the files of the upgrade. The commit and the dates the site reads from git are then the same on both sides.
+
 ## [0.38.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.37.0...v0.38.0) (2026-12-31)
 
 ### Highlights

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the site before and after the upgrade, each from a clean checkout of its commit so
+# Builds the site before and after the upgrade, each from a clean checkout so
 # neither build leaves anything in the other, and photographs both. The builds and the browser
 # run code of the project, or code the agent could have changed, so they run confined: they write
 # only in their own checkout and the directory of the pictures.
@@ -9,8 +9,16 @@ source "${BASH_SOURCE[0]%/*}/lib.sh"
 # For this script only. A build has a meaning of its own for such a name: Astro takes `SITE` for the address of the site.
 export -n BUILD SITE
 
+# The files of the upgrade on the commit of before. A site that shows its own commit, or the date git has for a page,
+# then shows the same on both sides, and only what the upgrade changed differs.
+# `--no-checkout` leaves the index empty, so `read-tree` writes the files of the upgrade and none that it removed.
+check_out_after() {
+	git -C "$PROJECT" worktree add --quiet --detach --no-checkout "$TOOLS/after" "$(git -C "$TOOLS/before" rev-parse HEAD)"
+	git -C "$TOOLS/after" read-tree --reset -u "$(git -C "$PROJECT" rev-parse HEAD)"
+}
+
 if [ -f "$TOOLS/given.json" ] || { [ -z "$BUILD" ] && jq --exit-status .serve "$TOOLS/site.json" > /dev/null; }; then
-	git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
+	check_out_after
 	if NLDD_SITE="$TOOLS/site.json" NLDD_SERVE_TIMEOUT="${NLDD_SERVE_TIMEOUT:-600}" PLAYWRIGHT_BROWSERS_PATH="$TOOLS/browsers" confine "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" -- \
 		timeout --kill-after=1m 30m nldd-photograph "$TOOLS/before" "$TOOLS/after" "$TOOLS/compare" || [ -s "$TOOLS/compare/compare.md" ]; then
 		output made true
@@ -29,7 +37,7 @@ if [ -z "$BUILD" ] || [ -z "$SITE" ]; then
 	exit 0
 fi
 
-git -C "$PROJECT" worktree add --quiet --detach "$TOOLS/after" HEAD
+check_out_after
 for version in before after; do
 	if ! (cd "$TOOLS/$version" && confine "$TOOLS/$version" -- timeout --kill-after=1m 20m sh -c "$BUILD"); then
 		echo "::warning::The site did not build ($version the upgrade), so the pull request has no pictures. The command: ${BUILD//[$'\n\r']/ }"
