@@ -11,6 +11,7 @@ export -n BUILD SITE
 
 # The files of the upgrade on the commit of before. A site that shows its own commit, or the date git has for a page,
 # then shows the same on both sides, and only what the upgrade changed differs.
+# `--no-checkout` leaves the index empty, so `read-tree` writes the files of the upgrade and none that it removed.
 check_out_after() {
 	git -C "$PROJECT" worktree add --quiet --detach --no-checkout "$TOOLS/after" "$(git -C "$TOOLS/before" rev-parse HEAD)"
 	git -C "$TOOLS/after" read-tree --reset -u "$(git -C "$PROJECT" rev-parse HEAD)"
