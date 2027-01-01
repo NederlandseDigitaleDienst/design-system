@@ -15,6 +15,8 @@ the type of conventional-commit determines the release. Conventional types
 `chore`, `docs`, `ci`, `style`, `test`, `build` are intentionally omitted
 here; consult the commit history if you need that level of detail.
 
+## [0.38.1](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.38.0...v0.38.1) (2027-01-01)
+
 ### Fixed
 
 - **`nldd upgrade` updates the lockfile of a project on pnpm, bun or Yarn 2 and up where that package manager is not installed.** A runner of GitHub has only npm and Yarn 1, so `pnpm-lock.yaml` stayed behind and every check of the pull request that installs the project failed. The command now gets the package manager from npm, at the version in `packageManager` or `devEngines` or else one that fits the lockfile, and leaves nothing behind on the machine. A range there that allows pnpm 11 or newer, such as `>=10`, gets the newest pnpm, which no longer reads settings in `package.json` and `.npmrc`: name the exact version of pnpm 10 you use in `packageManager` to keep them.
