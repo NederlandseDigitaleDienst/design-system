@@ -17,7 +17,7 @@ here; consult the commit history if you need that level of detail.
 
 ### Fixed
 
-- **The upgrade action shows no difference that only comes from another commit.** A page with the output of `git describe`, or the date git has for a page, differed in every upgrade. Both versions now build on the commit from before the upgrade, the second one with the files of the upgrade. What the site reads from git is then the same on both sides.
+- **The upgrade action shows no difference that only comes from another commit.** A page with the output of `git describe`, or the date git has for a page, differed in every upgrade. Both versions now build on the commit from before the upgrade, the second one with the files of the upgrade. The commit and the dates the site reads from git are then the same on both sides.
 
 ## [0.38.0](https://github.com/NederlandseDigitaleDienst/design-system/compare/v0.37.0...v0.38.0) (2026-12-31)
 
